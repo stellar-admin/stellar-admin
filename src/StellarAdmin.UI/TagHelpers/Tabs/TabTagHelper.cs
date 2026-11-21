@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -49,7 +50,6 @@ public sealed class TabTagHelper : StellarAdminTagHelperBase
         var tabId = output.Attributes["id"]?.Value?.ToString() is { Length: > 0 } id
             ? id
             : $"{For}-tab";
-        tabs.TabIdsByPanelId[For] = tabId;
         tabs.SelectedPanelId ??= For;
         var isSelected = tabs.SelectedPanelId == For;
 
@@ -57,22 +57,21 @@ public sealed class TabTagHelper : StellarAdminTagHelperBase
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("type", "button");
         output.Attributes.SetAttribute("id", tabId);
+
+        // ui-sdk writes the tab's role and ARIA state once it upgrades; the server writes the first
         output.Attributes.SetAttribute("role", "tab");
-        output.Attributes.SetAttribute("command", "--select-tab");
-        output.Attributes.SetAttribute("commandfor", tabs.TabsId);
-        output.Attributes.SetAttribute("aria-controls", For);
         output.Attributes.SetAttribute("aria-selected", isSelected ? "true" : "false");
         output.Attributes.SetAttribute("tabindex", isSelected ? "0" : "-1");
-        output.Attributes.SetAttribute("data-slot", "tabs-trigger");
-        if (isSelected)
-        {
-            output.Attributes.SetAttribute("data-active", "");
-        }
 
+        var tab = new TagBuilder("ui-tabs-tab");
+        tab.Attributes["value"] = For;
         if (Disabled ?? false)
         {
-            output.Attributes.SetAttribute("disabled", "disabled");
+            tab.Attributes["disabled"] = "";
         }
+
+        output.PreElement.AppendHtml(tab.RenderStartTag());
+        output.PostElement.AppendHtml(tab.RenderEndTag());
 
         output.Attributes.SetAttribute(
             "class",

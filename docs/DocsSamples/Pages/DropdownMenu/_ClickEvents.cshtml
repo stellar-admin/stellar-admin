@@ -30,9 +30,8 @@
         </p>
     </sa-stack>
     <script>
-        // The sel-dropdown-menu web component dispatches a real click on the focused item for
-        // both mouse clicks and keyboard activation (Enter / Space), so a plain click listener
-        // works for either. The menu closes on select after your handler runs.
+        // A menu item is a button, and Enter or Space clicks it, so a plain click listener works
+        // for the mouse and the keyboard alike. The menu closes on select after your handler runs.
         function voyagerTripAction(message) {
             document.getElementById('--trip-action-output').textContent = message;
         }

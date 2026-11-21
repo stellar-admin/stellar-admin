@@ -11,6 +11,8 @@
     "fmt:check": "oxfmt --check js"
   },
   "dependencies": {
+    "@ui-sdk/core": "^0.1.0-beta.13",
+    "@ui-sdk/web": "^0.1.0-beta.13",
     "interestfor": "^1.0.8",
     "prosekit": "^0.22.4",
     "prosemirror-tables": "^1.8.5"

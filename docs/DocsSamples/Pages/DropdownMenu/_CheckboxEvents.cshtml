@@ -9,7 +9,7 @@
             <sa-dropdown-menu-content class="w-56">
                 <sa-dropdown-menu-label>Show Categories</sa-dropdown-menu-label>
                 <sa-dropdown-menu-separator/>
-                <!-- One "checkedchange" listener on the group catches every item (the event bubbles) -->
+                <!-- One "checkedchange" listener on the group catches every item -->
                 <sa-dropdown-menu-group id="--trip-filters">
                     <sa-dropdown-menu-checkbox-item checked="true">Flights</sa-dropdown-menu-checkbox-item>
                     <sa-dropdown-menu-checkbox-item checked="true">Accommodation</sa-dropdown-menu-checkbox-item>
@@ -24,23 +24,21 @@
             const group = document.getElementById('--trip-filters');
             const output = document.getElementById('--trip-filters-output');
 
-            // Checkbox items carry no value, so identify the toggled item via event.target.
+            // ui-sdk's "checkedchange" fires on the toggled item and doesn't bubble, so the group
+            // listens in the capture phase; event.detail.value is the item's new checked state.
             // Seed the active set from whatever is checked on load.
             const active = new Set(
-                [...group.querySelectorAll('[aria-checked="true"]')].map((el) => el.textContent.trim()),
+                [...group.querySelectorAll('[default-checked]')].map((el) => el.textContent.trim()),
             );
-
             const render = () => {
                 output.textContent = active.size ? 'Showing: ' + [...active].join(', ') : 'No categories selected';
             };
-
             // The menu stays open while toggling; the event fires for mouse and keyboard alike.
             group.addEventListener('checkedchange', (event) => {
                 const label = event.target.textContent.trim();
-                event.detail.checked ? active.add(label) : active.delete(label);
+                event.detail.value ? active.add(label) : active.delete(label);
                 render();
-            });
-
+            }, { capture: true });
             render();
         })();
     </script>

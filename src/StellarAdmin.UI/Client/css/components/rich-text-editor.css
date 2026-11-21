@@ -78,7 +78,7 @@
       min-width: 5.5rem;
       text-align: start;
     }
-    & [data-slot="rich-text-editor-block-menu"] {
+    & ui-menu-radio-group {
       min-width: 12rem;
     }
   }

@@ -1,5 +1,4 @@
-const TAB = '[data-slot="tabs-trigger"]';
-const ITEM = '[role="menuitem"]';
+const TAB = ".sa-tabs-trigger:not([data-tabs-more])";
 
 // A link tab's attributes that belong to the tab, not to the link its menu item repeats
 const TAB_ONLY_ATTRIBUTES = new Set([
@@ -7,10 +6,9 @@ const TAB_ONLY_ATTRIBUTES = new Set([
   "aria-disabled",
   "aria-selected",
   "class",
-  "command",
-  "commandfor",
   "data-active",
   "data-disabled",
+  "data-selected",
   "data-slot",
   "hidden",
   "id",
@@ -21,16 +19,12 @@ const TAB_ONLY_ATTRIBUTES = new Set([
 /**
  * Tab list web component, rendered by `<sa-tab-list>` for a horizontal list with an overflow
  * menu. It keeps as many tabs as fit on the list's line and hides the rest, which the More
- * menu at the list's end offers instead. The selected tab is always a tab: it's placed first,
- * then the others in order while they fit.
+ * menu (a ui-sdk `ui-menu`) at the list's end offers instead. The selected tab is always a tab:
+ * it's placed first, then the others in order while they fit.
  *
  * The menu's items are copies of the hidden tabs, rebuilt on every fit: a link tab's item is a
  * link with the tab's attributes, so htmx attributes carry over; a panel tab's item selects
- * the tab through its `sel-tabs`.
- *
- * It fits the tabs when it connects, when its width or its parent's width changes, when the
- * web fonts finish loading, and when the selected tab changes. Its parent's width matters
- * because a list that's only as wide as its tabs doesn't grow when there's room again.
+ * the tab through its `ui-tabs`.
  */
 export class TabList extends HTMLElement {
   #resizeObserver = new ResizeObserver(() => this.fit());
@@ -44,7 +38,8 @@ export class TabList extends HTMLElement {
       attributeFilter: ["aria-selected"],
       subtree: true,
     });
-    this.addEventListener("click", this.#onClick);
+    // ui-sdk's events don't bubble
+    this.addEventListener("select", this.#onSelect, { capture: true });
     this.fit();
     document.fonts.ready.then(() => this.isConnected && this.fit());
   }
@@ -52,18 +47,18 @@ export class TabList extends HTMLElement {
   disconnectedCallback() {
     this.#resizeObserver.disconnect();
     this.#mutationObserver.disconnect();
-    this.removeEventListener("click", this.#onClick);
+    this.removeEventListener("select", this.#onSelect, { capture: true });
   }
 
   /** Shows the tabs that fit and puts the others in the menu. */
   fit() {
-    const list = /** @type {HTMLElement | null} */ (this.querySelector('[data-slot="tabs-list"]'));
-    const more = /** @type {HTMLElement | null} */ (this.querySelector('[data-slot="tabs-more"]'));
-    const menu = more && document.getElementById(more.getAttribute("popovertarget") ?? "");
+    const list = /** @type {HTMLElement | null} */ (this.querySelector(".sa-tabs-list"));
+    const more = /** @type {HTMLElement | null} */ (this.querySelector("[data-tabs-more]"));
+    const menu = more?.closest("ui-menu")?.querySelector("ui-menu-content");
     if (!list || !more || !menu) return;
 
     const tabs = Array.from(/** @type {NodeListOf<HTMLElement>} */ (list.querySelectorAll(TAB)));
-    for (const tab of tabs) tab.hidden = false;
+    for (const tab of tabs) hide(tab, false);
     more.hidden = true;
 
     const listStyle = getComputedStyle(list);
@@ -94,7 +89,7 @@ export class TabList extends HTMLElement {
       }
     }
 
-    tabs.forEach((tab, index) => (tab.hidden = !shown.has(index)));
+    tabs.forEach((tab, index) => hide(tab, !shown.has(index)));
     menu.replaceChildren(
       ...tabs.flatMap((tab, index) => (shown.has(index) ? [] : [this.#menuItem(tab, index)])),
     );
@@ -106,47 +101,55 @@ export class TabList extends HTMLElement {
    */
   #menuItem(tab, index) {
     const isLink = tab.localName === "a";
-    const item = document.createElement(isLink ? "a" : "button");
+    const native = document.createElement(isLink ? "a" : "button");
     if (isLink) {
       for (const { name, value } of tab.attributes) {
-        if (!TAB_ONLY_ATTRIBUTES.has(name)) item.setAttribute(name, value);
+        if (!TAB_ONLY_ATTRIBUTES.has(name)) native.setAttribute(name, value);
       }
     } else {
-      item.setAttribute("type", "button");
+      native.setAttribute("type", "button");
     }
+    native.className = "sa-dropdown-menu-item";
+    native.dataset.variant = "default";
+    native.append(...Array.from(tab.childNodes, (node) => node.cloneNode(true)));
 
-    item.setAttribute("role", "menuitem");
-    item.tabIndex = -1;
-    item.dataset.slot = "dropdown-menu-item";
-    item.dataset.variant = "default";
-    item.dataset.tabIndex = String(index);
-    item.className = "sa-dropdown-menu-item";
-    if (tab.matches(":disabled, [aria-disabled='true']")) {
-      item.setAttribute("aria-disabled", "true");
-      item.toggleAttribute("data-disabled", true);
+    const item = document.createElement("ui-menu-item");
+    item.setAttribute("as-child", "");
+    item.setAttribute("value", String(index));
+    if (tab.matches(":disabled, [aria-disabled='true'], [data-disabled]")) {
+      item.setAttribute("disabled", "");
     }
-
-    item.append(...Array.from(tab.childNodes, (node) => node.cloneNode(true)));
+    item.append(native);
     return item;
   }
 
-  /** @param {MouseEvent} event */
-  #onClick = (event) => {
-    const item = /** @type {Element} */ (event.target)?.closest(ITEM);
-    if (!(item instanceof HTMLButtonElement) || item.dataset.tabIndex === undefined) return;
-
-    const tab = /** @type {HTMLElement | undefined} */ (
-      this.querySelectorAll(TAB)[Number(item.dataset.tabIndex)]
+  /** @param {Event} event */
+  #onSelect = (event) => {
+    const item = /** @type {Element} */ (event.target);
+    if (item.localName !== "ui-menu-item") return;
+    const value = item.getAttribute("value");
+    const tab = /** @type {HTMLElement | undefined} */ (this.querySelectorAll(TAB)[Number(value)]);
+    if (!tab || tab.localName === "a") return;
+    const tabs = /** @type {(HTMLElement & { value: string | null }) | null} */ (
+      tab.closest("ui-tabs")
     );
-    const tabs = /** @type {(HTMLElement & { select?: (tab: HTMLElement) => void }) | null} */ (
-      tab?.closest("sel-tabs") ?? null
-    );
-    if (!tab || !tabs?.select) return;
-
+    const tabValue = tab.closest("ui-tabs-tab")?.getAttribute("value");
+    if (!tabs || tabValue == null) return;
     // Selecting the tab fits the list again, which shows the tab
-    tabs.select(tab);
+    tabs.value = tabValue;
     requestAnimationFrame(() => tab.focus());
   };
+}
+
+/**
+ * A panel tab is the button inside a `ui-tabs-tab`, so the part is hidden with it.
+ * @param {HTMLElement} tab
+ * @param {boolean} hidden
+ */
+function hide(tab, hidden) {
+  tab.hidden = hidden;
+  const part = tab.closest("ui-tabs-tab");
+  if (part) /** @type {HTMLElement} */ (part).hidden = hidden;
 }
 
 if (!customElements.get("sel-tab-list")) customElements.define("sel-tab-list", TabList);

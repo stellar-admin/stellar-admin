@@ -53,22 +53,10 @@ public sealed class DropdownMenuRadioItemTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        var group = GetContext<DropdownMenuRadioGroupContext>(context);
-        var isChecked = group?.IsSelected(Value) == true;
-
-        DropdownMenuInternals.RenderRadioItem(
-            output,
-            Value,
-            group?.GroupName,
-            isChecked,
-            CloseOnClick,
-            Disabled
-        );
+        DropdownMenuInternals.RenderRadioItem(output, Value, CloseOnClick, Disabled);
 
         var childContent = await output.GetChildContentAsync();
-        output.Content.SetHtmlContent(
-            DropdownMenuInternals.ItemIndicator(_iconOptions, "dropdown-menu-radio-item-indicator")
-        );
+        output.Content.SetHtmlContent(DropdownMenuInternals.ItemIndicator(_iconOptions));
         output.Content.AppendHtml(childContent);
     }
 }

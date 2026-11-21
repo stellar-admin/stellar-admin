@@ -93,18 +93,21 @@ public sealed class TabListTagHelper : StellarAdminTagHelperBase
             JoinCssClasses("sa-tabs", output.GetUserSuppliedClass())
         );
 
-        var tabListTagBuilder = new TagBuilder("div");
-        tabListTagBuilder.Attributes.Add("data-slot", "tabs-list");
-        tabListTagBuilder.Attributes.Add("data-variant", effectiveVariant.GetDataAttributeText());
-        // Only tabs that switch panels form a tab list; link tabs keep link semantics.
-        if (GetContext<TabsContext>(context) is not null)
+        var tabs = GetContext<TabsContext>(context);
+        var inTabs = tabs is not null;
+        if (tabs is not null)
         {
-            tabListTagBuilder.Attributes.Add("role", "tablist");
-            tabListTagBuilder.Attributes.Add(
-                "aria-orientation",
-                effectiveOrientation.GetDataAttributeText()
-            );
+            tabs.IsVertical = effectiveOrientation == TabListOrientation.Vertical;
         }
+
+        // Only tabs that switch panels form ui-sdk's tab list; link tabs keep link semantics.
+        var tabListTagBuilder = new TagBuilder(inTabs ? "ui-tabs-list" : "div");
+        if (!inTabs)
+        {
+            tabListTagBuilder.Attributes.Add("data-slot", "tabs-list");
+        }
+
+        tabListTagBuilder.Attributes.Add("data-variant", effectiveVariant.GetDataAttributeText());
         tabListTagBuilder.Attributes.Add(
             "class",
             JoinCssClasses(
@@ -114,55 +117,45 @@ public sealed class TabListTagHelper : StellarAdminTagHelperBase
                     : "sa-tabs-list-variant-line"
             )
         );
+
         tabListTagBuilder.InnerHtml.AppendHtml(await output.GetChildContentAsync());
 
-        if (!hasMenu)
+        // sel-tab-list fills the More menu with the tabs it hides
+        if (hasMenu)
         {
-            output.Content.AppendHtml(tabListTagBuilder);
-            return;
+            tabListTagBuilder.InnerHtml.AppendHtml(RenderMoreMenu());
         }
 
-        var menuId = $"--sa-tab-list-{GetUniqueId(context)}-more";
-        tabListTagBuilder.InnerHtml.AppendHtml(RenderMoreTrigger(menuId));
         output.Content.AppendHtml(tabListTagBuilder);
-
-        // sel-tab-list fills the menu with the tabs it hides
-        var menuTagBuilder = new TagBuilder("sel-dropdown-menu");
-        menuTagBuilder.Attributes.Add("id", menuId);
-        menuTagBuilder.Attributes.Add("popover", "");
-        menuTagBuilder.Attributes.Add("role", "menu");
-        menuTagBuilder.Attributes.Add("data-slot", "dropdown-menu-content");
-        menuTagBuilder.Attributes.Add("data-anchor-side", "bottom");
-        menuTagBuilder.Attributes.Add("data-side", "bottom");
-        menuTagBuilder.Attributes.Add(
-            "class",
-            JoinCssClasses(
-                "sa-dropdown-menu-content",
-                "sa-dropdown-menu-content-logical",
-                AnchorPlacement.GetClassName("bottom", "start")
-            )
-        );
-        output.Content.AppendHtml(menuTagBuilder);
     }
 
-    // Hidden until sel-tab-list hides a tab
-    private IHtmlContent RenderMoreTrigger(string menuId)
+    // The trigger is hidden until sel-tab-list hides a tab
+    private IHtmlContent RenderMoreMenu()
     {
         var triggerTagBuilder = new TagBuilder("button");
         triggerTagBuilder.Attributes.Add("type", "button");
-        triggerTagBuilder.Attributes.Add("popovertarget", menuId);
-        triggerTagBuilder.Attributes.Add("aria-haspopup", "menu");
-        triggerTagBuilder.Attributes.Add("data-slot", "tabs-more");
+        triggerTagBuilder.Attributes.Add("data-tabs-more", "");
         triggerTagBuilder.Attributes.Add("class", "sa-tabs-trigger sa-tabs-more");
         triggerTagBuilder.Attributes.Add("hidden", "");
         triggerTagBuilder.InnerHtml.Append(MoreLabel ?? "More");
-
-        var iconOutput = _iconOptions.RenderIcon(
-            SemanticIconRole.DropdownIndicator,
-            ("data-icon", "inline-end")
+        triggerTagBuilder.InnerHtml.AppendHtml(
+            _iconOptions.RenderIcon(SemanticIconRole.DropdownIndicator, ("data-icon", "inline-end"))
         );
-        triggerTagBuilder.InnerHtml.AppendHtml(iconOutput);
 
-        return triggerTagBuilder;
+        var trigger = new TagBuilder("ui-menu-trigger");
+        trigger.InnerHtml.AppendHtml(triggerTagBuilder);
+
+        var content = new TagBuilder("ui-menu-content");
+        content.Attributes.Add("hidden", "");
+        content.Attributes.Add("side", "bottom");
+        content.Attributes.Add("align", "start");
+        content.Attributes.Add("side-offset", "8");
+        content.Attributes.Add("class", "sa-dropdown-menu-content");
+
+        var menu = new TagBuilder("ui-menu");
+        menu.InnerHtml.AppendHtml(trigger);
+        menu.InnerHtml.AppendHtml(content);
+
+        return menu;
     }
 }

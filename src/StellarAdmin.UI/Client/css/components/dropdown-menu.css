@@ -2,7 +2,8 @@
    Replaces: .sa-dropdown-menu-content, .sa-dropdown-menu-content-logical, .sa-dropdown-menu-sub-content,
    .sa-dropdown-menu-subcontent, .sa-dropdown-menu-item, .sa-dropdown-menu-checkbox-item,
    .sa-dropdown-menu-radio-item, .sa-dropdown-menu-item-indicator, .sa-dropdown-menu-sub-trigger,
-   .sa-dropdown-menu-label, .sa-dropdown-menu-separator, .sa-dropdown-menu-shortcut */
+   .sa-dropdown-menu-label, .sa-dropdown-menu-separator, .sa-dropdown-menu-shortcut.
+   The parts are ui-sdk's ui-menu-* elements; their state comes from its data-* attributes. */
 
 @layer sa.components {
   /* The surface colours; :where() keeps them easy to override from a theme. */
@@ -13,14 +14,15 @@
     --_separator-border: var(--sa-color-line);
   }
 
-  /* Popovers anchored to their trigger (anchors.css places them; the gap comes from the
-     [data-anchor-side] rules in components.css). */
+  /* The menu root only holds state; its trigger and panel lay out as if it weren't there. */
+  ui-menu { display: contents; }
+
+  /* ui-sdk places the panels in the top layer and positions them against their trigger. */
   .sa-dropdown-menu-content,
   .sa-dropdown-menu-sub-content {
     z-index: 50;
-    inset: auto;
-    margin: 0;
     min-width: 8rem;
+    max-height: var(--available-height);
     padding: var(--sa-space-overlay) var(--sa-space-overlay);
     overflow: hidden auto;
     border: var(--sa-border-width) solid var(--sa-color-line);
@@ -29,17 +31,12 @@
     box-shadow: var(--sa-shadow-overlay);
     color: var(--sa-color-ink);
     outline: none;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-    opacity: 1;
-    transition-property: opacity, display, overlay;
+    transform-origin: var(--transform-origin);
+    transition-property: opacity;
     transition-duration: var(--sa-motion-fast);
     transition-timing-function: var(--sa-motion-ease);
-    transition-behavior: allow-discrete;
 
-    &:not(:popover-open) { opacity: 0; }
-    @starting-style {
-      &:popover-open { opacity: 0; }
-    }
+    &:is([data-starting-style], [data-ending-style]) { opacity: 0; }
     @media (prefers-reduced-motion: reduce) {
       transition: none;
     }
@@ -107,7 +104,7 @@
     color: currentColor;
     pointer-events: none;
 
-    [data-state="unchecked"] > & { display: none; }
+    :is([data-state="unchecked"], [data-unchecked]) > & { display: none; }
   }
 
   .sa-dropdown-menu-label {

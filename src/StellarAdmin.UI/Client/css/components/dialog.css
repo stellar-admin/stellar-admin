@@ -39,6 +39,20 @@
     &[open]::backdrop {
       animation: sa-dialog-backdrop-in var(--sa-motion-fast) var(--sa-motion-ease);
     }
+    /* ui-sdk's ui-dialog-content, in the top layer, over its ui-dialog-backdrop */
+    &[data-open] {
+      z-index: 50;
+      display: grid;
+      gap: var(--sa-space-container);
+      animation: sa-dialog-in var(--sa-motion-fast) var(--sa-motion-ease);
+    }
+  }
+  .sa-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--sa-color-scrim);
+    &[data-open] { animation: sa-dialog-backdrop-in var(--sa-motion-fast) var(--sa-motion-ease); }
   }
   .sa-dialog-close {
     position: absolute;
@@ -88,8 +102,9 @@
     from { opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .sa-dialog-content[open],
-    .sa-dialog-content[open]::backdrop {
+    .sa-dialog-content:is([open], [data-open]),
+    .sa-dialog-content[open]::backdrop,
+    .sa-dialog-overlay[data-open] {
       animation: none;
     }
   }

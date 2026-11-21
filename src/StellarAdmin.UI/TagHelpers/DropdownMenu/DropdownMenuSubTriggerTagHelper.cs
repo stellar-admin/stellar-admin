@@ -34,25 +34,8 @@ public sealed class DropdownMenuSubTriggerTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "div";
+        output.TagName = "ui-menu-sub-trigger";
         output.TagMode = TagMode.StartTagAndEndTag;
-
-        output.Attributes.SetAttribute("role", "menuitem");
-        output.Attributes.SetAttribute("tabindex", "-1");
-        output.Attributes.SetAttribute("aria-haspopup", "menu");
-        output.Attributes.SetAttribute("data-slot", "dropdown-menu-sub-trigger");
-
-        var subId = GetContext<DropdownMenuContext>(context)?.MenuId;
-        if (subId != null)
-        {
-            output.Attributes.SetAttribute("popovertarget", subId);
-            output.Attributes.SetAttribute("interestfor", subId);
-
-            // The sub-trigger is a <div>, so `popovertarget` doesn't establish the implicit
-            // CSS anchor the way a <button> trigger does. Name it explicitly (reusing SubId,
-            // a valid dashed-ident) so the sub-content can position against it.
-            output.AppendStyle($"anchor-name: {subId}");
-        }
 
         if (Inset == true)
         {

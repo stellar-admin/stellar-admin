@@ -33,15 +33,9 @@ public sealed class TabPanelTagHelper : StellarAdminTagHelperBase
         tabs.SelectedPanelId ??= panelId;
         var isSelected = tabs.SelectedPanelId == panelId;
 
-        output.TagName = "div";
+        output.TagName = "ui-tabs-panel";
         output.TagMode = TagMode.StartTagAndEndTag;
-        output.Attributes.SetAttribute("role", "tabpanel");
-        output.Attributes.SetAttribute(
-            "aria-labelledby",
-            tabs.TabIdsByPanelId.GetValueOrDefault(panelId, $"{panelId}-tab")
-        );
-        output.Attributes.SetAttribute("tabindex", "0");
-        output.Attributes.SetAttribute("data-slot", "tabs-content");
+        output.Attributes.SetAttribute("value", panelId);
         if (!isSelected)
         {
             output.Attributes.SetAttribute("hidden", "hidden");

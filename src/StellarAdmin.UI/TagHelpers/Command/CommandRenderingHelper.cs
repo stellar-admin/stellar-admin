@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using StellarAdmin.UI.Icons;
 
@@ -5,6 +6,7 @@ namespace StellarAdmin.UI;
 
 internal static class CommandRenderingHelper
 {
+    // A plain item is ui-sdk's command item; a link item is the link it binds with as-child
     public static void RenderItem(
         TagHelperOutput output,
         IconOptions iconOptions,
@@ -14,31 +16,49 @@ internal static class CommandRenderingHelper
         bool? isChecked
     )
     {
+        var isLink = output.TagName == "a";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("role", "option");
-        output.Attributes.SetAttribute("aria-selected", "false");
-        output.Attributes.SetAttribute("tabindex", "-1");
-        output.Attributes.SetAttribute("data-slot", "command-item");
+        var item = new TagBuilder("ui-command-item");
+        item.Attributes["as-child"] = "";
+
+        void SetItemAttribute(string name, string attributeValue)
+        {
+            if (isLink)
+            {
+                item.Attributes[name] = attributeValue;
+            }
+            else
+            {
+                output.Attributes.SetAttribute(name, attributeValue);
+            }
+        }
+
         if (!string.IsNullOrEmpty(value))
         {
+            SetItemAttribute("value", value);
             output.Attributes.SetAttribute("data-value", value);
         }
 
         if (!string.IsNullOrEmpty(keywords))
         {
-            output.Attributes.SetAttribute("data-keywords", keywords);
+            SetItemAttribute("keywords", keywords);
         }
 
         if (disabled == true)
         {
-            output.Attributes.SetAttribute("data-disabled", "true");
-            output.Attributes.SetAttribute("aria-disabled", "true");
+            SetItemAttribute("disabled", "");
         }
 
         if (isChecked == true)
         {
             output.Attributes.SetAttribute("data-checked", "true");
+        }
+
+        if (isLink)
+        {
+            output.PreElement.AppendHtml(item.RenderStartTag());
+            output.PostElement.AppendHtml(item.RenderEndTag());
         }
 
         output.Attributes.SetAttribute(

@@ -64,34 +64,39 @@ public sealed class DropdownMenuCheckboxItemTagHelper : StellarAdminTagHelperBas
     /// <inheritdoc />
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        var isChecked = Checked ?? false;
-
-        output.TagName = "div";
+        output.TagName = "ui-menu-checkbox-item";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("role", "menuitemcheckbox");
-        output.Attributes.SetAttribute("tabindex", "-1");
-        output.Attributes.SetAttribute("aria-checked", isChecked ? "true" : "false");
-        output.Attributes.SetAttribute("data-slot", "dropdown-menu-checkbox-item");
-        output.Attributes.SetAttribute("data-state", isChecked ? "checked" : "unchecked");
+        // ui-sdk names checkbox items by value; an item without one gets a unique value
+        if (!output.Attributes.ContainsName("value"))
+        {
+            output.Attributes.SetAttribute(
+                "value",
+                $"sa-dropdown-menu-checkbox-{GetUniqueId(context)}"
+            );
+        }
+
+        if (Checked == true)
+        {
+            output.Attributes.SetAttribute("default-checked", "");
+        }
+
         if (Inset == true)
         {
             output.Attributes.SetAttribute("data-inset", "true");
         }
 
-        // Only emit when the author overrides the default (checkbox items stay open on click).
         if (CloseOnClick.HasValue)
         {
             output.Attributes.SetAttribute(
-                "data-close-on-click",
+                "close-on-select",
                 CloseOnClick.Value ? "true" : "false"
             );
         }
 
         if (Disabled == true)
         {
-            output.Attributes.SetAttribute("data-disabled", "");
-            output.Attributes.SetAttribute("aria-disabled", "true");
+            output.Attributes.SetAttribute("disabled", "");
         }
 
         output.Attributes.SetAttribute(
@@ -100,12 +105,7 @@ public sealed class DropdownMenuCheckboxItemTagHelper : StellarAdminTagHelperBas
         );
 
         var childContent = await output.GetChildContentAsync();
-        output.Content.SetHtmlContent(
-            DropdownMenuInternals.ItemIndicator(
-                _iconOptions,
-                "dropdown-menu-checkbox-item-indicator"
-            )
-        );
+        output.Content.SetHtmlContent(DropdownMenuInternals.ItemIndicator(_iconOptions));
         output.Content.AppendHtml(childContent);
     }
 }

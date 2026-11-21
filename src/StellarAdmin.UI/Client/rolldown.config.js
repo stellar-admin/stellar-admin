@@ -8,6 +8,8 @@ const output = (file) => ({
   format: "esm",
   minify: true,
   sourcemap: true,
+  // ui-sdk loads parts with dynamic imports; they stay in the one file
+  codeSplitting: false,
 });
 
 export default defineConfig([

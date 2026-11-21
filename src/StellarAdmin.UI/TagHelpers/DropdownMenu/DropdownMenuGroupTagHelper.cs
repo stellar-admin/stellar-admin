@@ -11,11 +11,10 @@ public sealed class DropdownMenuGroupTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "div";
+        output.TagName = "ui-menu-group";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("role", "group");
-        output.Attributes.SetAttribute("data-slot", "dropdown-menu-group");
+        SetContext(context, new DropdownMenuGroupContext());
 
         var userClass = output.GetUserSuppliedClass();
         if (!string.IsNullOrEmpty(userClass))

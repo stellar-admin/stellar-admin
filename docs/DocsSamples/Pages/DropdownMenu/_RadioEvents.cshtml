@@ -9,7 +9,7 @@
             <sa-dropdown-menu-content class="w-56">
                 <sa-dropdown-menu-label>Filter by Status</sa-dropdown-menu-label>
                 <sa-dropdown-menu-separator/>
-                <!-- Listen once on the group; the event bubbles up from the selected radio item -->
+                <!-- Listen once on the group, which fires valuechange with the selected value -->
                 <sa-dropdown-menu-radio-group id="--booking-status" value="confirmed">
                     <sa-dropdown-menu-radio-item value="confirmed">Confirmed</sa-dropdown-menu-radio-item>
                     <sa-dropdown-menu-radio-item value="pending">Pending</sa-dropdown-menu-radio-item>
@@ -27,8 +27,8 @@
                 output.textContent = 'Showing: ' + (labels[value] ?? value) + ' bookings';
             };
 
-            // A single listener on the group gets the selected value from event.detail.value
-            // (event.target is the chosen item, if you need the element too). The menu stays open.
+            // A single listener on the group gets the selected value from event.detail.value.
+            // The menu stays open.
             document.getElementById('--booking-status').addEventListener('valuechange', (event) => {
                 show(event.detail.value);
             });

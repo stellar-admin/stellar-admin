@@ -26,6 +26,7 @@ This index lists the live plans: proposed, open, deferred or in progress. Comple
 - [quick-start-project](quick-start-project.md) (proposed): a downloadable starter project for the admin panel quick start.
 - [crud-screen-tag-helpers](crud-screen-tag-helpers.md) (proposed): screen-composition tag helpers for record pages, form actions and details.
 - [homepage-component-embeds](homepage-component-embeds.md) (proposed): live StellarAdmin components on the website homepage.
+- [ui-sdk-trial](ui-sdk-trial.md) (in progress): trial replacing our Dropdown Menu, Command, Slider and Tabs web components with ui-sdk's; decisions pending.
 
 ## Maintaining these records
 

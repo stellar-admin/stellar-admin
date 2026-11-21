@@ -37,7 +37,7 @@ function write(path, content) {
 
 const header =
   "/* StellarAdmin.UI. Built from Client/css by scripts/build-css.mjs. */\n" +
-  "@layer theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;\n";
+  "@layer ui-sdk, theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;\n";
 const sources = ["reset.css", "tokens.css", "structure.css", ...cssFiles("components").map((file) => `components/${file}`)];
 write("stellar-admin.css", header + sources.map((path) => `\n/* ${path} */\n${read(path).trim()}\n`).join(""));
 

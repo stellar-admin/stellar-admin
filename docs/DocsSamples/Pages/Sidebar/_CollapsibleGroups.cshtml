@@ -96,16 +96,18 @@
             <sa-sidebar-menu>
                 <sa-sidebar-menu-item>
                     <sa-dropdown-menu id="nav-user-menu">
-                        <sa-sidebar-menu-button size="SidebarMenuButtonSize.Large" popovertarget="nav-user-menu" aria-haspopup="menu">
-                            <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-foreground">
-                                <sa-icon name="user"/>
-                            </div>
-                            <div class="grid flex-1 text-left text-sm leading-tight">
-                                <span class="truncate font-semibold">Amelia Hart</span>
-                                <span class="truncate text-xs text-muted-foreground">amelia@@voyager.travel</span>
-                            </div>
-                            <sa-icon name="chevrons-up-down" class="ml-auto"/>
-                        </sa-sidebar-menu-button>
+                        <ui-menu-trigger>
+                            <sa-sidebar-menu-button size="SidebarMenuButtonSize.Large">
+                                <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-foreground">
+                                    <sa-icon name="user"/>
+                                </div>
+                                <div class="grid flex-1 text-left text-sm leading-tight">
+                                    <span class="truncate font-semibold">Amelia Hart</span>
+                                    <span class="truncate text-xs text-muted-foreground">amelia@@voyager.travel</span>
+                                </div>
+                                <sa-icon name="chevrons-up-down" class="ml-auto"/>
+                            </sa-sidebar-menu-button>
+                        </ui-menu-trigger>
                         <sa-dropdown-menu-content class="w-56" side="DropdownMenuSide.Right" align="DropdownMenuAlign.End">
                             <sa-dropdown-menu-label class="p-0 font-normal">
                                 <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">

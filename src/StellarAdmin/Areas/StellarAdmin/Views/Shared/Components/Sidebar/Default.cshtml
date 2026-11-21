@@ -7,17 +7,20 @@
 <sa-sidebar>
     <sa-sidebar-header>
         <partial name="/Areas/StellarAdmin/Views/Shared/_SidebarBrand.cshtml" model="Branding.CreateBrand(Url)"/>
-        <sa-button variant="ButtonVariant.Outline" commandfor="--command-palette" command="show-modal"
-                   class="w-full justify-between text-muted-foreground">
-            <span class="flex items-center gap-2">
-                <sa-icon name="search" aria-hidden="true"/>
-                Search...
-            </span>
-            <sa-kbd-group id="--command-palette-shortcut" aria-hidden="true">
-                <sa-kbd>Ctrl</sa-kbd>
-                <sa-kbd>K</sa-kbd>
-            </sa-kbd-group>
-        </sa-button>
+        @* ui-sdk's trigger opens the palette from this button and with ⌘K on macOS, Ctrl+K elsewhere *@
+        <ui-dialog-trigger for="--command-palette" shortcut="mod+k">
+            <sa-button variant="ButtonVariant.Outline"
+                       class="w-full justify-between text-muted-foreground">
+                <span class="flex items-center gap-2">
+                    <sa-icon name="search" aria-hidden="true"/>
+                    Search...
+                </span>
+                <sa-kbd-group id="--command-palette-shortcut" aria-hidden="true">
+                    <sa-kbd>Ctrl</sa-kbd>
+                    <sa-kbd>K</sa-kbd>
+                </sa-kbd-group>
+            </sa-button>
+        </ui-dialog-trigger>
     </sa-sidebar-header>
 
     <sa-sidebar-content>

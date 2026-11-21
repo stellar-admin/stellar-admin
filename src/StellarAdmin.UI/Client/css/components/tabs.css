@@ -1,5 +1,6 @@
 /* Tabs: <sa-tab-list> (a tab list of links, default or line variant, horizontal or vertical), and
-   <sa-tabs> (sel-tabs), which adds panels the list's <sa-tab>s switch between. A horizontal list
+   <sa-tabs> (ui-sdk's ui-tabs), which adds panels the list's <sa-tab>s switch between. A link tab
+   is selected by data-active, a panel tab by the aria-selected the server and ui-sdk write. A horizontal list
    is a sel-tab-list, which moves the tabs that don't fit into its More menu (.sa-tabs-more).
    Replaces: .sa-tabs, .sa-tabs-list, .sa-tabs-list-variant-default, .sa-tabs-list-variant-line,
    .sa-tabs-trigger, .sa-tabs-more, .sa-tabs-container, .sa-tab-panel */
@@ -27,6 +28,9 @@
     gap: calc(2 * var(--sa-unit));
     &:has(> .sa-tabs[data-orientation="vertical"]) { flex-direction: row; }
   }
+  /* A tab's button is the trigger; ui-sdk's part around it takes no box. */
+  ui-tabs-tab { display: contents; }
+
   .sa-tab-panel {
     flex: 1;
     min-width: 0;
@@ -84,7 +88,7 @@
     &:has(> [data-icon="inline-start"]) { padding-inline-start: calc(1 * var(--sa-unit)); }
     &:has(> [data-icon="inline-end"]) { padding-inline-end: calc(1 * var(--sa-unit)); }
     &:hover { color: var(--sa-color-ink); background: transparent; }
-    &[data-active] {
+    &:is([data-active], [aria-selected="true"]) {
       border-color: var(--_tabs-selected-border);
       background: var(--_tabs-selected-bg);
       box-shadow: var(--sa-shadow-raised);
@@ -136,7 +140,7 @@
       &:has(> [data-icon="inline-start"]) { padding-inline-start: calc(1 * var(--sa-unit)); }
       &:has(> [data-icon="inline-end"]) { padding-inline-end: calc(1 * var(--sa-unit)); }
     }
-    & .sa-tabs-trigger[data-active] {
+    & .sa-tabs-trigger:is([data-active], [aria-selected="true"]) {
       border-color: transparent;
       background: transparent;
       box-shadow: none;
@@ -156,7 +160,7 @@
     min-width: 0;
     & > .sa-tabs-list { max-width: 100%; }
     & .sa-tabs-trigger { flex: none; }
-    & .sa-tabs-trigger[hidden], & [role="menuitem"][hidden] { display: none; }
+    & .sa-tabs-trigger[hidden], & ui-tabs-tab[hidden] { display: none; }
   }
   sel-tab-list.sa-tabs:not(:defined) > .sa-tabs-list { overflow-x: clip; }
   .sa-tabs-more svg:not([class*="size-"]) { width: 1em; height: 1em; }

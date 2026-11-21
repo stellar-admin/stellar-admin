@@ -1,6 +1,6 @@
-/* Slider: <sel-slider> with a track, a filled range, one or more thumbs, optional marks (ticks and
-   labels) and a value readout. The script positions the thumbs, range and marks inline and publishes
-   the measured thumb size as --_slider-thumb-measured on the host, which marks use to inset their ends.
+/* Slider: ui-sdk's ui-slider with a control around the track, a filled range (its indicator), one or
+   more thumbs, optional marks (ticks and labels) and a value readout. ui-sdk positions the thumbs and
+   range inline, centred on their values; edge alignment shifts the thumbs with a transform.
    Replaces: .sa-slider, .sa-slider-mark, .sa-slider-mark-label, .sa-slider-mark-tick, .sa-slider-marks,
    .sa-slider-range, .sa-slider-thumb, .sa-slider-track, .sa-slider-value */
 
@@ -50,10 +50,24 @@
     }
   }
 
+  /* Where presses land: the track's line, with room around it for the thumbs. Marks are placed on it. */
+  .sa-slider-control {
+    position: relative;
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
+    min-height: var(--_slider-thumb-size);
+
+    [data-orientation="vertical"] > & {
+      flex-direction: column;
+      justify-content: center;
+      min-width: var(--_slider-thumb-size);
+    }
+  }
+
   .sa-slider-track {
     position: relative;
     flex-grow: 1;
-    overflow: hidden;
     border-radius: var(--sa-radius-round);
     background: var(--sa-color-surface-sunken);
     user-select: none;
@@ -70,6 +84,7 @@
 
   .sa-slider-range {
     position: absolute;
+    border-radius: inherit;
     background: var(--sa-color-accent-fill);
     user-select: none;
 
@@ -103,11 +118,19 @@
       position: absolute;
       inset: calc(-2 * var(--sa-unit));
     }
-    &:is(:hover, :focus-visible, :active) {
+    /* The thumb's visually hidden range input takes the focus. */
+    &:is(:hover, :has(:focus-visible), [data-dragging]) {
       box-shadow: var(--sa-shadow-control), var(--sa-focus-shadow);
     }
-    .sa-slider[data-readonly] > &:not(:focus-visible) {
+    .sa-slider[data-readonly] &:not(:has(:focus-visible)) {
       box-shadow: var(--sa-shadow-control);
+    }
+    /* Edge alignment keeps the thumb inside the track: shifted by its value, as a share of its size. */
+    .sa-slider[data-thumb-alignment="edge"][data-orientation="horizontal"] & {
+      transform: translateX(calc(50% - var(--slider-thumb-position)));
+    }
+    .sa-slider[data-thumb-alignment="edge"][data-orientation="vertical"] & {
+      transform: translateY(calc(var(--slider-thumb-position) - 50%));
     }
   }
 

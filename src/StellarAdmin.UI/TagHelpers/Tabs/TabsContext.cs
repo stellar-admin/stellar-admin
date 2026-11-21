@@ -6,5 +6,5 @@ internal sealed class TabsContext
 
     public string? SelectedPanelId { get; set; }
 
-    public Dictionary<string, string> TabIdsByPanelId { get; } = new(StringComparer.Ordinal);
+    public bool IsVertical { get; set; }
 }

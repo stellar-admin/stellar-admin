@@ -17,18 +17,15 @@ public sealed class DropdownMenuRadioGroupTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        var groupName = $"--sa-dropdown-menu-radio-{GetUniqueId(context)}";
-        SetContext(
-            context,
-            new DropdownMenuRadioGroupContext { GroupName = groupName, SelectedValue = Value }
-        );
-
-        output.TagName = "div";
+        output.TagName = "ui-menu-radio-group";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("role", "group");
-        output.Attributes.SetAttribute("data-slot", "dropdown-menu-radio-group");
-        output.Attributes.SetAttribute("data-radio-group", groupName);
+        SetContext(context, new DropdownMenuGroupContext());
+
+        if (Value != null)
+        {
+            output.Attributes.SetAttribute("default-value", Value);
+        }
 
         var userClass = output.GetUserSuppliedClass();
         if (!string.IsNullOrEmpty(userClass))

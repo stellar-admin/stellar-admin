@@ -78,10 +78,9 @@
 <script>
     window.addEventListener("load", () => {
         document.getElementById("overlays-dialog").showModal();
-        // The source anchors each popover to its trigger, as opening it from the trigger would.
-        const menu = document.querySelector("#overlays-dialog [data-slot=dropdown-menu-content]");
-        menu.showPopover({ source: document.querySelector(`[popovertarget="${menu.id}"]`) });
-        menu.querySelector("[role=menuitem]")?.focus();
+        // The source anchors the tooltip to its trigger, as opening it from the trigger would.
+        const menu = document.querySelector("#overlays-dialog ui-menu");
+        menu.open = true;
         document.getElementById("overlays-tooltip").showPopover({ source: document.querySelector('[interestfor="overlays-tooltip"]') });
         const toast = window.stellarAdmin.toast;
         toast.add({ title: "Fare alert", description: "Flights to Kyoto dropped 12% this week.", type: "info", duration: 0 });

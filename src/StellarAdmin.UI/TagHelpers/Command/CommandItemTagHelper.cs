@@ -67,7 +67,7 @@ public sealed class CommandItemTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "div";
+        output.TagName = "ui-command-item";
 
         CommandRenderingHelper.RenderItem(output, _iconOptions, Value, Keywords, Disabled, Checked);
 

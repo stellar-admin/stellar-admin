@@ -38,15 +38,26 @@ public sealed class TabsTagHelper : StellarAdminTagHelperBase
             }
         );
 
-        output.TagName = "sel-tabs";
+        output.TagName = "ui-tabs";
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("id", tabsId);
-        output.Attributes.SetAttribute("data-slot", "tabs-container");
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-tabs-container", output.GetUserSuppliedClass())
         );
 
         output.Content.SetHtmlContent(await output.GetChildContentAsync());
+
+        // The first tab or panel picks the selection when no value does
+        var tabs = GetContext<TabsContext>(context);
+        if (tabs?.SelectedPanelId != null)
+        {
+            output.Attributes.SetAttribute("default-value", tabs.SelectedPanelId);
+        }
+
+        if (tabs?.IsVertical == true)
+        {
+            output.Attributes.SetAttribute("orientation", "vertical");
+        }
     }
 }

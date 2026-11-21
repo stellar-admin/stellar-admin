@@ -35,16 +35,8 @@ public sealed class DropdownMenuTriggerTagHelper : StellarAdminTagHelperBase
         output.TagMode = TagMode.StartTagAndEndTag;
 
         output.Attributes.SetAttribute("type", "button");
-        output.Attributes.SetAttribute("data-slot", "dropdown-menu-trigger");
-        output.Attributes.SetAttribute("aria-haspopup", "menu");
-
-        // Native popover invoker: clicking toggles the menu and establishes the implicit
-        // CSS anchor reference the content positions against.
-        var menuId = GetContext<DropdownMenuContext>(context)?.MenuId;
-        if (menuId != null)
-        {
-            output.Attributes.SetAttribute("popovertarget", menuId);
-        }
+        output.PreElement.AppendHtml("<ui-menu-trigger>");
+        output.PostElement.AppendHtml("</ui-menu-trigger>");
 
         ButtonRenderingHelper.RenderAttributes(
             output,

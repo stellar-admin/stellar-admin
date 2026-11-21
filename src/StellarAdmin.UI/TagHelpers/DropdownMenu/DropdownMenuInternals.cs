@@ -8,13 +8,16 @@ namespace StellarAdmin.UI;
 ///     Shared helpers for the Dropdown Menu family: content, item, indicator, shortcut and
 ///     separator rendering, also used by components that draw a menu of their own.
 /// </summary>
+/// <remarks>
+///     The parts render ui-sdk's <c>ui-menu-*</c> elements, which write their own roles, ARIA
+///     state and <c>data-slot</c>; the styles target the <c>sa-dropdown-menu-*</c> classes.
+/// </remarks>
 internal static class DropdownMenuInternals
 {
-    // The shared popover-surface styling (positioning, overflow, open/close transition) lives in
-    // Client/css/components/dropdown-menu.css under .sa-dropdown-menu-content /
-    // .sa-dropdown-menu-sub-content.
+    // The gap between a menu and its trigger, in pixels: ui-sdk positions the panel itself.
+    private const string SideOffset = "8";
 
-    // Plain and link items share the menu item attributes; the menu activates items by role
+    // Plain and link items: ui-sdk binds the item to the native button or link inside it
     public static void RenderItem(
         TagHelperOutput output,
         DropdownMenuItemVariant? variant,
@@ -23,9 +26,26 @@ internal static class DropdownMenuInternals
         bool? disabled
     )
     {
-        output.Attributes.SetAttribute("role", "menuitem");
-        output.Attributes.SetAttribute("tabindex", "-1");
-        output.Attributes.SetAttribute("data-slot", "dropdown-menu-item");
+        var item = new TagBuilder("ui-menu-item");
+        item.Attributes["as-child"] = "";
+        if (variant == DropdownMenuItemVariant.Destructive)
+        {
+            item.Attributes["destructive"] = "";
+        }
+
+        if (closeOnClick.HasValue)
+        {
+            item.Attributes["close-on-select"] = closeOnClick.Value ? "true" : "false";
+        }
+
+        if (disabled == true)
+        {
+            item.Attributes["disabled"] = "";
+        }
+
+        output.PreElement.AppendHtml(item.RenderStartTag());
+        output.PostElement.AppendHtml(item.RenderEndTag());
+
         output.Attributes.SetAttribute(
             "data-variant",
             (variant ?? DropdownMenuItemVariant.Default).GetDataAttributeText()
@@ -33,21 +53,6 @@ internal static class DropdownMenuInternals
         if (inset == true)
         {
             output.Attributes.SetAttribute("data-inset", "true");
-        }
-
-        // Only emit when the author overrides the default (plain items close on click)
-        if (closeOnClick.HasValue)
-        {
-            output.Attributes.SetAttribute(
-                "data-close-on-click",
-                closeOnClick.Value ? "true" : "false"
-            );
-        }
-
-        if (disabled == true)
-        {
-            output.Attributes.SetAttribute("data-disabled", "");
-            output.Attributes.SetAttribute("aria-disabled", "true");
         }
 
         output.Attributes.SetAttribute(
@@ -62,28 +67,26 @@ internal static class DropdownMenuInternals
     public static void RenderContent(
         TagHelperOutput output,
         DropdownMenuSide side,
-        DropdownMenuAlign align
+        DropdownMenuAlign align,
+        bool isSubmenu = false
     )
     {
-        output.TagName = "sel-dropdown-menu";
+        output.TagName = isSubmenu ? "ui-menu-sub-content" : "ui-menu-content";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        var sideText = side.GetDataAttributeText();
-        if (!output.Attributes.ContainsName("popover"))
+        // Closed until the script upgrades it; ui-sdk owns the attribute from then on
+        output.Attributes.SetAttribute("hidden", "");
+        output.Attributes.SetAttribute("side", side.GetDataAttributeText());
+        output.Attributes.SetAttribute("align", align.GetDataAttributeText());
+        if (!isSubmenu)
         {
-            output.Attributes.SetAttribute("popover", "");
+            output.Attributes.SetAttribute("side-offset", SideOffset);
         }
 
-        output.Attributes.SetAttribute("role", "menu");
-        output.Attributes.SetAttribute("data-slot", "dropdown-menu-content");
-        output.Attributes.SetAttribute("data-anchor-side", sideText);
-        output.Attributes.SetAttribute("data-side", sideText);
         output.Attributes.SetAttribute(
             "class",
             StellarAdminTagHelperBase.JoinCssClasses(
-                "sa-dropdown-menu-content",
-                "sa-dropdown-menu-content-logical",
-                AnchorPlacement.GetClassName(sideText, align.GetDataAttributeText()),
+                isSubmenu ? "sa-dropdown-menu-sub-content" : "sa-dropdown-menu-content",
                 output.GetUserSuppliedClass()
             )
         );
@@ -92,43 +95,29 @@ internal static class DropdownMenuInternals
     public static void RenderRadioItem(
         TagHelperOutput output,
         string? value,
-        string? groupName,
-        bool isChecked,
         bool? closeOnClick,
         bool? disabled
     )
     {
-        output.TagName = "div";
+        output.TagName = "ui-menu-radio-item";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("role", "menuitemradio");
-        output.Attributes.SetAttribute("tabindex", "-1");
-        output.Attributes.SetAttribute("aria-checked", isChecked ? "true" : "false");
-        output.Attributes.SetAttribute("data-slot", "dropdown-menu-radio-item");
-        output.Attributes.SetAttribute("data-state", isChecked ? "checked" : "unchecked");
         if (value != null)
         {
-            output.Attributes.SetAttribute("data-value", value);
+            output.Attributes.SetAttribute("value", value);
         }
 
-        if (groupName != null)
-        {
-            output.Attributes.SetAttribute("data-radio-group", groupName);
-        }
-
-        // Only emit when the author overrides the default (radio items stay open on click).
         if (closeOnClick.HasValue)
         {
             output.Attributes.SetAttribute(
-                "data-close-on-click",
+                "close-on-select",
                 closeOnClick.Value ? "true" : "false"
             );
         }
 
         if (disabled == true)
         {
-            output.Attributes.SetAttribute("data-disabled", "");
-            output.Attributes.SetAttribute("aria-disabled", "true");
+            output.Attributes.SetAttribute("disabled", "");
         }
 
         output.Attributes.SetAttribute(
@@ -140,11 +129,10 @@ internal static class DropdownMenuInternals
         );
     }
 
-    // The check mark that shows when a checkbox or radio item is checked; slot names its item kind
-    public static TagBuilder ItemIndicator(IconOptions iconOptions, string slot)
+    // The check mark that shows when a checkbox or radio item is checked
+    public static TagBuilder ItemIndicator(IconOptions iconOptions)
     {
-        var indicator = new TagBuilder("span");
-        indicator.Attributes["data-slot"] = slot;
+        var indicator = new TagBuilder("ui-menu-item-indicator");
         indicator.Attributes["class"] = "sa-dropdown-menu-item-indicator";
         indicator.InnerHtml.AppendHtml(
             iconOptions.RenderIcon(SemanticIconRole.MenuItemSelected, ("class", "size-4"))
@@ -170,12 +158,9 @@ internal static class DropdownMenuInternals
 
     public static void RenderSeparator(TagHelperOutput output)
     {
-        output.TagName = "div";
+        output.TagName = "ui-menu-separator";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("role", "separator");
-        output.Attributes.SetAttribute("aria-orientation", "horizontal");
-        output.Attributes.SetAttribute("data-slot", "dropdown-menu-separator");
         output.Attributes.SetAttribute(
             "class",
             StellarAdminTagHelperBase.JoinCssClasses(

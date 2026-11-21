@@ -61,15 +61,18 @@ public sealed class CommandTagHelper : StellarAdminTagHelperBase
             }
         );
 
-        output.TagName = "sel-command";
+        output.TagName = "ui-command";
         output.TagMode = TagMode.StartTagAndEndTag;
 
         output.Attributes.SetAttribute("id", commandId);
-        output.Attributes.SetAttribute("data-slot", "command");
-        output.Attributes.SetAttribute("data-filter", effectiveFilter.GetDataAttributeText());
+        if (effectiveFilter == CommandFilter.None)
+        {
+            output.Attributes.SetAttribute("filter", "false");
+        }
+
         if (Loop == true)
         {
-            output.Attributes.SetAttribute("data-loop", "true");
+            output.Attributes.SetAttribute("loop", "");
         }
 
         output.Attributes.SetAttribute(

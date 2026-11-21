@@ -76,8 +76,8 @@ else if (Model.IsEmpty)
 
 @if (Model.MoreUrl is not null)
 {
-    @* Enter clicks the active item, so the keyboard loads more the same way as the pointer *@
-    <sa-command-item class="text-muted-foreground justify-center" hx-get="@Model.MoreUrl" hx-swap="outerHTML" hx-sync="this:drop" data-lookup="more">
+    @* Running the item, with Enter or the pointer, raises itemselect, so both load more the same way *@
+    <sa-command-item class="text-muted-foreground justify-center" hx-get="@Model.MoreUrl" hx-trigger="itemselect" hx-swap="outerHTML" hx-sync="this:drop" data-lookup="more">
         @labels.Lookup.LoadMoreLabel(Model.Labels)
     </sa-command-item>
 }

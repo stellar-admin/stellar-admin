@@ -21,10 +21,16 @@ public sealed class DropdownMenuLabelTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "div";
+        // A label in a group or radio group names it; one outside a group is a heading only
+        var inGroup = GetContext<DropdownMenuGroupContext>(context) != null;
+        output.TagName = inGroup ? "ui-menu-group-label" : "div";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("data-slot", "dropdown-menu-label");
+        if (!inGroup)
+        {
+            output.Attributes.SetAttribute("data-slot", "dropdown-menu-label");
+        }
+
         if (Inset == true)
         {
             output.Attributes.SetAttribute("data-inset", "true");

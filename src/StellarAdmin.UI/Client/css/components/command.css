@@ -1,4 +1,5 @@
-/* Command: a search field over a filtered list of commands, inline or in a command dialog.
+/* Command: ui-sdk's ui-command, a search field over a filtered list of commands, inline or in a
+   command dialog (ui-dialog).
    Replaces: .sa-command, .sa-command-dialog, .sa-command-input-wrapper, .sa-command-input-group,
    .sa-command-input-icon, .sa-command-input, .sa-command-list, .sa-command-empty, .sa-command-group,
    .sa-command-separator, .sa-command-item, .sa-command-item-indicator, .sa-command-shortcut */
@@ -59,6 +60,9 @@
 
     &::-webkit-scrollbar { display: none; }
   }
+  /* ui-sdk marks the empty message while no command matches; it's hidden otherwise, and before the
+     script loads. */
+  .sa-command-empty:not([data-empty]) { display: none; }
   .sa-command-empty {
     padding-block: calc(6 * var(--sa-unit));
     font-size: var(--sa-text-body);
@@ -69,7 +73,8 @@
     overflow: hidden;
     color: var(--sa-color-ink);
 
-    & [data-slot="command-group-heading"] {
+    & .sa-command-group-heading {
+      display: block;
       padding: calc(1.5 * var(--sa-unit)) calc(2 * var(--sa-unit));
       color: var(--sa-color-ink-muted);
       font-family: var(--sa-section-label-font);
@@ -102,11 +107,11 @@
 
     & svg { flex-shrink: 0; pointer-events: none; }
     & svg:not([class*="size-"]) { width: var(--sa-control-icon); height: var(--sa-control-icon); }
-    &[data-selected="true"] {
+    &[data-highlighted] {
       background: var(--sa-color-highlight);
       color: var(--sa-color-on-highlight);
     }
-    &[data-disabled="true"] { opacity: var(--sa-disabled-opacity); pointer-events: none; }
+    &[data-disabled] { opacity: var(--sa-disabled-opacity); pointer-events: none; }
   }
   /* The check of a checked item; a shortcut takes its place. */
   .sa-command-item-indicator {
@@ -124,14 +129,14 @@
     letter-spacing: 0.1em;
     line-height: calc(4 / 3);
 
-    [data-selected="true"] > & { color: inherit; }
+    [data-highlighted] > & { color: inherit; }
   }
   .sa-command :is(.sa-command-item, .sa-command-group, .sa-command-empty, .sa-command-separator)[hidden] {
     display: none;
   }
 
   /* In a command dialog the command fills the dialog, a third of the way down the viewport. */
-  dialog.sa-dialog-content.sa-command-dialog {
+  .sa-dialog-content.sa-command-dialog {
     top: 33.333%;
     bottom: auto;
     margin-top: 0;

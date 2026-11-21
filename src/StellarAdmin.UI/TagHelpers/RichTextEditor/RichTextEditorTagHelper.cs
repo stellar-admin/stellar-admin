@@ -602,14 +602,10 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
 
         private IHtmlContent BlockMenu()
         {
-            var menuId = $"{id}-block";
-            var groupId = $"{id}-block-radio";
-
             var trigger = ButtonElement(ButtonVariant.Ghost, ButtonSize.Small);
-            trigger.Attributes.SetAttribute("data-slot", "dropdown-menu-trigger");
-            trigger.Attributes.SetAttribute("aria-haspopup", "menu");
-            trigger.Attributes.SetAttribute("popovertarget", menuId);
             trigger.Attributes.SetAttribute("aria-label", "Text style");
+            trigger.PreElement.AppendHtml("<ui-menu-trigger>");
+            trigger.PostElement.AppendHtml("</ui-menu-trigger>");
             var label = new TagBuilder("span");
             label.Attributes.Add("data-slot", "rich-text-editor-block-label");
             label.Attributes.Add("data-default", "Text");
@@ -617,52 +613,34 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             trigger.Content.AppendHtml(label);
             trigger.Content.AppendHtml(Icon(SemanticIconRole.DropdownIndicator));
 
-            var group = new TagBuilder("div");
-            group.Attributes.Add("role", "group");
-            group.Attributes.Add("data-slot", "dropdown-menu-radio-group");
-            group.Attributes.Add("data-radio-group", groupId);
-            group.InnerHtml.AppendHtml(BlockItem(groupId, "paragraph", "Text", "Mod Alt 0"));
-            group.InnerHtml.AppendHtml(BlockItem(groupId, "h1", "Heading 1", "Mod Alt 1"));
-            group.InnerHtml.AppendHtml(BlockItem(groupId, "h2", "Heading 2", "Mod Alt 2"));
-            group.InnerHtml.AppendHtml(BlockItem(groupId, "h3", "Heading 3", "Mod Alt 3"));
+            var group = new TagBuilder("ui-menu-radio-group");
+            group.InnerHtml.AppendHtml(BlockItem("paragraph", "Text", "Mod Alt 0"));
+            group.InnerHtml.AppendHtml(BlockItem("h1", "Heading 1", "Mod Alt 1"));
+            group.InnerHtml.AppendHtml(BlockItem("h2", "Heading 2", "Mod Alt 2"));
+            group.InnerHtml.AppendHtml(BlockItem("h3", "Heading 3", "Mod Alt 3"));
 
-            var menu = Element();
-            menu.Attributes.SetAttribute("id", menuId);
+            var content = Element();
             DropdownMenuInternals.RenderContent(
-                menu,
+                content,
                 DropdownMenuSide.Bottom,
                 DropdownMenuAlign.Start
             );
-            var menuGroup = new TagBuilder("div");
-            menuGroup.Attributes.Add("data-slot", "rich-text-editor-block-menu");
-            menuGroup.InnerHtml.AppendHtml(group);
-            menu.Content.AppendHtml(menuGroup);
+            content.Content.AppendHtml(group);
 
-            var content = new HtmlContentBuilder();
-            content.AppendHtml(trigger);
-            content.AppendHtml(menu);
+            var menu = new TagBuilder("ui-menu");
+            menu.Attributes.Add("id", $"{id}-block");
+            menu.InnerHtml.AppendHtml(trigger);
+            menu.InnerHtml.AppendHtml(content);
 
-            return content;
+            return menu;
         }
 
-        private IHtmlContent BlockItem(string groupId, string value, string text, string shortcut)
+        private IHtmlContent BlockItem(string value, string text, string shortcut)
         {
             var item = Element();
-            DropdownMenuInternals.RenderRadioItem(
-                item,
-                value,
-                groupId,
-                isChecked: false,
-                closeOnClick: true,
-                disabled: null
-            );
+            DropdownMenuInternals.RenderRadioItem(item, value, closeOnClick: true, disabled: null);
             item.Attributes.SetAttribute("data-label", text);
-            item.Content.AppendHtml(
-                DropdownMenuInternals.ItemIndicator(
-                    iconOptions,
-                    "dropdown-menu-radio-item-indicator"
-                )
-            );
+            item.Content.AppendHtml(DropdownMenuInternals.ItemIndicator(iconOptions));
             item.Content.Append(text);
             item.Content.AppendHtml(Shortcut(shortcut));
 
@@ -749,10 +727,12 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             return item;
         }
 
-        private static TagHelperOutput MenuSeparator()
+        // The table handle menus are ProseKit's, so their separator is a plain one, not ui-sdk's
+        private static TagBuilder MenuSeparator()
         {
-            var separator = Element();
-            DropdownMenuInternals.RenderSeparator(separator);
+            var separator = new TagBuilder("div");
+            separator.Attributes.Add("role", "separator");
+            separator.Attributes.Add("class", "sa-dropdown-menu-separator");
 
             return separator;
         }

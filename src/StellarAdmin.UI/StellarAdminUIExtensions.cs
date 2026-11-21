@@ -77,6 +77,11 @@ public static class StellarAdminUIExtensions
                     options.ValueProviderFactories.Add(new CheckboxGroupValueProviderFactory());
                 }
 
+                if (!options.ValueProviderFactories.OfType<SliderRangeValueProviderFactory>().Any())
+                {
+                    options.ValueProviderFactories.Add(new SliderRangeValueProviderFactory());
+                }
+
                 if (!options.Filters.OfType<ToastResultFilter>().Any())
                 {
                     options.Filters.Add(new ToastResultFilter());
