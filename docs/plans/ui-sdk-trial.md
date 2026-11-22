@@ -1,6 +1,6 @@
 # ui-sdk trial
 
-Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; paused before Sheet.
+Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built and checked, not committed.
 
 The aim is to find out whether ui-sdk's web components (`@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.13, Apache-2.0) can replace the web components we wrote ourselves. The trial swaps four components and removes our versions, so the samples show the real result.
 
@@ -18,7 +18,7 @@ From the first review of ui-sdk's web components (2026-11-22, from their docs), 
 | `sel-input-otp` | OTP Input | Good candidate, not tried. Same design as ours: one native input, display-only slots. |
 | `sel-carousel` | Carousel | Close match, not tried; both use native scroll-snap. |
 | `sel-dialog` (Dialog, Alert Dialog) | Dialog, Alert Dialog | Stage 2. First review said little to gain, but Jerrie wants ui-sdk's triggers from anywhere (`for`, `payload`, `api.open()` returning the result). |
-| `sel-dialog` (Sheet) | Drawer, or Dialog's `presentation="sheet"` | Stage 2, after Dialog. The nested lookup sheets decide it. |
+| `sel-dialog` (Sheet) | Dialog, placed against an edge | Replaced in stage 2; the nested lookup sheets pass. `sel-dialog` remains only for the image lightbox. |
 | `sel-collapsible` | Collapsible | Little to gain: ours is a thin layer over native elements and invoker commands. |
 | `sel-message-scroller`, `sel-image-upload` | Scroll Area (`stick-to-end`), File Input | Partial match only; our preview and scrolling would stay custom. |
 
@@ -44,10 +44,12 @@ Other notes from the review: ui-sdk is beta (0.1.0-beta.13), and its Apache-2.0 
   - `sa-alert-dialog-action` and `-cancel` are ui-sdk close parts with their value as the return value. An action with an explicit `type="submit"` stays a plain submit button, because ui-sdk turns a close part's button into `type="button"`; the admin panel's view-page delete uses that to post.
   - `window.stellarAdmin.dialog()` and `alertDialog()` stay, and work on both ui-sdk dialogs (through `api.open()`) and native ones (sheets, until Sheet moves).
   - The JS API sample lost its non-modal `show()` button; ui-sdk sets modality with the `modal` attribute, not per open.
+- 2026-11-22, Sheet (built on Jerrie's "do the sheet", same API shape as Dialog): `<sa-sheet-trigger for shortcut>` and `<sa-sheet-close value>`, and `close-on-outside-press` and `dismissible` on `sa-sheet`. Sheet is a `ui-dialog` placed against an edge, not a Drawer: Drawer's dragging and snap points weren't wanted, and Dialog is already in the bundle. Dialog's `presentation="sheet"` only slides up from the bottom.
+- 2026-11-22: the admin panel's sheet stack nests each level in the level that opened it (the first approach below), so ui-sdk runs Esc, focus return and closing a level's children. Our code keeps loading, cancelling, Retry, the covered-level click and removal after the slide-out.
 
 ## Outstanding questions
 
-1. Should the 50 failing unit tests be rewritten for the new markup now, or after deciding whether to keep ui-sdk?
+1. Should the 50 failing unit tests (and 35 integration tests) be rewritten for the new markup now, or after deciding whether to keep ui-sdk?
 2. Are the bundle growth (see Size) and menus that need the script to open acceptable? If not, ui-sdk probably isn't viable as a full replacement.
 
 ## Stage 2: Dialog, Alert Dialog and Sheet
@@ -67,6 +69,8 @@ Dialog and Alert Dialog progress (2026-11-22):
 - `sel-toaster` now also recognises ui-sdk's modal dialogs, so toasts stay above an open dialog and clickable; it only knew `dialog:modal`.
 - `sel-dialog` stays for Sheet and the image lightbox; the native `.sa-dialog-content` rules stay for the lightbox.
 
+Sheet progress (2026-11-22): done: tag helpers, CSS, the admin panel's sheet stack, create sheet and configuration problems sheet, and all Sheet samples and the gallery's sheet. All five criteria below pass.
+
 The sheet trial passes only if all of these work in AdminPlayground:
 
 - Open a lookup, choose New, create a record in the nested create sheet, and get it back as the lookup's selection.
@@ -85,6 +89,11 @@ What each concern turned out like:
 - Extending theirs: `sel-tab-list` now runs on ui-sdk's Tabs and Menu. It needed the shims listed under Changes.
 - Model binding: a range slider posts `"200/800"` as one value; a value provider splits it back per thumb.
 - Dialogs: ui-sdk handles scroll lock, focus return, `aria-labelledby`/`aria-describedby`, `role=alertdialog` and form `method=dialog` return values itself. One synthetic Esc logged two cancelled `openchange` events in the events sample; not checked with a real key press.
+- Sheet stack: works nested, with three workarounds for ui-sdk behaviour the docs don't mention:
+  - A dialog nests in the one it's in (`data-nested-open`, `--dialog-stack`, closing with its parent) only when a trigger opens it; opening by `open` or `api.open()` stacks nothing. Each level opens through a hidden `ui-dialog-trigger` of its own, clicked a microtask after it's added.
+  - Setting `open = false` closes without an `openchange` event (only `openchangecomplete`); `api.close()` sends it. The stack and the lookup editors close levels with `api.close()`.
+  - `finalFocus` on the web component only takes a selector; an element or function is turned into a string and throws. The opener gets an id if it has none.
+- Scroll lock: ui-sdk keeps the scrollbar's gutter (`scrollbar-gutter: stable` on `html`), and nothing in the top layer paints over it, so with classic scrollbars (Windows, Linux) every modal left an empty 15 px strip at the right; a right sheet stopped short of the edge. `dialog.css` now drops the gutter while ui-sdk locks and pads the body instead, as `sel-dialog` did. This also affected the stage 2 dialogs.
 - Known limits: `tabshow` and `tabhide` only fire for user changes, not when a script sets `value`. Enter didn't click menu buttons until `menu-events.js` was added.
 
 ### Size
@@ -96,7 +105,7 @@ What each concern turned out like:
 | Minified | 95,088 B | 334,256 B | 3.5× |
 | Gzipped | 27,046 B | 108,924 B | 4.0× |
 
-Stage 2 so far: Dialog and Alert Dialog added 1.4 KB (335,643 B, 109,182 B gzipped); Dialog was already in for the command palette.
+Stage 2: Dialog and Alert Dialog added 1.4 KB (335,643 B, 109,182 B gzipped); Dialog was already in for the command palette. Sheet added nothing: it uses Dialog.
 
 The build had to turn off code splitting (`codeSplitting: false` in `rolldown.config.js`), because ui-sdk loads its parts with dynamic imports and we ship one file. CSS size wasn't compared.
 
@@ -136,6 +145,13 @@ Stage 2, Dialog and Alert Dialog:
 - Admin panel: `_ViewPage.cshtml` (delete trigger) and `_FormDeleteDialog.cshtml` (submit action, no cancel form).
 - DocsSamples: Dialog, AlertDialog, `Attachment/_Trigger`, `Sidebar/_SidebarInDialog` and the Showcase overlays and gallery parts.
 
+Stage 2, Sheet:
+
+- Tag helpers: `Sheet/` (root on `ui-dialog` through `DialogInternals`, close button in `ui-dialog-close`, title and description on `ui-dialog-*`; new `SheetTriggerTagHelper` and `SheetCloseTagHelper`). `PublicAPI.Unshipped.txt` lists the new members.
+- CSS: `sheet.css` (open state, slide in and out with `data-starting-style`/`data-ending-style`), `dialog.css` (the scroll lock gutter), and the stack in the admin panel's `client.css` (covered levels from `data-nested-open` and `--dialog-stack`).
+- Admin panel: `stellar-admin-panel.js` (`AdminRemoteSheet` nests levels and drops its own Esc handling and restacking; `closeSheet()` for the lookup picker and created item), `_CreateSheet.cshtml` (Cancel is a `sa-sheet-close`), `_ConfigurationProblems.cshtml` (trigger).
+- DocsSamples: all Sheet samples and the gallery's overlays.
+
 ## Verification
 
 Done on 2026-11-22:
@@ -152,6 +168,14 @@ Stage 2, done on 2026-11-22:
 - Headless Chromium on DocsSamples: Dialog (open, centring, title and focus, backdrop, Esc, outside press for each dismiss setting, form return values and validation, events with cancel, `open` and `api.open()`), Alert Dialog (roles, outside press ignored, return values, `confirmAsync()`), the JS helper pages, Sidebar in a dialog, Attachment preview, and the Overlays showcase with toasts on top.
 - AdminPlayground on a copy of `app.db`: the index row delete (htmx with `confirmAsync()`) and the view page delete (posts the form) both delete; Cancel keeps the record.
 
+Stage 2 Sheet, done on 2026-11-22:
+
+- Client build and `tsc` pass; DocsSamples and AdminPlayground build; touched JS and C# formatted.
+- `StellarAdmin.UI.Tests`: still 776 of 826.
+- `StellarAdmin.IntegrationTests` (first full run in the trial): 769 of 804 pass. The 35 failures assert the old markup of the swapped components from all stages (menus, Command, Slider, Dialog, Alert Dialog, Sheet).
+- AdminPlayground on a copy of `app.db`, headless Chromium: all five sheet criteria (multi lookup → New → create → comes back checked and saved on Done, with one `change`; three create levels deep with the stack receding; Esc closes the top level only; a click on level 1's edge closes levels 2 and 3; closing while loading aborts the request and removes the level; a failed load shows Retry, which loads; focus returns to each level's opener), the create sheet's Cancel, choosing a single lookup result, and the configuration problems sheet.
+- DocsSamples Sheet page: all four sides, the close button, Esc, outside press per dismiss setting, no close button, form return value and Esc cancel, the JS API (`open` and `api.open()` result), events, and the slide in and out.
+
 Not checked yet:
 
 - The sidebar user menu (renders only when signed in).
@@ -161,7 +185,7 @@ Not checked yet:
 
 ## Remaining work if ui-sdk is kept
 
-- Rewrite the 50 failing tests for the new markup.
+- Rewrite the 50 failing unit tests and 35 failing integration tests for the new markup.
 - Decide on the menus that need the script, and the Load more highlight reset.
 - Decide which of the untried candidates to convert (Toast, OTP Input, Carousel; maybe Collapsible and Dialog), and record why the others stay.
 - Add ui-sdk to THIRD-PARTY-NOTICES.

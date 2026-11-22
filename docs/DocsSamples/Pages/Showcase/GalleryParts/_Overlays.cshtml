@@ -4,8 +4,10 @@
             <sa-button variant="ButtonVariant.Outline">Dialog <sa-icon name="square-arrow-out-up-right"/>
             </sa-button>
         </sa-dialog-trigger>
-        <sa-button variant="ButtonVariant.Outline" commandfor="gallery-sheet" command="show-modal">Sheet <sa-icon name="panel-right"/>
-        </sa-button>
+        <sa-sheet-trigger for="gallery-sheet">
+            <sa-button variant="ButtonVariant.Outline">Sheet <sa-icon name="panel-right"/>
+            </sa-button>
+        </sa-sheet-trigger>
         <sa-button variant="ButtonVariant.Outline" popovertarget="gallery-popover">Popover</sa-button>
         <sa-dropdown-menu>
             <sa-dropdown-menu-trigger variant="ButtonVariant.Secondary">Menu <sa-icon name="chevron-down"/>
@@ -59,7 +61,9 @@
             </sa-field>
         </sa-field-group>
         <sa-sheet-footer>
-            <sa-button commandfor="gallery-sheet" command="close">Done</sa-button>
+            <sa-sheet-close>
+                <sa-button>Done</sa-button>
+            </sa-sheet-close>
         </sa-sheet-footer>
     </sa-sheet>
     <sa-popover id="gallery-popover">

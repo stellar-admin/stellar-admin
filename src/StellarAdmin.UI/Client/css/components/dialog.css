@@ -48,6 +48,14 @@
       animation: sa-dialog-in var(--sa-motion-fast) var(--sa-motion-ease);
     }
   }
+  /* ui-sdk's scroll lock keeps an empty gutter where the scrollbar was, which nothing in the top layer covers, so the
+     page drops the gutter and pads the body to the same width instead */
+  html[style*="--scrollbar-width"] {
+    scrollbar-gutter: auto !important;
+    & body {
+      padding-inline-end: var(--scrollbar-width);
+    }
+  }
   .sa-dialog-overlay {
     position: fixed;
     inset: 0;

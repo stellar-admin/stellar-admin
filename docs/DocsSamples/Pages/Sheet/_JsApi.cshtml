@@ -1,41 +1,52 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
-    <sa-group justify="GroupJustify.Center">
-        <sa-button variant="ButtonVariant.Outline" id="--sheet-js-api-show-modal-button">
-            Show Modal
-        </sa-button>
-        <sa-button variant="ButtonVariant.Outline" id="--sheet-js-api-show-button">
-            Show
-        </sa-button>
-    </sa-group>
+    <sa-stack align="StackAlign.Start" class="min-w-md">
+        <sa-group>
+            <sa-button variant="ButtonVariant.Outline" id="--sheet-js-api-open-button">
+                Open
+            </sa-button>
+            <sa-button variant="ButtonVariant.Outline" id="--sheet-js-api-await-button">
+                Open and Await
+            </sa-button>
+        </sa-group>
+        <label class="text-sm font-bold">Result:</label>
+        <div class="font-mono w-full rounded-md border border-border bg-muted p-3 text-foreground" id="--sheet-js-api-result">-</div>
+    </sa-stack>
     <sa-sheet id="--sheet-js-api-sheet">
         <sa-sheet-header>
-            <sa-sheet-title>JavaScript API</sa-sheet-title>
-            <sa-sheet-description>You can open and close this sheet using the dialog JS API</sa-sheet-description>
+            <sa-sheet-title>Opened from script</sa-sheet-title>
         </sa-sheet-header>
+        <div class="p-4">
+            This is the sheet content...
+        </div>
         <sa-sheet-footer>
             <sa-button variant="ButtonVariant.Outline" id="--sheet-js-api-close-button">
                 Close via JS
             </sa-button>
+            <sa-sheet-close value="done">
+                <sa-button>
+                    Done
+                </sa-button>
+            </sa-sheet-close>
         </sa-sheet-footer>
     </sa-sheet>
     <script>
         (function() {
             const sheet = document.getElementById("--sheet-js-api-sheet");
-            const showModalButton = document.getElementById("--sheet-js-api-show-modal-button");
-            const showButton = document.getElementById("--sheet-js-api-show-button");
-            const closeButton = document.getElementById("--sheet-js-api-close-button");
+            const result = document.getElementById("--sheet-js-api-result");
 
-            showModalButton.addEventListener("click", () => {
-                sheet.showModal();
+            // The open property opens and closes it
+            document.getElementById("--sheet-js-api-open-button").addEventListener("click", () => {
+                sheet.open = true;
+            });
+            document.getElementById("--sheet-js-api-close-button").addEventListener("click", () => {
+                sheet.open = false;
             });
 
-            showButton.addEventListener("click", () => {
-                sheet.show();
-            });
-
-            closeButton.addEventListener("click", () => {
-                sheet.close();
+            // api.open() resolves once the sheet closes, with why and its return value
+            document.getElementById("--sheet-js-api-await-button").addEventListener("click", async () => {
+                const { reason, returnValue } = await sheet.api.open();
+                result.innerText = `Closed (${reason}), returnValue: ${returnValue ?? "none"}`;
             });
         })();
     </script>

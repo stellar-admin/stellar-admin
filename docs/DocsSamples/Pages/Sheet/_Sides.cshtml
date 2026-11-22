@@ -1,18 +1,26 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
     <div class="flex justify-center gap-2">
-        <sa-button variant="ButtonVariant.Outline" commandfor="--sheet-sides-top" command="show-modal">
-            Top
-        </sa-button>
-        <sa-button variant="ButtonVariant.Outline" commandfor="--sheet-sides-right" command="show-modal">
-            Right
-        </sa-button>
-        <sa-button variant="ButtonVariant.Outline" commandfor="--sheet-sides-bottom" command="show-modal">
-            Bottom
-        </sa-button>
-        <sa-button variant="ButtonVariant.Outline" commandfor="--sheet-sides-left" command="show-modal">
-            Left
-        </sa-button>
+        <sa-sheet-trigger for="--sheet-sides-top">
+            <sa-button variant="ButtonVariant.Outline">
+                Top
+            </sa-button>
+        </sa-sheet-trigger>
+        <sa-sheet-trigger for="--sheet-sides-right">
+            <sa-button variant="ButtonVariant.Outline">
+                Right
+            </sa-button>
+        </sa-sheet-trigger>
+        <sa-sheet-trigger for="--sheet-sides-bottom">
+            <sa-button variant="ButtonVariant.Outline">
+                Bottom
+            </sa-button>
+        </sa-sheet-trigger>
+        <sa-sheet-trigger for="--sheet-sides-left">
+            <sa-button variant="ButtonVariant.Outline">
+                Left
+            </sa-button>
+        </sa-sheet-trigger>
     </div>
     <sa-sheet id="--sheet-sides-top" side="SheetSide.Top" class="data-[side=top]:h-[50vh]">
         <div class="p-4">

@@ -1,9 +1,11 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
     <div class="flex justify-center">
-        <sa-button variant="ButtonVariant.Outline" commandfor="--sheet-intro" command="show-modal">
-            Open
-        </sa-button>
+        <sa-sheet-trigger for="--sheet-intro">
+            <sa-button variant="ButtonVariant.Outline">
+                Open
+            </sa-button>
+        </sa-sheet-trigger>
     </div>
     <sa-sheet id="--sheet-intro">
         <sa-sheet-header>
@@ -22,12 +24,16 @@
             </sa-field>
         </sa-field-group>
         <sa-sheet-footer>
-            <sa-button variant="ButtonVariant.Outline" commandfor="--sheet-intro" command="close">
-                Cancel
-            </sa-button>
-            <sa-button commandfor="--sheet-intro" command="close">
-                Save Changes
-            </sa-button>
+            <sa-sheet-close>
+                <sa-button variant="ButtonVariant.Outline">
+                    Cancel
+                </sa-button>
+            </sa-sheet-close>
+            <sa-sheet-close>
+                <sa-button>
+                    Save Changes
+                </sa-button>
+            </sa-sheet-close>
         </sa-sheet-footer>
     </sa-sheet>
     <!-- code end -->

@@ -17,17 +17,19 @@
 }
 
 <div class="sa-configuration-problems">
-    <button type="button" class="sa-configuration-problems-trigger" commandfor="configuration-problems" command="show-modal">
-        <span class="sa-configuration-problems-counts">
-            @foreach (var (level, count) in counts.GetLevels())
-            {
-                <span class="sa-configuration-problems-count" data-level="@LevelName(level)" title="@Describe(level, count)">
-                    <sa-icon name="@LevelIcon(level)"/>@count
-                </span>
-            }
-        </span>
-        @label
-    </button>
+    <sa-sheet-trigger for="configuration-problems">
+        <button type="button" class="sa-configuration-problems-trigger">
+            <span class="sa-configuration-problems-counts">
+                @foreach (var (level, count) in counts.GetLevels())
+                {
+                    <span class="sa-configuration-problems-count" data-level="@LevelName(level)" title="@Describe(level, count)">
+                        <sa-icon name="@LevelIcon(level)"/>@count
+                    </span>
+                }
+            </span>
+            @label
+        </button>
+    </sa-sheet-trigger>
 </div>
 
 <sa-sheet id="configuration-problems" aria-labelledby="configuration-problems-title" style="width: min(34rem, 100vw); max-width: none">

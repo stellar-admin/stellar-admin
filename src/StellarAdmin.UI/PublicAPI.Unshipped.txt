@@ -21,6 +21,20 @@ StellarAdmin.UI.DialogTriggerTagHelper.For.get -> string?
 StellarAdmin.UI.DialogTriggerTagHelper.For.set -> void
 StellarAdmin.UI.DialogTriggerTagHelper.Shortcut.get -> string?
 StellarAdmin.UI.DialogTriggerTagHelper.Shortcut.set -> void
+StellarAdmin.UI.SheetCloseTagHelper
+StellarAdmin.UI.SheetCloseTagHelper.SheetCloseTagHelper() -> void
+StellarAdmin.UI.SheetCloseTagHelper.Value.get -> string?
+StellarAdmin.UI.SheetCloseTagHelper.Value.set -> void
+StellarAdmin.UI.SheetTagHelper.CloseOnOutsidePress.get -> bool?
+StellarAdmin.UI.SheetTagHelper.CloseOnOutsidePress.set -> void
+StellarAdmin.UI.SheetTagHelper.Dismissible.get -> bool?
+StellarAdmin.UI.SheetTagHelper.Dismissible.set -> void
+StellarAdmin.UI.SheetTriggerTagHelper
+StellarAdmin.UI.SheetTriggerTagHelper.SheetTriggerTagHelper() -> void
+StellarAdmin.UI.SheetTriggerTagHelper.For.get -> string?
+StellarAdmin.UI.SheetTriggerTagHelper.For.set -> void
+StellarAdmin.UI.SheetTriggerTagHelper.Shortcut.get -> string?
+StellarAdmin.UI.SheetTriggerTagHelper.Shortcut.set -> void
 abstract StellarAdmin.UI.FieldInputBaseTagHelper.RenderInput(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output, System.Collections.Generic.IDictionary<string!, object?>? htmlAttributes) -> System.Threading.Tasks.Task<StellarAdmin.UI.FieldLayout!>!
 abstract StellarAdmin.UI.StellarAdminTemplatedTagHelperBase.GetViewModel() -> object?
 abstract StellarAdmin.UI.StellarAdminTemplatedTagHelperBase.ViewName.get -> string!
@@ -30,6 +44,8 @@ const StellarAdmin.UI.ResponsiveGrid.MaxColumns = 12 -> int
 override StellarAdmin.UI.AlertDialogTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.DialogCloseTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.DialogTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.SheetCloseTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.SheetTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override sealed StellarAdmin.UI.StellarAdminTagHelperBase.Init(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context) -> void
 override StellarAdmin.UI.AccordionItemContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.AccordionItemTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!

@@ -3,18 +3,20 @@
 // shows either the selection or the empty buttons. New loads the referenced resource's create form into a sheet, and
 // a created item is selected like a search result.
 
-// A level of the sheet stack. A button with data-sheet-open adds a level from the layout's template, above any that
-// are open, and loads the URL it names into the level with htmx; a create form's lookups open further levels in
-// turn. The sheet is modal, so only that opener's request, or a request from the content, can be in flight; closing
-// the sheet cancels them and removes the level once it has slid out, so a late response never fills it. A failed
-// load shows the sheet's error, and Retry repeats the opener's request. Covered levels recede behind the top one:
-// Esc closes only the top level, and a click on a covered level's visible edge closes the levels above it.
+// A level of the sheet stack. A button with data-sheet-open adds a level from the layout's template and loads the URL
+// it names into the level with htmx; a create form's lookups open further levels in turn. A level opened from inside
+// a sheet or dialog nests in it, so ui-sdk stacks it: Esc closes the top level only, closing a level closes those
+// above it, and focus goes back to the button that opened it. The sheet is modal, so only that opener's request, or a
+// request from the content, can be in flight; closing the sheet cancels them and removes the level once it has slid
+// out, so a late response never fills it. A failed load shows the sheet's error, and Retry repeats the opener's
+// request. Covered levels recede behind the top one, and a click on a covered level's visible edge closes the levels
+// above it.
 class AdminRemoteSheet extends HTMLElement {
   static #count = 0;
   #opener = null;
   #url = null;
 
-  // Each level replaces the template's id with its own, so its close button and content have unique targets
+  // Each level replaces the template's id with its own, so its content has a unique target
   static open(opener) {
     const level = ++AdminRemoteSheet.#count;
     const fragment = document.importNode(
@@ -22,56 +24,52 @@ class AdminRemoteSheet extends HTMLElement {
       true,
     );
     const sheet = fragment.querySelector("admin-remote-sheet");
-    for (const element of sheet.querySelectorAll("[id^='admin-sheet'], [commandfor]")) {
-      for (const name of ["id", "commandfor"]) {
-        const value = element.getAttribute(name);
-        if (value?.startsWith("admin-sheet")) {
-          element.setAttribute(name, value.replace("admin-sheet", `admin-sheet-${level}`));
-        }
-      }
+    for (const element of sheet.querySelectorAll("[id^='admin-sheet']")) {
+      element.id = element.id.replace("admin-sheet", `admin-sheet-${level}`);
     }
 
-    document.body.append(sheet);
+    // Outside the level's content, which htmx swaps
+    (opener.closest("ui-dialog-content") ?? document.body).append(sheet);
     sheet.#opener = opener;
     sheet.#url = dependentSheetUrl(opener);
-    sheet.querySelector("dialog").showModal();
-    AdminRemoteSheet.#restack();
+
+    // Focus goes back to the opener, which ui-sdk finds by a selector
+    opener.id ||= `admin-sheet-${level}-opener`;
+
+    // ui-sdk stacks a dialog on the one it's in only when a trigger opens it, so the level opens through a hidden one,
+    // once ui-sdk has connected it
+    const trigger = document.createElement("ui-dialog-trigger");
+    trigger.hidden = true;
+    trigger.innerHTML = '<button type="button" tabindex="-1"></button>';
+    sheet.#dialog.prepend(trigger);
+    queueMicrotask(() => {
+      levelContent(sheet.#dialog).finalFocus = `#${CSS.escape(opener.id)}`;
+      trigger.querySelector("button").click();
+    });
     sheet.#load();
   }
 
-  // The open levels' sheets, bottom first
+  // The open levels' dialogs, bottom first
   static get levels() {
-    return [...document.querySelectorAll("admin-remote-sheet > sel-dialog > dialog")].filter(
+    return [...document.querySelectorAll("admin-remote-sheet > ui-dialog")].filter(
       (dialog) => dialog.open,
     );
-  }
-
-  // Marks the covered levels and how far each recedes, for the stylesheet
-  static #restack() {
-    const levels = AdminRemoteSheet.levels;
-    levels.forEach((dialog, index) => {
-      const above = levels.length - 1 - index;
-      dialog.toggleAttribute("data-under", above > 0);
-      dialog.style.setProperty("--sa-sheet-shift", Math.min(above, 3));
-      dialog.removeAttribute("data-hover");
-      dialog.removeAttribute("data-pointing");
-    });
   }
 
   // The covered level whose visible edge is under a click on the top level's backdrop, nearest first
   static coveredAt(event) {
     const levels = AdminRemoteSheet.levels;
     const top = levels.at(-1);
-    if (event.target !== top || matchMedia("(width < 40rem)").matches) {
-      return -1;
-    }
-
-    if (event.clientX >= top.getBoundingClientRect().left) {
+    if (
+      !top ||
+      event.target !== top.querySelector(":scope > ui-dialog-backdrop") ||
+      matchMedia("(width < 40rem)").matches
+    ) {
       return -1;
     }
 
     return levels.findLastIndex((dialog, index) => {
-      const box = dialog.getBoundingClientRect();
+      const box = levelContent(dialog).getBoundingClientRect();
       return (
         index < levels.length - 1 &&
         event.clientX >= box.left &&
@@ -85,10 +83,19 @@ class AdminRemoteSheet extends HTMLElement {
   constructor() {
     super();
 
-    // The dialog's close event doesn't bubble, so it is caught on the way down
+    // ui-sdk's events don't bubble, and a nested level's pass through on the way down
     this.addEventListener(
-      "close",
-      () => {
+      "openchange",
+      (event) => {
+        if (event.target !== this.#dialog || event.detail.value) {
+          return;
+        }
+
+        for (const dialog of AdminRemoteSheet.levels) {
+          levelContent(dialog).removeAttribute("data-hover");
+          dialog.querySelector(":scope > ui-dialog-backdrop").removeAttribute("data-pointing");
+        }
+
         for (const element of [
           this.#opener,
           ...this.#content.querySelectorAll("[data-htmx-powered]"),
@@ -97,19 +104,27 @@ class AdminRemoteSheet extends HTMLElement {
             htmx.trigger(element, "htmx:abort");
           }
         }
-
-        AdminRemoteSheet.#restack();
-        this.#removeAfterExit();
+      },
+      { capture: true },
+    );
+    this.addEventListener(
+      "openchangecomplete",
+      (event) => {
+        if (event.target === this.#dialog && !event.detail.value) {
+          this.remove();
+        }
       },
       { capture: true },
     );
 
     this.addEventListener("click", (event) => {
+      if (event.target.closest("admin-remote-sheet") !== this) {
+        return;
+      }
+
       if (event.target.closest("[data-sheet='retry']")) {
         this.#show("loading");
         this.#load();
-      } else if (event.target.closest("[data-sheet='close']")) {
-        this.querySelector("dialog").close();
       }
     });
   }
@@ -137,10 +152,8 @@ class AdminRemoteSheet extends HTMLElement {
     this.#show("error");
   };
 
-  async #removeAfterExit() {
-    const dialog = this.querySelector("dialog");
-    await Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished));
-    this.remove();
+  get #dialog() {
+    return this.querySelector(":scope > ui-dialog");
   }
 
   get #content() {
@@ -168,6 +181,16 @@ class AdminRemoteSheet extends HTMLElement {
   }
 }
 
+function levelContent(dialog) {
+  return dialog.querySelector(":scope > ui-dialog-content");
+}
+
+// Closes the sheet or dialog an element is in. Setting its open property sends no openchange, which the stack and the
+// lookup editors close on, so this asks its controller.
+function closeSheet(element) {
+  element.closest("ui-dialog")?.api.close();
+}
+
 document.addEventListener("click", (event) => {
   const opener = event.target.closest("[data-sheet-open]");
   if (opener) {
@@ -175,11 +198,10 @@ document.addEventListener("click", (event) => {
     return;
   }
 
+  // Closing the level above the covered one closes the levels nested in it
   const covered = AdminRemoteSheet.coveredAt(event);
   if (covered >= 0) {
-    for (const dialog of AdminRemoteSheet.levels.slice(covered + 1).reverse()) {
-      dialog.close();
-    }
+    AdminRemoteSheet.levels[covered + 1].api.close();
   }
 });
 
@@ -202,7 +224,8 @@ showModKeys(document);
 // another. The add another button comes before the submit button, so a plain Enter in a field, which would press the
 // first, presses the submit button instead. After adding another, the form's first field has focus. The buttons sit
 // in the page header, outside the form, and belong to it through their form attribute, so they're among its elements
-const formControl = (form, selector) => Array.from(form.elements).find((element) => element.matches(selector));
+const formControl = (form, selector) =>
+  Array.from(form.elements).find((element) => element.matches(selector));
 
 document.addEventListener("keydown", (event) => {
   const form = event.target.closest?.("form[data-resource-form]");
@@ -238,7 +261,9 @@ const stickyHeaders = new ResizeObserver((entries) => {
   }
 });
 const measureStickyHeaders = (root) =>
-  root.querySelectorAll?.(".sa-page-header[data-sticky]").forEach((header) => stickyHeaders.observe(header));
+  root
+    .querySelectorAll?.(".sa-page-header[data-sticky]")
+    .forEach((header) => stickyHeaders.observe(header));
 measureStickyHeaders(document);
 document.addEventListener("htmx:load", (event) => measureStickyHeaders(event.target));
 
@@ -584,25 +609,13 @@ document.addEventListener("htmx:after:request", (event) => {
 document.addEventListener("mousemove", (event) => {
   const levels = AdminRemoteSheet.levels;
   const covered = AdminRemoteSheet.coveredAt(event);
-  levels.forEach((dialog, index) => dialog.toggleAttribute("data-hover", index === covered));
-  levels.at(-1)?.toggleAttribute("data-pointing", covered >= 0);
-});
-
-// Esc closes the top level only, unless a popover in it is open: browsers can group modal dialogs and close them all
-// on one Esc, so the stack handles the key instead of the dialog's cancel
-document.addEventListener("keydown", (event) => {
-  const top = AdminRemoteSheet.levels.at(-1);
-  if (
-    event.key !== "Escape" ||
-    event.defaultPrevented ||
-    !top?.contains(event.target) ||
-    top.querySelector(":popover-open")
-  ) {
-    return;
-  }
-
-  event.preventDefault();
-  top.close();
+  levels.forEach((dialog, index) =>
+    levelContent(dialog).toggleAttribute("data-hover", index === covered),
+  );
+  levels
+    .at(-1)
+    ?.querySelector(":scope > ui-dialog-backdrop")
+    .toggleAttribute("data-pointing", covered >= 0);
 });
 
 customElements.define("admin-remote-sheet", AdminRemoteSheet);
@@ -634,7 +647,7 @@ class AdminLookupPicker extends HTMLElement {
       }
 
       const selection = item.querySelector("template[data-lookup='selection']");
-      this.closest("dialog").close();
+      closeSheet(this);
       this.#editor.dispatchEvent(
         new CustomEvent("lookupselect", {
           bubbles: true,
@@ -680,7 +693,7 @@ class AdminLookupPicker extends HTMLElement {
       } else if (event.target.closest("[data-lookup='clear-all']")) {
         this.#clearAll();
       } else if (event.target.closest("[data-lookup='done']")) {
-        this.closest("dialog").close();
+        closeSheet(this);
       }
     });
 
@@ -717,7 +730,7 @@ class AdminLookupPicker extends HTMLElement {
         if (AdminLookupPicker.#mac ? event.metaKey : event.ctrlKey) {
           event.preventDefault();
           event.stopPropagation();
-          this.closest("dialog").close();
+          closeSheet(this);
         } else {
           this.#enter = true;
           setTimeout(() => (this.#enter = false));
@@ -738,14 +751,17 @@ class AdminLookupPicker extends HTMLElement {
     const editor = this.#editor;
     editor.beginEdit();
     editor.addEventListener("lookupcreated", this.#onCreated);
-    this.closest("dialog")?.addEventListener(
-      "close",
-      () => {
-        editor.removeEventListener("lookupcreated", this.#onCreated);
-        editor.endEdit();
-      },
-      { once: true },
-    );
+    const dialog = this.closest("ui-dialog");
+    const onClose = (event) => {
+      if (event.target !== dialog || event.detail.value) {
+        return;
+      }
+
+      dialog.removeEventListener("openchange", onClose);
+      editor.removeEventListener("lookupcreated", this.#onCreated);
+      editor.endEdit();
+    };
+    dialog?.addEventListener("openchange", onClose);
 
     if (AdminLookupPicker.#mac) {
       this.querySelector("[data-lookup='done-key'] kbd").textContent = "⌘";
@@ -931,7 +947,7 @@ class AdminLookupCreated extends HTMLElement {
     const input = document.getElementById(this.getAttribute("for"));
     const key = this.getAttribute("value");
 
-    this.closest("dialog")?.close();
+    closeSheet(this);
     if (key) {
       input?.dispatchEvent(new CustomEvent("lookupcreated", { bubbles: true, detail: { key } }));
     }

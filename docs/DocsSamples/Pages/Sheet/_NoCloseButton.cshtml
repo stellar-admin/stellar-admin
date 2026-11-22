@@ -1,9 +1,11 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
     <div class="flex justify-center">
-        <sa-button variant="ButtonVariant.Outline" commandfor="--sheet-no-close-button" command="show-modal">
-            Open
-        </sa-button>
+        <sa-sheet-trigger for="--sheet-no-close-button">
+            <sa-button variant="ButtonVariant.Outline">
+                Open
+            </sa-button>
+        </sa-sheet-trigger>
     </div>
     <sa-sheet id="--sheet-no-close-button" show-close-button="false">
         <sa-sheet-header>
