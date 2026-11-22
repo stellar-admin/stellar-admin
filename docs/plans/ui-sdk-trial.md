@@ -1,6 +1,6 @@
 # ui-sdk trial
 
-Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built and checked, not committed.
+Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Next: go through the components one by one and drop the compatibility layers (see Next step).
 
 The aim is to find out whether ui-sdk's web components (`@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.13, Apache-2.0) can replace the web components we wrote ourselves. The trial swaps four components and removes our versions, so the samples show the real result.
 
@@ -47,6 +47,8 @@ Other notes from the review: ui-sdk is beta (0.1.0-beta.13), and its Apache-2.0 
 - 2026-11-22, Sheet (built on Jerrie's "do the sheet", same API shape as Dialog): `<sa-sheet-trigger for shortcut>` and `<sa-sheet-close value>`, and `close-on-outside-press` and `dismissible` on `sa-sheet`. Sheet is a `ui-dialog` placed against an edge, not a Drawer: Drawer's dragging and snap points weren't wanted, and Dialog is already in the bundle. Dialog's `presentation="sheet"` only slides up from the bottom.
 - 2026-11-22: the admin panel's sheet stack nests each level in the level that opened it (the first approach below), so ui-sdk runs Esc, focus return and closing a level's children. Our code keeps loading, cancelling, Retry, the covered-level click and removal after the slide-out.
 
+- 2026-11-22: if we keep ui-sdk, we do things ui-sdk's way and drop our old way. The trial so far kept compatibility with our previous web components (shims, re-sent events, kept APIs); those go, component by component, and samples, admin panel code and docs follow ui-sdk's events, parts and APIs instead.
+
 ## Outstanding questions
 
 1. Should the 50 failing unit tests (and 35 integration tests) be rewritten for the new markup now, or after deciding whether to keep ui-sdk?
@@ -78,6 +80,22 @@ The sheet trial passes only if all of these work in AdminPlayground:
 - Closing a level cancels its requests still loading, and removes the level only after it has slid out.
 - Retry after a failed load.
 - Focus returns to the button that opened each level.
+
+## Next step: one component at a time
+
+Work through the swapped components one at a time. For each, replace the compatibility layer with ui-sdk's own way, update its callers (admin panel, samples), then check it. The compatibility layers found so far:
+
+- `command-events.js`: re-sends ui-sdk's selection as our bubbling `itemselect` (lookup picker, command palette).
+- `tabs-events.js`: sends our `tabshow` and `tabhide`.
+- `menu-events.js`: Enter and Space click a button menu item.
+- `slider.js`: our `value-format`, `<output>` readouts and mark states on top of ui-sdk's slider.
+- `SliderRangeValueProviderFactory` and its hidden marker: splits the posted `"start/end"` range back into one value per thumb.
+- `wrappers/dialog.js` and `alert-dialog.js`: `stellarAdmin.dialog()`, `alertDialog()` and `confirmAsync()` over `api.open()`, plus the native path for the image lightbox.
+- `AlertDialogActionTagHelper`: `type="submit"` keeps a plain submit button instead of a close part.
+- Dropdown Menu items: our `<button>`/`<a>` wrapped in `ui-menu-item as-child`.
+- `sel-tab-list.js`: our More overflow menu rebuilt on ui-sdk's Tabs and Menu (a feature ui-sdk lacks, so decide whether it stays).
+- Admin panel: `AdminRemoteSheet`, the lookup picker and the multi-select editor close through `closeSheet()` and listen for `openchange` themselves, rather than using ui-sdk close parts.
+- Kept `sa-*` classes and styles, with ui-sdk's state attributes.
 
 ## Findings
 
