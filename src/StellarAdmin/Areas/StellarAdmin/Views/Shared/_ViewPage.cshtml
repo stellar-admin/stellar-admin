@@ -14,8 +14,9 @@
             <sa-slot-outlet name="pre-page-actions"/>
             @if (Model.Delete is { } delete)
             {
-                <sa-button type="button" variant="ButtonVariant.OutlineDestructive"
-                           command="show-modal" commandfor="delete-confirm-dialog">@delete.Title</sa-button>
+                <sa-alert-dialog-trigger for="delete-confirm-dialog">
+                    <sa-button type="button" variant="ButtonVariant.OutlineDestructive">@delete.Title</sa-button>
+                </sa-alert-dialog-trigger>
             }
             <sa-link-button asp-action="Index" asp-route-id="" variant="ButtonVariant.Outline" data-slot="view-back">Back</sa-link-button>
             @if (Model.EditLabel is { } editLabel)

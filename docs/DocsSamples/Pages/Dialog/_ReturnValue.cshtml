@@ -1,9 +1,11 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
     <div class="flex justify-center">
-        <sa-button variant="ButtonVariant.Outline" commandfor="--dialog-return-value" command="show-modal">
-            Open Alert Dialog
-        </sa-button>
+        <sa-dialog-trigger for="--dialog-return-value">
+            <sa-button variant="ButtonVariant.Outline">
+                Open Alert Dialog
+            </sa-button>
+        </sa-dialog-trigger>
     </div>
     <sa-dialog id="--dialog-return-value">
         <sa-dialog-header>
@@ -27,21 +29,16 @@
         (function() {
             const dialog = document.getElementById("--dialog-return-value");
 
-            dialog.addEventListener("close", () => {
-                const cancelled = dialog.returnValue === "" || dialog.returnValue === "cancel";
-                if (cancelled) {
+            // openchange reports the submit button's value as returnValue; Esc reports none
+            dialog.addEventListener("openchange", (e) => {
+                const { value, returnValue } = e.detail;
+                if (value) return;
+                if (returnValue !== "confirm") {
                     alert("The action has been cancelled");
                     return;
                 }
 
                 alert("The action has been confirmed");
-            });
-            dialog.addEventListener("toggle", (e) => {
-                // Reset the return value every time the dialog opens to prevent a previous
-                // returnValue from being returned when pressing the Esc key
-                if (e.newState === "open") {
-                    dialog.returnValue = "";
-                }
             });
         })();
     </script>

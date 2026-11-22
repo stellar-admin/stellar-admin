@@ -1,4 +1,5 @@
-/* Dialog: a modal window over a native <dialog>, with a header, title, description and footer.
+/* Dialog: a modal window in ui-sdk's ui-dialog, with a header, title, description and footer. The
+   native <dialog> rules serve the image lightbox, which still uses one.
    Replaces: .sa-dialog-content, .sa-dialog-overlay, .sa-dialog-close, .sa-dialog-header,
    .sa-dialog-footer, .sa-dialog-title, .sa-dialog-description */
 
@@ -65,12 +66,14 @@
     gap: calc(2 * var(--sa-unit));
   }
   .sa-dialog-title {
+    display: block;
     font-family: var(--sa-font-heading);
     font-size: var(--sa-text-base);
     font-weight: var(--sa-weight-heading);
     line-height: 1;
   }
   .sa-dialog-description {
+    display: block;
     color: var(--sa-color-ink-muted);
     font-size: var(--sa-text-body);
     & a {

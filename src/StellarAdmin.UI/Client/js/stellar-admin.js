@@ -12,6 +12,7 @@ import "./web-components/sel-tab-list.js";
 import "./web-components/sel-table.js";
 import "./web-components/sel-toaster.js";
 
+import "@ui-sdk/web/alert-dialog";
 import "@ui-sdk/web/command";
 import "@ui-sdk/web/dialog";
 import "@ui-sdk/web/menu";

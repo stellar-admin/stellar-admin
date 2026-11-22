@@ -1,12 +1,14 @@
 <div class="min-h-[450px]">
     <!-- code begin -->
     <div class="flex justify-center">
-        <sa-button variant="ButtonVariant.Outline" commandfor="dialog-settings" command="show-modal">
-            Open settings
-        </sa-button>
+        <sa-dialog-trigger for="dialog-settings">
+            <sa-button variant="ButtonVariant.Outline">
+                Open settings
+            </sa-button>
+        </sa-dialog-trigger>
     </div>
 
-    @* A native <dialog> defaults to fit-content width, and sa-dialog's default classes
+    @* A dialog defaults to fit-content width, and sa-dialog's default classes
        cap it at `sm:max-w-sm`. So give it an explicit responsive width (760px, shrinking on
        narrow viewports) and clear that cap with `sm:max-w-none`. *@
     <sa-dialog id="dialog-settings" class="w-[min(760px,100vw_-_2rem)] overflow-hidden p-0 sm:max-w-none">

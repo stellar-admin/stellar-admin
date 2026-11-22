@@ -31,6 +31,10 @@
 const SWIPE_THRESHOLD = 40;
 let nextId = 1;
 
+// The open modal dialogs: native ones, and ui-sdk's modal dialog and alert dialog content
+const MODAL =
+  "dialog:modal, ui-dialog-content[data-open][aria-modal='true'], ui-alert-dialog-content[data-open]";
+
 /**
  * Shows toasts from the server-rendered template. It reproduces Base UI's Toast state contract
  * (data-* attributes and --toast-* variables) so upstream's toast styles apply unchanged. The
@@ -317,11 +321,11 @@ export class Toaster extends HTMLElement {
     else this.#viewport.style.removeProperty("--toast-frontmost-height");
   }
 
-  // A modal dialog makes everything outside it inert, top layer included, so toasts would show
-  // above it but ignore clicks and focus. While a modal is open the viewport moves into it
+  // A modal dialog (native, or ui-sdk's) makes everything outside it inert, top layer included,
+  // so toasts would show above it but ignore clicks and focus. While a modal is open the viewport moves into it
   // (re-shown, so it is above the dialog in the top layer too) and moves back when it closes.
   #syncHost() {
-    const host = [...document.querySelectorAll("dialog:modal")].at(-1) ?? this;
+    const host = [...document.querySelectorAll(MODAL)].at(-1) ?? this;
     // Removing an open popover from the DOM hides it, so a move always re-shows it.
     if (this.#viewport.parentElement !== host) host.append(this.#viewport);
     if (!this.#viewport.matches(":popover-open")) this.#viewport.showPopover();
@@ -464,6 +468,16 @@ export class Toaster extends HTMLElement {
     };
     document.addEventListener("toggle", onDialog, { capture: true, signal });
     document.addEventListener("close", onDialog, { capture: true, signal });
+    // ui-sdk's dialogs report opening and closing once done, without bubbling
+    document.addEventListener(
+      "openchangecomplete",
+      (event) => {
+        const target = /** @type {Element} */ (event.target);
+        if (target.localName === "ui-dialog" || target.localName === "ui-alert-dialog")
+          this.#syncHost();
+      },
+      { capture: true, signal },
+    );
   }
 
   /** @param {ToastState} toast */

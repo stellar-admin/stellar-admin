@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -6,9 +7,9 @@ namespace StellarAdmin.UI;
 ///     Renders the button that confirms an alert dialog.
 /// </summary>
 /// <remarks>
-///     The button submits with the value <c>confirm</c>, unless it sets its own <c>value</c>.
-///     Inside a <c>&lt;form method="dialog"&gt;</c>, it closes the dialog with that return
-///     value.
+///     The button closes the dialog with the return value <c>confirm</c>, unless it sets its own
+///     <c>value</c>. Set <c>type="submit"</c> to make it submit the form it's in instead, such
+///     as a form that posts the action.
 /// </remarks>
 [HtmlTargetElement("sa-alert-dialog-action")]
 public sealed class AlertDialogActionTagHelper : StellarAdminTagHelperBase
@@ -31,10 +32,22 @@ public sealed class AlertDialogActionTagHelper : StellarAdminTagHelperBase
         output.TagName = "button";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("type", "submit");
+        // An explicit submit button posts its form, so it isn't a close part: ui-sdk would make
+        // a close part's button type="button"
+        var submits = output.Attributes["type"]?.Value?.ToString() == "submit";
+        output.Attributes.SetAttribute("type", submits ? "submit" : "button");
         if (!output.Attributes.ContainsName("value"))
         {
             output.Attributes.SetAttribute("value", "confirm");
+        }
+
+        if (!submits)
+        {
+            // ui-sdk's close part closes the dialog with the button's value as its return value
+            var close = new TagBuilder("ui-alert-dialog-close");
+            close.Attributes["value"] = output.Attributes["value"].Value?.ToString() ?? "confirm";
+            output.PreElement.AppendHtml(close.RenderStartTag());
+            output.PostElement.AppendHtml(close.RenderEndTag());
         }
 
         // Override Button's data-slot and fold in the alert-dialog-action token

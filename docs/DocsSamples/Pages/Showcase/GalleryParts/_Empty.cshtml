@@ -8,7 +8,9 @@
             <sa-empty-description>Nothing here yet. Imagine what comes next.</sa-empty-description>
         </sa-empty-header>
     </sa-empty>
-    <sa-button variant="ButtonVariant.Outline" commandfor="gallery-alert" command="show-modal">Preview confirmation</sa-button>
+    <sa-alert-dialog-trigger for="gallery-alert">
+        <sa-button variant="ButtonVariant.Outline">Preview confirmation</sa-button>
+    </sa-alert-dialog-trigger>
     <sa-alert-dialog id="gallery-alert">
         <sa-alert-dialog-header>
             <sa-alert-dialog-title>Start fresh?</sa-alert-dialog-title>

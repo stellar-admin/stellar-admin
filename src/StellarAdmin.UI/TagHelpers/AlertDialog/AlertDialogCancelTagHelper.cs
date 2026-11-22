@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -6,9 +7,8 @@ namespace StellarAdmin.UI;
 ///     Renders the button that cancels an alert dialog.
 /// </summary>
 /// <remarks>
-///     The button submits with the value <c>cancel</c>, unless it sets its own <c>value</c>.
-///     Inside a <c>&lt;form method="dialog"&gt;</c>, it closes the dialog with that return
-///     value.
+///     The button closes the dialog with the return value <c>cancel</c>, unless it sets its own
+///     <c>value</c>.
 /// </remarks>
 [HtmlTargetElement("sa-alert-dialog-cancel")]
 public sealed class AlertDialogCancelTagHelper : StellarAdminTagHelperBase
@@ -31,11 +31,17 @@ public sealed class AlertDialogCancelTagHelper : StellarAdminTagHelperBase
         output.TagName = "button";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("type", "submit");
+        output.Attributes.SetAttribute("type", "button");
         if (!output.Attributes.ContainsName("value"))
         {
             output.Attributes.SetAttribute("value", "cancel");
         }
+
+        // ui-sdk's close part closes the dialog with the button's value as its return value
+        var close = new TagBuilder("ui-alert-dialog-close");
+        close.Attributes["value"] = output.Attributes["value"].Value?.ToString() ?? "cancel";
+        output.PreElement.AppendHtml(close.RenderStartTag());
+        output.PostElement.AppendHtml(close.RenderEndTag());
 
         // Override Button's data-slot and fold in the alert-dialog-cancel token
         // *after* the button classes (RenderAttributes folds GetUserSuppliedClass last).

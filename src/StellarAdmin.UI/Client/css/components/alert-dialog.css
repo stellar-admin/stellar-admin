@@ -1,4 +1,4 @@
-/* Alert dialog: a confirmation over a native <dialog>, drawn like the dialog (scrim, raised surface,
+/* Alert dialog: a confirmation in ui-sdk's ui-alert-dialog, drawn like the dialog (scrim, raised surface,
    footer switches), with optional media beside or above the title, and a small size.
    Replaces: .sa-alert-dialog-content, .sa-alert-dialog-overlay, .sa-alert-dialog-header,
    .sa-alert-dialog-media, .sa-alert-dialog-title, .sa-alert-dialog-description,
@@ -30,16 +30,12 @@
     font-size: var(--sa-text-body);
     line-height: calc(1.25 / 0.875);
     outline: none;
-    &[open] {
+    /* ui-sdk's ui-alert-dialog-content, in the top layer over its backdrop (.sa-dialog-overlay) */
+    &[data-open] {
+      z-index: 50;
       display: grid;
       gap: var(--sa-space-container);
       animation: sa-dialog-in var(--sa-motion-fast) var(--sa-motion-ease);   /* keyframes in dialog.css */
-    }
-    &::backdrop {
-      background: var(--sa-color-scrim);
-    }
-    &[open]::backdrop {
-      animation: sa-dialog-backdrop-in var(--sa-motion-fast) var(--sa-motion-ease);
     }
   }
 
@@ -72,12 +68,14 @@
     }
   }
   .sa-alert-dialog-title {
+    display: block;
     font-family: var(--sa-font-heading);
     font-size: var(--sa-text-base);
     font-weight: var(--sa-weight-heading);
     line-height: 1.5;
   }
   .sa-alert-dialog-description {
+    display: block;
     color: var(--sa-color-ink-muted);
     font-size: var(--sa-text-body);
     text-wrap: balance;
@@ -130,8 +128,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sa-alert-dialog-content[open],
-    .sa-alert-dialog-content[open]::backdrop {
+    .sa-alert-dialog-content[data-open] {
       animation: none;
     }
   }

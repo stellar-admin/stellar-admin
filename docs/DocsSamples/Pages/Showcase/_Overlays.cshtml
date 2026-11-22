@@ -8,7 +8,9 @@
             <h1 class="sa-font-heading text-2xl font-semibold tracking-tight">Bookings</h1>
             <p class="mt-1 text-sm text-muted-foreground">The page behind the dialog, under the scrim.</p>
         </div>
-        <sa-button commandfor="overlays-dialog" command="show-modal">Edit booking</sa-button>
+        <sa-dialog-trigger for="overlays-dialog">
+            <sa-button>Edit booking</sa-button>
+        </sa-dialog-trigger>
     </header>
     <div class="grid gap-5 md:grid-cols-3">
         <section>
@@ -67,8 +69,12 @@
                     </sa-dropdown-menu-item>
                 </sa-dropdown-menu-content>
             </sa-dropdown-menu>
-            <sa-button variant="ButtonVariant.Outline" commandfor="overlays-dialog" command="close">Cancel</sa-button>
-            <sa-button commandfor="overlays-dialog" command="close" interestfor="overlays-tooltip">Save</sa-button>
+            <sa-dialog-close>
+                <sa-button variant="ButtonVariant.Outline">Cancel</sa-button>
+            </sa-dialog-close>
+            <sa-dialog-close>
+                <sa-button interestfor="overlays-tooltip">Save</sa-button>
+            </sa-dialog-close>
             <sa-tooltip id="overlays-tooltip">Emails the traveler</sa-tooltip>
         </sa-dialog-footer>
     </sa-dialog>
@@ -77,7 +83,7 @@
 
 <script>
     window.addEventListener("load", () => {
-        document.getElementById("overlays-dialog").showModal();
+        document.getElementById("overlays-dialog").open = true;
         // The source anchors the tooltip to its trigger, as opening it from the trigger would.
         const menu = document.querySelector("#overlays-dialog ui-menu");
         menu.open = true;

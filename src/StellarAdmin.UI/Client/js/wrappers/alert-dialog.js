@@ -1,7 +1,7 @@
 import { dialog } from "./dialog.js";
 
 /**
- * Confirmation-focused wrapper around {@link dialog} for `<sa-alert-dialog>` elements.
+ * Confirmation-focused wrapper around {@link dialog} for `<sa-alert-dialog>` elements (ui-sdk's `ui-alert-dialog`).
  *
  * An alert dialog's whole purpose is "await a confirmation before doing something", so this
  * exposes a boolean-returning `confirmAsync()` on top of the shared dialog primitive:
@@ -15,7 +15,7 @@ import { dialog } from "./dialog.js";
  * `confirmAsync()` resolves `true` when the user activates the action button (a non-empty
  * `returnValue` other than `"cancel"`) and `false` on cancel, Esc dismissal or a plain close. `confirm()` / `cancel()`
  * are passed through for manual resolution.
- * @param {string | HTMLDialogElement} selector
+ * @param {string | HTMLElement} selector
  */
 export function alertDialog(selector) {
   const d = dialog(selector);

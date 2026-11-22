@@ -1,38 +1,50 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
-    <sa-group justify="GroupJustify.Center">
-        <sa-button variant="ButtonVariant.Outline" id="--dialog-open-via-js-show-modal-button">
-            Show Modal
-        </sa-button>
-        <sa-button variant="ButtonVariant.Outline" id="--dialog-open-via-js-show-button">
-            Show
-        </sa-button>
-    </sa-group>
+    <sa-stack align="StackAlign.Start" class="min-w-md">
+        <sa-group>
+            <sa-button variant="ButtonVariant.Outline" id="--dialog-open-via-js-open-button">
+                Open
+            </sa-button>
+            <sa-button variant="ButtonVariant.Outline" id="--dialog-open-via-js-await-button">
+                Open and Await
+            </sa-button>
+        </sa-group>
+        <label class="text-sm font-bold">Result:</label>
+        <div class="font-mono w-full rounded-md border border-border bg-muted p-3 text-foreground" id="--dialog-open-via-js-result">-</div>
+    </sa-stack>
     <sa-dialog id="--dialog-open-via-js-dialog">
+        <sa-dialog-header>
+            <sa-dialog-title>Opened from script</sa-dialog-title>
+        </sa-dialog-header>
         This is the dialog content...
         <sa-dialog-footer>
             <sa-button variant="ButtonVariant.Outline" id="--dialog-open-via-js-close-button">
                 Close via JS
             </sa-button>
+            <sa-dialog-close value="done">
+                <sa-button>
+                    Done
+                </sa-button>
+            </sa-dialog-close>
         </sa-dialog-footer>
     </sa-dialog>
     <script>
         (function() {
             const dialog = document.getElementById("--dialog-open-via-js-dialog");
-            const showModalButton = document.getElementById("--dialog-open-via-js-show-modal-button");
-            const showButton = document.getElementById("--dialog-open-via-js-show-button");
-            const closeButton = document.getElementById("--dialog-open-via-js-close-button");
+            const result = document.getElementById("--dialog-open-via-js-result");
 
-            showModalButton.addEventListener("click", () => {
-                dialog.showModal();
+            // The open property opens and closes it
+            document.getElementById("--dialog-open-via-js-open-button").addEventListener("click", () => {
+                dialog.open = true;
+            });
+            document.getElementById("--dialog-open-via-js-close-button").addEventListener("click", () => {
+                dialog.open = false;
             });
 
-            showButton.addEventListener("click", () => {
-                dialog.show();
-            });
-
-            closeButton.addEventListener("click", () => {
-                dialog.close();
+            // api.open() resolves once the dialog closes, with why and its return value
+            document.getElementById("--dialog-open-via-js-await-button").addEventListener("click", async () => {
+                const { reason, returnValue } = await dialog.api.open();
+                result.innerText = `Closed (${reason}), returnValue: ${returnValue ?? "none"}`;
             });
         })();
     </script>

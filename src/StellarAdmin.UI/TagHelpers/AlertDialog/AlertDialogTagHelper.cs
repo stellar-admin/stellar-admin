@@ -6,13 +6,24 @@ namespace StellarAdmin.UI;
 ///     Renders a modal dialog that asks the user to confirm an important action.
 /// </summary>
 /// <remarks>
-///     The dialog renders as a native <c>&lt;dialog&gt;</c> element. Open it with a button that
-///     has <c>commandfor</c> and <c>command="show-modal"</c>. Pressing Esc closes it, but clicking
-///     the backdrop doesn't, unless the element sets its own <c>closedby</c>.
+///     Open it with an <c>&lt;sa-alert-dialog-trigger&gt;</c> whose <c>for</c> names the dialog's
+///     <c>id</c>, or from script with the dialog element's <c>open</c> property or
+///     <c>api.open()</c>. Pressing Esc closes it, but clicking outside it doesn't. Requires
+///     <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-alert-dialog")]
 public sealed class AlertDialogTagHelper : StellarAdminTagHelperBase
 {
+    /// <summary>
+    ///     Gets or sets a value that indicates whether pressing Esc can close the dialog.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if Esc closes the dialog; otherwise, <see langword="false" />,
+    ///     and only its buttons close it. The default is <see langword="true" />.
+    /// </value>
+    [HtmlAttributeName("dismissible")]
+    public bool? Dismissible { get; set; }
+
     /// <summary>
     ///     Gets or sets the size of the dialog.
     /// </summary>
@@ -28,32 +39,21 @@ public sealed class AlertDialogTagHelper : StellarAdminTagHelperBase
     {
         var effectiveSize = Size ?? AlertDialogSize.Default;
 
-        output.TagName = "dialog";
-        output.TagMode = TagMode.StartTagAndEndTag;
-
-        output.Attributes.SetAttribute("data-slot", "alert-dialog-content");
-        output.Attributes.SetAttribute("data-size", effectiveSize.GetDataAttributeText());
-
-        // Alert dialogs are not light-dismissable: pressing Esc cancels (resolves the
-        // JS helper to `confirmed: false`), but clicking the backdrop does not close.
-        // `closerequest` is the native value for exactly that; honour an author override.
-        if (!output.Attributes.ContainsName("closedby"))
-        {
-            output.Attributes.SetAttribute("closedby", "closerequest");
-        }
-
-        output.Attributes.SetAttribute(
-            "class",
-            JoinCssClasses(
-                "sa-alert-dialog-content",
-                // Establishes the named group the header/title/media tokens react to.
-                output.GetUserSuppliedClass()
-            )
+        var root = DialogInternals.RenderRoot(
+            output,
+            "alert-dialog",
+            "sa-alert-dialog-content",
+            output.Attributes["id"]?.Value?.ToString()
         );
 
-        // Wrap inside web component (reuses Dialog's sel-dialog: scroll-lock + data-open state).
-        output.PreElement.AppendHtml("<sel-dialog>");
-        output.PostElement.AppendHtml("</sel-dialog>");
+        if (Dismissible == false)
+        {
+            root.Attributes["dismissible"] = "false";
+        }
+
+        output.Attributes.SetAttribute("data-size", effectiveSize.GetDataAttributeText());
+
+        DialogInternals.Wrap(output, root, "alert-dialog");
 
         return Task.CompletedTask;
     }

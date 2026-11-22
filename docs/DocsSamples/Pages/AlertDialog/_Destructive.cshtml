@@ -1,9 +1,11 @@
 <div class="min-h-[450px]">
     <!-- code begin -->
     <div class="flex justify-center">
-        <sa-button variant="ButtonVariant.Destructive" commandfor="--alert-dialog-destructive" command="show-modal">
-            Cancel Booking
-        </sa-button>
+        <sa-alert-dialog-trigger for="--alert-dialog-destructive">
+            <sa-button variant="ButtonVariant.Destructive">
+                Cancel Booking
+            </sa-button>
+        </sa-alert-dialog-trigger>
     </div>
     <sa-alert-dialog id="--alert-dialog-destructive">
         <sa-alert-dialog-header>

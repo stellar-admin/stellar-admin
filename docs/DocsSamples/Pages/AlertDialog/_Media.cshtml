@@ -1,9 +1,11 @@
 <div class="min-h-[450px]">
     <!-- code begin -->
     <div class="flex justify-center">
-        <sa-button variant="ButtonVariant.Outline" commandfor="--alert-dialog-media" command="show-modal">
-            Share Trip
-        </sa-button>
+        <sa-alert-dialog-trigger for="--alert-dialog-media">
+            <sa-button variant="ButtonVariant.Outline">
+                Share Trip
+            </sa-button>
+        </sa-alert-dialog-trigger>
     </div>
     <sa-alert-dialog id="--alert-dialog-media">
         <sa-alert-dialog-header>

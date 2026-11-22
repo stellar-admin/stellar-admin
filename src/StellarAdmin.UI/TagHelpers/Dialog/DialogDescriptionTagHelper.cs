@@ -11,10 +11,9 @@ public sealed class DialogDescriptionTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "p";
+        output.TagName = "ui-dialog-description";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("data-slot", "dialog-description");
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-dialog-description", output.GetUserSuppliedClass())

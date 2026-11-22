@@ -1,9 +1,11 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
     <div class="flex justify-center">
-        <sa-button variant="ButtonVariant.Outline" commandfor="--dialog-scrollable-content" command="show-modal">
-            Open
-        </sa-button>
+        <sa-dialog-trigger for="--dialog-scrollable-content">
+            <sa-button variant="ButtonVariant.Outline">
+                Open
+            </sa-button>
+        </sa-dialog-trigger>
     </div>
     <sa-dialog id="--dialog-scrollable-content">
         <sa-dialog-header>

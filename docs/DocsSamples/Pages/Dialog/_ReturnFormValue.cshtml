@@ -4,9 +4,11 @@ asp-antiforgery="false"
 <div class="min-h-[450px]">
     <!-- code begin -->
     <sa-stack align="StackAlign.Start" class="min-w-md">
-        <sa-button variant="ButtonVariant.Outline" commandfor="--dialog-return-form-value-dialog" command="show-modal">
-            Open Dialog with Form
-        </sa-button>
+        <sa-dialog-trigger for="--dialog-return-form-value-dialog">
+            <sa-button variant="ButtonVariant.Outline">
+                Open Dialog with Form
+            </sa-button>
+        </sa-dialog-trigger>
         <label class="text-sm font-bold">Output:</label>
         <div class="font-mono w-full h-40 overflow-y-auto rounded-lg border border-border bg-muted p-3 text-foreground" id="--dialog-return-form-value-output">-</div>
     </sa-stack>
@@ -29,10 +31,11 @@ asp-antiforgery="false"
                 </sa-field>
             </sa-field-group>
             <sa-dialog-footer>
-                <sa-button variant="ButtonVariant.Outline" type="button" commandfor="--dialog-return-form-value-dialog"
-                            command="close">
-                    Cancel
-                </sa-button>
+                <sa-dialog-close>
+                    <sa-button variant="ButtonVariant.Outline" type="button">
+                        Cancel
+                    </sa-button>
+                </sa-dialog-close>
                 <sa-button type="submit" value="confirm">
                     Save Changes
                 </sa-button>
@@ -44,9 +47,11 @@ asp-antiforgery="false"
             const dialog = document.getElementById("--dialog-return-form-value-dialog");
             const output = document.getElementById("--dialog-return-form-value-output");
 
-            dialog.addEventListener("close", () => {
-                const cancelled = dialog.returnValue === "" || dialog.returnValue === "cancel";
-                if (cancelled) {
+            // openchange reports the submit button's value as returnValue, while the form is still on the page
+            dialog.addEventListener("openchange", (e) => {
+                const { value, returnValue } = e.detail;
+                if (value) return;
+                if (returnValue !== "confirm") {
                     output.innerHTML = "Cancelled";
                     return;
                 }
@@ -54,13 +59,6 @@ asp-antiforgery="false"
                 const form = dialog.querySelector("form");
                 const data = Object.fromEntries(new FormData(form));
                 output.innerHTML = JSON.stringify(data, null, 2);
-            });
-            dialog.addEventListener("toggle", (e) => {
-                // Reset the return value every time the dialog opens to prevent a previous
-                // returnValue from being returned when pressing the Esc key
-                if (e.newState === "open") {
-                    dialog.returnValue = "";
-                }
             });
         })();
     </script>
