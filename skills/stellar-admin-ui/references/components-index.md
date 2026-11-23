@@ -22,7 +22,7 @@
 | [Command](components/command.md) | `<sa-command>`, `<sa-command-dialog>`, `<sa-command-empty>`, … | Renders a searchable menu of commands or options that the keyboard navigates from one search input. |
 | [DataGrid](components/data-grid.md) | `<sa-data-grid>`, `<sa-data-grid-add-row>`, `<sa-data-grid-column>`, … | Renders a table of items, with columns declared by `sa-data-grid-column` children. |
 | [Details](components/details.md) | `<sa-details>`, `<sa-display-field>` | Lays out `sa-display-field` elements in a description list. |
-| [Dialog](components/dialog.md) | `<sa-dialog>`, `<sa-dialog-description>`, `<sa-dialog-footer>`, … | Renders a modal window over the page. |
+| [Dialog](components/dialog.md) | `<sa-dialog>`, `<sa-dialog-close>`, `<sa-dialog-description>`, … | Renders a modal window over the page. |
 | [DictionaryEditor](components/dictionary-editor.md) | `<sa-dictionary-editor>` | Renders an editor for a dictionary of keys and values, with a row per entry. |
 | [DropdownMenu](components/dropdown-menu.md) | `<sa-dropdown-menu>`, `<sa-dropdown-menu-checkbox-item>`, `<sa-dropdown-menu-content>`, … | Renders a dropdown menu, which pairs a trigger with its content. |
 | [Empty](components/empty.md) | `<sa-empty>`, `<sa-empty-content>`, `<sa-empty-description>`, … | Renders an empty state, which tells the user there is no content to show. |
@@ -54,7 +54,7 @@
 | [SegmentedControl](components/segmented-control.md) | `<sa-segmented-control>`, `<sa-segmented-control-item>` | Renders a group of radio buttons as a segmented control. |
 | [Select](components/select.md) | `<sa-select>` | Renders a styled native `<select>` for choosing an option. |
 | [Separator](components/separator.md) | `<sa-separator>` | Renders a thin line between sections of content. |
-| [Sheet](components/sheet.md) | `<sa-sheet>`, `<sa-sheet-description>`, `<sa-sheet-footer>`, … | Renders a panel that slides in from an edge of the screen. |
+| [Sheet](components/sheet.md) | `<sa-sheet>`, `<sa-sheet-close>`, `<sa-sheet-description>`, … | Renders a panel that slides in from an edge of the screen. |
 | [Sidebar](components/sidebar.md) | `<sa-sidebar>`, `<sa-sidebar-content>`, `<sa-sidebar-footer>`, … | Renders a sidebar that holds a header, content and footer. |
 | [Skeleton](components/skeleton.md) | `<sa-skeleton>` | Renders a pulsing placeholder shape to show while content loads. |
 | [Slider](components/slider.md) | `<sa-slider>`, `<sa-slider-mark>`, `<sa-slider-marks>`, … | Renders an input that selects a number, or a range of numbers, by dragging thumbs along a track. |

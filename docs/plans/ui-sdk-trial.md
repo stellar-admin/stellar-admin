@@ -1,6 +1,6 @@
 # ui-sdk trial
 
-Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Next: go through the components one by one and drop the compatibility layers (see Next step).
+Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step); Tabs is done, not yet committed.
 
 The aim is to find out whether ui-sdk's web components (`@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.13, Apache-2.0) can replace the web components we wrote ourselves. The trial swaps four components and removes our versions, so the samples show the real result.
 
@@ -13,7 +13,7 @@ From the first review of ui-sdk's web components (2026-11-22, from their docs), 
 | `sel-dropdown-menu` | Menu | Replaced in the trial. Menubar and Context Menu would come with it. |
 | `sel-command` | Command | Replaced in the trial (fuzzy, contains and server-side filtering). |
 | `sel-slider` | Slider | Replaced in the trial; a range posts one `"start/end"` value, so it needed a value provider. |
-| `sel-tabs` | Tabs | Replaced in the trial. `sel-tab-list`'s More menu has no counterpart, so ours stays, built on theirs. |
+| `sel-tabs` | Tabs | Replaced; `sel-tab-list`'s More menu is dropped, and a list that doesn't fit scrolls. |
 | `sel-toaster` | Toast | Good candidate, not tried. Ours already uses Base UI's state attributes and `--toast-*` variables, which theirs shares. |
 | `sel-input-otp` | OTP Input | Good candidate, not tried. Same design as ours: one native input, display-only slots. |
 | `sel-carousel` | Carousel | Close match, not tried; both use native scroll-snap. |
@@ -49,10 +49,12 @@ Other notes from the review: ui-sdk is beta (0.1.0-beta.13), and its Apache-2.0 
 
 - 2026-11-22: if we keep ui-sdk, we do things ui-sdk's way and drop our old way. The trial so far kept compatibility with our previous web components (shims, re-sent events, kept APIs); those go, component by component, and samples, admin panel code and docs follow ui-sdk's events, parts and APIs instead.
 
+- 2026-11-23: Jerrie wants a full conversion to ui-sdk's components, with our own extensions only where absolutely necessary. Order, smallest first: Tabs, Menu, Command, Slider, Dialog and Alert Dialog, Sheet and the admin panel. Each component's failing tests are rewritten in its own pass.
+- 2026-11-23, Tabs: the More overflow menu goes (`sel-tab-list`, `overflow`, `more-label`, `TabListOverflow`), as ui-sdk has none; a horizontal list that doesn't fit scrolls sideways, as ui-sdk's docs describe. `tabshow`/`tabhide` go; callers listen for ui-sdk's `valuechange` on `ui-tabs`.
+
 ## Outstanding questions
 
-1. Should the 50 failing unit tests (and 35 integration tests) be rewritten for the new markup now, or after deciding whether to keep ui-sdk?
-2. Are the bundle growth (see Size) and menus that need the script to open acceptable? If not, ui-sdk probably isn't viable as a full replacement.
+1. Are the bundle growth (see Size) and menus that need the script to open acceptable? If not, ui-sdk probably isn't viable as a full replacement.
 
 ## Stage 2: Dialog, Alert Dialog and Sheet
 
@@ -86,16 +88,36 @@ The sheet trial passes only if all of these work in AdminPlayground:
 Work through the swapped components one at a time. For each, replace the compatibility layer with ui-sdk's own way, update its callers (admin panel, samples), then check it. The compatibility layers found so far:
 
 - `command-events.js`: re-sends ui-sdk's selection as our bubbling `itemselect` (lookup picker, command palette).
-- `tabs-events.js`: sends our `tabshow` and `tabhide`.
+- Done 2026-11-23: `tabs-events.js` (our `tabshow` and `tabhide`) and `sel-tab-list.js` (the More menu) are removed; see Tabs pass below.
 - `menu-events.js`: Enter and Space click a button menu item.
 - `slider.js`: our `value-format`, `<output>` readouts and mark states on top of ui-sdk's slider.
 - `SliderRangeValueProviderFactory` and its hidden marker: splits the posted `"start/end"` range back into one value per thumb.
 - `wrappers/dialog.js` and `alert-dialog.js`: `stellarAdmin.dialog()`, `alertDialog()` and `confirmAsync()` over `api.open()`, plus the native path for the image lightbox.
 - `AlertDialogActionTagHelper`: `type="submit"` keeps a plain submit button instead of a close part.
 - Dropdown Menu items: our `<button>`/`<a>` wrapped in `ui-menu-item as-child`.
-- `sel-tab-list.js`: our More overflow menu rebuilt on ui-sdk's Tabs and Menu (a feature ui-sdk lacks, so decide whether it stays).
 - Admin panel: `AdminRemoteSheet`, the lookup picker and the multi-select editor close through `closeSheet()` and listen for `openchange` themselves, rather than using ui-sdk close parts.
 - Kept `sa-*` classes and styles, with ui-sdk's state attributes.
+
+### Tabs pass (2026-11-23)
+
+Changes:
+
+- Removed `tabs-events.js`, `sel-tab-list.js`, `TabListOverflow`, and `overflow`, `more-label` and the icon options constructor argument on `TabListTagHelper`. The list is always a plain `div`; the Overflow None sample is gone, and the Overflow samples now show scrolling.
+- `tabs.css`: a horizontal list's wrapper scrolls sideways with a hidden scrollbar. It has 3 px of padding, offset by a negative margin, so the line indicator and focus rings stay inside the scroller.
+- Lazy row detail panels (`_IndexDataGrid.cshtml`) load on `hx-trigger='valuechange[detail.value=="<panel id>"] from:"closest ui-tabs" once'`. htmx 4 needs the `from:` selector quoted when it has a space; unquoted, it silently listened to nothing.
+- The home page's setup checklist (`_SetupChecklist.cshtml`) sets `value` on the other steps' `ui-tabs` on `valuechange`, ignoring `imperative` changes so they don't loop. It writes `default-value`, the panels' `hidden` and the tabs' `aria-selected` only before the tabs upgrade, so the remembered choice shows without a flash.
+- The Panels Load On Show sample, the XML docs of `sa-tabs` and `sa-tab-panel`, and the generated skills reference follow `valuechange`. Regenerating the skills reference also picked up the earlier stages' Dialog, Alert Dialog, Sheet, Command, Attachment and Sidebar changes.
+- The Tabs unit tests were rewritten for the ui-sdk markup.
+
+Verified:
+
+- UI tests: 783/822 pass. All Tabs tests pass; the 39 failures are Slider, Menu and Command. IntegrationTests: 769/804, unchanged; none of the 35 failures is a Tabs test. `npm run check` passes, and `skills check` reports the references up to date.
+- AdminPlayground, headless, with Products' row details switched to tabs for the check and then reverted: Related loads once on first selection and doesn't load again.
+- Setup checklist: choosing a tab in one step switches all seven. A remembered `agent` choice shows on load. Choosing Code then switches all seven back.
+- At phone width (390 px), the products page's tab lists cause no page overflow.
+- DocsSamples: the line and default lists scroll when they don't fit, with the full 2 px indicator and focus ring; Load On Show loads.
+
+Not checked: a real touch or trackpad swipe on a scrolling list. The website docs (`tabs.mdx`) still describe the More menu, `overflow` and `tabshow`; they follow once ui-sdk is kept.
 
 ## Findings
 
@@ -112,7 +134,7 @@ What each concern turned out like:
   - Setting `open = false` closes without an `openchange` event (only `openchangecomplete`); `api.close()` sends it. The stack and the lookup editors close levels with `api.close()`.
   - `finalFocus` on the web component only takes a selector; an element or function is turned into a string and throws. The opener gets an id if it has none.
 - Scroll lock: ui-sdk keeps the scrollbar's gutter (`scrollbar-gutter: stable` on `html`), and nothing in the top layer paints over it, so with classic scrollbars (Windows, Linux) every modal left an empty 15 px strip at the right; a right sheet stopped short of the edge. `dialog.css` now drops the gutter while ui-sdk locks and pads the body instead, as `sel-dialog` did. This also affected the stage 2 dialogs.
-- Known limits: `tabshow` and `tabhide` only fire for user changes, not when a script sets `value`. Enter didn't click menu buttons until `menu-events.js` was added.
+- Known limits: Enter didn't click menu buttons until `menu-events.js` was added.
 
 ### Size
 

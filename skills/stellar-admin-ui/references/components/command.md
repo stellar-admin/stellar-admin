@@ -144,9 +144,11 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
 
 ```razor
 <div class="flex justify-center">
-    <sa-button variant="ButtonVariant.Outline" commandfor="--command-dialog" command="show-modal">
-        Open command palette
-    </sa-button>
+    <ui-dialog-trigger for="--command-dialog">
+        <sa-button variant="ButtonVariant.Outline">
+            Open command palette
+        </sa-button>
+    </ui-dialog-trigger>
 </div>
 <sa-command-dialog id="--command-dialog">
     <sa-command>
@@ -238,7 +240,7 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
     (() => {
         const dialog = document.getElementById('--command-shortcut-dialog');
 
-        // ⌘K on macOS, Ctrl+K elsewhere, toggles the palette. Escape closes it natively.
+        // ⌘K on macOS, Ctrl+K elsewhere, toggles the palette. Escape closes it.
         // Inside the palette Ctrl+K moves to the previous item, which marks the event as handled.
         document.addEventListener('keydown', (event) => {
             if (event.defaultPrevented) {
@@ -246,12 +248,12 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
             }
             if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
                 event.preventDefault();
-                dialog.open ? dialog.close() : dialog.showModal();
+                dialog.open = !dialog.open;
             }
         });
 
         // Close the palette once an item is chosen.
-        dialog.addEventListener('itemselect', () => dialog.close());
+        dialog.addEventListener('itemselect', () => (dialog.open = false));
     })();
 </script>
 ```

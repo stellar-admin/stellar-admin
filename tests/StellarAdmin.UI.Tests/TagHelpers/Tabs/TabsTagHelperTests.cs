@@ -1,7 +1,5 @@
-using AngleSharp.Html.Dom;
+﻿using AngleSharp.Html.Dom;
 using Microsoft.AspNetCore.Razor.TagHelpers;
-using Microsoft.Extensions.Options;
-using StellarAdmin.UI.Icons;
 using StellarAdmin.UI.Tests.Support;
 
 namespace StellarAdmin.UI.Tests.TagHelpers.Tabs;
@@ -9,7 +7,7 @@ namespace StellarAdmin.UI.Tests.TagHelpers.Tabs;
 public class TabsTagHelperTests
 {
     [Test]
-    public async Task ProcessAsync_WithDefaults_RendersTabsWebComponent()
+    public async Task ProcessAsync_WithDefaults_RendersUiTabs()
     {
         // Arrange
         var sut = new TabsTagHelper();
@@ -18,15 +16,14 @@ public class TabsTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var tabs = html.QuerySelector("sel-tabs");
-        await Assert.That(tabs?.GetAttribute("data-slot")).IsEqualTo("tabs-container");
+        var tabs = html.QuerySelector("ui-tabs");
         await Assert.That(tabs?.Id).StartsWith("--sa-tabs-");
         await Assert.That(tabs?.ClassList).Contains("sa-tabs-container");
         await Assert.That(tabs?.ClassList).Contains("existing-class");
     }
 
     [Test]
-    public async Task ProcessAsync_WithId_KeepsAuthorIdAsCommandTarget()
+    public async Task ProcessAsync_WithId_KeepsAuthorId()
     {
         // Arrange
         var sut = new TabsTagHelper();
@@ -43,10 +40,7 @@ public class TabsTagHelperTests
         );
 
         // Assert
-        await Assert.That(html.QuerySelector("sel-tabs")?.Id).IsEqualTo("booking-tabs");
-        await Assert
-            .That(html.QuerySelector("#summary-tab")?.GetAttribute("commandfor"))
-            .IsEqualTo("booking-tabs");
+        await Assert.That(html.QuerySelector("ui-tabs")?.Id).IsEqualTo("booking-tabs");
     }
 
     [Test]
@@ -87,6 +81,9 @@ public class TabsTagHelperTests
             .That(html.QuerySelector("#itinerary-tab")?.GetAttribute("aria-selected"))
             .IsEqualTo("true");
         await Assert.That(html.QuerySelector("#itinerary")?.HasAttribute("hidden")).IsFalse();
+        await Assert
+            .That(html.QuerySelector("ui-tabs")?.GetAttribute("default-value"))
+            .IsEqualTo("itinerary");
     }
 
     private static Task<IHtmlDocument> RenderTabsAsync(TabsTagHelper sut) =>
@@ -94,7 +91,7 @@ public class TabsTagHelperTests
             sut,
             async context =>
                 await TagHelperRenderer.RenderChildAsync(
-                    new TabListTagHelper(Options.Create(new IconOptions())),
+                    new TabListTagHelper(),
                     context,
                     async list =>
                         await TagHelperRenderer.RenderChildAsync(

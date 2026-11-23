@@ -53,9 +53,7 @@ Renders a tab that shows its panel when selected.
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
-| `more-label` | `string` | — | — |
 | `orientation` | `TabListOrientation` | `Horizontal` | `Horizontal`, `Vertical` |
-| `overflow` | `TabListOverflow` | `Menu` | `Menu`, `None` |
 | `variant` | `TabListVariant` | `Default` | `Default`, `Line` |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
@@ -158,16 +156,19 @@ Renders a tab that shows its panel when selected.
 
 <script>
     (() => {
-        // With htmx, hx-get="…" hx-trigger="tabshow once" on the panel does the same.
+        // With htmx, hx-get="…" hx-trigger='valuechange[detail.value=="tabs-load-documents"] from:"closest ui-tabs" once' on the panel does the same.
         const panel = document.getElementById("tabs-load-documents");
-        panel.addEventListener("tabshow", async () => {
+        const tabs = panel.closest("ui-tabs");
+        tabs.addEventListener("valuechange", async function load(event) {
+            if (event.detail.value !== panel.id) return;
+            tabs.removeEventListener("valuechange", load);
             await new Promise((resolve) => setTimeout(resolve, 800));
             panel.innerHTML = `
                 <ul class="text-muted-foreground list-disc space-y-1 ps-5 text-sm">
                     <li>E-ticket LIS to KEF</li>
                     <li>Hotel Borg confirmation</li>
                 </ul>`;
-        }, { once: true });
+        });
     })();
 </script>
 ```

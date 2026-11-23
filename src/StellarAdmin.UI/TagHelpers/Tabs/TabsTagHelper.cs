@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Razor.TagHelpers;
+﻿using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
@@ -8,8 +8,9 @@ namespace StellarAdmin.UI;
 /// <remarks>
 ///     Place a <c>&lt;sa-tab-list&gt;</c> of <c>&lt;sa-tab&gt;</c> elements inside it, and a
 ///     <c>&lt;sa-tab-panel&gt;</c> for each tab. To load a panel's content when its tab is first
-///     selected, add htmx attributes with <c>hx-trigger="tabshow once"</c> to the
-///     <c>&lt;sa-tab-panel&gt;</c>. Requires <c>stellar-admin.js</c>.
+///     selected, listen for the <c>valuechange</c> event, which doesn't bubble: add htmx
+///     attributes with <c>hx-trigger='valuechange[detail.value=="panel-id"] from:"closest ui-tabs" once'</c>
+///     to the <c>&lt;sa-tab-panel&gt;</c>. Requires <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-tabs")]
 public sealed class TabsTagHelper : StellarAdminTagHelperBase

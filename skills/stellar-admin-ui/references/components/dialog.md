@@ -1,6 +1,6 @@
 ---
 component: Dialog
-tags: [sa-dialog, sa-dialog-description, sa-dialog-footer, sa-dialog-header, sa-dialog-title]
+tags: [sa-dialog, sa-dialog-close, sa-dialog-description, sa-dialog-footer, sa-dialog-header, sa-dialog-title, sa-dialog-trigger]
 generated: true
 ---
 
@@ -13,10 +13,37 @@ Renders a modal window over the page.
 | Tag | Description |
 |-----|-------------|
 | `<sa-dialog>` | Renders a modal window over the page. |
+| `<sa-dialog-close>` | Wraps a button inside a dialog that closes it. |
 | `<sa-dialog-description>` | Renders the description of a dialog, below its title. |
 | `<sa-dialog-footer>` | Renders the footer of a dialog, which holds its action buttons. |
 | `<sa-dialog-header>` | Renders the header of a dialog, which holds the title and description. |
 | `<sa-dialog-title>` | Renders the title of a dialog. |
+| `<sa-dialog-trigger>` | Wraps the button that opens a dialog. |
+
+## Attributes
+
+### `<sa-dialog>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `close-on-outside-press` | `bool` | `false` | `true`, `false` |
+| `dismissible` | `bool` | `true` | `true`, `false` |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+### `<sa-dialog-close>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `value` | `string` | — | — |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+### `<sa-dialog-trigger>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `for` | `string` | — | — |
+| `shortcut` | `string` | — | — |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 
@@ -24,9 +51,11 @@ Renders a modal window over the page.
 
 ```razor
 <div class="flex justify-center">
-    <sa-button variant="ButtonVariant.Outline" commandfor="--dialog-intro" command="show-modal">
-        Open
-    </sa-button>
+    <sa-dialog-trigger for="--dialog-intro">
+        <sa-button variant="ButtonVariant.Outline">
+            Open
+        </sa-button>
+    </sa-dialog-trigger>
 </div>
 <sa-dialog id="--dialog-intro">
     <sa-dialog-header>
@@ -44,12 +73,16 @@ Renders a modal window over the page.
         </sa-field>
     </sa-field-group>
     <sa-dialog-footer>
-        <sa-button variant="ButtonVariant.Outline" commandfor="--dialog-intro" command="close">
-            Cancel
-        </sa-button>
-        <sa-button commandfor="--dialog-intro" command="close">
-            Save Changes
-        </sa-button>
+        <sa-dialog-close>
+            <sa-button variant="ButtonVariant.Outline">
+                Cancel
+            </sa-button>
+        </sa-dialog-close>
+        <sa-dialog-close>
+            <sa-button>
+                Save Changes
+            </sa-button>
+        </sa-dialog-close>
     </sa-dialog-footer>
 </sa-dialog>
 ```
@@ -58,9 +91,11 @@ Renders a modal window over the page.
 
 ```razor
 <div class="flex justify-center">
-    <sa-button variant="ButtonVariant.Outline" commandfor="--dialog-return-value" command="show-modal">
-        Open Alert Dialog
-    </sa-button>
+    <sa-dialog-trigger for="--dialog-return-value">
+        <sa-button variant="ButtonVariant.Outline">
+            Open Alert Dialog
+        </sa-button>
+    </sa-dialog-trigger>
 </div>
 <sa-dialog id="--dialog-return-value">
     <sa-dialog-header>
@@ -84,21 +119,16 @@ Renders a modal window over the page.
     (function() {
         const dialog = document.getElementById("--dialog-return-value");
 
-        dialog.addEventListener("close", () => {
-            const cancelled = dialog.returnValue === "" || dialog.returnValue === "cancel";
-            if (cancelled) {
+        // openchange reports the submit button's value as returnValue; Esc reports none
+        dialog.addEventListener("openchange", (e) => {
+            const { value, returnValue } = e.detail;
+            if (value) return;
+            if (returnValue !== "confirm") {
                 alert("The action has been cancelled");
                 return;
             }
 
             alert("The action has been confirmed");
-        });
-        dialog.addEventListener("toggle", (e) => {
-            // Reset the return value every time the dialog opens to prevent a previous
-            // returnValue from being returned when pressing the Esc key
-            if (e.newState === "open") {
-                dialog.returnValue = "";
-            }
         });
     })();
 </script>

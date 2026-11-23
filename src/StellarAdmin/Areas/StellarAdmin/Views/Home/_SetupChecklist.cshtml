@@ -1,4 +1,4 @@
-@using StellarAdmin.Home
+﻿@using StellarAdmin.Home
 @model SetupChecklistViewModel
 
 @{
@@ -90,41 +90,55 @@
 <script>
     (() => {
         const key = "stellaradmin:setup-tab";
-        const choose = choice => {
-            for (const tabs of document.querySelectorAll("[data-setup-tabs]")) {
-                for (const tab of tabs.querySelectorAll("[role='tab']")) {
-                    const selected = tab.getAttribute("aria-controls").endsWith(`-${choice}`);
-                    if (tab.getAttribute("aria-selected") === String(selected)) {
-                        continue;
-                    }
+        const setups = document.querySelectorAll("ui-tabs[data-setup-tabs]");
+        const panelFor = (tabs, choice) => tabs.querySelector(`ui-tabs-panel[value$="-${choice}"]`)?.getAttribute("value");
+        const choose = (choice, chosen) => {
+            for (const tabs of setups) {
+                if (tabs === chosen) {
+                    continue;
+                }
 
-                    tab.setAttribute("aria-selected", String(selected));
-                    tab.setAttribute("tabindex", selected ? "0" : "-1");
-                    tab.toggleAttribute("data-active", selected);
-                    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+                const value = panelFor(tabs, choice);
+                if (value) {
+                    tabs.value = value;
                 }
             }
         };
 
         try {
-            if (localStorage.getItem(key) === "agent") {
-                choose("agent");
+            const choice = localStorage.getItem(key);
+            if (choice === "agent") {
+                // Before the tabs upgrade, so the chosen tab shows without a flash
+                for (const tabs of setups) {
+                    const value = panelFor(tabs, choice);
+                    tabs.setAttribute("default-value", value);
+                    for (const part of tabs.querySelectorAll("ui-tabs-tab, ui-tabs-panel")) {
+                        const selected = part.getAttribute("value") === value;
+                        if (part.localName === "ui-tabs-panel") {
+                            part.hidden = !selected;
+                        } else {
+                            part.querySelector("button")?.setAttribute("aria-selected", String(selected));
+                        }
+                    }
+                }
             }
         } catch {
         }
 
-        document.addEventListener("tabshow", event => {
-            const choice = event.detail?.panel?.id.match(/^setup-.+-(code|agent)$/)?.[1];
-            if (!choice) {
-                return;
-            }
+        for (const tabs of setups) {
+            tabs.addEventListener("valuechange", event => {
+                const choice = event.detail.value?.match(/^setup-.+-(code|agent)$/)?.[1];
+                if (!choice || event.detail.reason === "imperative") {
+                    return;
+                }
 
-            try {
-                localStorage.setItem(key, choice);
-            } catch {
-            }
-            choose(choice);
-        });
+                try {
+                    localStorage.setItem(key, choice);
+                } catch {
+                }
+                choose(choice, tabs);
+            });
+        }
 
         document.addEventListener("click", async event => {
             const button = event.target.closest("[data-setup-copy]");

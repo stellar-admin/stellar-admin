@@ -1,6 +1,4 @@
-using Microsoft.AspNetCore.Razor.TagHelpers;
-using Microsoft.Extensions.Options;
-using StellarAdmin.UI.Icons;
+﻿using Microsoft.AspNetCore.Razor.TagHelpers;
 using StellarAdmin.UI.Tests.Support;
 
 namespace StellarAdmin.UI.Tests.TagHelpers.Tabs;
@@ -8,7 +6,7 @@ namespace StellarAdmin.UI.Tests.TagHelpers.Tabs;
 public class TabPanelTagHelperTests
 {
     [Test]
-    public async Task ProcessAsync_InTabs_RendersPanelLabelledByItsTab()
+    public async Task ProcessAsync_InTabs_RendersPanelForItsTab()
     {
         // Arrange
         var sut = new TabPanelTagHelper();
@@ -25,37 +23,11 @@ public class TabPanelTagHelperTests
 
         // Assert
         var panel = html.QuerySelector("#summary");
-        await Assert.That(panel?.TagName).IsEqualTo("DIV");
-        await Assert.That(panel?.GetAttribute("role")).IsEqualTo("tabpanel");
-        await Assert.That(panel?.GetAttribute("aria-labelledby")).IsEqualTo("summary-tab");
-        await Assert.That(panel?.GetAttribute("tabindex")).IsEqualTo("0");
-        await Assert.That(panel?.GetAttribute("data-slot")).IsEqualTo("tabs-content");
+        await Assert.That(panel?.LocalName).IsEqualTo("ui-tabs-panel");
+        await Assert.That(panel?.GetAttribute("value")).IsEqualTo("summary");
         await Assert.That(panel?.HasAttribute("hidden")).IsFalse();
         await Assert.That(panel?.ClassList).Contains("sa-tab-panel");
         await Assert.That(panel?.ClassList).Contains("existing-class");
-    }
-
-    [Test]
-    public async Task ProcessAsync_WithTabId_LabelsPanelWithTabId()
-    {
-        // Arrange
-        var sut = new TabPanelTagHelper();
-
-        // Act
-        using var html = await TagHelperRenderer.RenderAsync(
-            new TabsTagHelper(),
-            async context =>
-                await TagHelperRenderer.RenderChildAsync(
-                    new TabTagHelper { For = "summary" },
-                    context,
-                    outputAttributes: [new TagHelperAttribute("id", "summary-trigger")]
-                ) + await RenderPanelAsync(sut, context, "summary")
-        );
-
-        // Assert
-        await Assert
-            .That(html.QuerySelector("#summary")?.GetAttribute("aria-labelledby"))
-            .IsEqualTo("summary-trigger");
     }
 
     [Test]
@@ -89,10 +61,7 @@ public class TabPanelTagHelperTests
                     context,
                     "summary",
                     async panel =>
-                        await TagHelperRenderer.RenderChildAsync(
-                            new TabListTagHelper(Options.Create(new IconOptions())),
-                            panel
-                        )
+                        await TagHelperRenderer.RenderChildAsync(new TabListTagHelper(), panel)
                 )
         );
 

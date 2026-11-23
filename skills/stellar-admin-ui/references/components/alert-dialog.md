@@ -1,6 +1,6 @@
 ---
 component: AlertDialog
-tags: [sa-alert-dialog, sa-alert-dialog-action, sa-alert-dialog-cancel, sa-alert-dialog-description, sa-alert-dialog-footer, sa-alert-dialog-header, sa-alert-dialog-media, sa-alert-dialog-title]
+tags: [sa-alert-dialog, sa-alert-dialog-action, sa-alert-dialog-cancel, sa-alert-dialog-description, sa-alert-dialog-footer, sa-alert-dialog-header, sa-alert-dialog-media, sa-alert-dialog-title, sa-alert-dialog-trigger]
 generated: true
 ---
 
@@ -20,6 +20,7 @@ Renders a modal dialog that asks the user to confirm an important action.
 | `<sa-alert-dialog-header>` | Renders the header of an alert dialog, which holds the title and description. |
 | `<sa-alert-dialog-media>` | Renders an area in an alert dialog for media, such as an icon or illustration. |
 | `<sa-alert-dialog-title>` | Renders the title of an alert dialog. |
+| `<sa-alert-dialog-trigger>` | Wraps the button that opens an alert dialog. |
 
 ## Attributes
 
@@ -27,6 +28,7 @@ Renders a modal dialog that asks the user to confirm an important action.
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
+| `dismissible` | `bool` | `true` | `true`, `false` |
 | `size` | `AlertDialogSize` | `Default` | `Default`, `Small` |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
@@ -46,15 +48,25 @@ Renders a modal dialog that asks the user to confirm an important action.
 | `variant` | `ButtonVariant` | `Outline` | `Default`, `Destructive`, `Outline`, `Secondary`, `Ghost`, `Link`, `OutlineDestructive` |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
+### `<sa-alert-dialog-trigger>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `for` | `string` | — | — |
+| `shortcut` | `string` | — | — |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
 ## Examples
 
 *From `Pages/AlertDialog/_Intro.cshtml`*
 
 ```razor
 <div class="flex justify-center">
-    <sa-button variant="ButtonVariant.Outline" commandfor="--alert-dialog-intro" command="show-modal">
-        Show Dialog
-    </sa-button>
+    <sa-alert-dialog-trigger for="--alert-dialog-intro">
+        <sa-button variant="ButtonVariant.Outline">
+            Show Dialog
+        </sa-button>
+    </sa-alert-dialog-trigger>
 </div>
 <sa-alert-dialog id="--alert-dialog-intro">
     <sa-alert-dialog-header>

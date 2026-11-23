@@ -1,9 +1,9 @@
 /* Tabs: <sa-tab-list> (a tab list of links, default or line variant, horizontal or vertical), and
    <sa-tabs> (ui-sdk's ui-tabs), which adds panels the list's <sa-tab>s switch between. A link tab
    is selected by data-active, a panel tab by the aria-selected the server and ui-sdk write. A horizontal list
-   is a sel-tab-list, which moves the tabs that don't fit into its More menu (.sa-tabs-more).
+   that doesn't fit scrolls sideways.
    Replaces: .sa-tabs, .sa-tabs-list, .sa-tabs-list-variant-default, .sa-tabs-list-variant-line,
-   .sa-tabs-trigger, .sa-tabs-more, .sa-tabs-container, .sa-tab-panel */
+   .sa-tabs-trigger, .sa-tabs-container, .sa-tab-panel */
 
 @layer sa.tokens {
   .sa-tabs {
@@ -154,16 +154,17 @@
     }
   }
 
-  /* A list with a More menu never grows past its container: the tabs keep their width, and until
-     sel-tab-list has fitted them, the ones that don't fit are clipped. */
-  sel-tab-list.sa-tabs {
+  /* A horizontal list never grows past its container: the tabs keep their width and the list scrolls.
+     The padding keeps the line indicator and focus rings, which reach past the list, inside the scroller. */
+  .sa-tabs[data-orientation="horizontal"] {
     min-width: 0;
-    & > .sa-tabs-list { max-width: 100%; }
+    margin: -3px;
+    padding: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: 3px;
     & .sa-tabs-trigger { flex: none; }
-    & .sa-tabs-trigger[hidden], & ui-tabs-tab[hidden] { display: none; }
   }
-  sel-tab-list.sa-tabs:not(:defined) > .sa-tabs-list { overflow-x: clip; }
-  .sa-tabs-more svg:not([class*="size-"]) { width: 1em; height: 1em; }
 
   @media (prefers-reduced-motion: reduce) {
     .sa-tabs-trigger, .sa-tabs-trigger::after { transition-duration: 0s; }
