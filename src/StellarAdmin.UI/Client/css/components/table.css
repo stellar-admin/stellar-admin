@@ -176,7 +176,7 @@
 
     /* Line tabs pad their triggers inside the list's inset, so the first label would start that far
        in from the content; pulling the list back lines the label up, and the indicator overhangs. */
-    & .sa-tabs[data-orientation="horizontal"] > .sa-tabs-list-variant-line {
+    & .sa-tabs-list-variant-line[data-orientation="horizontal"] {
       margin-inline-start: calc(-1 * (1.5 * var(--sa-unit) + max(var(--sa-border-width), 3px)));
     }
   }

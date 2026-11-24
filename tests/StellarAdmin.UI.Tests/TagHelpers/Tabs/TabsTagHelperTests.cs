@@ -54,12 +54,18 @@ public class TabsTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("#summary-tab")?.GetAttribute("aria-selected"))
-            .IsEqualTo("true");
+            .That(
+                html.QuerySelector("ui-tabs-tab[value=summary] > button")
+                    ?.HasAttribute("data-selected")
+            )
+            .IsTrue();
         await Assert.That(html.QuerySelector("#summary")?.HasAttribute("hidden")).IsFalse();
         await Assert
-            .That(html.QuerySelector("#itinerary-tab")?.GetAttribute("aria-selected"))
-            .IsEqualTo("false");
+            .That(
+                html.QuerySelector("ui-tabs-tab[value=itinerary] > button")
+                    ?.HasAttribute("data-selected")
+            )
+            .IsFalse();
         await Assert.That(html.QuerySelector("#itinerary")?.HasAttribute("hidden")).IsTrue();
     }
 
@@ -74,12 +80,18 @@ public class TabsTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("#summary-tab")?.GetAttribute("aria-selected"))
-            .IsEqualTo("false");
+            .That(
+                html.QuerySelector("ui-tabs-tab[value=summary] > button")
+                    ?.HasAttribute("data-selected")
+            )
+            .IsFalse();
         await Assert.That(html.QuerySelector("#summary")?.HasAttribute("hidden")).IsTrue();
         await Assert
-            .That(html.QuerySelector("#itinerary-tab")?.GetAttribute("aria-selected"))
-            .IsEqualTo("true");
+            .That(
+                html.QuerySelector("ui-tabs-tab[value=itinerary] > button")
+                    ?.HasAttribute("data-selected")
+            )
+            .IsTrue();
         await Assert.That(html.QuerySelector("#itinerary")?.HasAttribute("hidden")).IsFalse();
         await Assert
             .That(html.QuerySelector("ui-tabs")?.GetAttribute("default-value"))

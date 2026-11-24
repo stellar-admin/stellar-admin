@@ -47,28 +47,27 @@ public class TabPanelTagHelperTests
     }
 
     [Test]
-    public async Task ProcessAsync_WithLinkTabListInside_RendersNoTabListRole()
+    public async Task ProcessAsync_WithTabListInsideWithoutItsOwnTabs_ThrowsInvalidOperationException()
     {
         // Arrange
         var sut = new TabPanelTagHelper();
 
         // Act
-        using var html = await TagHelperRenderer.RenderAsync(
-            new TabsTagHelper(),
-            async context =>
-                await RenderPanelAsync(
-                    sut,
-                    context,
-                    "summary",
-                    async panel =>
-                        await TagHelperRenderer.RenderChildAsync(new TabListTagHelper(), panel)
-                )
-        );
+        var act = async () =>
+            await TagHelperRenderer.RenderAsync(
+                new TabsTagHelper(),
+                async context =>
+                    await RenderPanelAsync(
+                        sut,
+                        context,
+                        "summary",
+                        async panel =>
+                            await TagHelperRenderer.RenderChildAsync(new TabListTagHelper(), panel)
+                    )
+            );
 
         // Assert
-        await Assert
-            .That(html.QuerySelector("#summary [data-slot=tabs-list]")?.HasAttribute("role"))
-            .IsFalse();
+        await Assert.That(act).Throws<InvalidOperationException>();
     }
 
     [Test]

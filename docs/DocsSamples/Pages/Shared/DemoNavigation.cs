@@ -129,6 +129,7 @@ internal static class DemoNavigation
                 new DemoItem("Page Header", "/PageHeader/Index"),
                 new DemoItem("Pagination", "/Pagination/Index"),
                 new DemoItem("Sidebar", "/Sidebar/Index"),
+                new DemoItem("Tabbed Navigation", "/TabNav/Index"),
                 new DemoItem("Tabs", "/Tabs/Index"),
             ]
         ),

@@ -1,6 +1,6 @@
 ---
 component: Tabs
-tags: [sa-tab, sa-tab-link, sa-tab-list, sa-tab-panel, sa-tabs]
+tags: [sa-tab, sa-tab-list, sa-tab-panel, sa-tabs]
 generated: true
 ---
 
@@ -13,7 +13,6 @@ Renders a tab that shows its panel when selected.
 | Tag | Description |
 |-----|-------------|
 | `<sa-tab>` | Renders a tab that shows its panel when selected. |
-| `<sa-tab-link>` | Renders a tab in a `<sa-tab-list>` as a link to another page. |
 | `<sa-tab-list>` | Renders a list of tabs. |
 | `<sa-tab-panel>` | Renders the panel that a tab shows. |
 | `<sa-tabs>` | Renders tabs that switch between panels on the page. |
@@ -29,25 +28,6 @@ Renders a tab that shows its panel when selected.
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
-
-### `<sa-tab-link>`
-
-| Attribute | Type | Default | Values |
-|-----------|------|---------|--------|
-| `disabled` | `bool` | `false` | `true`, `false` |
-| `active` | `bool` | — | `true`, `false` |
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-tab-list>`
 
@@ -65,51 +45,6 @@ Renders a tab that shows its panel when selected.
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
-
-*From `Pages/Tabs/_Intro.cshtml`*
-
-```razor
-<sa-tab-list>
-    <sa-tab-link href="#">Flights</sa-tab-link>
-    <sa-tab-link href="#">Accommodation</sa-tab-link>
-    <sa-tab-link href="#">Car Rental</sa-tab-link>
-</sa-tab-list>
-```
-
-*From `Pages/Tabs/_Icons.cshtml`*
-
-```razor
-<sa-tab-list>
-    <sa-tab-link href="#">
-        <sa-icon name="plane"/>
-        Flights
-    </sa-tab-link>
-    <sa-tab-link href="#">
-        <sa-icon name="bed-double"/>
-        Accommodation
-    </sa-tab-link>
-    <sa-tab-link href="#">
-        <sa-icon name="car-front"/>
-        Car Rental
-    </sa-tab-link>
-</sa-tab-list>
-```
-
-*From `Pages/Tabs/_Url.cshtml`*
-
-```razor
-<sa-tab-list>
-    <sa-tab-link asp-controller="Search" asp-route-category="flights">
-        Flights
-    </sa-tab-link>
-    <sa-tab-link asp-controller="Search" asp-route-category="accommodation">
-        Accommodation
-    </sa-tab-link>
-    <sa-tab-link asp-controller="Search" asp-route-category="carrental">
-        Car Rental
-    </sa-tab-link>
-</sa-tab-list>
-```
 
 *From `Pages/Tabs/_Panels.cshtml`*
 

@@ -319,7 +319,8 @@ override StellarAdmin.UI.TableRowTagHelper.ProcessAsync(Microsoft.AspNetCore.Raz
 override StellarAdmin.UI.TableSelectionCellTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.TableSelectionHeadTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.TableTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.TabLinkTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.TabNavLinkTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.TabNavTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.TabListTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.TabPanelTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.TabsTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
@@ -2517,12 +2518,24 @@ StellarAdmin.UI.TableTagHelper.RowDetails.set -> void
 StellarAdmin.UI.TableTagHelper.Selection.get -> bool?
 StellarAdmin.UI.TableTagHelper.Selection.set -> void
 StellarAdmin.UI.TableTagHelper.TableTagHelper() -> void
-StellarAdmin.UI.TabLinkTagHelper
-StellarAdmin.UI.TabLinkTagHelper.Active.get -> bool?
-StellarAdmin.UI.TabLinkTagHelper.Active.set -> void
-StellarAdmin.UI.TabLinkTagHelper.Disabled.get -> bool?
-StellarAdmin.UI.TabLinkTagHelper.Disabled.set -> void
-StellarAdmin.UI.TabLinkTagHelper.TabLinkTagHelper(Microsoft.AspNetCore.Mvc.ViewFeatures.IHtmlGenerator! htmlGenerator) -> void
+StellarAdmin.UI.TabNavLinkTagHelper
+StellarAdmin.UI.TabNavLinkTagHelper.Active.get -> bool?
+StellarAdmin.UI.TabNavLinkTagHelper.Active.set -> void
+StellarAdmin.UI.TabNavLinkTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.TabNavLinkTagHelper.Disabled.set -> void
+StellarAdmin.UI.TabNavLinkTagHelper.TabNavLinkTagHelper(Microsoft.AspNetCore.Mvc.ViewFeatures.IHtmlGenerator! htmlGenerator) -> void
+StellarAdmin.UI.TabNavOrientation
+StellarAdmin.UI.TabNavOrientation.Horizontal = 0 -> StellarAdmin.UI.TabNavOrientation
+StellarAdmin.UI.TabNavOrientation.Vertical = 1 -> StellarAdmin.UI.TabNavOrientation
+StellarAdmin.UI.TabNavTagHelper
+StellarAdmin.UI.TabNavTagHelper.Orientation.get -> StellarAdmin.UI.TabNavOrientation?
+StellarAdmin.UI.TabNavTagHelper.Orientation.set -> void
+StellarAdmin.UI.TabNavTagHelper.TabNavTagHelper() -> void
+StellarAdmin.UI.TabNavTagHelper.Variant.get -> StellarAdmin.UI.TabNavVariant?
+StellarAdmin.UI.TabNavTagHelper.Variant.set -> void
+StellarAdmin.UI.TabNavVariant
+StellarAdmin.UI.TabNavVariant.Default = 0 -> StellarAdmin.UI.TabNavVariant
+StellarAdmin.UI.TabNavVariant.Line = 1 -> StellarAdmin.UI.TabNavVariant
 StellarAdmin.UI.TabListOrientation
 StellarAdmin.UI.TabListOrientation.Horizontal = 0 -> StellarAdmin.UI.TabListOrientation
 StellarAdmin.UI.TabListOrientation.Vertical = 1 -> StellarAdmin.UI.TabListOrientation

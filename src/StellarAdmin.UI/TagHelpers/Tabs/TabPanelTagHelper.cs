@@ -45,7 +45,7 @@ public sealed class TabPanelTagHelper : StellarAdminTagHelperBase
             JoinCssClasses("sa-tab-panel", output.GetUserSuppliedClass())
         );
 
-        // The panel's content is outside these tabs: a link tab list in it is not a tab list of panels.
+        // The panel's content is outside these tabs: a tab list in it needs tabs of its own
         context.Items.Remove(typeof(TabsContext));
         output.Content.SetHtmlContent(await output.GetChildContentAsync());
     }

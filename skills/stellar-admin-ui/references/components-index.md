@@ -60,8 +60,9 @@
 | [Slider](components/slider.md) | `<sa-slider>`, `<sa-slider-mark>`, `<sa-slider-marks>`, … | Renders an input that selects a number, or a range of numbers, by dragging thumbs along a track. |
 | [Spinner](components/spinner.md) | `<sa-spinner>` | Renders a spinning icon that shows that something is loading. |
 | [Switch](components/switch.md) | `<sa-switch>` | Renders a control that switches between on and off. |
+| [TabNav](components/tab-nav.md) | `<sa-tab-nav>`, `<sa-tab-nav-link>` | Renders navigation links that look like tabs. |
 | [Table](components/table.md) | `<sa-table>`, `<sa-table-body>`, `<sa-table-caption>`, … | Renders a table in a container that scrolls sideways when the table is too wide. |
-| [Tabs](components/tabs.md) | `<sa-tab>`, `<sa-tab-link>`, `<sa-tab-list>`, … | Renders a tab that shows its panel when selected. |
+| [Tabs](components/tabs.md) | `<sa-tab>`, `<sa-tab-list>`, `<sa-tab-panel>`, … | Renders a tab that shows its panel when selected. |
 | [Textarea](components/textarea.md) | `<sa-textarea>` | Renders a multi-line text input that grows with its content. |
 | [Timeline](components/timeline.md) | `<sa-timeline>`, `<sa-timeline-item>`, `<sa-timeline-item-actions>`, … | Renders an ordered list of events, each with a marker joined to the next by a rail. |
 | [Toaster](components/toaster.md) | `<sa-toaster>` | Renders the region that shows toast notifications. |

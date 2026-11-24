@@ -46,18 +46,23 @@
         padding: calc(3 * var(--sa-unit)) var(--_card-p);
         border-bottom: var(--sa-border-width) solid var(--sa-color-line);
 
-        &:has(> .sa-tabs) {
+        &:has(> .sa-resource-index-scopes) {
             padding-block: 0;
         }
 
-        & > .sa-tabs {
+        & > .sa-resource-index-scopes {
+            display: flex;
             flex: 1;
+            flex-direction: column;
             align-self: stretch;
+            min-width: 0;
         }
 
+        /* The 3px padding keeps the focus rings and indicator inside the scrolling list; the margin keeps its place */
         & .sa-tabs-list {
             height: auto;
-            padding: 0;
+            margin: -3px;
+            padding: 3px;
             gap: calc(6 * var(--sa-unit));
         }
 
@@ -68,7 +73,7 @@
         }
     }
 
-    .sa-resource-index-controls .sa-tabs[data-orientation="horizontal"] .sa-tabs-trigger::after {
+    .sa-resource-index-controls .sa-tabs-list[data-orientation="horizontal"] .sa-tabs-trigger::after {
         bottom: calc(-1 * var(--sa-border-width));
     }
 
@@ -444,12 +449,12 @@
     }
 
     @container sa-resource-index-list (width < 44rem) {
-        .sa-resource-index-controls:has(> .sa-tabs) {
+        .sa-resource-index-controls:has(> .sa-resource-index-scopes) {
             flex-wrap: wrap;
             padding-bottom: calc(3 * var(--sa-unit));
 
             /* The scopes run edge to edge with their own divider */
-            & > .sa-tabs {
+            & > .sa-resource-index-scopes {
                 flex-basis: calc(100% + 2 * var(--_card-p));
                 margin-inline: calc(-1 * var(--_card-p));
                 padding-inline: var(--_card-p);

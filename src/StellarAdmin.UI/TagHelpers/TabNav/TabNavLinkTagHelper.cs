@@ -1,40 +1,39 @@
-﻿using Microsoft.AspNetCore.Mvc.TagHelpers;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     Renders a tab in a <c>&lt;sa-tab-list&gt;</c> as a link to another page.
+///     Renders a link in a <c>&lt;sa-tab-nav&gt;</c>.
 /// </summary>
-[HtmlTargetElement("sa-tab-link")]
-public sealed class TabLinkTagHelper : StellarAdminAnchorTagHelperBase
+[HtmlTargetElement("sa-tab-nav-link")]
+public sealed class TabNavLinkTagHelper : StellarAdminAnchorTagHelperBase
 {
     private readonly IHtmlGenerator _htmlGenerator;
 
     /// <summary>
-    ///     Gets or sets a value that indicates whether the tab is disabled.
+    ///     Gets or sets a value that indicates whether the link is disabled.
     /// </summary>
     /// <value>
-    ///     <see langword="true" /> if the tab is disabled and doesn't link anywhere; otherwise,
+    ///     <see langword="true" /> if the link is disabled and doesn't link anywhere; otherwise,
     ///     <see langword="false" />. The default is <see langword="false" />.
     /// </value>
     [HtmlAttributeName("disabled")]
     public bool? Disabled { get; set; }
 
     /// <summary>
-    ///     Gets or sets a value that indicates whether the tab is the selected tab.
+    ///     Gets or sets a value that indicates whether the link is the current one.
     /// </summary>
     /// <value>
-    ///     <see langword="true" /> if the tab is selected; otherwise, <see langword="false" />. By
-    ///     default, the tab is selected when its page or action routing attributes match the
-    ///     current request.
+    ///     <see langword="true" /> if the link is the current one; otherwise,
+    ///     <see langword="false" />. By default, the link is the current one when its page or
+    ///     action routing attributes match the current request.
     /// </value>
     [HtmlAttributeName("active")]
     public bool? Active { get; set; }
 
     /// <summary>
-    ///     Initializes a new instance of the <see cref="TabLinkTagHelper" /> class.
+    ///     Initializes a new instance of the <see cref="TabNavLinkTagHelper" /> class.
     /// </summary>
     /// <param name="htmlGenerator">
     ///     The generator that resolves the link's <c>href</c> from its routing attributes.
@@ -42,7 +41,7 @@ public sealed class TabLinkTagHelper : StellarAdminAnchorTagHelperBase
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="htmlGenerator" /> is <see langword="null" />.
     /// </exception>
-    public TabLinkTagHelper(IHtmlGenerator htmlGenerator)
+    public TabNavLinkTagHelper(IHtmlGenerator htmlGenerator)
     {
         _htmlGenerator = htmlGenerator ?? throw new ArgumentNullException(nameof(htmlGenerator));
     }
@@ -57,22 +56,16 @@ public sealed class TabLinkTagHelper : StellarAdminAnchorTagHelperBase
 
         await ApplyRouteAttributesAsync(_htmlGenerator, context, output);
 
-        var isActive = Active ?? IsActiveRoute();
-        output.Attributes.SetAttribute("role", "tab");
-        output.Attributes.SetAttribute("data-slot", "tabs-trigger");
-        output.Attributes.SetAttribute("aria-selected", isActive ? "true" : "false");
-        if (isActive)
+        output.Attributes.SetAttribute("data-slot", "tab-nav-link");
+        if (Active ?? IsActiveRoute())
         {
-            output.Attributes.SetAttribute("data-active", "");
+            output.Attributes.SetAttribute("aria-current", "page");
         }
 
-        output.Attributes.SetAttribute("aria-disabled", effectiveDisabled ? "true" : "false");
         if (effectiveDisabled)
         {
-            if (output.Attributes.TryGetAttribute("href", out var hrefAttribute))
-            {
-                output.Attributes.Remove(hrefAttribute);
-            }
+            output.Attributes.RemoveAll("href");
+            output.Attributes.SetAttribute("aria-disabled", "true");
             output.Attributes.SetAttribute("data-disabled", "");
         }
 

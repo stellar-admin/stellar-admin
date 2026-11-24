@@ -117,7 +117,7 @@
                         if (part.localName === "ui-tabs-panel") {
                             part.hidden = !selected;
                         } else {
-                            part.querySelector("button")?.setAttribute("aria-selected", String(selected));
+                            part.querySelector("button")?.toggleAttribute("data-selected", selected);
                         }
                     }
                 }

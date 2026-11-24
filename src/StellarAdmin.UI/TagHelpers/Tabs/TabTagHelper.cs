@@ -58,17 +58,14 @@ public sealed class TabTagHelper : StellarAdminTagHelperBase
         output.Attributes.SetAttribute("type", "button");
         output.Attributes.SetAttribute("id", tabId);
 
-        // ui-sdk writes the tab's role and ARIA state once it upgrades; the server writes the first
-        output.Attributes.SetAttribute("role", "tab");
-        output.Attributes.SetAttribute("aria-selected", isSelected ? "true" : "false");
-        output.Attributes.SetAttribute("tabindex", isSelected ? "0" : "-1");
-
         var tab = new TagBuilder("ui-tabs-tab");
         tab.Attributes["value"] = For;
         if (Disabled ?? false)
         {
             tab.Attributes["disabled"] = "";
         }
+
+        TabsInternals.WriteState(output, isSelected, Disabled ?? false);
 
         output.PreElement.AppendHtml(tab.RenderStartTag());
         output.PostElement.AppendHtml(tab.RenderEndTag());

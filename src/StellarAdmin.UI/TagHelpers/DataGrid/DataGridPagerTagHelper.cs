@@ -345,10 +345,9 @@ public sealed class DataGridPagerTagHelper : StellarAdminAnchorTagHelperBase
     }
 
     /// <summary>
-    ///     The footer's page-size selector: a labelled tab list with one link per size, the
-    ///     current <see cref="PageSize" /> rendered as the active tab. Rides the library tabs
-    ///     chassis (<c>sa-tabs</c>/<c>sa-tabs-list</c>, default variant) so themes style it
-    ///     like any other tab list.
+    ///     The footer's page-size selector: a labelled tab navigation with one link per size, the
+    ///     current <see cref="PageSize" /> rendered as the current link. Uses the tabs' look
+    ///     (<c>sa-tabs-list</c>, default variant) so themes style it like any other tab list.
     /// </summary>
     private async Task<IHtmlContent> RenderPageSizeSelector(
         TagHelperContext context,
@@ -363,38 +362,33 @@ public sealed class DataGridPagerTagHelper : StellarAdminAnchorTagHelperBase
         labelBuilder.Attributes.Add("class", "sa-data-grid-page-size-label");
         labelBuilder.InnerHtml.Append("Rows per page");
 
-        var tabListBuilder = new TagBuilder("div");
-        tabListBuilder.Attributes.Add("data-slot", "tabs-list");
-        tabListBuilder.Attributes.Add("data-variant", "default");
-        tabListBuilder.Attributes.Add("aria-labelledby", labelId);
-        tabListBuilder.Attributes.Add(
+        var navBuilder = new TagBuilder("nav");
+        navBuilder.Attributes.Add("data-slot", "tab-nav");
+        navBuilder.Attributes.Add("data-orientation", "horizontal");
+        navBuilder.Attributes.Add("data-variant", "default");
+        navBuilder.Attributes.Add("aria-labelledby", labelId);
+        navBuilder.Attributes.Add(
             "class",
-            JoinCssClasses("sa-tabs-list", "sa-tabs-list-variant-default")
+            JoinCssClasses("sa-tab-nav", "sa-tabs-list", "sa-tabs-list-variant-default")
         );
         foreach (var pageSizeOption in pageSizeOptions)
         {
-            tabListBuilder.InnerHtml.AppendHtml(await RenderPageSizeLink(context, pageSizeOption));
+            navBuilder.InnerHtml.AppendHtml(await RenderPageSizeLink(context, pageSizeOption));
         }
-
-        var tabsBuilder = new TagBuilder("div");
-        tabsBuilder.Attributes.Add("data-slot", "tabs");
-        tabsBuilder.Attributes.Add("data-orientation", "horizontal");
-        tabsBuilder.Attributes.Add("class", JoinCssClasses("sa-tabs"));
-        tabsBuilder.InnerHtml.AppendHtml(tabListBuilder);
 
         var selectorBuilder = new TagBuilder("div");
         selectorBuilder.Attributes.Add("data-slot", "data-grid-page-size");
         selectorBuilder.Attributes.Add("class", "sa-data-grid-page-size");
         selectorBuilder.InnerHtml.AppendHtml(labelBuilder);
-        selectorBuilder.InnerHtml.AppendHtml(tabsBuilder);
+        selectorBuilder.InnerHtml.AppendHtml(navBuilder);
 
         return selectorBuilder;
     }
 
     /// <summary>
-    ///     Renders one page-size option by delegating to the library tab-link tag helper, so
-    ///     the markup matches a hand-written <c>&lt;sa-tab-link&gt;</c>. The link targets page
-    ///     1 with the option's page size.
+    ///     Renders one page-size option by delegating to the library tab navigation link tag
+    ///     helper, so the markup matches a hand-written <c>&lt;sa-tab-nav-link&gt;</c>. The link
+    ///     targets page 1 with the option's page size.
     /// </summary>
     private async Task<IHtmlContent> RenderPageSizeLink(TagHelperContext context, long pageSize)
     {
@@ -405,7 +399,7 @@ public sealed class DataGridPagerTagHelper : StellarAdminAnchorTagHelperBase
         );
         linkOutput.Content.Append(pageSize.ToString(CultureInfo.InvariantCulture));
 
-        var tabLinkTagHelper = new TabLinkTagHelper(_htmlGenerator)
+        var tabNavLinkTagHelper = new TabNavLinkTagHelper(_htmlGenerator)
         {
             ViewContext = ViewContext,
             Action = Action,
@@ -420,7 +414,7 @@ public sealed class DataGridPagerTagHelper : StellarAdminAnchorTagHelperBase
             RouteValues = SubstitutePlaceholders(pageNo: 1, pageSize),
             Active = PageSize == pageSize,
         };
-        await tabLinkTagHelper.ProcessAsync(context, linkOutput);
+        await tabNavLinkTagHelper.ProcessAsync(context, linkOutput);
 
         return linkOutput;
     }

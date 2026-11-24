@@ -123,7 +123,7 @@ It works without a sidebar too — just place it at the top of the page.
         <sa-button><sa-icon name="plus"/>New reservation</sa-button>
     </sa-page-header-actions>
     <sa-page-header-nav>
-        <sa-tab-list>...</sa-tab-list>                      @* optional sub-navigation *@
+        <sa-tab-nav>...</sa-tab-nav>                        @* optional sub-navigation *@
     </sa-page-header-nav>
 </sa-page-header>
 ```

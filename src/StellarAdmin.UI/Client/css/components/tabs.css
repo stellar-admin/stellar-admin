@@ -1,18 +1,19 @@
-/* Tabs: <sa-tab-list> (a tab list of links, default or line variant, horizontal or vertical), and
-   <sa-tabs> (ui-sdk's ui-tabs), which adds panels the list's <sa-tab>s switch between. A link tab
-   is selected by data-active, a panel tab by the aria-selected the server and ui-sdk write. A horizontal list
-   that doesn't fit scrolls sideways.
+/* Tabs: <sa-tabs> (ui-sdk's ui-tabs), whose <sa-tab-list> (ui-tabs-list) of <sa-tab>s switches between
+   panels, and <sa-tab-nav>, a plain <nav> of links with the same look (default or line variant,
+   horizontal or vertical). A tab is selected by the data-selected on its button, which the server writes
+   first and ui-sdk keeps up to date, and a link by aria-current. A horizontal list that doesn't fit
+   scrolls sideways.
    Replaces: .sa-tabs, .sa-tabs-list, .sa-tabs-list-variant-default, .sa-tabs-list-variant-line,
    .sa-tabs-trigger, .sa-tabs-container, .sa-tab-panel */
 
 @layer sa.tokens {
-  .sa-tabs {
+  .sa-tabs-list {
     --_tabs-trigger-fg: color-mix(in oklab, var(--sa-color-ink) 66%, transparent);   /* 4.5:1 on the darkest band */
     --_tabs-selected-bg: var(--sa-color-surface);
     --_tabs-selected-border: transparent;
   }
   @scope (.dark) to (.light) {
-    :scope .sa-tabs {
+    :scope .sa-tabs-list {
       --_tabs-trigger-fg: var(--sa-color-ink-muted);
       --_tabs-selected-bg: var(--sa-color-field);
       --_tabs-selected-border: var(--sa-color-line-control);
@@ -26,7 +27,8 @@
     display: flex;
     flex-direction: column;
     gap: calc(2 * var(--sa-unit));
-    &:has(> .sa-tabs[data-orientation="vertical"]) { flex-direction: row; }
+    min-width: 0;   /* in a flex or grid item, a long list scrolls instead of widening the tabs */
+    &:has(> .sa-tabs-list[data-orientation="vertical"]) { flex-direction: row; }
   }
   /* A tab's button is the trigger; ui-sdk's part around it takes no box. */
   ui-tabs-tab { display: contents; }
@@ -40,26 +42,19 @@
     &:focus-visible { box-shadow: var(--sa-focus-shadow); }
   }
 
-  .sa-tabs {
-    display: flex;
-    gap: calc(2 * var(--sa-unit));
-    &[data-orientation="horizontal"] { flex-direction: column; }
-  }
-
   .sa-tabs-list {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;   /* safe: an overflowing list starts at its start edge, so every tab can be scrolled to */
     gap: 0px;
     width: fit-content;
-    /* The padding is measured from the outer edge, so a list border does not shrink the triggers' inset. */
-    padding: max(0px, calc(3px - var(--sa-border-width)));
-    border: var(--sa-border-width) solid transparent;
+    /* No border: the scrolling list clips at its padding, which leaves room for the triggers' focus rings. */
+    padding: 3px;
     border-radius: var(--sa-radius-control);
     background: var(--sa-color-tint);
     color: var(--_tabs-trigger-fg);
-    .sa-tabs[data-orientation="horizontal"] > & { height: var(--sa-control-h); }
-    .sa-tabs[data-orientation="vertical"] > & { flex-direction: column; height: fit-content; }
+    &[data-orientation="horizontal"] { height: var(--sa-control-h); }
+    &[data-orientation="vertical"] { flex-direction: column; height: fit-content; }
   }
 
   .sa-tabs-trigger {
@@ -88,7 +83,7 @@
     &:has(> [data-icon="inline-start"]) { padding-inline-start: calc(1 * var(--sa-unit)); }
     &:has(> [data-icon="inline-end"]) { padding-inline-end: calc(1 * var(--sa-unit)); }
     &:hover { color: var(--sa-color-ink); background: transparent; }
-    &:is([data-active], [aria-selected="true"]) {
+    &:is([data-selected], [aria-current="page"]) {
       border-color: var(--_tabs-selected-border);
       background: var(--_tabs-selected-bg);
       box-shadow: var(--sa-shadow-raised);
@@ -98,9 +93,8 @@
       border-color: var(--sa-focus-border);
       box-shadow: var(--sa-focus-shadow);
     }
-    &[aria-disabled="true"], &:disabled { opacity: var(--sa-disabled-opacity); pointer-events: none; }
-    &[data-disabled] { cursor: not-allowed; }
-    .sa-tabs[data-orientation="vertical"] & { justify-content: flex-start; width: 100%; }
+    &[data-disabled] { opacity: var(--sa-disabled-opacity); pointer-events: none; }
+    .sa-tabs-list[data-orientation="vertical"] & { justify-content: flex-start; width: 100%; }
 
     /* The line variant's indicator. */
     &::after {
@@ -112,12 +106,12 @@
     }
   }
   /* Not nested in ::after: a nested rule cannot follow a pseudo-element. */
-  .sa-tabs[data-orientation="horizontal"] .sa-tabs-trigger::after {
+  .sa-tabs-list[data-orientation="horizontal"] .sa-tabs-trigger::after {
     inset-inline: 0;
     bottom: -5px;
     height: 2px;
   }
-  .sa-tabs[data-orientation="vertical"] .sa-tabs-trigger::after {
+  .sa-tabs-list[data-orientation="vertical"] .sa-tabs-trigger::after {
     inset-block: 0;
     right: calc(-1 * var(--sa-unit));
     width: 2px;
@@ -125,11 +119,8 @@
 
   .sa-tabs-list-variant-line {
     gap: calc(1 * var(--sa-unit));
-    border-color: transparent;
     border-radius: 0;
     background: transparent;
-    .sa-tabs[data-orientation="horizontal"] > & { border-bottom-color: transparent; }
-    .sa-tabs[data-orientation="vertical"] > & { border-inline-end-color: transparent; }
 
     & .sa-tabs-trigger {
       padding: calc(0.5 * var(--sa-unit)) calc(1.5 * var(--sa-unit)) calc(0.5 * var(--sa-unit));
@@ -140,7 +131,7 @@
       &:has(> [data-icon="inline-start"]) { padding-inline-start: calc(1 * var(--sa-unit)); }
       &:has(> [data-icon="inline-end"]) { padding-inline-end: calc(1 * var(--sa-unit)); }
     }
-    & .sa-tabs-trigger:is([data-active], [aria-selected="true"]) {
+    & .sa-tabs-trigger:is([data-selected], [aria-current="page"]) {
       border-color: transparent;
       background: transparent;
       box-shadow: none;
@@ -154,16 +145,20 @@
     }
   }
 
-  /* A horizontal list never grows past its container: the tabs keep their width and the list scrolls.
-     The padding keeps the line indicator and focus rings, which reach past the list, inside the scroller. */
-  .sa-tabs[data-orientation="horizontal"] {
-    min-width: 0;
-    margin: -3px;
-    padding: 3px;
+  /* A horizontal list never grows past its container: the tabs keep their width and the list scrolls. */
+  .sa-tabs-list[data-orientation="horizontal"] {
+    max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
     scroll-padding-inline: 3px;
     & .sa-tabs-trigger { flex: none; }
+  }
+  /* The line indicator sits below the triggers, past the list's padding: extra padding keeps it inside the
+     scroller, and the negative margin keeps the list's place. */
+  .sa-tabs-list-variant-line[data-orientation="horizontal"] {
+    height: calc(var(--sa-control-h) + 3px);
+    padding-bottom: 6px;
+    margin-bottom: -3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
