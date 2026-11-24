@@ -119,6 +119,10 @@ Verified:
 
 Not checked: a real touch or trackpad swipe on a scrolling list. The website docs (`tabs.mdx`) still describe the More menu, `overflow` and `tabshow`; they follow once ui-sdk is kept.
 
+### Website docs (2026-11-24)
+
+Website docs follow each completed pass, nothing earlier. On the website branch `ui-sdk-docs` (not committed): the Tabs page, its regenerated demos and snippets (`tabs-overflow-none` removed), and the Tabs row of the JavaScript & Interactivity page. The tabs demos use a new copy of the shared assets; the other demos keep the old one. The JavaScript page as a whole, and `pnpm examples:export` (it stops at the scroll-lock rule's `html[style*="--scrollbar-width"]` selector), wait for the sweep after the last component.
+
 ## Findings
 
 What each concern turned out like:
