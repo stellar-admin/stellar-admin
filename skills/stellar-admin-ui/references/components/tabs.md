@@ -72,7 +72,7 @@ Renders a tab that shows its panel when selected.
 *From `Pages/Tabs/_PanelsLoadOnShow.cshtml`*
 
 ```razor
-<sa-tabs class="w-full max-w-md">
+<sa-tabs id="tabs-load" class="w-full max-w-md">
     <sa-tab-list>
         <sa-tab for="tabs-load-summary">Summary</sa-tab>
         <sa-tab for="tabs-load-documents">Documents</sa-tab>
@@ -91,9 +91,9 @@ Renders a tab that shows its panel when selected.
 
 <script>
     (() => {
-        // With htmx, hx-get="…" hx-trigger='valuechange[detail.value=="tabs-load-documents"] from:"closest ui-tabs" once' on the panel does the same.
+        // With htmx, hx-get="…" hx-trigger='valuechange[detail.value=="tabs-load-documents"] from:#tabs-load once' on the panel does the same.
         const panel = document.getElementById("tabs-load-documents");
-        const tabs = panel.closest("ui-tabs");
+        const tabs = document.getElementById("tabs-load");
         tabs.addEventListener("valuechange", async function load(event) {
             if (event.detail.value !== panel.id) return;
             tabs.removeEventListener("valuechange", load);
