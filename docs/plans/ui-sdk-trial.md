@@ -1,6 +1,6 @@
 # ui-sdk trial
 
-Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step); Tabs is done, not yet committed.
+Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is next.
 
 The aim is to find out whether ui-sdk's web components (`@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.13, Apache-2.0) can replace the web components we wrote ourselves. The trial swaps four components and removes our versions, so the samples show the real result.
 
@@ -143,7 +143,9 @@ Verified: Tabs tests 46/46; UI 789/828 and integration 768/804 (one failure was 
 
 Website (`ui-sdk-docs`, not committed): Tabs and Page Header nav demos regenerated (the other regenerated demos reverted); Tabs page usage, URL, accessibility and API sections, and Page Header's nav link, updated. `pnpm types:check` and `pnpm build` pass.
 
-Split by component (Jerrie): Tab Navigation has its own folders: `TagHelpers/TabNav/`, its tests, DocsSamples `Pages/TabNav/` (the link samples moved from `Pages/Tabs/`, listed as "Tabbed Navigation"), its own skills reference (`tab-nav.md`, examples in `skills.examples.json`) and its own website page `tab-nav.mdx` ("Tabbed Navigation" in the sidebar, before Tabs), with `tab-nav-*` demos. The Tabs page and samples keep only the panels. The two components still share the tabs CSS. Tabs and TabNav tests 46/46, `skills check` up to date, website `types:check` and `build` pass. The docs prose is cleaned up next.
+Split by component (Jerrie): Tab Navigation has its own folders: `TagHelpers/TabNav/`, its tests, DocsSamples `Pages/TabNav/` (the link samples moved from `Pages/Tabs/`, listed as "Tabbed Navigation"), its own skills reference (`tab-nav.md`, examples in `skills.examples.json`) and its own website page `tab-nav.mdx` ("Tabbed Navigation" in the sidebar, before Tabs), with `tab-nav-*` demos. The Tabs page and samples keep only the panels. The two components still share the tabs CSS. Tabs and TabNav tests 46/46, `skills check` up to date, website `types:check` and `build` pass. Jerrie then edited the docs prose; the Tabs page's Panels example, a repeat of the intro demo, was dropped. Website committed on `ui-sdk-docs`.
+
+Tabs migrated (2026-11-24): the component, Tabbed Navigation, the admin panel's callers, samples, skills reference and website docs are done. Left as they are (Jerrie): the current link in an overflowing `<sa-tab-nav>` isn't scrolled into view on load, and no screen reader check. `pnpm examples:export` waits for the final sweep.
 
 ## Findings
 
