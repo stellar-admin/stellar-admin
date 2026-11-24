@@ -50,7 +50,11 @@ public sealed class TabTagHelper : StellarAdminTagHelperBase
         var tabId = output.Attributes["id"]?.Value?.ToString() is { Length: > 0 } id
             ? id
             : $"{For}-tab";
-        tabs.SelectedPanelId ??= For;
+        // Like ui-sdk, the first enabled tab is selected when no value picks one
+        if (!(Disabled ?? false))
+        {
+            tabs.SelectedPanelId ??= For;
+        }
         var isSelected = tabs.SelectedPanelId == For;
 
         output.TagName = "button";

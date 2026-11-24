@@ -98,7 +98,61 @@ public class TabsTagHelperTests
             .IsEqualTo("itinerary");
     }
 
-    private static Task<IHtmlDocument> RenderTabsAsync(TabsTagHelper sut) =>
+    [Test]
+    public async Task ProcessAsync_WithoutValueAndFirstTabDisabled_SelectsFirstEnabledTab()
+    {
+        // Arrange
+        var sut = new TabsTagHelper();
+
+        // Act
+        using var html = await RenderTabsAsync(sut, firstTabDisabled: true);
+
+        // Assert
+        await Assert
+            .That(
+                html.QuerySelector("ui-tabs-tab[value=summary] > button")
+                    ?.HasAttribute("data-selected")
+            )
+            .IsFalse();
+        await Assert.That(html.QuerySelector("#summary")?.HasAttribute("hidden")).IsTrue();
+        await Assert.That(html.QuerySelector("#itinerary")?.HasAttribute("hidden")).IsFalse();
+        await Assert
+            .That(html.QuerySelector("ui-tabs")?.GetAttribute("default-value"))
+            .IsEqualTo("itinerary");
+    }
+
+    [Test]
+    public async Task ProcessAsync_WithManualActivation_RendersActivation()
+    {
+        // Arrange
+        var sut = new TabsTagHelper { Activation = TabsActivation.Manual };
+
+        // Act
+        using var html = await RenderTabsAsync(sut);
+
+        // Assert
+        await Assert
+            .That(html.QuerySelector("ui-tabs")?.GetAttribute("activation"))
+            .IsEqualTo("manual");
+    }
+
+    [Test]
+    public async Task ProcessAsync_WithAutomaticActivation_OmitsActivation()
+    {
+        // Arrange
+        var sut = new TabsTagHelper { Activation = TabsActivation.Automatic };
+
+        // Act
+        using var html = await RenderTabsAsync(sut);
+
+        // Assert
+        await Assert.That(html.QuerySelector("ui-tabs")?.HasAttribute("activation")).IsFalse();
+    }
+
+    private static Task<IHtmlDocument> RenderTabsAsync(
+        TabsTagHelper sut,
+        bool firstTabDisabled = false
+    ) =>
         TagHelperRenderer.RenderAsync(
             sut,
             async context =>
@@ -107,7 +161,7 @@ public class TabsTagHelperTests
                     context,
                     async list =>
                         await TagHelperRenderer.RenderChildAsync(
-                            new TabTagHelper { For = "summary" },
+                            new TabTagHelper { For = "summary", Disabled = firstTabDisabled },
                             list
                         )
                         + await TagHelperRenderer.RenderChildAsync(

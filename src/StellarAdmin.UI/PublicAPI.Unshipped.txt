@@ -2550,7 +2550,12 @@ StellarAdmin.UI.TabListVariant.Default = 0 -> StellarAdmin.UI.TabListVariant
 StellarAdmin.UI.TabListVariant.Line = 1 -> StellarAdmin.UI.TabListVariant
 StellarAdmin.UI.TabPanelTagHelper
 StellarAdmin.UI.TabPanelTagHelper.TabPanelTagHelper() -> void
+StellarAdmin.UI.TabsActivation
+StellarAdmin.UI.TabsActivation.Automatic = 0 -> StellarAdmin.UI.TabsActivation
+StellarAdmin.UI.TabsActivation.Manual = 1 -> StellarAdmin.UI.TabsActivation
 StellarAdmin.UI.TabsTagHelper
+StellarAdmin.UI.TabsTagHelper.Activation.get -> StellarAdmin.UI.TabsActivation?
+StellarAdmin.UI.TabsTagHelper.Activation.set -> void
 StellarAdmin.UI.TabsTagHelper.TabsTagHelper() -> void
 StellarAdmin.UI.TabsTagHelper.Value.get -> string?
 StellarAdmin.UI.TabsTagHelper.Value.set -> void

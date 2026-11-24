@@ -198,7 +198,7 @@
                 else if (rowDetails.PanelLayout is TabsResourceRowDetailPanelLayout tabs)
                 {
                     row++;
-                    <sa-tabs>
+                    <sa-tabs activation="TabsActivation.Manual">
                         <sa-tab-list variant="@(tabs.Style == ResourceRowDetailTabStyle.Line ? TabListVariant.Line : TabListVariant.Default)">
                             @foreach (var panel in rowDetails.Panels)
                             {

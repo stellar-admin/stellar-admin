@@ -147,6 +147,8 @@ Split by component (Jerrie): Tab Navigation has its own folders: `TagHelpers/Tab
 
 Tabs migrated (2026-11-24): the component, Tabbed Navigation, the admin panel's callers, samples, skills reference and website docs are done. Left as they are (Jerrie): the current link in an overflowing `<sa-tab-nav>` isn't scrolled into view on load, and no screen reader check. `pnpm examples:export` waits for the final sweep.
 
+Review against ui-sdk's Tabs docs (2026-11-24, Jerrie's decisions): the server's default skips disabled tabs, like ui-sdk's first enabled tab; panels get `data-slot="tabs-panel"` and `data-selected` from the server; `<sa-tabs activation="TabsActivation.Manual">` (new `TabsActivation` enum) renders ui-sdk's `activation="manual"`, used by the Load On Show sample and the admin panel's lazy row-detail tabs, and documented on the Tabs page. Left for now: `loop`, `keep-mounted`, `hidden-until-found`, panel animation, `<ui-tabs-indicator>` (ours is `::after`, no slide) and `<ui-tabs-tab-icon>`. Verified: Tabs tests pass (TabsTagHelperTests 7/7); in the exported demo, ArrowRight only moves focus and Enter selects and loads the Documents panel.
+
 ## Findings
 
 What each concern turned out like:

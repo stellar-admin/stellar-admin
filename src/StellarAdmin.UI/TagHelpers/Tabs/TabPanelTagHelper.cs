@@ -35,7 +35,12 @@ public sealed class TabPanelTagHelper : StellarAdminTagHelperBase
         output.TagName = "ui-tabs-panel";
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("value", panelId);
-        if (!isSelected)
+        output.Attributes.SetAttribute("data-slot", "tabs-panel");
+        if (isSelected)
+        {
+            output.Attributes.SetAttribute("data-selected", "");
+        }
+        else
         {
             output.Attributes.SetAttribute("hidden", "hidden");
         }

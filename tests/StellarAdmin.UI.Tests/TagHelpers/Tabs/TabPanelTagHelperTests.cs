@@ -26,6 +26,8 @@ public class TabPanelTagHelperTests
         await Assert.That(panel?.LocalName).IsEqualTo("ui-tabs-panel");
         await Assert.That(panel?.GetAttribute("value")).IsEqualTo("summary");
         await Assert.That(panel?.HasAttribute("hidden")).IsFalse();
+        await Assert.That(panel?.GetAttribute("data-slot")).IsEqualTo("tabs-panel");
+        await Assert.That(panel?.HasAttribute("data-selected")).IsTrue();
         await Assert.That(panel?.ClassList).Contains("sa-tab-panel");
         await Assert.That(panel?.ClassList).Contains("existing-class");
     }
@@ -43,7 +45,9 @@ public class TabPanelTagHelperTests
         );
 
         // Assert
-        await Assert.That(html.QuerySelector("#summary")?.HasAttribute("hidden")).IsTrue();
+        var panel = html.QuerySelector("#summary");
+        await Assert.That(panel?.HasAttribute("hidden")).IsTrue();
+        await Assert.That(panel?.HasAttribute("data-selected")).IsFalse();
     }
 
     [Test]

@@ -41,6 +41,7 @@ Renders a tab that shows its panel when selected.
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
+| `activation` | `TabsActivation` | `Automatic` | `Automatic`, `Manual` |
 | `value` | `string` | — | — |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
@@ -72,7 +73,7 @@ Renders a tab that shows its panel when selected.
 *From `Pages/Tabs/_PanelsLoadOnShow.cshtml`*
 
 ```razor
-<sa-tabs id="tabs-load" class="w-full max-w-md">
+<sa-tabs id="tabs-load" activation="TabsActivation.Manual" class="w-full max-w-md">
     <sa-tab-list>
         <sa-tab for="tabs-load-summary">Summary</sa-tab>
         <sa-tab for="tabs-load-documents">Documents</sa-tab>
