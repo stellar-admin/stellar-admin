@@ -1,0 +1,27 @@
+<div class="min-h-[300px]">
+    <!-- code begin -->
+    <sa-stack gap="StackGap.Small" align="StackAlign.Center">
+        <!-- Escape and presses outside don't close it; the trigger and Apply Filters do -->
+        <sa-menu id="--filter-menu" dismissible="false">
+            <sa-menu-trigger variant="ButtonVariant.Outline">
+                <sa-icon name="list-filter" class="text-muted-foreground"/>
+                Filter Hotels
+            </sa-menu-trigger>
+            <sa-menu-content class="w-56">
+                <sa-menu-label>Amenities</sa-menu-label>
+                <sa-menu-checkbox-item>Free Breakfast</sa-menu-checkbox-item>
+                <sa-menu-checkbox-item>Pool</sa-menu-checkbox-item>
+                <sa-menu-checkbox-item>Airport Shuttle</sa-menu-checkbox-item>
+                <sa-menu-separator/>
+                <sa-menu-item>Apply Filters</sa-menu-item>
+            </sa-menu-content>
+        </sa-menu>
+        <p class="text-muted-foreground text-sm" id="--filter-output">Choose some amenities.</p>
+    </sa-stack>
+    <script>
+        document.getElementById('--filter-menu').addEventListener('dismissattempt', () => {
+            document.getElementById('--filter-output').textContent = 'Apply the filters to close the menu.';
+        });
+    </script>
+    <!-- code end -->
+</div>

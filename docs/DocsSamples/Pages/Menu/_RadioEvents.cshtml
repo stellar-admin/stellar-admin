@@ -1,0 +1,40 @@
+<div class="min-h-[300px]">
+    <!-- code begin -->
+    <sa-stack gap="StackGap.Small" align="StackAlign.Center">
+        <sa-menu>
+            <sa-menu-trigger variant="ButtonVariant.Outline">
+                <sa-icon name="funnel" class="text-muted-foreground"/>
+                Booking Status
+            </sa-menu-trigger>
+            <sa-menu-content class="w-56">
+                <sa-menu-label>Filter by Status</sa-menu-label>
+                <sa-menu-separator/>
+                <!-- Listen once on the group, which fires valuechange with the selected value -->
+                <sa-menu-radio-group id="--booking-status" value="confirmed">
+                    <sa-menu-radio-item value="confirmed">Confirmed</sa-menu-radio-item>
+                    <sa-menu-radio-item value="pending">Pending</sa-menu-radio-item>
+                    <sa-menu-radio-item value="cancelled">Cancelled</sa-menu-radio-item>
+                </sa-menu-radio-group>
+            </sa-menu-content>
+        </sa-menu>
+        <p class="text-muted-foreground text-sm" id="--booking-status-output"></p>
+    </sa-stack>
+    <script>
+        (() => {
+            const labels = { confirmed: 'Confirmed', pending: 'Pending', cancelled: 'Cancelled' };
+            const output = document.getElementById('--booking-status-output');
+            const show = (value) => {
+                output.textContent = 'Showing: ' + (labels[value] ?? value) + ' bookings';
+            };
+
+            // A single listener on the group gets the selected value from event.detail.value.
+            // The menu stays open.
+            document.getElementById('--booking-status').addEventListener('valuechange', (event) => {
+                show(event.detail.value);
+            });
+
+            show('confirmed'); // reflect the group's initial value
+        })();
+    </script>
+    <!-- code end -->
+</div>

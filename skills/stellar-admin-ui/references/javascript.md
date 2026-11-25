@@ -23,7 +23,7 @@ A handful of tag helpers render a custom element around or in place of their mar
 | `<sa-collapsible>` | `<sel-collapsible>` | Handles the `--toggle`, `--show` and `--hide` commands; keeps `aria-expanded` in sync on the trigger buttons. |
 | `<sa-list-editor>`, `<sa-dictionary-editor>` | `<sel-collection-editor>` | Adds, removes and reorders rows; renumbers the indexed names they post; keyboard, paste and dragging; checks the rows, blocks the submit while one is invalid, and drops blank rows on submit. |
 | `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | `<sel-dialog>` | Locks page scrolling while a modal is open; mirrors open state in `data-open`. |
-| `<sa-dropdown-menu-content>`, `<sa-dropdown-menu-sub-content>` | `<sel-dropdown-menu>` | Menu semantics over a native popover: roving arrow-key focus, Home/End, type-ahead, Enter/Space activation, close-on-select, checkbox and radio items, sub-menu open/close. |
+| `<sa-menu>` and its parts | ui-sdk's `<ui-menu>` | Opening and placing the panel or sheet, triggers outside the menu, context menus, trigger shortcuts, arrow-key focus, Home/End, type-ahead, close-on-select, checkbox and radio items, submenus, shortcut hints. Choosing an item raises `select` on the item and `action` (with the item's `value` in `detail.value`) on the menu; neither bubbles. Pass a promise to `event.detail.waitUntil()` in either listener to keep the item pending, with the menu open, until it settles. The menu raises `openchange` when it opens or closes, and `dismissattempt` when `dismissible="false"` refuses Escape or an outside press. A button bound with `as-child` runs through `select` on Enter or Space without being clicked, so a submit button's form only submits by pointer. |
 | `<sa-input-otp>` | `<sel-input-otp>` | Keeps the visual slot cells in sync with the backing `<input>`, shows the active cell and caret, enforces the pattern. |
 | `<sa-rich-text-editor>` | `<sel-rich-text-editor>` | The editor itself: toolbar state, the selection bubble, the `/` menu, links, tables and image uploads, writing the HTML to the child textarea. It is in its own file, which the tag helper loads (see below). |
 | `<sa-questionnaire>` | `<sel-questionnaire>` | Shortcut keys for the choices; arrow keys that move between a question's answers and wrap at either end; a free-text answer and the choices standing in for each other, keeping only one of the two in the form. |
@@ -59,7 +59,7 @@ Opening and closing overlays uses the native [Invoker Commands API](https://deve
 
 Built-in commands drive `<sa-dialog>`, `<sa-alert-dialog>` and `<sa-sheet>`: use `command="show-modal"` to open and `command="close"` to close. Custom commands (`--toggle`, `--show`, `--hide`) drive `<sa-collapsible>`.
 
-**Popovers are a different mechanism.** `<sa-popover>` and the dropdown menu's content render a native popover, so their triggers use `popovertarget="<id>"` rather than `commandfor` / `command` — see conventions.md §7.
+**Popovers are a different mechanism.** `<sa-popover>` renders a native popover, so their triggers use `popovertarget="<id>"` rather than `commandfor` / `command` — see conventions.md §7.
 
 Two constraints:
 

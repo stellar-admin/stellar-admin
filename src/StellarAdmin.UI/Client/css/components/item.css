@@ -50,7 +50,7 @@
     --_item-media-size: calc(6 * var(--sa-unit));
     --_item-description-text: var(--sa-text-xs);
     --_item-content-gap: 0px;
-    [data-slot="dropdown-menu-content"] & { padding: 0; }
+    [data-slot="menu-content"] & { padding: 0; }
   }
 
   .sa-item-media {

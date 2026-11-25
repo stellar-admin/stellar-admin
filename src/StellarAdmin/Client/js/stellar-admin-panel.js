@@ -205,6 +205,30 @@ document.addEventListener("click", (event) => {
   }
 });
 
+// The user menu's log out and a card's delete are submit buttons bound to menu items. ui-sdk runs a bound button on
+// Enter or Space without clicking it, so its form wouldn't submit: those keys click it instead.
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key !== "Enter" && event.key !== " ") {
+      return;
+    }
+
+    const button = event.target;
+    if (
+      !button.matches?.("ui-menu-item[as-child] > button[type='submit']") ||
+      !button.closest("#sa-user-menu, [data-resource-delete]")
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    button.click();
+  },
+  { capture: true },
+);
+
 // Ctrl, or Cmd, in the shortcuts the server renders shows as ⌘ on a Mac
 const mac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform ?? navigator.platform);
 

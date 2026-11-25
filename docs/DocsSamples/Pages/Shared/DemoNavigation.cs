@@ -111,7 +111,7 @@ internal static class DemoNavigation
             [
                 new DemoItem("Alert Dialog", "/AlertDialog/Index"),
                 new DemoItem("Dialog", "/Dialog/Index"),
-                new DemoItem("Dropdown Menu", "/DropdownMenu/Index"),
+                new DemoItem("Menu", "/Menu/Index"),
                 new DemoItem("Popover", "/Popover/Index"),
                 new DemoItem("Sheet", "/Sheet/Index"),
                 new DemoItem("Toast", "/Toast/Index"),

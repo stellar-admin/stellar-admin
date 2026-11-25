@@ -1,0 +1,47 @@
+<div class="min-h-[330px]">
+    <sa-group justify="GroupJustify.Center">
+        <!-- code begin -->
+        <sa-menu>
+            <sa-menu-trigger variant="ButtonVariant.Outline">
+                <sa-icon name="compass" class="text-muted-foreground"/>
+                Quick Links
+            </sa-menu-trigger>
+            <sa-menu-content class="w-56">
+                <sa-menu-label>Navigate</sa-menu-label>
+                <sa-menu-separator/>
+                <sa-menu-group>
+                    <!-- Link to a Razor Page with a route value -->
+                    <sa-menu-item as-child="true">
+                        <a asp-page="/Booking/Details" asp-route-id="TRP-4821">
+                            <sa-icon name="luggage"/>
+                            View Booking
+                        </a>
+                    </sa-menu-item>
+                    <!-- Link to an MVC controller action -->
+                    <sa-menu-item as-child="true">
+                        <a asp-controller="Search" asp-action="Index">
+                            <sa-icon name="search"/>
+                            Search Trips
+                        </a>
+                    </sa-menu-item>
+                    <sa-menu-item as-child="true">
+                        <a asp-controller="User" asp-action="Profile">
+                            <sa-icon name="circle-user-round"/>
+                            My Profile
+                        </a>
+                    </sa-menu-item>
+                </sa-menu-group>
+                <sa-menu-separator/>
+                <!-- External link via a raw href -->
+                <sa-menu-item as-child="true">
+                    <a href="https://help.voyager.travel" target="_blank" rel="noopener noreferrer">
+                        <sa-icon name="life-buoy"/>
+                        Help Center
+                        <sa-icon name="external-link" class="ml-auto size-4"/>
+                    </a>
+                </sa-menu-item>
+            </sa-menu-content>
+        </sa-menu>
+        <!-- code end -->
+    </sa-group>
+</div>

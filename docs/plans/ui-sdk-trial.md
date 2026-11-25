@@ -1,6 +1,6 @@
 # ui-sdk trial
 
-Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is next.
+Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated in the product (2026-11-24, renamed from Dropdown Menu, see Menu pass); its website docs are next.
 
 The aim is to find out whether ui-sdk's web components (`@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.13, Apache-2.0) can replace the web components we wrote ourselves. The trial swaps four components and removes our versions, so the samples show the real result.
 
@@ -89,12 +89,12 @@ Work through the swapped components one at a time. For each, replace the compati
 
 - `command-events.js`: re-sends ui-sdk's selection as our bubbling `itemselect` (lookup picker, command palette).
 - Done 2026-11-23: `tabs-events.js` (our `tabshow` and `tabhide`) and `sel-tab-list.js` (the More menu) are removed; see Tabs pass below.
-- `menu-events.js`: Enter and Space click a button menu item.
+- Done 2026-11-24: `menu-events.js` is removed; see Menu pass below.
 - `slider.js`: our `value-format`, `<output>` readouts and mark states on top of ui-sdk's slider.
 - `SliderRangeValueProviderFactory` and its hidden marker: splits the posted `"start/end"` range back into one value per thumb.
 - `wrappers/dialog.js` and `alert-dialog.js`: `stellarAdmin.dialog()`, `alertDialog()` and `confirmAsync()` over `api.open()`, plus the native path for the image lightbox.
 - `AlertDialogActionTagHelper`: `type="submit"` keeps a plain submit button instead of a close part.
-- Dropdown Menu items: our `<button>`/`<a>` wrapped in `ui-menu-item as-child`.
+- Done 2026-11-24: Dropdown Menu items (our `<button>`/`<a>` wrapped in `ui-menu-item as-child`) are bare `ui-menu-item`s or `as-child` on the developer's own element.
 - Admin panel: `AdminRemoteSheet`, the lookup picker and the multi-select editor close through `closeSheet()` and listen for `openchange` themselves, rather than using ui-sdk close parts.
 - Kept `sa-*` classes and styles, with ui-sdk's state attributes.
 
@@ -149,6 +149,54 @@ Tabs migrated (2026-11-24): the component, Tabbed Navigation, the admin panel's 
 
 Review against ui-sdk's Tabs docs (2026-11-24, Jerrie's decisions): the server's default skips disabled tabs, like ui-sdk's first enabled tab; panels get `data-slot="tabs-panel"` and `data-selected` from the server; `<sa-tabs activation="TabsActivation.Manual">` (new `TabsActivation` enum) renders ui-sdk's `activation="manual"`, used by the Load On Show sample and the admin panel's lazy row-detail tabs, and documented on the Tabs page. Left for now: `loop`, `keep-mounted`, `hidden-until-found`, panel animation, `<ui-tabs-indicator>` (ours is `::after`, no slide) and `<ui-tabs-tab-icon>`. Verified: Tabs tests pass (TabsTagHelperTests 7/7); in the exported demo, ArrowRight only moves focus and Enter selects and loads the Documents panel.
 
+### Menu pass (2026-11-24)
+
+Jerrie's decisions, numbered as in the conversation:
+
+- 24: plain items render a bare `<ui-menu-item>` (no `<button>` wrapped with `as-child`); callers give it a `value` and handle the menu's `action` or the item's `select` event. `menu-events.js` goes from the UI library. `onclick` samples (`_ClickEvents`) move to `select`/`action`.
+- 25 and 31: `<sa-dropdown-menu-item as-child>` binds the item to whatever child the developer puts in it (link, form button, htmx button), ui-sdk's composition. `<sa-dropdown-menu-item-link>` is removed; links become `<sa-dropdown-menu-item as-child><a ...></a></sa-dropdown-menu-item>`, which also gives `asp-page` routing. Style the bound child (e.g. `ui-menu-item[as-child] > *`) so developers don't copy our classes onto it. `type="submit"` handling on the item goes.
+- 26: ui-sdk's `shortcut="mod+s"` attribute on the item replaces `<sa-dropdown-menu-shortcut>` (platform hint plus `aria-keyshortcuts`). Check first whether ui-sdk renders the hint on the server.
+- 27: rename `close-on-click` to `close-on-select` on plain, checkbox and radio items.
+- 28: item icons stay as they are (`<sa-icon>` plus `inset`); `<ui-menu-item-icon>` is left for later.
+- 29: Menubar and Context Menu stay out of this pass.
+- 30: ui-sdk runs an `as-child` button on Enter through `select` without clicking it (links are followed). The Enter/Space click fix moves to the admin panel's script, scoped to its own menu buttons: logout in `_SidebarUserMenu.cshtml` and delete in `_IndexCards.cshtml`. The Dropdown Menu docs say a button child runs from the keyboard through `select`, not `click`.
+- 32: rename Dropdown Menu to Menu, after ui-sdk: `sa-dropdown-menu*` tags become `sa-menu*` (rendering the matching `ui-menu-*`), with the C# types and enums (`DropdownMenuSide` → `MenuSide` and so on), CSS classes, tests, samples (DocsSamples `Pages/DropdownMenu/` → `Pages/Menu/`), the admin panel, the skills reference and the website page (`dropdown-menu` → `menu`, mentioning "dropdown menu" for search). Context Menu and Menubar can later reuse the same item tag helpers with their own trigger. No clash: the only other menu tags are `sa-sidebar-menu*`.
+
+Rest of the pass: rewrite the failing DropdownMenu tests; update the samples (DropdownMenu, Card `_MeetingNotes`, Showcase `_Overlays`, the Sidebar user menus), ComponentPlayground `DropdownMenuItems`, the admin panel's two menus and the skills reference; check the rich text editor's menus (`rich-text-editor.js` uses `ui-menu`); browser checks in DocsSamples and AdminPlayground; update this plan; then the website docs.
+
+Changes:
+
+- `TagHelpers/DropdownMenu/` is `TagHelpers/Menu/`: `Menu*TagHelper`, `MenuSide`, `MenuAlign`, `MenuItemVariant`, `MenuInternals`; `menu.css` with `sa-menu-*` classes; tests, DocsSamples `Pages/Menu/`, ComponentPlayground `Demo/MenuItems`, `util/menu/` and the skills reference (`menu.md`) renamed with it. `PublicAPI.Unshipped.txt` updated.
+- `<sa-menu-item>` renders `<ui-menu-item>` with `as-child`, `value`, `shortcut`, `destructive` (from `variant`), `close-on-select`, `disabled` and `data-inset`. `MenuItemLinkTagHelper` and `MenuShortcutTagHelper` are gone; `MenuInternals.RenderShortcut` stays for the rich text editor's key hints, whose destructive table items now use `data-destructive`.
+- `menu.css`: a row is a plain item or the first child of an `as-child` item, which is reset (width, border, background, font family, text alignment) to look like the rest. ui-sdk puts an `as-child` item's `<ui-menu-shortcut>` beside the bound element, not in it, so it's positioned over the row's end. Destructive styling follows ui-sdk's `data-destructive`.
+- Samples: `_ClickEvents` → `_ActionEvents` (the menu's `action` with item values), `_CloseOnClick` → `_CloseOnSelect` (the item's `select`), Intro and Showcase shortcuts use `shortcut`, `_Links` uses `as-child` links. `skills.examples.json` lists Intro, Links, Action Events and Submenu.
+- Admin panel: the user menu's and the cards' links are `as-child` `<a>`s; log out and delete are `as-child` submit buttons. `stellar-admin-panel.js` clicks those two buttons on Enter or Space (capture-phase keydown, scoped to `#sa-user-menu` and `[data-resource-delete]`).
+- The user menu and card integration tests select the server-rendered `ui-menu-*` elements; they still asked for `data-slot` attributes only ui-sdk adds in the browser, and were failing before.
+- Hand-written skills pages (`conventions.md`, `javascript.md`, `SKILL.md`) no longer describe the menu as a native popover.
+
+Verified:
+
+- Menu tests 8/8; UI 800/823, the 23 failures all Slider, Command and Field (slider). UserMenuTests 12/12, ResourceCardsDataLayoutTests 11/11. `skills check` up to date.
+- `util/menu/check.mjs` on ComponentPlayground, 18/18: plain and `as-child` link rows match in all four themes, shortcut hints and `aria-keyshortcuts`, click/Enter/Space run `action` once and close, `close-on-select="false"`, disabled items, type-ahead, submit button item posts by mouse and not by Enter/Space (ui-sdk's behaviour, decision 30), disabled submit, link navigation, submenu, Escape.
+- DocsSamples Menu page: Action Events and Close on Select samples work, Intro shows `Ctrl+Shift+P` etc., no script errors. Rich text editor: block menu and slash items keep their layout.
+- AdminPlayground (copied database): user menu shows Account (link) and Log out; End + Enter on Log out logs out. Cards: View and Edit links, Enter on Delete opens the delete confirmation.
+
+`MenuAlign.CenterWithin` is removed (Jerrie): it rendered `align="center-within"`, which ui-sdk doesn't know. Headless Chromium here runs no animation frames, so screenshots show menus stuck at `data-starting-style` (half faded); not a menu bug. Not checked: a screen reader, a real touch device.
+
+### Menu additions (2026-11-25)
+
+Jerrie's decisions 35 to 40 add more of ui-sdk's Menu; 41 leaves Menubar until the Menu docs are done.
+
+- 35: `for` on `<sa-menu-trigger>` (written on the `<ui-menu-trigger>`, not the button) opens an `<sa-menu id>` from elsewhere on the page. ui-sdk's `payload` can only be set from script before a trigger is added, so the Triggers Outside sample reads the booking from the trigger that opened the menu, through `openchange`'s `detail.event`.
+- 36: `presentation` on `<sa-menu>` (`MenuPresentation`: `Popover`, `Sheet`, `Auto`; ui-sdk's default `Popover` is kept by leaving it unset). `menu.css` styles the sheet (handle, rounded top, the scrim as `--sheet-backdrop`, taller rows); ui-sdk slides, dims and swipes it. In a sheet, a submenu replaces its level, and its trigger heads the level with the chevron pointing back; pressing it goes back.
+- 37: `<sa-menu-context-trigger>` renders `<ui-menu-context-trigger tabindex="0">` (an author's `tabindex` wins), with `disabled`.
+- 38: `shortcut` on `<sa-menu-trigger>` opens the menu from anywhere (`aria-keyshortcuts` on the button).
+- 39: pending items: `event.detail.waitUntil(promise)` in an `action` or `select` listener. `menu.css` shows a spinner at the row's end and hides its shortcut while `data-pending`.
+- 40: typed properties: `delay`, `dismissible`, `loop`, `modal` (`MenuModal`: `Pointer`, `Modal`, `NonModal`, rendering `pointer`, `true`, `false`) on `<sa-menu>`; `delay` on `<sa-menu-sub>`; `side-offset` (default 8), `align-offset`, `collision-padding` and `final-focus` on `<sa-menu-content>`; `label` on plain, checkbox and radio items.
+- Samples: Triggers Outside the Menu, Context Menu, Trigger Shortcut, Presentation, Pending Items, Offsets, Modal, Dismissible, Keyboard Navigation, Submenu Delay, Final Focus. `skills.examples.json` adds Triggers Outside and Context Menu; `javascript.md` and `conventions.md` mention `for`, pending items and `dismissattempt`.
+
+Verified: Menu tests 22/22; `skills check` up to date; `util/menu/check.mjs` 18/18. Every new sample driven in headless Chromium on DocsSamples: a row's trigger opens the shared menu next to it with that booking (mouse and Enter) and focus returns to it; right-click opens the context menu at the pointer, and Shift+F10 and the context menu key open it; Ctrl+J opens Quick Actions; the sheet presents at the bottom, enters Share With and goes back; Sync stays pending then closes, Share stays open after its rejection; the panel sits 16 px below and 12 px along its trigger; Modal makes the page inert and swallows the outside press, Non-modal lets it reach the counter; Escape doesn't close the dismissible-false menu and raises `dismissattempt`; arrow keys stop at the first item and typing "of" finds Offline by its label; Destinations opens after 500 ms but not at 250 ms, Europe at once; closing Add Traveler focuses the name field. Not checked: the sheet on a real touch device (`Auto`), and the pending spinner by eye (headless screenshots of open popups come out blank or faded).
+
 ## Findings
 
 What each concern turned out like:
@@ -164,7 +212,7 @@ What each concern turned out like:
   - Setting `open = false` closes without an `openchange` event (only `openchangecomplete`); `api.close()` sends it. The stack and the lookup editors close levels with `api.close()`.
   - `finalFocus` on the web component only takes a selector; an element or function is turned into a string and throws. The opener gets an id if it has none.
 - Scroll lock: ui-sdk keeps the scrollbar's gutter (`scrollbar-gutter: stable` on `html`), and nothing in the top layer paints over it, so with classic scrollbars (Windows, Linux) every modal left an empty 15 px strip at the right; a right sheet stopped short of the edge. `dialog.css` now drops the gutter while ui-sdk locks and pads the body instead, as `sel-dialog` did. This also affected the stage 2 dialogs.
-- Known limits: Enter didn't click menu buttons until `menu-events.js` was added.
+- Known limits: ui-sdk runs a button bound with `as-child` on Enter through `select` without clicking it; the admin panel clicks its two submit buttons itself (Menu pass).
 
 ### Size
 

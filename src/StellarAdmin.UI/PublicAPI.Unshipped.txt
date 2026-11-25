@@ -153,21 +153,6 @@ override StellarAdmin.UI.DialogHeaderTagHelper.ProcessAsync(Microsoft.AspNetCore
 override StellarAdmin.UI.DialogTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.DialogTitleTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.DisplayFieldTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuCheckboxItemTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuGroupTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuItemLinkTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuItemTagHelper.Process(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> void
-override StellarAdmin.UI.DropdownMenuLabelTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuRadioGroupTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuRadioItemTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuSeparatorTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuShortcutTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuSubContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuSubTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuSubTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.DropdownMenuTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.EmptyContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.EmptyDescriptionTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.EmptyHeaderTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
@@ -1088,97 +1073,6 @@ StellarAdmin.UI.DisplayFieldTagHelper.TemplateRendersEmpty.get -> bool?
 StellarAdmin.UI.DisplayFieldTagHelper.TemplateRendersEmpty.set -> void
 StellarAdmin.UI.DisplayFieldTagHelper.ViewContext.get -> Microsoft.AspNetCore.Mvc.Rendering.ViewContext!
 StellarAdmin.UI.DisplayFieldTagHelper.ViewContext.set -> void
-StellarAdmin.UI.DropdownMenuAlign
-StellarAdmin.UI.DropdownMenuAlign.Center = 1 -> StellarAdmin.UI.DropdownMenuAlign
-StellarAdmin.UI.DropdownMenuAlign.CenterWithin = 3 -> StellarAdmin.UI.DropdownMenuAlign
-StellarAdmin.UI.DropdownMenuAlign.End = 2 -> StellarAdmin.UI.DropdownMenuAlign
-StellarAdmin.UI.DropdownMenuAlign.Start = 0 -> StellarAdmin.UI.DropdownMenuAlign
-StellarAdmin.UI.DropdownMenuCheckboxItemTagHelper
-StellarAdmin.UI.DropdownMenuCheckboxItemTagHelper.Checked.get -> bool?
-StellarAdmin.UI.DropdownMenuCheckboxItemTagHelper.Checked.set -> void
-StellarAdmin.UI.DropdownMenuCheckboxItemTagHelper.CloseOnClick.get -> bool?
-StellarAdmin.UI.DropdownMenuCheckboxItemTagHelper.CloseOnClick.set -> void
-StellarAdmin.UI.DropdownMenuCheckboxItemTagHelper.Disabled.get -> bool?
-StellarAdmin.UI.DropdownMenuCheckboxItemTagHelper.Disabled.set -> void
-StellarAdmin.UI.DropdownMenuCheckboxItemTagHelper.DropdownMenuCheckboxItemTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
-StellarAdmin.UI.DropdownMenuCheckboxItemTagHelper.Inset.get -> bool?
-StellarAdmin.UI.DropdownMenuCheckboxItemTagHelper.Inset.set -> void
-StellarAdmin.UI.DropdownMenuContentTagHelper
-StellarAdmin.UI.DropdownMenuContentTagHelper.Align.get -> StellarAdmin.UI.DropdownMenuAlign?
-StellarAdmin.UI.DropdownMenuContentTagHelper.Align.set -> void
-StellarAdmin.UI.DropdownMenuContentTagHelper.DropdownMenuContentTagHelper() -> void
-StellarAdmin.UI.DropdownMenuContentTagHelper.Side.get -> StellarAdmin.UI.DropdownMenuSide?
-StellarAdmin.UI.DropdownMenuContentTagHelper.Side.set -> void
-StellarAdmin.UI.DropdownMenuGroupTagHelper
-StellarAdmin.UI.DropdownMenuGroupTagHelper.DropdownMenuGroupTagHelper() -> void
-StellarAdmin.UI.DropdownMenuItemLinkTagHelper
-StellarAdmin.UI.DropdownMenuItemLinkTagHelper.CloseOnClick.get -> bool?
-StellarAdmin.UI.DropdownMenuItemLinkTagHelper.CloseOnClick.set -> void
-StellarAdmin.UI.DropdownMenuItemLinkTagHelper.Disabled.get -> bool?
-StellarAdmin.UI.DropdownMenuItemLinkTagHelper.Disabled.set -> void
-StellarAdmin.UI.DropdownMenuItemLinkTagHelper.DropdownMenuItemLinkTagHelper(Microsoft.AspNetCore.Mvc.ViewFeatures.IHtmlGenerator! htmlGenerator) -> void
-StellarAdmin.UI.DropdownMenuItemLinkTagHelper.Inset.get -> bool?
-StellarAdmin.UI.DropdownMenuItemLinkTagHelper.Inset.set -> void
-StellarAdmin.UI.DropdownMenuItemLinkTagHelper.Variant.get -> StellarAdmin.UI.DropdownMenuItemVariant?
-StellarAdmin.UI.DropdownMenuItemLinkTagHelper.Variant.set -> void
-StellarAdmin.UI.DropdownMenuItemTagHelper
-StellarAdmin.UI.DropdownMenuItemTagHelper.CloseOnClick.get -> bool?
-StellarAdmin.UI.DropdownMenuItemTagHelper.CloseOnClick.set -> void
-StellarAdmin.UI.DropdownMenuItemTagHelper.Disabled.get -> bool?
-StellarAdmin.UI.DropdownMenuItemTagHelper.Disabled.set -> void
-StellarAdmin.UI.DropdownMenuItemTagHelper.DropdownMenuItemTagHelper() -> void
-StellarAdmin.UI.DropdownMenuItemTagHelper.Inset.get -> bool?
-StellarAdmin.UI.DropdownMenuItemTagHelper.Inset.set -> void
-StellarAdmin.UI.DropdownMenuItemTagHelper.Variant.get -> StellarAdmin.UI.DropdownMenuItemVariant?
-StellarAdmin.UI.DropdownMenuItemTagHelper.Variant.set -> void
-StellarAdmin.UI.DropdownMenuItemVariant
-StellarAdmin.UI.DropdownMenuItemVariant.Default = 0 -> StellarAdmin.UI.DropdownMenuItemVariant
-StellarAdmin.UI.DropdownMenuItemVariant.Destructive = 1 -> StellarAdmin.UI.DropdownMenuItemVariant
-StellarAdmin.UI.DropdownMenuLabelTagHelper
-StellarAdmin.UI.DropdownMenuLabelTagHelper.DropdownMenuLabelTagHelper() -> void
-StellarAdmin.UI.DropdownMenuLabelTagHelper.Inset.get -> bool?
-StellarAdmin.UI.DropdownMenuLabelTagHelper.Inset.set -> void
-StellarAdmin.UI.DropdownMenuRadioGroupTagHelper
-StellarAdmin.UI.DropdownMenuRadioGroupTagHelper.DropdownMenuRadioGroupTagHelper() -> void
-StellarAdmin.UI.DropdownMenuRadioGroupTagHelper.Value.get -> string?
-StellarAdmin.UI.DropdownMenuRadioGroupTagHelper.Value.set -> void
-StellarAdmin.UI.DropdownMenuRadioItemTagHelper
-StellarAdmin.UI.DropdownMenuRadioItemTagHelper.CloseOnClick.get -> bool?
-StellarAdmin.UI.DropdownMenuRadioItemTagHelper.CloseOnClick.set -> void
-StellarAdmin.UI.DropdownMenuRadioItemTagHelper.Disabled.get -> bool?
-StellarAdmin.UI.DropdownMenuRadioItemTagHelper.Disabled.set -> void
-StellarAdmin.UI.DropdownMenuRadioItemTagHelper.DropdownMenuRadioItemTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
-StellarAdmin.UI.DropdownMenuRadioItemTagHelper.Value.get -> string?
-StellarAdmin.UI.DropdownMenuRadioItemTagHelper.Value.set -> void
-StellarAdmin.UI.DropdownMenuSeparatorTagHelper
-StellarAdmin.UI.DropdownMenuSeparatorTagHelper.DropdownMenuSeparatorTagHelper() -> void
-StellarAdmin.UI.DropdownMenuShortcutTagHelper
-StellarAdmin.UI.DropdownMenuShortcutTagHelper.DropdownMenuShortcutTagHelper() -> void
-StellarAdmin.UI.DropdownMenuSide
-StellarAdmin.UI.DropdownMenuSide.Bottom = 2 -> StellarAdmin.UI.DropdownMenuSide
-StellarAdmin.UI.DropdownMenuSide.Left = 3 -> StellarAdmin.UI.DropdownMenuSide
-StellarAdmin.UI.DropdownMenuSide.Right = 1 -> StellarAdmin.UI.DropdownMenuSide
-StellarAdmin.UI.DropdownMenuSide.Top = 0 -> StellarAdmin.UI.DropdownMenuSide
-StellarAdmin.UI.DropdownMenuSubContentTagHelper
-StellarAdmin.UI.DropdownMenuSubContentTagHelper.Align.get -> StellarAdmin.UI.DropdownMenuAlign?
-StellarAdmin.UI.DropdownMenuSubContentTagHelper.Align.set -> void
-StellarAdmin.UI.DropdownMenuSubContentTagHelper.DropdownMenuSubContentTagHelper() -> void
-StellarAdmin.UI.DropdownMenuSubContentTagHelper.Side.get -> StellarAdmin.UI.DropdownMenuSide?
-StellarAdmin.UI.DropdownMenuSubContentTagHelper.Side.set -> void
-StellarAdmin.UI.DropdownMenuSubTagHelper
-StellarAdmin.UI.DropdownMenuSubTagHelper.DropdownMenuSubTagHelper() -> void
-StellarAdmin.UI.DropdownMenuSubTriggerTagHelper
-StellarAdmin.UI.DropdownMenuSubTriggerTagHelper.DropdownMenuSubTriggerTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
-StellarAdmin.UI.DropdownMenuSubTriggerTagHelper.Inset.get -> bool?
-StellarAdmin.UI.DropdownMenuSubTriggerTagHelper.Inset.set -> void
-StellarAdmin.UI.DropdownMenuTagHelper
-StellarAdmin.UI.DropdownMenuTagHelper.DropdownMenuTagHelper() -> void
-StellarAdmin.UI.DropdownMenuTriggerTagHelper
-StellarAdmin.UI.DropdownMenuTriggerTagHelper.DropdownMenuTriggerTagHelper() -> void
-StellarAdmin.UI.DropdownMenuTriggerTagHelper.Size.get -> StellarAdmin.UI.ButtonSize?
-StellarAdmin.UI.DropdownMenuTriggerTagHelper.Size.set -> void
-StellarAdmin.UI.DropdownMenuTriggerTagHelper.Variant.get -> StellarAdmin.UI.ButtonVariant?
-StellarAdmin.UI.DropdownMenuTriggerTagHelper.Variant.set -> void
 StellarAdmin.UI.EmptyContentTagHelper
 StellarAdmin.UI.EmptyContentTagHelper.EmptyContentTagHelper() -> void
 StellarAdmin.UI.EmptyDescriptionTagHelper
@@ -2881,3 +2775,143 @@ StellarAdmin.UI.DataGridColumnGroupTagHelper.Title.set -> void
 override StellarAdmin.UI.DataGridColumnGroupTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 StellarAdmin.UI.DataGridColumnTagHelper.Align.get -> StellarAdmin.UI.DataGridColumnAlign?
 StellarAdmin.UI.DataGridColumnTagHelper.Align.set -> void
+override StellarAdmin.UI.MenuCheckboxItemTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.MenuContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.MenuGroupTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.MenuItemTagHelper.Process(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> void
+override StellarAdmin.UI.MenuLabelTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.MenuRadioGroupTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.MenuRadioItemTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.MenuSeparatorTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.MenuSubContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.MenuSubTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.MenuSubTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.MenuTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.MenuTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+StellarAdmin.UI.MenuAlign
+StellarAdmin.UI.MenuAlign.Center = 1 -> StellarAdmin.UI.MenuAlign
+StellarAdmin.UI.MenuAlign.End = 2 -> StellarAdmin.UI.MenuAlign
+StellarAdmin.UI.MenuAlign.Start = 0 -> StellarAdmin.UI.MenuAlign
+StellarAdmin.UI.MenuCheckboxItemTagHelper
+StellarAdmin.UI.MenuCheckboxItemTagHelper.Checked.get -> bool?
+StellarAdmin.UI.MenuCheckboxItemTagHelper.Checked.set -> void
+StellarAdmin.UI.MenuCheckboxItemTagHelper.CloseOnSelect.get -> bool?
+StellarAdmin.UI.MenuCheckboxItemTagHelper.CloseOnSelect.set -> void
+StellarAdmin.UI.MenuCheckboxItemTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.MenuCheckboxItemTagHelper.Disabled.set -> void
+StellarAdmin.UI.MenuCheckboxItemTagHelper.Inset.get -> bool?
+StellarAdmin.UI.MenuCheckboxItemTagHelper.Inset.set -> void
+StellarAdmin.UI.MenuCheckboxItemTagHelper.MenuCheckboxItemTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
+StellarAdmin.UI.MenuContentTagHelper
+StellarAdmin.UI.MenuContentTagHelper.Align.get -> StellarAdmin.UI.MenuAlign?
+StellarAdmin.UI.MenuContentTagHelper.Align.set -> void
+StellarAdmin.UI.MenuContentTagHelper.MenuContentTagHelper() -> void
+StellarAdmin.UI.MenuContentTagHelper.Side.get -> StellarAdmin.UI.MenuSide?
+StellarAdmin.UI.MenuContentTagHelper.Side.set -> void
+StellarAdmin.UI.MenuGroupTagHelper
+StellarAdmin.UI.MenuGroupTagHelper.MenuGroupTagHelper() -> void
+StellarAdmin.UI.MenuItemTagHelper
+StellarAdmin.UI.MenuItemTagHelper.AsChild.get -> bool?
+StellarAdmin.UI.MenuItemTagHelper.AsChild.set -> void
+StellarAdmin.UI.MenuItemTagHelper.CloseOnSelect.get -> bool?
+StellarAdmin.UI.MenuItemTagHelper.CloseOnSelect.set -> void
+StellarAdmin.UI.MenuItemTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.MenuItemTagHelper.Disabled.set -> void
+StellarAdmin.UI.MenuItemTagHelper.Inset.get -> bool?
+StellarAdmin.UI.MenuItemTagHelper.Inset.set -> void
+StellarAdmin.UI.MenuItemTagHelper.MenuItemTagHelper() -> void
+StellarAdmin.UI.MenuItemTagHelper.Shortcut.get -> string?
+StellarAdmin.UI.MenuItemTagHelper.Shortcut.set -> void
+StellarAdmin.UI.MenuItemTagHelper.Value.get -> string?
+StellarAdmin.UI.MenuItemTagHelper.Value.set -> void
+StellarAdmin.UI.MenuItemTagHelper.Variant.get -> StellarAdmin.UI.MenuItemVariant?
+StellarAdmin.UI.MenuItemTagHelper.Variant.set -> void
+StellarAdmin.UI.MenuItemVariant
+StellarAdmin.UI.MenuItemVariant.Default = 0 -> StellarAdmin.UI.MenuItemVariant
+StellarAdmin.UI.MenuItemVariant.Destructive = 1 -> StellarAdmin.UI.MenuItemVariant
+StellarAdmin.UI.MenuLabelTagHelper
+StellarAdmin.UI.MenuLabelTagHelper.Inset.get -> bool?
+StellarAdmin.UI.MenuLabelTagHelper.Inset.set -> void
+StellarAdmin.UI.MenuLabelTagHelper.MenuLabelTagHelper() -> void
+StellarAdmin.UI.MenuRadioGroupTagHelper
+StellarAdmin.UI.MenuRadioGroupTagHelper.MenuRadioGroupTagHelper() -> void
+StellarAdmin.UI.MenuRadioGroupTagHelper.Value.get -> string?
+StellarAdmin.UI.MenuRadioGroupTagHelper.Value.set -> void
+StellarAdmin.UI.MenuRadioItemTagHelper
+StellarAdmin.UI.MenuRadioItemTagHelper.CloseOnSelect.get -> bool?
+StellarAdmin.UI.MenuRadioItemTagHelper.CloseOnSelect.set -> void
+StellarAdmin.UI.MenuRadioItemTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.MenuRadioItemTagHelper.Disabled.set -> void
+StellarAdmin.UI.MenuRadioItemTagHelper.MenuRadioItemTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
+StellarAdmin.UI.MenuRadioItemTagHelper.Value.get -> string?
+StellarAdmin.UI.MenuRadioItemTagHelper.Value.set -> void
+StellarAdmin.UI.MenuSeparatorTagHelper
+StellarAdmin.UI.MenuSeparatorTagHelper.MenuSeparatorTagHelper() -> void
+StellarAdmin.UI.MenuSide
+StellarAdmin.UI.MenuSide.Bottom = 2 -> StellarAdmin.UI.MenuSide
+StellarAdmin.UI.MenuSide.Left = 3 -> StellarAdmin.UI.MenuSide
+StellarAdmin.UI.MenuSide.Right = 1 -> StellarAdmin.UI.MenuSide
+StellarAdmin.UI.MenuSide.Top = 0 -> StellarAdmin.UI.MenuSide
+StellarAdmin.UI.MenuSubContentTagHelper
+StellarAdmin.UI.MenuSubContentTagHelper.Align.get -> StellarAdmin.UI.MenuAlign?
+StellarAdmin.UI.MenuSubContentTagHelper.Align.set -> void
+StellarAdmin.UI.MenuSubContentTagHelper.MenuSubContentTagHelper() -> void
+StellarAdmin.UI.MenuSubContentTagHelper.Side.get -> StellarAdmin.UI.MenuSide?
+StellarAdmin.UI.MenuSubContentTagHelper.Side.set -> void
+StellarAdmin.UI.MenuSubTagHelper
+StellarAdmin.UI.MenuSubTagHelper.MenuSubTagHelper() -> void
+StellarAdmin.UI.MenuSubTriggerTagHelper
+StellarAdmin.UI.MenuSubTriggerTagHelper.Inset.get -> bool?
+StellarAdmin.UI.MenuSubTriggerTagHelper.Inset.set -> void
+StellarAdmin.UI.MenuSubTriggerTagHelper.MenuSubTriggerTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
+StellarAdmin.UI.MenuTagHelper
+StellarAdmin.UI.MenuTagHelper.MenuTagHelper() -> void
+StellarAdmin.UI.MenuTriggerTagHelper
+StellarAdmin.UI.MenuTriggerTagHelper.MenuTriggerTagHelper() -> void
+StellarAdmin.UI.MenuTriggerTagHelper.Size.get -> StellarAdmin.UI.ButtonSize?
+StellarAdmin.UI.MenuTriggerTagHelper.Size.set -> void
+StellarAdmin.UI.MenuTriggerTagHelper.Variant.get -> StellarAdmin.UI.ButtonVariant?
+StellarAdmin.UI.MenuTriggerTagHelper.Variant.set -> void
+override StellarAdmin.UI.MenuContextTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+StellarAdmin.UI.MenuCheckboxItemTagHelper.Label.get -> string?
+StellarAdmin.UI.MenuCheckboxItemTagHelper.Label.set -> void
+StellarAdmin.UI.MenuContentTagHelper.AlignOffset.get -> int?
+StellarAdmin.UI.MenuContentTagHelper.AlignOffset.set -> void
+StellarAdmin.UI.MenuContentTagHelper.CollisionPadding.get -> int?
+StellarAdmin.UI.MenuContentTagHelper.CollisionPadding.set -> void
+StellarAdmin.UI.MenuContentTagHelper.FinalFocus.get -> string?
+StellarAdmin.UI.MenuContentTagHelper.FinalFocus.set -> void
+StellarAdmin.UI.MenuContentTagHelper.SideOffset.get -> int?
+StellarAdmin.UI.MenuContentTagHelper.SideOffset.set -> void
+StellarAdmin.UI.MenuContextTriggerTagHelper
+StellarAdmin.UI.MenuContextTriggerTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.MenuContextTriggerTagHelper.Disabled.set -> void
+StellarAdmin.UI.MenuContextTriggerTagHelper.MenuContextTriggerTagHelper() -> void
+StellarAdmin.UI.MenuItemTagHelper.Label.get -> string?
+StellarAdmin.UI.MenuItemTagHelper.Label.set -> void
+StellarAdmin.UI.MenuModal
+StellarAdmin.UI.MenuModal.Modal = 1 -> StellarAdmin.UI.MenuModal
+StellarAdmin.UI.MenuModal.NonModal = 2 -> StellarAdmin.UI.MenuModal
+StellarAdmin.UI.MenuModal.Pointer = 0 -> StellarAdmin.UI.MenuModal
+StellarAdmin.UI.MenuPresentation
+StellarAdmin.UI.MenuPresentation.Auto = 2 -> StellarAdmin.UI.MenuPresentation
+StellarAdmin.UI.MenuPresentation.Popover = 0 -> StellarAdmin.UI.MenuPresentation
+StellarAdmin.UI.MenuPresentation.Sheet = 1 -> StellarAdmin.UI.MenuPresentation
+StellarAdmin.UI.MenuRadioItemTagHelper.Label.get -> string?
+StellarAdmin.UI.MenuRadioItemTagHelper.Label.set -> void
+StellarAdmin.UI.MenuSubTagHelper.Delay.get -> int?
+StellarAdmin.UI.MenuSubTagHelper.Delay.set -> void
+StellarAdmin.UI.MenuTagHelper.Delay.get -> int?
+StellarAdmin.UI.MenuTagHelper.Delay.set -> void
+StellarAdmin.UI.MenuTagHelper.Dismissible.get -> bool?
+StellarAdmin.UI.MenuTagHelper.Dismissible.set -> void
+StellarAdmin.UI.MenuTagHelper.Loop.get -> bool?
+StellarAdmin.UI.MenuTagHelper.Loop.set -> void
+StellarAdmin.UI.MenuTagHelper.Modal.get -> StellarAdmin.UI.MenuModal?
+StellarAdmin.UI.MenuTagHelper.Modal.set -> void
+StellarAdmin.UI.MenuTagHelper.Presentation.get -> StellarAdmin.UI.MenuPresentation?
+StellarAdmin.UI.MenuTagHelper.Presentation.set -> void
+StellarAdmin.UI.MenuTriggerTagHelper.For.get -> string?
+StellarAdmin.UI.MenuTriggerTagHelper.For.set -> void
+StellarAdmin.UI.MenuTriggerTagHelper.Shortcut.get -> string?
+StellarAdmin.UI.MenuTriggerTagHelper.Shortcut.set -> void

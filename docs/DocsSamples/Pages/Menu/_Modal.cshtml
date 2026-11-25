@@ -1,0 +1,35 @@
+<div class="min-h-[260px]">
+    <!-- code begin -->
+    <sa-stack gap="StackGap.Small" align="StackAlign.Center">
+        <sa-group>
+            <!-- The page behind can't be scrolled or used while the menu is open -->
+            <sa-menu modal="MenuModal.Modal">
+                <sa-menu-trigger variant="ButtonVariant.Outline">Modal</sa-menu-trigger>
+                <sa-menu-content class="w-44">
+                    <sa-menu-item>Economy</sa-menu-item>
+                    <sa-menu-item>Business</sa-menu-item>
+                    <sa-menu-item>First</sa-menu-item>
+                </sa-menu-content>
+            </sa-menu>
+            <!-- A press outside closes the menu and reaches what it hit -->
+            <sa-menu modal="MenuModal.NonModal">
+                <sa-menu-trigger variant="ButtonVariant.Outline">Non-modal</sa-menu-trigger>
+                <sa-menu-content class="w-44">
+                    <sa-menu-item>Economy</sa-menu-item>
+                    <sa-menu-item>Business</sa-menu-item>
+                    <sa-menu-item>First</sa-menu-item>
+                </sa-menu-content>
+            </sa-menu>
+            <sa-button id="--modal-counter" variant="ButtonVariant.Secondary">Passengers: 1</sa-button>
+        </sa-group>
+        <p class="text-muted-foreground text-sm">Open a menu, then press Passengers.</p>
+    </sa-stack>
+    <script>
+        (() => {
+            let passengers = 1;
+            const counter = document.getElementById('--modal-counter');
+            counter.addEventListener('click', () => { counter.textContent = 'Passengers: ' + ++passengers; });
+        })();
+    </script>
+    <!-- code end -->
+</div>

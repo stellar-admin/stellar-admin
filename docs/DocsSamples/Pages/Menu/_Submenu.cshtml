@@ -1,0 +1,40 @@
+<div class="min-h-[300px]">
+    <sa-group justify="GroupJustify.Center">
+        <!-- code begin -->
+        <sa-menu>
+            <sa-menu-trigger variant="ButtonVariant.Outline">
+                <sa-icon name="ellipsis" class="text-muted-foreground"/>
+                Trip Actions
+            </sa-menu-trigger>
+            <sa-menu-content class="w-56">
+                <sa-menu-item>
+                    <sa-icon name="ticket"/>
+                    View Tickets
+                </sa-menu-item>
+                <sa-menu-item>
+                    <sa-icon name="calendar-plus"/>
+                    Add to Calendar
+                </sa-menu-item>
+                <sa-menu-separator/>
+                <sa-menu-sub>
+                    <sa-menu-sub-trigger>
+                        <sa-icon name="map-pin"/>
+                        Add Destination
+                    </sa-menu-sub-trigger>
+                    <sa-menu-sub-content class="w-44">
+                        <sa-menu-item>Paris</sa-menu-item>
+                        <sa-menu-item>Bangkok</sa-menu-item>
+                        <sa-menu-item>Kyoto</sa-menu-item>
+                        <sa-menu-item>Cape Town</sa-menu-item>
+                    </sa-menu-sub-content>
+                </sa-menu-sub>
+                <sa-menu-separator/>
+                <sa-menu-item variant="MenuItemVariant.Destructive">
+                    <sa-icon name="trash"/>
+                    Cancel Trip
+                </sa-menu-item>
+            </sa-menu-content>
+        </sa-menu>
+        <!-- code end -->
+    </sa-group>
+</div>

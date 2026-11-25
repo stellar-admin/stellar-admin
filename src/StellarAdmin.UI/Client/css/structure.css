@@ -15,7 +15,7 @@
 
 @layer sa.components {
   /* Anchor positioning: anchored-<side>-<align>, from the side and align attributes of the popover,
-     tooltip and dropdown menu panels (TagHelpers/AnchorPlacement.cs). */
+     tooltip and menu panels (TagHelpers/AnchorPlacement.cs). */
   .anchored-top-start { position-area: top span-right; }
   .anchored-top-center { position-area: top; }
   .anchored-top-end { position-area: top span-left; }

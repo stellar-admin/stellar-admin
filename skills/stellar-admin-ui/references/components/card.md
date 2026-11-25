@@ -70,36 +70,36 @@ Renders a container that groups related content.
             Notes from the planning call with the Okonkwo family.
         </sa-card-description>
         <sa-card-action>
-            <sa-dropdown-menu>
-                <sa-dropdown-menu-trigger variant="ButtonVariant.Ghost" size="ButtonSize.Icon">
+            <sa-menu>
+                <sa-menu-trigger variant="ButtonVariant.Ghost" size="ButtonSize.Icon">
                     <sa-icon name="ellipsis" class="text-muted-foreground"/>
                     <span class="sr-only">More options</span>
-                </sa-dropdown-menu-trigger>
-                <sa-dropdown-menu-content class="w-44">
-                    <sa-dropdown-menu-item>
+                </sa-menu-trigger>
+                <sa-menu-content class="w-44">
+                    <sa-menu-item>
                         <sa-icon name="captions"/>
                         Transcribe call
-                    </sa-dropdown-menu-item>
-                    <sa-dropdown-menu-separator/>
-                    <sa-dropdown-menu-item>
+                    </sa-menu-item>
+                    <sa-menu-separator/>
+                    <sa-menu-item>
                         <sa-icon name="copy"/>
                         Copy notes
-                    </sa-dropdown-menu-item>
-                    <sa-dropdown-menu-item>
+                    </sa-menu-item>
+                    <sa-menu-item>
                         <sa-icon name="share"/>
                         Share with client
-                    </sa-dropdown-menu-item>
-                    <sa-dropdown-menu-item>
+                    </sa-menu-item>
+                    <sa-menu-item>
                         <sa-icon name="download"/>
                         Export as PDF
-                    </sa-dropdown-menu-item>
-                    <sa-dropdown-menu-separator/>
-                    <sa-dropdown-menu-item variant="DropdownMenuItemVariant.Destructive">
+                    </sa-menu-item>
+                    <sa-menu-separator/>
+                    <sa-menu-item variant="MenuItemVariant.Destructive">
                         <sa-icon name="trash"/>
                         Delete
-                    </sa-dropdown-menu-item>
-                </sa-dropdown-menu-content>
-            </sa-dropdown-menu>
+                    </sa-menu-item>
+                </sa-menu-content>
+            </sa-menu>
         </sa-card-action>
     </sa-card-header>
     <sa-card-content>

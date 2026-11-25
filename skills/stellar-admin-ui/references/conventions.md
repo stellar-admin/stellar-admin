@@ -79,7 +79,7 @@ See the [forms](forms.md) guide for the full form story.
 
 ## 6. Links and routing
 
-Tag helpers that render an `<a>` — Link Button, Breadcrumb links, Pagination links, Tab links, Link Item, Dropdown Menu links, Sidebar menu links — accept either a raw `href` or the standard ASP.NET Core routing attributes (`asp-page`, `asp-controller` / `asp-action`, `asp-route-*`, `asp-area`, `asp-fragment` and friends). Routing attributes are resolved by the framework's own anchor tag helper, so they behave exactly as they do on a plain `<a>`.
+Tag helpers that render an `<a>` — Link Button, Breadcrumb links, Pagination links, Tab links, Link Item, Sidebar menu links — accept either a raw `href` or the standard ASP.NET Core routing attributes (`asp-page`, `asp-controller` / `asp-action`, `asp-route-*`, `asp-area`, `asp-fragment` and friends). Routing attributes are resolved by the framework's own anchor tag helper, so they behave exactly as they do on a plain `<a>`.
 
 ```razor
 <sa-link-button asp-page="/Bookings/Edit" asp-route-id="@booking.Id">Edit</sa-link-button>
@@ -116,7 +116,7 @@ No overlay uses a JS click handler. But **which** declarative mechanism depends 
 
 ### Popovers — `popovertarget` (Popover API)
 
-`<sa-popover>` and `<sa-dropdown-menu-content>` render a native **popover**, not a dialog. The trigger points at them with `popovertarget` — there is **no** `commandfor` / `command` here:
+`<sa-popover>` renders a native **popover**, not a dialog. The trigger points at them with `popovertarget` — there is **no** `commandfor` / `command` here:
 
 ```razor
 <sa-button variant="ButtonVariant.Outline" popovertarget="view-options">
@@ -127,7 +127,7 @@ No overlay uses a JS click handler. But **which** declarative mechanism depends 
 </sa-popover>
 ```
 
-`<sa-dropdown-menu>` wires this up for you: `<sa-dropdown-menu-trigger>` emits the `popovertarget` pointing at the generated `<sa-dropdown-menu-content>` id, so you just nest them and write no ids at all.
+`<sa-menu>` needs none of this: nest `<sa-menu-trigger>` and `<sa-menu-content>` inside it and write no ids at all. Only a trigger elsewhere on the page names its menu, with `for="<menu-id>"` on `<sa-menu-trigger>`. A menu link is a plain `<a>` (with `href` or the routing attributes) inside `<sa-menu-item as-child="true">`.
 
 Tooltips and hover-triggered popovers use `interestfor` on the trigger instead — see `javascript.md`.
 
@@ -139,7 +139,7 @@ The trigger **must be a button** — a `<sa-button>` renders one; `commandfor` o
 
 ## 8. Composite components have a required tag hierarchy
 
-Many components are a family of tags that must nest correctly (sidebar, accordion, select, dropdown menu, field groups, table). Children must sit inside their parent in the documented order — e.g. `<sa-sidebar-menu-item>` inside `<sa-sidebar-menu>` inside `<sa-sidebar-group-content>`. Follow the nesting in each component's reference; don't flatten it.
+Many components are a family of tags that must nest correctly (sidebar, accordion, select, menu, field groups, table). Children must sit inside their parent in the documented order — e.g. `<sa-sidebar-menu-item>` inside `<sa-sidebar-menu>` inside `<sa-sidebar-group-content>`. Follow the nesting in each component's reference; don't flatten it.
 
 ## 9. Icons: `<sa-icon name="...">`
 

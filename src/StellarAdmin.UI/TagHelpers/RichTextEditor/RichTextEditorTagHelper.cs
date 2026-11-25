@@ -620,11 +620,7 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             group.InnerHtml.AppendHtml(BlockItem("h3", "Heading 3", "Mod Alt 3"));
 
             var content = Element();
-            DropdownMenuInternals.RenderContent(
-                content,
-                DropdownMenuSide.Bottom,
-                DropdownMenuAlign.Start
-            );
+            MenuInternals.RenderContent(content, MenuSide.Bottom, MenuAlign.Start);
             content.Content.AppendHtml(group);
 
             var menu = new TagBuilder("ui-menu");
@@ -638,9 +634,9 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
         private IHtmlContent BlockItem(string value, string text, string shortcut)
         {
             var item = Element();
-            DropdownMenuInternals.RenderRadioItem(item, value, closeOnClick: true, disabled: null);
+            MenuInternals.RenderRadioItem(item, value, closeOnSelect: true, disabled: null);
             item.Attributes.SetAttribute("data-label", text);
-            item.Content.AppendHtml(DropdownMenuInternals.ItemIndicator(iconOptions));
+            item.Content.AppendHtml(MenuInternals.ItemIndicator(iconOptions));
             item.Content.Append(text);
             item.Content.AppendHtml(Shortcut(shortcut));
 
@@ -699,9 +695,13 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
         {
             var item = new TagBuilder("prosekit-menu-item");
             item.Attributes.Add("data-table-action", action);
-            item.Attributes.Add("data-slot", "dropdown-menu-item");
-            item.Attributes.Add("data-variant", destructive ? "destructive" : "default");
-            item.Attributes.Add("class", "sa-dropdown-menu-item");
+            item.Attributes.Add("data-slot", "menu-item");
+            if (destructive)
+            {
+                item.Attributes.Add("data-destructive", "");
+            }
+
+            item.Attributes.Add("class", "sa-menu-item");
             item.InnerHtml.AppendHtml(Icon(icon));
             item.InnerHtml.Append(text);
 
@@ -713,14 +713,14 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             var item = new TagBuilder("prosekit-menu-item");
             item.Attributes.Add("data-table-action", action);
             item.Attributes.Add("data-state", "unchecked");
-            item.Attributes.Add("data-slot", "dropdown-menu-checkbox-item");
-            item.Attributes.Add("class", "sa-dropdown-menu-item sa-dropdown-menu-checkbox-item");
+            item.Attributes.Add("data-slot", "menu-checkbox-item");
+            item.Attributes.Add("class", "sa-menu-item sa-menu-checkbox-item");
             item.InnerHtml.AppendHtml(Icon(icon));
             item.InnerHtml.Append(text);
 
             var indicator = new TagBuilder("span");
-            indicator.Attributes.Add("class", "sa-dropdown-menu-item-indicator");
-            indicator.Attributes.Add("data-slot", "dropdown-menu-checkbox-item-indicator");
+            indicator.Attributes.Add("class", "sa-menu-item-indicator");
+            indicator.Attributes.Add("data-slot", "menu-checkbox-item-indicator");
             indicator.InnerHtml.AppendHtml(Icon(SemanticIconRole.MenuItemSelected, "size-4"));
             item.InnerHtml.AppendHtml(indicator);
 
@@ -732,7 +732,7 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
         {
             var separator = new TagBuilder("div");
             separator.Attributes.Add("role", "separator");
-            separator.Attributes.Add("class", "sa-dropdown-menu-separator");
+            separator.Attributes.Add("class", "sa-menu-separator");
 
             return separator;
         }
@@ -766,7 +766,7 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             }
             else
             {
-                DropdownMenuInternals.RenderShortcut(group);
+                MenuInternals.RenderShortcut(group);
             }
 
             foreach (var key in shortcut.Split(' '))
@@ -796,14 +796,14 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             var item = new TagBuilder("prosekit-autocomplete-item");
             item.Attributes.Add("value", keywords);
             item.Attributes.Add("data-slash", name);
-            item.Attributes.Add("data-slot", "dropdown-menu-item");
-            item.Attributes.Add("class", "sa-dropdown-menu-item");
+            item.Attributes.Add("data-slot", "menu-item");
+            item.Attributes.Add("class", "sa-menu-item");
             item.InnerHtml.AppendHtml(Icon(icon));
             item.InnerHtml.Append(text);
             if (markdown != null)
             {
                 var shortcut = Element();
-                DropdownMenuInternals.RenderShortcut(shortcut);
+                MenuInternals.RenderShortcut(shortcut);
                 shortcut.Content.Append(markdown);
                 item.InnerHtml.AppendHtml(shortcut);
             }

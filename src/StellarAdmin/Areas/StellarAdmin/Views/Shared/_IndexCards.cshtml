@@ -242,43 +242,49 @@ else
             return;
         }
 
-        <sa-dropdown-menu>
-            <sa-dropdown-menu-trigger variant="variant" size="ButtonSize.IconSmall" aria-label="More actions">
+        <sa-menu>
+            <sa-menu-trigger variant="variant" size="ButtonSize.IconSmall" aria-label="More actions">
                 <sa-icon name="ellipsis" />
-            </sa-dropdown-menu-trigger>
-            <sa-dropdown-menu-content align="DropdownMenuAlign.End">
+            </sa-menu-trigger>
+            <sa-menu-content align="MenuAlign.End">
                 @if (viewUrl is not null)
                 {
-                    <sa-dropdown-menu-item-link href="@viewUrl" hx-boost="false">
-                        <sa-icon name="eye" />
-                        @Model.ViewLabel
-                    </sa-dropdown-menu-item-link>
+                    <sa-menu-item as-child="true">
+                        <a href="@viewUrl" hx-boost="false">
+                            <sa-icon name="eye" />
+                            @Model.ViewLabel
+                        </a>
+                    </sa-menu-item>
                 }
                 @if (editUrl is not null)
                 {
-                    <sa-dropdown-menu-item-link href="@editUrl" hx-boost="false">
-                        <sa-icon name="square-pen" />
-                        @Model.EditLabel
-                    </sa-dropdown-menu-item-link>
+                    <sa-menu-item as-child="true">
+                        <a href="@editUrl" hx-boost="false">
+                            <sa-icon name="square-pen" />
+                            @Model.EditLabel
+                        </a>
+                    </sa-menu-item>
                 }
                 @if (canDelete)
                 {
                     if (viewUrl is not null || editUrl is not null)
                     {
-                        <sa-dropdown-menu-separator />
+                        <sa-menu-separator />
                     }
                     <form method="post" asp-action="Delete" asp-route-id="@key" asp-route-layout="@query.Layout"
                           asp-route-page="@(query.Page is null ? null : Model.Paging?.Page)"
                           asp-route-search="@query.Search" asp-route-scope="@query.Scope"
                           asp-route-sortBy="@query.SortBy" asp-route-sortDirection="@query.SortDirection"
                           data-resource-delete hx-confirm="js:confirmResourceDelete()" hx-push-url="false">
-                        <sa-dropdown-menu-item type="submit" variant="DropdownMenuItemVariant.Destructive">
-                            <sa-icon name="trash" />
-                            @Model.DeleteLabel
-                        </sa-dropdown-menu-item>
+                        <sa-menu-item as-child="true" variant="MenuItemVariant.Destructive">
+                            <button type="submit">
+                                <sa-icon name="trash" />
+                                @Model.DeleteLabel
+                            </button>
+                        </sa-menu-item>
                     </form>
                 }
-            </sa-dropdown-menu-content>
-        </sa-dropdown-menu>
+            </sa-menu-content>
+        </sa-menu>
     }
 }

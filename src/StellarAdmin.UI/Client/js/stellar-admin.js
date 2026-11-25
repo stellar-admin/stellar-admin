@@ -18,7 +18,6 @@ import "@ui-sdk/web/menu";
 import "@ui-sdk/web/slider";
 import "@ui-sdk/web/tabs";
 import "./web-components/command-events.js";
-import "./web-components/menu-events.js";
 import "./web-components/slider.js";
 
 import "./image.js";

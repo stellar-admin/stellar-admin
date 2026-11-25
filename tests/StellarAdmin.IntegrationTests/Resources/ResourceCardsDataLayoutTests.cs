@@ -241,9 +241,7 @@ public class ResourceCardsDataLayoutTests
 
         // Assert
         var card = cards.RequiredElement(".sa-resource-card");
-        var menu = card.RequiredElement(
-            ".sa-card-header .sa-card-action [data-slot='dropdown-menu-content']"
-        );
+        var menu = card.RequiredElement(".sa-card-header .sa-card-action ui-menu-content");
         await Assert
             .That(menu.QuerySelectorAll("a").Select(link => link.GetAttribute("href")))
             .IsEquivalentTo(
@@ -292,9 +290,7 @@ public class ResourceCardsDataLayoutTests
         await Assert
             .That(footer.RequiredElement(":scope > a.sa-button").GetAttribute("href"))
             .IsEqualTo("/stellaradmin/products/edit/1");
-        var menu = footer.RequiredElement(
-            ".sa-resource-card-actions-menu [data-slot='dropdown-menu-content']"
-        );
+        var menu = footer.RequiredElement(".sa-resource-card-actions-menu ui-menu-content");
         await Assert.That(menu.QuerySelector("a")).IsNull();
         await Assert.That(menu.QuerySelector("form[data-resource-delete]")).IsNotNull();
     }
@@ -358,11 +354,7 @@ public class ResourceCardsDataLayoutTests
             .That(overlayCard.QuerySelector(".sa-resource-card-on-image .sa-resource-card-badge"))
             .IsNotNull();
         await Assert
-            .That(
-                overlayCard.QuerySelector(
-                    ".sa-resource-card-on-image [data-slot='dropdown-menu-content']"
-                )
-            )
+            .That(overlayCard.QuerySelector(".sa-resource-card-on-image ui-menu-content"))
             .IsNotNull();
         await Assert
             .That(horizontal.RequiredElement(".sa-resource-cards").GetAttribute("data-arrangement"))

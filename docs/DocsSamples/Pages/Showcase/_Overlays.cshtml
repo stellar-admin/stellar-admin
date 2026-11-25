@@ -47,28 +47,27 @@
             </sa-field>
         </sa-field-group>
         <sa-dialog-footer>
-            <sa-dropdown-menu>
-                <sa-dropdown-menu-trigger variant="ButtonVariant.Outline" class="sm:mr-auto">More <sa-icon name="chevron-down"/>
-                </sa-dropdown-menu-trigger>
-                <sa-dropdown-menu-content>
-                    <sa-dropdown-menu-label>Booking</sa-dropdown-menu-label>
-                    <sa-dropdown-menu-item>
+            <sa-menu>
+                <sa-menu-trigger variant="ButtonVariant.Outline" class="sm:mr-auto">More <sa-icon name="chevron-down"/>
+                </sa-menu-trigger>
+                <sa-menu-content>
+                    <sa-menu-label>Booking</sa-menu-label>
+                    <sa-menu-item shortcut="mod+d">
                         <sa-icon name="copy"/>
                         Duplicate
-                        <sa-dropdown-menu-shortcut>⌘D</sa-dropdown-menu-shortcut>
-                    </sa-dropdown-menu-item>
-                    <sa-dropdown-menu-item>
+                    </sa-menu-item>
+                    <sa-menu-item>
                         <sa-icon name="mail"/>
                         Resend confirmation
-                    </sa-dropdown-menu-item>
-                    <sa-dropdown-menu-checkbox-item checked="true">Notify traveler</sa-dropdown-menu-checkbox-item>
-                    <sa-dropdown-menu-separator/>
-                    <sa-dropdown-menu-item variant="DropdownMenuItemVariant.Destructive">
+                    </sa-menu-item>
+                    <sa-menu-checkbox-item checked="true">Notify traveler</sa-menu-checkbox-item>
+                    <sa-menu-separator/>
+                    <sa-menu-item variant="MenuItemVariant.Destructive">
                         <sa-icon name="trash-2"/>
                         Cancel booking
-                    </sa-dropdown-menu-item>
-                </sa-dropdown-menu-content>
-            </sa-dropdown-menu>
+                    </sa-menu-item>
+                </sa-menu-content>
+            </sa-menu>
             <sa-dialog-close>
                 <sa-button variant="ButtonVariant.Outline">Cancel</sa-button>
             </sa-dialog-close>

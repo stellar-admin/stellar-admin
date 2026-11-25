@@ -1,0 +1,50 @@
+<div class="w-full max-w-md min-h-[300px]">
+    <!-- code begin -->
+    <sa-item-group>
+        @foreach (var (id, trip) in new[] { ("TRV-101", "Lisbon city break"), ("TRV-102", "Kyoto in autumn"), ("TRV-103", "Patagonia trek") })
+        {
+            <sa-item variant="ItemVariant.Outline" size="ItemSize.Small">
+                <sa-item-content>
+                    <sa-item-title>@trip</sa-item-title>
+                    <sa-item-description>Booking @id</sa-item-description>
+                </sa-item-content>
+                <sa-item-actions>
+                    <!-- Each row's trigger opens the one menu below, named by its id -->
+                    <sa-menu-trigger for="--booking-actions" variant="ButtonVariant.Ghost" size="ButtonSize.IconSmall"
+                                     aria-label="Actions for @id" data-booking="@id">
+                        <sa-icon name="ellipsis"/>
+                    </sa-menu-trigger>
+                </sa-item-actions>
+            </sa-item>
+        }
+    </sa-item-group>
+    <sa-menu id="--booking-actions">
+        <sa-menu-content align="MenuAlign.End" class="w-48">
+            <sa-menu-label id="--booking-actions-label">Booking</sa-menu-label>
+            <sa-menu-separator/>
+            <sa-menu-item value="Viewing">View Booking</sa-menu-item>
+            <sa-menu-item value="Rebooking">Change Dates</sa-menu-item>
+            <sa-menu-item value="Cancelling" variant="MenuItemVariant.Destructive">Cancel Booking</sa-menu-item>
+        </sa-menu-content>
+    </sa-menu>
+    <p class="text-muted-foreground mt-3 text-sm" id="--booking-actions-output">Choose an action for a booking.</p>
+    <script>
+        (() => {
+            const menu = document.getElementById('--booking-actions');
+            const bookingOf = (event) => event.detail.event?.target.closest('[data-booking]')?.dataset.booking;
+            let booking;
+
+            // The trigger that opened the menu tells which booking the actions are for
+            menu.addEventListener('openchange', (event) => {
+                if (event.detail.value) {
+                    booking = bookingOf(event) ?? booking;
+                    document.getElementById('--booking-actions-label').textContent = 'Booking ' + booking;
+                }
+            });
+            menu.addEventListener('action', (event) => {
+                document.getElementById('--booking-actions-output').textContent = event.detail.value + ' ' + booking + '.';
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>

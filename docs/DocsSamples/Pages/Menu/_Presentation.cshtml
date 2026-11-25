@@ -1,0 +1,35 @@
+<div class="min-h-[120px]">
+    <!-- code begin -->
+    <sa-menu presentation="MenuPresentation.Sheet">
+        <sa-menu-trigger variant="ButtonVariant.Outline">
+            <sa-icon name="share-2" class="text-muted-foreground"/>
+            Share Trip
+        </sa-menu-trigger>
+        <sa-menu-content>
+            <sa-menu-item>
+                <sa-icon name="link"/>
+                Copy Trip Link
+            </sa-menu-item>
+            <sa-menu-item>
+                <sa-icon name="mail"/>
+                Email Itinerary
+            </sa-menu-item>
+            <sa-menu-sub>
+                <sa-menu-sub-trigger>
+                    <sa-icon name="users"/>
+                    Share With
+                </sa-menu-sub-trigger>
+                <sa-menu-sub-content>
+                    <sa-menu-item>Travel Companions</sa-menu-item>
+                    <sa-menu-item>Travel Agent</sa-menu-item>
+                </sa-menu-sub-content>
+            </sa-menu-sub>
+            <sa-menu-separator/>
+            <sa-menu-item variant="MenuItemVariant.Destructive">
+                <sa-icon name="link-2-off"/>
+                Stop Sharing
+            </sa-menu-item>
+        </sa-menu-content>
+    </sa-menu>
+    <!-- code end -->
+</div>

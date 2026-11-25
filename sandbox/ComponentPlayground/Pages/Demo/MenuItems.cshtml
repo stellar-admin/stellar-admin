@@ -1,0 +1,54 @@
+﻿@page
+@model ComponentPlayground.Pages.Demo.MenuItems
+
+@* Fixture for util/menu/check.mjs: plain, link, disabled and submitting menu items *@
+@if (Model.Posted is not null)
+{
+    <p id="posted">posted:@Model.Posted</p>
+}
+<div class="p-8">
+    <sa-menu id="check-menu">
+        <sa-menu-trigger id="check-trigger" variant="ButtonVariant.Outline">Actions</sa-menu-trigger>
+        <sa-menu-content class="w-56">
+            <sa-menu-item id="plain" value="plain" shortcut="mod+p">
+                <sa-icon name="copy"/>
+                Plain
+            </sa-menu-item>
+            <sa-menu-item id="stay" value="stay" close-on-select="false">Stay open</sa-menu-item>
+            <sa-menu-item id="disabled" value="disabled" disabled="true">Disabled</sa-menu-item>
+            <sa-menu-item as-child="true" shortcut="mod+l">
+                <a id="link" href="#linked">
+                    <sa-icon name="link"/>
+                    Link
+                </a>
+            </sa-menu-item>
+            <sa-menu-separator/>
+            <form method="post" asp-page-handler="Choose">
+                <sa-menu-item as-child="true" variant="MenuItemVariant.Destructive">
+                    <button id="submit" type="submit" name="choice" value="logout">
+                        <sa-icon name="log-out"/>
+                        Submit
+                    </button>
+                </sa-menu-item>
+            </form>
+            <form method="post" asp-page-handler="Choose">
+                <sa-menu-item as-child="true" disabled="true">
+                    <button id="disabled-submit" type="submit" name="choice" value="disabled">Disabled submit</button>
+                </sa-menu-item>
+            </form>
+            <sa-menu-sub>
+                <sa-menu-sub-trigger id="sub-trigger">More</sa-menu-sub-trigger>
+                <sa-menu-sub-content>
+                    <sa-menu-item id="nested" value="nested">Nested</sa-menu-item>
+                </sa-menu-sub-content>
+            </sa-menu-sub>
+        </sa-menu-content>
+    </sa-menu>
+    <p class="mt-4">
+        <button id="outside" type="button">Outside</button>
+    </p>
+</div>
+<script>
+    window.actions = [];
+    document.getElementById("check-menu").addEventListener("action", (event) => window.actions.push(event.detail.value));
+</script>
