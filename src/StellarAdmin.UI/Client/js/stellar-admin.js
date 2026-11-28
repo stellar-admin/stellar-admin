@@ -15,6 +15,7 @@ import "@ui-sdk/web/alert-dialog";
 import "@ui-sdk/web/command";
 import "@ui-sdk/web/dialog";
 import "@ui-sdk/web/menu";
+import "@ui-sdk/web/menubar";
 import "@ui-sdk/web/slider";
 import "@ui-sdk/web/tabs";
 import "./web-components/command-events.js";

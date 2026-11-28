@@ -199,6 +199,24 @@ Verified: Menu tests 22/22; `skills check` up to date; `util/menu/check.mjs` 18/
 
 Website (2026-11-25, uncommitted in `../website`): `dropdown-menu.mdx` is `menu.mdx` ("Menu", with "dropdown menu" and "context menu" in the description), covering every sample, and the API reference for each tag. The JavaScript page's row, the conventions page's link list and the routing attributes comment follow. The demo export kept only the Menu demos and the pages that show a menu (Card, Sidebar, Showcase, rich text editor), plus a missed Tabbed Navigation rename in the Showcase admin shell; the Dialog, Sheet and Command changes it also produced were reverted until their passes. Checked: `pnpm types:check`, the page and its demos load in `vite dev`. `pnpm examples:export` not run.
 
+### Menubar pass (2026-11-28)
+
+Jerrie's decisions:
+
+- 44: `<sa-menu-trigger>` inside `<sa-menubar>` switches to the menubar trigger look on its own; `variant` and `size` are ignored there.
+- 45: `orientation` and `modal` are in, with `loop` and `disabled`.
+- 46: focusing the bar from a shortcut is a JavaScript sample (`menubar.api.focus()` on Alt+M), not part of the UI library.
+
+Changes:
+
+- `<sa-menubar>` (`TagHelpers/Menubar/`) renders `<ui-menubar class="sa-menubar">` with `orientation` (`MenubarOrientation`), `loop`, `modal` (`MenubarModal`: `Pointer`, `Modal`, `NonModal`) and `disabled`. It shares a `MenubarContext` with the menus inside it.
+- In a menubar, `<sa-menu-trigger>` gets `sa-menubar-trigger` instead of the Button classes, and `<sa-menu-content>` defaults to `align-offset` -4 (shadcn's), and to `side` Right in a vertical bar.
+- `<sa-menu-trigger disabled>` writes `disabled` on the `<ui-menu-trigger>`, which a menubar keeps focusable with `aria-disabled`.
+- `menubar.css`: the bordered bar (vertical as a column) and the compact trigger, highlighted on hover and while its menu is open; menubar panels are 9rem wide at least. `stellar-admin.js` imports `@ui-sdk/web/menubar`.
+- DocsSamples `Pages/Menubar/`: Intro, Checkbox Items, Radio Group, Submenu, Icons, Vertical, Disabled, Modal, Loop, Focus Shortcut. `skills.examples.json` lists Intro and Vertical; `menubar.md` is generated.
+
+Verified: Menu and Menubar tests 32/32; UI 824/847, the 23 failures the same Slider, Command and Field ones as before. `skills check` up to date. On DocsSamples in headless Chromium: the bar is one `role="menubar"`; a press opens Trip, pointing at Bookings switches to it, ArrowRight in an open menu moves to the next menu and Escape returns to its trigger; the vertical bar moves with ArrowDown and opens to the right with ArrowRight; the disabled trigger stays focusable and opens nothing, and nothing opens in the disabled bar; `loop="false"` stops at Car Rental; Modal makes the page inert but the bar still switches menus; Alt+M focuses the bar. Not checked: a screen reader, right-to-left. Website docs not written yet.
+
 ## Findings
 
 What each concern turned out like:

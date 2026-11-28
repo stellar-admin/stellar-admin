@@ -42,6 +42,7 @@
 | [ListEditor](components/list-editor.md) | `<sa-list-editor>` | Renders an editor for a list of text or number values, with a row per item. |
 | [Marker](components/marker.md) | `<sa-marker>`, `<sa-marker-button>`, `<sa-marker-content>`, … | Renders a note in a conversation, such as a status update, a system message or a labeled divider. |
 | [Menu](components/menu.md) | `<sa-menu>`, `<sa-menu-checkbox-item>`, `<sa-menu-content>`, … | Renders a menu, which pairs a trigger with its content. |
+| [Menubar](components/menubar.md) | `<sa-menubar>` | Renders a menubar, which joins the `sa-menu` elements inside it into one bar with a single tab stop. |
 | [Message](components/message.md) | `<sa-message>`, `<sa-message-avatar>`, `<sa-message-content>`, … | Renders a message in a conversation, with its avatar, content, header and footer. |
 | [MessageScroller](components/message-scroller.md) | `<sa-message-scroller>`, `<sa-message-scroller-button>`, `<sa-message-scroller-content>`, … | Renders a scrolling frame for a conversation, with its transcript and scroll buttons. |
 | [PageHeader](components/page-header.md) | `<sa-page-header>`, `<sa-page-header-actions>`, `<sa-page-header-description>`, … | Renders a header at the top of a page's content. |

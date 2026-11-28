@@ -28,6 +28,7 @@
   "Dialog": ["Dialog/_Intro", "Dialog/_ReturnValue"],
   "DictionaryEditor": ["DictionaryEditor/_Intro", "DictionaryEditor/_EnumKeys", "DictionaryEditor/_Items", "DictionaryEditor/_Validation"],
   "Menu": ["Menu/_Intro", "Menu/_Links", "Menu/_ActionEvents", "Menu/_Submenu", "Menu/_TriggersOutside", "Menu/_ContextMenu"],
+  "Menubar": ["Menubar/_Intro", "Menubar/_Vertical"],
   "Empty": ["Empty/_Intro", "Empty/_WithIcon"],
   "EnvironmentIndicator": ["EnvironmentIndicator/_Intro", "EnvironmentIndicator/_Frame", "EnvironmentIndicator/_Banner", "EnvironmentIndicator/_CustomColor", "EnvironmentIndicator/_TabSize"],
   "Field": ["Field/_Intro", "Field/_Implicit"],

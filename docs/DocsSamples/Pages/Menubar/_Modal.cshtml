@@ -1,0 +1,35 @@
+<div class="min-h-[260px]">
+    <!-- code begin -->
+    <sa-stack gap="StackGap.Small" align="StackAlign.Center">
+        <sa-group>
+            <!-- The page behind can't be scrolled or used while a menu is open, but the bar can still switch menus -->
+            <sa-menubar modal="MenubarModal.Modal">
+                <sa-menu>
+                    <sa-menu-trigger>Cabin</sa-menu-trigger>
+                    <sa-menu-content class="w-44">
+                        <sa-menu-item>Economy</sa-menu-item>
+                        <sa-menu-item>Business</sa-menu-item>
+                        <sa-menu-item>First</sa-menu-item>
+                    </sa-menu-content>
+                </sa-menu>
+                <sa-menu>
+                    <sa-menu-trigger>Seat</sa-menu-trigger>
+                    <sa-menu-content class="w-44">
+                        <sa-menu-item>Window</sa-menu-item>
+                        <sa-menu-item>Aisle</sa-menu-item>
+                    </sa-menu-content>
+                </sa-menu>
+            </sa-menubar>
+            <sa-button id="--menubar-modal-counter" variant="ButtonVariant.Secondary">Passengers: 1</sa-button>
+        </sa-group>
+        <p class="text-muted-foreground text-sm">Open a menu, then press Passengers.</p>
+    </sa-stack>
+    <script>
+        (() => {
+            let passengers = 1;
+            const counter = document.getElementById('--menubar-modal-counter');
+            counter.addEventListener('click', () => { counter.textContent = 'Passengers: ' + ++passengers; });
+        })();
+    </script>
+    <!-- code end -->
+</div>

@@ -136,6 +136,7 @@ Renders a menu, which pairs a trigger with its content.
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
+| `disabled` | `bool` | `false` | `true`, `false` |
 | `for` | `string` | — | — |
 | `shortcut` | `string` | — | — |
 | `size` | `ButtonSize` | `Default` | `Default`, `ExtraSmall`, `Small`, `Large`, `Icon`, `IconExtraSmall`, `IconSmall`, `IconLarge` |

@@ -1,0 +1,34 @@
+<div class="min-h-[220px]">
+    <!-- code begin -->
+    <sa-stack gap="StackGap.Small" align="StackAlign.Center">
+        <sa-menubar id="--menubar-focus-shortcut" aria-label="Trip planner">
+            <sa-menu>
+                <sa-menu-trigger>Trip</sa-menu-trigger>
+                <sa-menu-content class="w-44">
+                    <sa-menu-item>New Trip</sa-menu-item>
+                    <sa-menu-item>Open Itinerary…</sa-menu-item>
+                </sa-menu-content>
+            </sa-menu>
+            <sa-menu>
+                <sa-menu-trigger>View</sa-menu-trigger>
+                <sa-menu-content class="w-44">
+                    <sa-menu-item>Map</sa-menu-item>
+                    <sa-menu-item>List</sa-menu-item>
+                </sa-menu-content>
+            </sa-menu>
+        </sa-menubar>
+        <p class="text-muted-foreground text-sm">Press Alt+M to move focus to the menubar.</p>
+    </sa-stack>
+    <script>
+        (() => {
+            const menubar = document.getElementById('--menubar-focus-shortcut');
+            document.addEventListener('keydown', (event) => {
+                if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyM') {
+                    event.preventDefault();
+                    menubar.api.focus();
+                }
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>

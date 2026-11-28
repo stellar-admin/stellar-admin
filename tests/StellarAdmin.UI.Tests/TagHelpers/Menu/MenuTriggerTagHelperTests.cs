@@ -37,4 +37,18 @@ public class MenuTriggerTagHelperTests
         await Assert.That(trigger?.HasAttribute("for")).IsFalse();
         await Assert.That(trigger?.HasAttribute("shortcut")).IsFalse();
     }
+
+    [Test]
+    public async Task ProcessAsync_WithDisabled_WritesItOnUiSdkTrigger()
+    {
+        // Arrange
+        var sut = new MenuTriggerTagHelper { Disabled = true };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        await Assert.That(html.QuerySelector("ui-menu-trigger")?.HasAttribute("disabled")).IsTrue();
+        await Assert.That(html.QuerySelector("button")?.HasAttribute("disabled")).IsFalse();
+    }
 }

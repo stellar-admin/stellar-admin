@@ -1,0 +1,50 @@
+/* Menubar: a bordered bar of menu triggers. The bar is ui-sdk's ui-menubar, and its menus are
+   ordinary Menus (menu.css) whose triggers take the compact look below. */
+
+@layer sa.components {
+  .sa-menubar {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-unit);
+    height: calc(9 * var(--sa-unit));
+    padding: var(--sa-unit);
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-control);
+    background: var(--sa-color-surface);
+    box-shadow: var(--sa-shadow-control);
+
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+      align-items: stretch;
+      width: max-content;
+      height: auto;
+    }
+  }
+
+  .sa-menubar-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-item-gap);
+    padding: var(--sa-unit) calc(2 * var(--sa-unit));
+    border: 0;
+    border-radius: var(--sa-radius-item);
+    background: transparent;
+    color: var(--sa-color-ink);
+    font-family: inherit;
+    font-size: var(--sa-text-control);
+    font-weight: var(--sa-weight-control);
+    line-height: var(--sa-leading-ui);
+    text-align: start;
+    outline: none;
+    user-select: none;
+
+    & svg { flex-shrink: 0; pointer-events: none; }
+    & svg:not([class*="size-"]) { width: var(--sa-control-icon); height: var(--sa-control-icon); }
+    &:hover,
+    &[aria-expanded="true"] { background: var(--sa-color-hover); }
+    &:focus-visible { box-shadow: var(--sa-focus-shadow); }
+    &[aria-disabled="true"] { opacity: var(--sa-disabled-opacity); background: transparent; }
+  }
+
+  .sa-menubar .sa-menu-content { min-width: 9rem; }
+}

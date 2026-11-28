@@ -14,6 +14,20 @@ namespace StellarAdmin.UI;
 public sealed class MenuTriggerTagHelper : StellarAdminTagHelperBase
 {
     /// <summary>
+    ///     Gets or sets a value that indicates whether the trigger can't open its menu.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if the trigger is disabled; otherwise, <see langword="false" />.
+    ///     The default is <see langword="false" />.
+    /// </value>
+    /// <remarks>
+    ///     A disabled trigger can't be focused, except in an <c>sa-menubar</c>, where it stays
+    ///     focusable so people can discover it.
+    /// </remarks>
+    [HtmlAttributeName("disabled")]
+    public bool? Disabled { get; set; }
+
+    /// <summary>
     ///     Gets or sets the <c>id</c> of the <c>sa-menu</c> that the trigger opens from outside it.
     /// </summary>
     [HtmlAttributeName("for")]
@@ -36,6 +50,9 @@ public sealed class MenuTriggerTagHelper : StellarAdminTagHelperBase
     ///     One of the enumeration values that specifies the size. The default is
     ///     <see cref="ButtonSize.Default" />.
     /// </value>
+    /// <remarks>
+    ///     Ignored in an <c>sa-menubar</c>, whose triggers have a look of their own.
+    /// </remarks>
     [HtmlAttributeName("size")]
     public ButtonSize? Size { get; set; }
 
@@ -46,6 +63,9 @@ public sealed class MenuTriggerTagHelper : StellarAdminTagHelperBase
     ///     One of the enumeration values that specifies the visual style. The default is
     ///     <see cref="ButtonVariant.Outline" />.
     /// </value>
+    /// <remarks>
+    ///     Ignored in an <c>sa-menubar</c>, whose triggers have a look of their own.
+    /// </remarks>
     [HtmlAttributeName("variant")]
     public ButtonVariant? Variant { get; set; }
 
@@ -67,14 +87,29 @@ public sealed class MenuTriggerTagHelper : StellarAdminTagHelperBase
             trigger.Attributes["shortcut"] = Shortcut;
         }
 
+        if (Disabled == true)
+        {
+            trigger.Attributes["disabled"] = "";
+        }
+
         output.PreElement.AppendHtml(trigger.RenderStartTag());
         output.PostElement.AppendHtml("</ui-menu-trigger>");
 
-        ButtonRenderingHelper.RenderAttributes(
-            output,
-            Variant ?? ButtonVariant.Outline,
-            Size ?? ButtonSize.Default
-        );
+        if (GetContext<MenubarContext>(context) != null)
+        {
+            output.Attributes.SetAttribute(
+                "class",
+                JoinCssClasses("sa-menubar-trigger", output.GetUserSuppliedClass())
+            );
+        }
+        else
+        {
+            ButtonRenderingHelper.RenderAttributes(
+                output,
+                Variant ?? ButtonVariant.Outline,
+                Size ?? ButtonSize.Default
+            );
+        }
 
         return Task.CompletedTask;
     }

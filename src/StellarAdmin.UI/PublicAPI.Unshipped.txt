@@ -2915,3 +2915,23 @@ StellarAdmin.UI.MenuTriggerTagHelper.For.get -> string?
 StellarAdmin.UI.MenuTriggerTagHelper.For.set -> void
 StellarAdmin.UI.MenuTriggerTagHelper.Shortcut.get -> string?
 StellarAdmin.UI.MenuTriggerTagHelper.Shortcut.set -> void
+StellarAdmin.UI.MenubarModal
+StellarAdmin.UI.MenubarModal.Modal = 1 -> StellarAdmin.UI.MenubarModal
+StellarAdmin.UI.MenubarModal.NonModal = 2 -> StellarAdmin.UI.MenubarModal
+StellarAdmin.UI.MenubarModal.Pointer = 0 -> StellarAdmin.UI.MenubarModal
+StellarAdmin.UI.MenubarOrientation
+StellarAdmin.UI.MenubarOrientation.Horizontal = 0 -> StellarAdmin.UI.MenubarOrientation
+StellarAdmin.UI.MenubarOrientation.Vertical = 1 -> StellarAdmin.UI.MenubarOrientation
+StellarAdmin.UI.MenubarTagHelper
+StellarAdmin.UI.MenubarTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.MenubarTagHelper.Disabled.set -> void
+StellarAdmin.UI.MenubarTagHelper.Loop.get -> bool?
+StellarAdmin.UI.MenubarTagHelper.Loop.set -> void
+StellarAdmin.UI.MenubarTagHelper.MenubarTagHelper() -> void
+StellarAdmin.UI.MenubarTagHelper.Modal.get -> StellarAdmin.UI.MenubarModal?
+StellarAdmin.UI.MenubarTagHelper.Modal.set -> void
+StellarAdmin.UI.MenubarTagHelper.Orientation.get -> StellarAdmin.UI.MenubarOrientation?
+StellarAdmin.UI.MenubarTagHelper.Orientation.set -> void
+override StellarAdmin.UI.MenubarTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+StellarAdmin.UI.MenuTriggerTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.MenuTriggerTagHelper.Disabled.set -> void

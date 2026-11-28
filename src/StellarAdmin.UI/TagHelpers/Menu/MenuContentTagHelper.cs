@@ -9,6 +9,8 @@ namespace StellarAdmin.UI;
 [HtmlTargetElement("sa-menu-content")]
 public sealed class MenuContentTagHelper : StellarAdminTagHelperBase
 {
+    private const int MenubarAlignOffset = -4;
+
     /// <summary>
     ///     Gets or sets how the panel lines up with its trigger.
     /// </summary>
@@ -25,6 +27,10 @@ public sealed class MenuContentTagHelper : StellarAdminTagHelperBase
     /// <value>
     ///     The shift in pixels, toward the end of the trigger when positive. The default is 0.
     /// </value>
+    /// <remarks>
+    ///     Unless it's set, a panel in an <c>sa-menubar</c> shifts by -4 to line up with the bar's
+    ///     edge.
+    /// </remarks>
     [HtmlAttributeName("align-offset")]
     public int? AlignOffset { get; set; }
 
@@ -54,6 +60,9 @@ public sealed class MenuContentTagHelper : StellarAdminTagHelperBase
     ///     One of the enumeration values that specifies the side. The default is
     ///     <see cref="MenuSide.Bottom" />.
     /// </value>
+    /// <remarks>
+    ///     In a vertical <c>sa-menubar</c>, the default is <see cref="MenuSide.Right" />.
+    /// </remarks>
     [HtmlAttributeName("side")]
     public MenuSide? Side { get; set; }
 
@@ -69,18 +78,24 @@ public sealed class MenuContentTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
+        // In a menubar, the panel lines up with the bar's edge rather than the trigger's
+        var menubar = GetContext<MenubarContext>(context);
+        var defaultSide =
+            menubar?.Orientation == MenubarOrientation.Vertical ? MenuSide.Right : MenuSide.Bottom;
+        var alignOffset = AlignOffset ?? (menubar != null ? MenubarAlignOffset : null);
+
         MenuInternals.RenderContent(
             output,
-            Side ?? MenuSide.Bottom,
+            Side ?? defaultSide,
             Align ?? MenuAlign.Start,
             sideOffset: SideOffset
         );
 
-        if (AlignOffset.HasValue)
+        if (alignOffset.HasValue)
         {
             output.Attributes.SetAttribute(
                 "align-offset",
-                AlignOffset.Value.ToString(CultureInfo.InvariantCulture)
+                alignOffset.Value.ToString(CultureInfo.InvariantCulture)
             );
         }
 
