@@ -1,6 +1,6 @@
 # ui-sdk trial
 
-Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated in the product (2026-11-24, renamed from Dropdown Menu, see Menu pass); its website docs are next.
+Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated (2026-11-24, renamed from Dropdown Menu, see Menu pass), with its website docs committed (2026-11-25); Menubar is added on ui-sdk's Menubar (2026-11-28, see Menubar pass), with its website docs uncommitted in the website checkout.
 
 The aim is to find out whether ui-sdk's web components (`@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.13, Apache-2.0) can replace the web components we wrote ourselves. The trial swaps four components and removes our versions, so the samples show the real result.
 
@@ -10,7 +10,7 @@ From the first review of ui-sdk's web components (2026-11-22, from their docs), 
 
 | Ours | ui-sdk | Status |
 |---|---|---|
-| `sel-dropdown-menu` | Menu | Replaced in the trial. Menubar and Context Menu would come with it. |
+| `sel-dropdown-menu` | Menu | Replaced, renamed Menu. Context menus come with it (`<sa-menu-context-trigger>`), and Menubar is added (`<sa-menubar>`). |
 | `sel-command` | Command | Replaced in the trial (fuzzy, contains and server-side filtering). |
 | `sel-slider` | Slider | Replaced in the trial; a range posts one `"start/end"` value, so it needed a value provider. |
 | `sel-tabs` | Tabs | Replaced; `sel-tab-list`'s More menu is dropped, and a list that doesn't fit scrolls. |
@@ -24,7 +24,7 @@ From the first review of ui-sdk's web components (2026-11-22, from their docs), 
 
 No ui-sdk counterpart: `sel-sidebar`, `sel-table`, `sel-collection-editor`, `sel-questionnaire`, `sel-icon-picker`, the rich text editor.
 
-Not checked in detail: ui-sdk's Alert Dialog, Tooltip, Navigation Menu and Combobox. Components ui-sdk has that we could build on later: Menubar, Context Menu, Select, Combobox, Popover, Tooltip, Date Picker.
+Not checked in detail: ui-sdk's Alert Dialog, Tooltip, Navigation Menu and Combobox. Components ui-sdk has that we could build on later: Select, Combobox, Popover, Tooltip, Date Picker. Context Menu and Menubar are now built on its Menu.
 
 Other notes from the review: ui-sdk is beta (0.1.0-beta.13), and its Apache-2.0 licence would need an entry in THIRD-PARTY-NOTICES if we keep it.
 
@@ -215,7 +215,9 @@ Changes:
 - `menubar.css`: the bordered bar (vertical as a column) and the compact trigger, highlighted on hover and while its menu is open; menubar panels are 9rem wide at least. `stellar-admin.js` imports `@ui-sdk/web/menubar`.
 - DocsSamples `Pages/Menubar/`: Intro, Checkbox Items, Radio Group, Submenu, Icons, Vertical, Disabled, Modal, Loop, Focus Shortcut. `skills.examples.json` lists Intro and Vertical; `menubar.md` is generated.
 
-Verified: Menu and Menubar tests 32/32; UI 824/847, the 23 failures the same Slider, Command and Field ones as before. `skills check` up to date. On DocsSamples in headless Chromium: the bar is one `role="menubar"`; a press opens Trip, pointing at Bookings switches to it, ArrowRight in an open menu moves to the next menu and Escape returns to its trigger; the vertical bar moves with ArrowDown and opens to the right with ArrowRight; the disabled trigger stays focusable and opens nothing, and nothing opens in the disabled bar; `loop="false"` stops at Car Rental; Modal makes the page inert but the bar still switches menus; Alt+M focuses the bar. Not checked: a screen reader, right-to-left. Website docs not written yet.
+Verified: Menu and Menubar tests 32/32; UI 824/847, the 23 failures the same Slider, Command and Field ones as before. `skills check` up to date. On DocsSamples in headless Chromium: the bar is one `role="menubar"`; a press opens Trip, pointing at Bookings switches to it, ArrowRight in an open menu moves to the next menu and Escape returns to its trigger; the vertical bar moves with ArrowDown and opens to the right with ArrowRight; the disabled trigger stays focusable and opens nothing, and nothing opens in the disabled bar; `loop="false"` stops at Car Rental; Modal makes the page inert but the bar still switches menus; Alt+M focuses the bar. Not checked: a screen reader, right-to-left.
+
+Website (2026-11-28, uncommitted in the website checkout): new `menubar.mdx` covering every sample and `<sa-menubar>`'s API reference, listed after Menu in `meta.json`; `menu.mdx` adds `disabled` to `<sa-menu-trigger>`. The demo export kept only the Menubar demos and their three new assets; everything else it regenerated (asset hashes) was restored; the stale `dropdown-menu-*` demos the Menu docs left behind are deleted (Jerrie, decision 47). Checked: `pnpm types:check`, the page, the Menu page and the demos load in `vite dev`, and the exported intro demo upgrades to `role="menubar"`. `pnpm examples:export` not run.
 
 ## Findings
 
