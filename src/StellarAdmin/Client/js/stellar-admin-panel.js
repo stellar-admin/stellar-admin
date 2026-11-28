@@ -658,27 +658,32 @@ class AdminLookupPicker extends HTMLElement {
   constructor() {
     super();
 
-    // Selecting a result closes the sheet, then passes the selection to the editor
-    this.addEventListener("itemselect", (event) => {
-      const item = event.target;
-      if (item.matches("[data-lookup='more']")) {
-        return;
-      }
+    // Selecting a result closes the sheet, then passes the selection to the editor. ui-sdk's action doesn't bubble, so
+    // it's caught on the way down; Load more has no value, so it matches no result.
+    this.addEventListener(
+      "action",
+      (event) => {
+        const item = this.#item(event.detail.value);
+        if (!item) {
+          return;
+        }
 
-      if (this.#multiple) {
-        this.#toggle(item);
-        return;
-      }
+        if (this.#multiple) {
+          this.#toggle(item);
+          return;
+        }
 
-      const selection = item.querySelector("template[data-lookup='selection']");
-      closeSheet(this);
-      this.#editor.dispatchEvent(
-        new CustomEvent("lookupselect", {
-          bubbles: true,
-          detail: { value: event.detail.value, selection },
-        }),
-      );
-    });
+        const selection = item.querySelector("template[data-lookup='selection']");
+        closeSheet(this);
+        this.#editor.dispatchEvent(
+          new CustomEvent("lookupselect", {
+            bubbles: true,
+            detail: { value: event.detail.value, selection },
+          }),
+        );
+      },
+      { capture: true },
+    );
 
     // Searches send the editor's current values, so the server marks the selected results
     this.addEventListener("htmx:config:request", (event) => {
@@ -830,14 +835,14 @@ class AdminLookupPicker extends HTMLElement {
       // The key is selected below
     }
 
-    const value = row?.dataset.value ?? key;
+    const value = row?.getAttribute("value") ?? key;
     if (!this.#selected.includes(value)) {
       this.#editor.toggle(value);
     }
 
     if (row) {
       for (const element of this.#results.querySelectorAll(
-        `[data-lookup='message'], [data-lookup='item'][data-value="${CSS.escape(value)}"]`,
+        `[data-lookup='message'], [data-lookup='item'][value="${CSS.escape(value)}"]`,
       )) {
         element.remove();
       }
@@ -866,8 +871,12 @@ class AdminLookupPicker extends HTMLElement {
     return this.querySelector("[data-lookup='results']");
   }
 
+  #item(value) {
+    return this.#results.querySelector(`[data-lookup='item'][value="${CSS.escape(value)}"]`);
+  }
+
   #toggle(item) {
-    const checked = this.#editor.toggle(item.dataset.value);
+    const checked = this.#editor.toggle(item.getAttribute("value"));
     if (checked) {
       item.setAttribute("data-checked", "true");
     } else {

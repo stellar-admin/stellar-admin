@@ -21,7 +21,7 @@ public class CommandDialogTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var icon = html.QuerySelector(".sa-dialog-close > svg:first-child");
+        var icon = html.QuerySelector("ui-dialog-close button > svg:first-child");
         await Assert.That(icon?.GetAttribute("class")).IsEqualTo("size-4");
         await Assert
             .That(icon?.Attributes.Select(attribute => attribute.Name).ToArray())
@@ -33,7 +33,7 @@ public class CommandDialogTagHelperTests
                 CollectionOrdering.Matching
             );
         await Assert
-            .That(html.QuerySelector(".sa-dialog-close > .sr-only")?.TextContent)
+            .That(html.QuerySelector("ui-dialog-close button > .sr-only")?.TextContent)
             .IsEqualTo("Close");
     }
 

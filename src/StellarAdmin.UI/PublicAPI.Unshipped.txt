@@ -765,6 +765,8 @@ StellarAdmin.UI.CommandItemLinkTagHelper.Disabled.get -> bool?
 StellarAdmin.UI.CommandItemLinkTagHelper.Disabled.set -> void
 StellarAdmin.UI.CommandItemLinkTagHelper.Keywords.get -> string?
 StellarAdmin.UI.CommandItemLinkTagHelper.Keywords.set -> void
+StellarAdmin.UI.CommandItemLinkTagHelper.Shortcut.get -> string?
+StellarAdmin.UI.CommandItemLinkTagHelper.Shortcut.set -> void
 StellarAdmin.UI.CommandItemLinkTagHelper.Value.get -> string?
 StellarAdmin.UI.CommandItemLinkTagHelper.Value.set -> void
 StellarAdmin.UI.CommandItemTagHelper
@@ -775,6 +777,8 @@ StellarAdmin.UI.CommandItemTagHelper.Disabled.get -> bool?
 StellarAdmin.UI.CommandItemTagHelper.Disabled.set -> void
 StellarAdmin.UI.CommandItemTagHelper.Keywords.get -> string?
 StellarAdmin.UI.CommandItemTagHelper.Keywords.set -> void
+StellarAdmin.UI.CommandItemTagHelper.Shortcut.get -> string?
+StellarAdmin.UI.CommandItemTagHelper.Shortcut.set -> void
 StellarAdmin.UI.CommandItemTagHelper.Value.get -> string?
 StellarAdmin.UI.CommandItemTagHelper.Value.set -> void
 StellarAdmin.UI.CommandListTagHelper

@@ -5,7 +5,7 @@ namespace StellarAdmin.UI.Tests.TagHelpers.Command;
 public class CommandItemTagHelperTests
 {
     [Test]
-    public async Task ProcessAsync_WhenStateIsSet_RendersStateAttributes()
+    public async Task ProcessAsync_WhenStateIsSet_WritesItOnUiSdkItem()
     {
         // Arrange
         using var context = new RenderingContext();
@@ -13,6 +13,7 @@ public class CommandItemTagHelperTests
         {
             Value = "kyoto",
             Keywords = "japan",
+            Shortcut = "mod+k",
             Disabled = true,
             Checked = true,
         };
@@ -21,13 +22,13 @@ public class CommandItemTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var item = html.QuerySelector("[data-slot=command-item]");
-        await Assert.That(item?.GetAttribute("role")).IsEqualTo("option");
-        await Assert.That(item?.GetAttribute("data-value")).IsEqualTo("kyoto");
-        await Assert.That(item?.GetAttribute("data-keywords")).IsEqualTo("japan");
-        await Assert.That(item?.GetAttribute("data-disabled")).IsEqualTo("true");
-        await Assert.That(item?.GetAttribute("aria-disabled")).IsEqualTo("true");
+        var item = html.QuerySelector("ui-command-item");
+        await Assert.That(item?.GetAttribute("value")).IsEqualTo("kyoto");
+        await Assert.That(item?.GetAttribute("keywords")).IsEqualTo("japan");
+        await Assert.That(item?.GetAttribute("shortcut")).IsEqualTo("mod+k");
+        await Assert.That(item?.HasAttribute("disabled")).IsTrue();
         await Assert.That(item?.GetAttribute("data-checked")).IsEqualTo("true");
+        await Assert.That(item?.HasAttribute("data-value")).IsFalse();
     }
 
     [Test]
@@ -41,11 +42,11 @@ public class CommandItemTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var item = html.QuerySelector("[data-slot=command-item]");
-        await Assert.That(item?.GetAttribute("aria-selected")).IsEqualTo("false");
-        await Assert.That(item?.HasAttribute("data-value")).IsFalse();
-        await Assert.That(item?.HasAttribute("data-keywords")).IsFalse();
-        await Assert.That(item?.HasAttribute("data-disabled")).IsFalse();
+        var item = html.QuerySelector("ui-command-item");
+        await Assert.That(item?.HasAttribute("value")).IsFalse();
+        await Assert.That(item?.HasAttribute("keywords")).IsFalse();
+        await Assert.That(item?.HasAttribute("shortcut")).IsFalse();
+        await Assert.That(item?.HasAttribute("disabled")).IsFalse();
         await Assert.That(item?.HasAttribute("data-checked")).IsFalse();
         await Assert.That(item?.QuerySelector(".sa-command-item-indicator")).IsNotNull();
     }

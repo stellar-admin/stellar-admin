@@ -630,11 +630,11 @@ public class LookupSheetEditorTests
         // Assert
         var options = document.QuerySelectorAll("[data-lookup='item']");
         await Assert
-            .That(options.Select(option => option.GetAttribute("data-value")))
+            .That(options.Select(option => option.GetAttribute("value")))
             .IsEquivalentTo(["1", "2"]);
         await Assert
-            .That(options.Select(option => option.GetAttribute("role")))
-            .IsEquivalentTo(["option", "option"]);
+            .That(options.Select(option => option.LocalName))
+            .IsEquivalentTo(["ui-command-item", "ui-command-item"]);
         await Assert
             .That(document.TextContents("[data-lookup='item-title']"))
             .IsEquivalentTo(["Cameras", "Notebooks"]);
@@ -666,7 +666,9 @@ public class LookupSheetEditorTests
 
         // Assert
         var selection = (IHtmlTemplateElement)
-            document.RequiredElement("[data-value='2'] template[data-lookup='selection']");
+            document.RequiredElement(
+                "[data-lookup='item'][value='2'] template[data-lookup='selection']"
+            );
         await Assert
             .That(selection.Content.QuerySelector("[data-lookup='media']")!.TextContent.Trim())
             .IsEqualTo("NTB");
@@ -725,7 +727,7 @@ public class LookupSheetEditorTests
         );
 
         // Assert
-        var item = document.RequiredElement("[data-value='2']");
+        var item = document.RequiredElement("[data-lookup='item'][value='2']");
         await Assert
             .That(item.Children.Any(child => child.TextContent.Trim() == "NTB"))
             .IsEqualTo(showMedia);
@@ -839,7 +841,8 @@ public class LookupSheetEditorTests
         await Assert
             .That(first.TextContents("[data-lookup='item-title']"))
             .IsEquivalentTo(["Cameras"]);
-        await Assert.That(more.GetAttribute("role")).IsEqualTo("option");
+        await Assert.That(more.LocalName).IsEqualTo("ui-command-item");
+        await Assert.That(more.GetAttribute("hx-trigger")).IsEqualTo("select");
         await Assert.That(more.GetAttribute("hx-swap")).IsEqualTo("outerHTML");
         await Assert
             .That(more.GetAttribute("hx-get"))

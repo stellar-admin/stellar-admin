@@ -48,11 +48,28 @@ public sealed class CommandItemLinkTagHelper : StellarAdminAnchorTagHelperBase
     public string? Keywords { get; set; }
 
     /// <summary>
+    ///     Gets or sets a keyboard shortcut that runs the item, such as <c>mod+p</c>.
+    /// </summary>
+    /// <value>
+    ///     The keys, where <c>mod</c> is Command on Apple platforms and Control elsewhere. The
+    ///     default is no shortcut.
+    /// </value>
+    /// <remarks>
+    ///     The shortcut works while the command is on the page, even when the search hides the
+    ///     item. Add an <c>&lt;sa-command-shortcut&gt;</c> to the item to show the keys.
+    /// </remarks>
+    [HtmlAttributeName("shortcut")]
+    public string? Shortcut { get; set; }
+
+    /// <summary>
     ///     Gets or sets the value that the search matches and that the item reports when chosen.
     /// </summary>
     /// <value>
-    ///     The default is the item's text without its shortcut.
+    ///     The default is a generated value.
     /// </value>
+    /// <remarks>
+    ///     Without it, the search matches the item's text.
+    /// </remarks>
     [HtmlAttributeName("value")]
     public string? Value { get; set; }
 
@@ -77,6 +94,14 @@ public sealed class CommandItemLinkTagHelper : StellarAdminAnchorTagHelperBase
 
         await ApplyRouteAttributesAsync(_htmlGenerator, context, output);
 
-        CommandRenderingHelper.RenderItem(output, _iconOptions, Value, Keywords, Disabled, Checked);
+        CommandRenderingHelper.RenderItem(
+            output,
+            _iconOptions,
+            Value,
+            Keywords,
+            Shortcut,
+            Disabled,
+            Checked
+        );
     }
 }

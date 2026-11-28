@@ -80,7 +80,7 @@ public class ResourceSidebarTests
             var selector in new[]
             {
                 "[data-slot='sidebar-group'] [data-slot='sidebar-menu-button']",
-                "#--command-palette [data-slot='command-item']",
+                "#--command-palette .sa-command-item",
             }
         )
         {

@@ -11,13 +11,15 @@ Renders a searchable menu of commands or options that the keyboard navigates fro
 <!-- structure:begin -->
 ## Composition and behavior
 
-Put one `<sa-command-input>` and one `<sa-command-list>` inside `<sa-command>`. The list holds `<sa-command-empty>`, `<sa-command-item>`/`<sa-command-item-link>` entries, optional `<sa-command-group title="...">` sections and `<sa-command-separator>` between groups. Name the menu with `label` (a visually hidden label for the input); a placeholder is not a label. Focus stays in the input: arrows, Home/End and Ctrl+N/J/P/K move the highlighted item via `aria-activedescendant`, and Enter chooses it. `loop="true"` wraps navigation.
+Put one `<sa-command-input>` and one `<sa-command-list>` inside `<sa-command>`. The list holds `<sa-command-empty>`, `<sa-command-item>`/`<sa-command-item-link>` entries, optional `<sa-command-group title="...">` sections and `<sa-command-separator>` between groups. Name the menu with `label` (a visually hidden label for the input); a placeholder is not a label. Focus stays in the input: the arrow keys move the highlighted item and Enter runs it. Escape clears the search. `loop="true"` wraps navigation.
 
-With the default `filter="CommandFilter.Client"`, items are fuzzy-matched on their `value` (default: their text, excluding the shortcut) plus `keywords`, ranked within their own group (groups keep their order), and non-matches, empty groups and separators are hidden. Choosing an item (click or Enter) dispatches a bubbling `itemselect` event with `event.detail.value`; link items also navigate. Use `checked="true"` for a check mark (hidden when the item has a shortcut) and move it yourself in an `itemselect` handler by setting `data-checked="true"`.
+With the default `filter="CommandFilter.Client"`, typing hides items that don't match their text or `keywords`; groups and separators left empty are hidden too. Running an item (click, Enter or its shortcut) raises an `action` event on the `<sa-command>` element with the item's `value` in `event.detail.value`. The event doesn't bubble, so listen on the command itself. Set `value` on items whose handler needs to know which one ran; without it the value is generated. Link items also navigate. Use `checked="true"` for a check mark (hidden when the item has a shortcut) and move it yourself in the `action` handler by setting `data-checked="true"` on the item with that `value`.
 
-For server-side search set `filter="CommandFilter.None"`: the menu never hides or ranks items. Unrecognized attributes on `<sa-command-input>` (e.g. `name="q"`, `hx-get`, `hx-trigger="input changed delay:200ms"`, `hx-sync="this:replace"`) land on the `<input>`; target the list, whose id is the command's `id` + `-list`, and swap its contents with a partial of groups/items. The partial must include `<sa-command-empty>`, since the swap replaces it. The component re-scans after any change: new items get ids, the empty message toggles, and the first result is highlighted.
+`shortcut="mod+p"` on an item runs it while the command is on the page, even when the search hides it (`mod` is ⌘ on Apple platforms, Ctrl elsewhere); inside a dialog, only while the dialog is open. An empty `<sa-command-shortcut />` in the item shows the keys for the user's platform.
 
-`<sa-command-dialog>` is a modal dialog around a `<sa-command>`: open it with an invoker button (`commandfor` + `command="show-modal"`) or `showModal()`. There is no built-in open shortcut; add a `keydown` listener (e.g. Ctrl/⌘+K) that ignores `event.defaultPrevented`, because Ctrl+K inside the menu means "previous item". Closing the dialog clears the search.
+For server-side search set `filter="CommandFilter.None"`: the menu never hides items. Unrecognized attributes on `<sa-command-input>` (e.g. `name="q"`, `hx-get`, `hx-trigger="input changed delay:200ms"`, `hx-sync="this:replace"`) land on the `<input>`; target the list, whose id is the command's `id` + `-list`, and swap its contents with a partial of groups/items. The partial must include `<sa-command-empty>`, since the swap replaces it. New items are picked up and the first result is highlighted.
+
+`<sa-command-dialog id="...">` is a modal dialog around a `<sa-command>`. Open it with `<sa-dialog-trigger for="..." shortcut="mod+k">` around a button, which also opens it with ⌘K/Ctrl+K, and close it in the command's `action` handler by setting the dialog element's `open` to `false`.
 <!-- structure:end -->
 
 ## Tags
@@ -71,6 +73,7 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
 | `checked` | `bool` | `false` | `true`, `false` |
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `keywords` | `string` | — | — |
+| `shortcut` | `string` | — | — |
 | `value` | `string` | — | — |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
@@ -81,6 +84,7 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
 | `checked` | `bool` | `false` | `true`, `false` |
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `keywords` | `string` | — | — |
+| `shortcut` | `string` | — | — |
 | `value` | `string` | — | — |
 | `asp-action` | `string` | — | — |
 | `asp-area` | `string` | — | — |
@@ -120,20 +124,20 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
         </sa-command-group>
         <sa-command-separator />
         <sa-command-group title="Account">
-            <sa-command-item>
+            <sa-command-item shortcut="mod+i">
                 <sa-icon name="luggage" />
                 <span>My trips</span>
-                <sa-command-shortcut>⌘T</sa-command-shortcut>
+                <sa-command-shortcut />
             </sa-command-item>
-            <sa-command-item>
+            <sa-command-item shortcut="mod+p">
                 <sa-icon name="credit-card" />
                 <span>Payment methods</span>
-                <sa-command-shortcut>⌘B</sa-command-shortcut>
+                <sa-command-shortcut />
             </sa-command-item>
-            <sa-command-item>
+            <sa-command-item shortcut="mod+s">
                 <sa-icon name="settings" />
                 <span>Settings</span>
-                <sa-command-shortcut>⌘S</sa-command-shortcut>
+                <sa-command-shortcut />
             </sa-command-item>
         </sa-command-group>
     </sa-command-list>
@@ -144,11 +148,11 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
 
 ```razor
 <div class="flex justify-center">
-    <ui-dialog-trigger for="--command-dialog">
+    <sa-dialog-trigger for="--command-dialog">
         <sa-button variant="ButtonVariant.Outline">
             Open command palette
         </sa-button>
-    </ui-dialog-trigger>
+    </sa-dialog-trigger>
 </div>
 <sa-command-dialog id="--command-dialog">
     <sa-command>
@@ -188,7 +192,14 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
 *From `Pages/Command/_KeyboardShortcut.cshtml`*
 
 ```razor
-<p class="text-muted-foreground text-center text-sm">
+<div class="flex justify-center">
+    <sa-dialog-trigger for="--command-shortcut-dialog" shortcut="mod+k">
+        <sa-button variant="ButtonVariant.Outline">
+            Search Voyager
+        </sa-button>
+    </sa-dialog-trigger>
+</div>
+<p class="text-muted-foreground mt-4 text-center text-sm">
     Press
     <sa-kbd-group>
         <sa-kbd>⌘</sa-kbd>
@@ -202,7 +213,7 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
     to search Voyager
 </p>
 <sa-command-dialog id="--command-shortcut-dialog">
-    <sa-command>
+    <sa-command id="--command-shortcut-command">
         <sa-command-input placeholder="Type a command or search..." />
         <sa-command-list>
             <sa-command-empty>No results found.</sa-command-empty>
@@ -222,15 +233,15 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
             </sa-command-group>
             <sa-command-separator />
             <sa-command-group title="Account">
-                <sa-command-item>
+                <sa-command-item shortcut="mod+i">
                     <sa-icon name="luggage" />
                     <span>My trips</span>
-                    <sa-command-shortcut>⌘T</sa-command-shortcut>
+                    <sa-command-shortcut />
                 </sa-command-item>
-                <sa-command-item>
+                <sa-command-item shortcut="mod+s">
                     <sa-icon name="settings" />
                     <span>Settings</span>
-                    <sa-command-shortcut>⌘S</sa-command-shortcut>
+                    <sa-command-shortcut />
                 </sa-command-item>
             </sa-command-group>
         </sa-command-list>
@@ -239,21 +250,10 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
 <script>
     (() => {
         const dialog = document.getElementById('--command-shortcut-dialog');
+        const command = document.getElementById('--command-shortcut-command');
 
-        // ⌘K on macOS, Ctrl+K elsewhere, toggles the palette. Escape closes it.
-        // Inside the palette Ctrl+K moves to the previous item, which marks the event as handled.
-        document.addEventListener('keydown', (event) => {
-            if (event.defaultPrevented) {
-                return;
-            }
-            if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
-                event.preventDefault();
-                dialog.open = !dialog.open;
-            }
-        });
-
-        // Close the palette once an item is chosen.
-        dialog.addEventListener('itemselect', () => (dialog.open = false));
+        // Close the palette once an item runs.
+        command.addEventListener('action', () => (dialog.open = false));
     })();
 </script>
 ```
@@ -295,11 +295,12 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides o
         const command = document.getElementById('--currency-command');
         const output = document.getElementById('--currency-output');
 
-        // "itemselect" bubbles from the chosen item; move the check mark to it.
-        command.addEventListener('itemselect', (event) => {
+        // "action" reports the chosen item's value; move the check mark to that item.
+        command.addEventListener('action', (event) => {
+            const { value } = event.detail;
             command.querySelectorAll('[data-checked]').forEach((item) => item.removeAttribute('data-checked'));
-            event.target.setAttribute('data-checked', 'true');
-            output.textContent = `Prices are shown in ${event.detail.value}.`;
+            command.querySelector(`[value="${value}"]`).setAttribute('data-checked', 'true');
+            output.textContent = `Prices are shown in ${value}.`;
         });
     })();
 </script>

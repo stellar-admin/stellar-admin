@@ -1,6 +1,6 @@
 # ui-sdk trial
 
-Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated (2026-11-24, renamed from Dropdown Menu, see Menu pass), with its website docs committed (2026-11-25); Menubar is added on ui-sdk's Menubar (2026-11-28, see Menubar pass), with its website docs uncommitted in the website checkout.
+Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated (2026-11-24, renamed from Dropdown Menu, see Menu pass), with its website docs committed (2026-11-25); Menubar is added on ui-sdk's Menubar (2026-11-28, see Menubar pass), with its website docs committed (`c2b24a71`); Command has dropped its compatibility layer (2026-11-28, see Command pass), website docs not written yet.
 
 The aim is to find out whether ui-sdk's web components (`@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.13, Apache-2.0) can replace the web components we wrote ourselves. The trial swaps four components and removes our versions, so the samples show the real result.
 
@@ -87,7 +87,7 @@ The sheet trial passes only if all of these work in AdminPlayground:
 
 Work through the swapped components one at a time. For each, replace the compatibility layer with ui-sdk's own way, update its callers (admin panel, samples), then check it. The compatibility layers found so far:
 
-- `command-events.js`: re-sends ui-sdk's selection as our bubbling `itemselect` (lookup picker, command palette).
+- Done 2026-11-28: `command-events.js` (our bubbling `itemselect`) is removed; see Command pass below.
 - Done 2026-11-23: `tabs-events.js` (our `tabshow` and `tabhide`) and `sel-tab-list.js` (the More menu) are removed; see Tabs pass below.
 - Done 2026-11-24: `menu-events.js` is removed; see Menu pass below.
 - `slider.js`: our `value-format`, `<output>` readouts and mark states on top of ui-sdk's slider.
@@ -217,7 +217,27 @@ Changes:
 
 Verified: Menu and Menubar tests 32/32; UI 824/847, the 23 failures the same Slider, Command and Field ones as before. `skills check` up to date. On DocsSamples in headless Chromium: the bar is one `role="menubar"`; a press opens Trip, pointing at Bookings switches to it, ArrowRight in an open menu moves to the next menu and Escape returns to its trigger; the vertical bar moves with ArrowDown and opens to the right with ArrowRight; the disabled trigger stays focusable and opens nothing, and nothing opens in the disabled bar; `loop="false"` stops at Car Rental; Modal makes the page inert but the bar still switches menus; Alt+M focuses the bar. Not checked: a screen reader, right-to-left.
 
-Website (2026-11-28, uncommitted in the website checkout): new `menubar.mdx` covering every sample and `<sa-menubar>`'s API reference, listed after Menu in `meta.json`; `menu.mdx` adds `disabled` to `<sa-menu-trigger>`. The demo export kept only the Menubar demos and their three new assets; everything else it regenerated (asset hashes) was restored; the stale `dropdown-menu-*` demos the Menu docs left behind are deleted (Jerrie, decision 47). Checked: `pnpm types:check`, the page, the Menu page and the demos load in `vite dev`, and the exported intro demo upgrades to `role="menubar"`. `pnpm examples:export` not run.
+Website (2026-11-28, committed as `c2b24a71` in the website checkout): new `menubar.mdx` covering every sample and `<sa-menubar>`'s API reference, listed after Menu in `meta.json`; `menu.mdx` adds `disabled` to `<sa-menu-trigger>`. The demo export kept only the Menubar demos and their three new assets; everything else it regenerated (asset hashes) was restored; the stale `dropdown-menu-*` demos the Menu docs left behind are deleted (Jerrie, decision 47). Checked: `pnpm types:check`, the page, the Menu page and the demos load in `vite dev`, and the exported intro demo upgrades to `role="menubar"`. `pnpm examples:export` not run.
+
+### Command pass (2026-11-28)
+
+Jerrie's decisions:
+
+- 49: `itemselect` is gone; ui-sdk's `action` on `<sa-command>` (`detail.value`, `waitUntil()`) is the only event. It doesn't bubble, so handlers listen on the command.
+- 50: an item's `value` no longer defaults to its text; ui-sdk generates one. Set `value` when the handler needs to know which item ran.
+- 51: the lookup's Load more stays an item you choose, triggered by ui-sdk's `select` on the item (`hx-trigger="select"`), not ui-sdk's `loadmore`.
+- 52: `<sa-command-item shortcut="mod+p">` (and `<sa-command-item-link>`) runs the item; `<sa-command-shortcut />` renders `<ui-command-shortcut>`, which shows the keys for the platform.
+- 53: palettes open through `<sa-dialog-trigger for shortcut="mod+k">` instead of hand-written keydown listeners.
+
+Changes:
+
+- `command-events.js` is deleted. `CommandRenderingHelper` drops `data-value` and writes `shortcut`.
+- Admin panel: the lookup picker handles `action` in the capture phase and finds the result by its `value` (Load more has none, so it's skipped); results are matched by `value` instead of `data-value`. Load more uses `hx-trigger="select"`. The command palette closes on `action`, and the sidebar's Search button uses `<sa-dialog-trigger>` instead of a raw `ui-dialog-trigger`.
+- DocsSamples: Intro, Keyboard Shortcut and Scrollable use real shortcuts (`mod+i`, `mod+p`, `mod+s`, and `mod+shift+f/h/l` in Scrollable); Keyboard Shortcut opens through a `<sa-dialog-trigger shortcut="mod+k">` button; Checked moves the check in an `action` handler; Dialog uses `<sa-dialog-trigger>`. The site's own demo palette (`_NavigationLayout`, `command-palette.js`) was broken since stage 1 (`showModal()` on a `ui-dialog`) and now uses `<sa-dialog-trigger shortcut="mod+k">` and `action`. ComponentPlayground's server search listens for `action`; its booking reference is a plain span, since `<sa-command-shortcut>` now shows only the item's shortcut.
+- Skills: the hand-written structure section of `command.md` is rewritten for ui-sdk's behaviour; the rest is regenerated.
+- The client `node_modules` had ui-sdk beta.16 installed through pnpm while the lockfile pins beta.13; `npm ci` restored beta.13 before building.
+
+Verified: Command tests 10/10 (7 rewritten, link item and shortcut tests added); UI 833/849, the 16 failures all Slider; IntegrationTests 787/804, the 17 failures Slider, Sheet, Dialog and Alert Dialog (the lookup and command palette tests are updated); UI.IntegrationTests 19/19. Client `build` and `check` pass; `skills check` up to date. In headless Chromium, 18 checks on DocsSamples and AdminPlayground (on a copy of `app.db`): shortcuts show `Ctrl+I` and set `aria-keyshortcuts`, the check mark hides beside them; Ctrl+I runs the item from anywhere on the page; Checked moves the check by click and by Enter after a search; Ctrl+K opens the Keyboard Shortcut palette with focus in the search, Ctrl+S inside it runs Settings and closes it, Enter runs an item and closes it; the site palette opens with Ctrl+K and navigates; the admin palette opens from Ctrl+K and its button, filters and navigates; a lookup result is selected by Enter and by click and closes the sheet; Load more appends results by click and keeps the sheet open; in a multi lookup Enter toggles the check and keeps the sheet open. Not checked: ComponentPlayground's server search, a screen reader. On the DocsSamples Command page the site palette and the sample both bind Ctrl+K (the sample wins), and Intro and Scrollable share their Account shortcuts; the website shows each demo on its own page.
 
 ## Findings
 
@@ -325,7 +345,7 @@ Not checked yet:
 
 ## Remaining work if ui-sdk is kept
 
-- Rewrite the 50 failing unit tests and 35 failing integration tests for the new markup.
+- Rewrite the remaining failing tests for the new markup in each pass: UI 16 (Slider) and integration 17 (Slider, Sheet, Dialog and Alert Dialog) as of the Command pass.
 - Decide on the menus that need the script, and the Load more highlight reset.
 - Decide which of the untried candidates to convert (Toast, OTP Input, Carousel; maybe Collapsible and Dialog), and record why the others stay.
 - Add ui-sdk to THIRD-PARTY-NOTICES.

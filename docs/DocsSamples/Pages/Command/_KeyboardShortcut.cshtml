@@ -1,6 +1,13 @@
 <div class="min-h-[450px]">
     <!-- code begin -->
-    <p class="text-muted-foreground text-center text-sm">
+    <div class="flex justify-center">
+        <sa-dialog-trigger for="--command-shortcut-dialog" shortcut="mod+k">
+            <sa-button variant="ButtonVariant.Outline">
+                Search Voyager
+            </sa-button>
+        </sa-dialog-trigger>
+    </div>
+    <p class="text-muted-foreground mt-4 text-center text-sm">
         Press
         <sa-kbd-group>
             <sa-kbd>⌘</sa-kbd>
@@ -14,7 +21,7 @@
         to search Voyager
     </p>
     <sa-command-dialog id="--command-shortcut-dialog">
-        <sa-command>
+        <sa-command id="--command-shortcut-command">
             <sa-command-input placeholder="Type a command or search..." />
             <sa-command-list>
                 <sa-command-empty>No results found.</sa-command-empty>
@@ -34,15 +41,15 @@
                 </sa-command-group>
                 <sa-command-separator />
                 <sa-command-group title="Account">
-                    <sa-command-item>
+                    <sa-command-item shortcut="mod+i">
                         <sa-icon name="luggage" />
                         <span>My trips</span>
-                        <sa-command-shortcut>⌘T</sa-command-shortcut>
+                        <sa-command-shortcut />
                     </sa-command-item>
-                    <sa-command-item>
+                    <sa-command-item shortcut="mod+s">
                         <sa-icon name="settings" />
                         <span>Settings</span>
-                        <sa-command-shortcut>⌘S</sa-command-shortcut>
+                        <sa-command-shortcut />
                     </sa-command-item>
                 </sa-command-group>
             </sa-command-list>
@@ -51,21 +58,10 @@
     <script>
         (() => {
             const dialog = document.getElementById('--command-shortcut-dialog');
+            const command = document.getElementById('--command-shortcut-command');
 
-            // ⌘K on macOS, Ctrl+K elsewhere, toggles the palette. Escape closes it.
-            // Inside the palette Ctrl+K moves to the previous item, which marks the event as handled.
-            document.addEventListener('keydown', (event) => {
-                if (event.defaultPrevented) {
-                    return;
-                }
-                if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
-                    event.preventDefault();
-                    dialog.open = !dialog.open;
-                }
-            });
-
-            // Close the palette once an item is chosen.
-            dialog.addEventListener('itemselect', () => (dialog.open = false));
+            // Close the palette once an item runs.
+            command.addEventListener('action', () => (dialog.open = false));
         })();
     </script>
     <!-- code end -->

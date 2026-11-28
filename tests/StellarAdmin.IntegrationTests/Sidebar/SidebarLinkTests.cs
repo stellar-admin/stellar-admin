@@ -12,7 +12,7 @@ namespace StellarAdmin.IntegrationTests.Sidebar;
 
 public class SidebarLinkTests
 {
-    private const string CommandItems = "#--command-palette [data-slot='command-item']";
+    private const string CommandItems = "#--command-palette .sa-command-item";
 
     private const string SidebarLinks =
         "[data-slot='sidebar-group'] [data-slot='sidebar-menu-button']";
@@ -366,9 +366,9 @@ public class SidebarLinkTests
         // Act
         var document = await client.GetDocumentAsync("/stellaradmin");
         var ungroupedItems = document
-            .QuerySelectorAll("#--command-palette [data-slot='command-group']")
+            .QuerySelectorAll("#--command-palette ui-command-group")
             .First()
-            .TextContents("[data-slot='command-item']");
+            .TextContents(".sa-command-item");
 
         // Assert
         await Assert

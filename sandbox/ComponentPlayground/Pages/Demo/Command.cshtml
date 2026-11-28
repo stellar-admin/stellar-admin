@@ -4,8 +4,8 @@
 @*
     Server-side search: with filter="None" the command never filters in the browser. The input's
     hx-* attributes (passed through by sa-command-input) fetch the results partial and swap it into
-    the list; sel-command notices the new items, assigns IDs, toggles the empty state and highlights
-    the first result.
+    the list; ui-sdk's command picks up the new items, toggles the empty state and highlights the
+    first result.
 *@
 
 <div class="flex max-w-3xl flex-col gap-8 p-10">
@@ -36,7 +36,7 @@
 @section Scripts {
     <script src="/js/htmx.min.js"></script>
     <script>
-        document.getElementById("trip-search").addEventListener("itemselect", (event) => {
+        document.getElementById("trip-search").addEventListener("action", (event) => {
             document.getElementById("trip-search-selected").textContent = event.detail.value;
         });
     </script>

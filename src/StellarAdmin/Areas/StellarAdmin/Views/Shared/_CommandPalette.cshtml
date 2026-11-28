@@ -12,7 +12,7 @@
 }
 
 <sa-command-dialog id="--command-palette" title="Search" description="Search for a page to open.">
-    <sa-command>
+    <sa-command id="--command-palette-command">
         <sa-command-input placeholder="Search..."/>
         <sa-command-list>
             <sa-command-empty>No results found.</sa-command-empty>
@@ -47,7 +47,7 @@
             shortcut.querySelector("kbd").textContent = "⌘";
         }
 
-        dialog.addEventListener("itemselect", () => (dialog.open = false));
+        document.getElementById("--command-palette-command").addEventListener("action", () => (dialog.open = false));
     })();
 </script>
 

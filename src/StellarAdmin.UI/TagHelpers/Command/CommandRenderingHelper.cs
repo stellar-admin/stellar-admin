@@ -12,6 +12,7 @@ internal static class CommandRenderingHelper
         IconOptions iconOptions,
         string? value,
         string? keywords,
+        string? shortcut,
         bool? disabled,
         bool? isChecked
     )
@@ -37,12 +38,16 @@ internal static class CommandRenderingHelper
         if (!string.IsNullOrEmpty(value))
         {
             SetItemAttribute("value", value);
-            output.Attributes.SetAttribute("data-value", value);
         }
 
         if (!string.IsNullOrEmpty(keywords))
         {
             SetItemAttribute("keywords", keywords);
+        }
+
+        if (!string.IsNullOrEmpty(shortcut))
+        {
+            SetItemAttribute("shortcut", shortcut);
         }
 
         if (disabled == true)

@@ -34,11 +34,12 @@
             const command = document.getElementById('--currency-command');
             const output = document.getElementById('--currency-output');
 
-            // "itemselect" bubbles from the chosen item; move the check mark to it.
-            command.addEventListener('itemselect', (event) => {
+            // "action" reports the chosen item's value; move the check mark to that item.
+            command.addEventListener('action', (event) => {
+                const { value } = event.detail;
                 command.querySelectorAll('[data-checked]').forEach((item) => item.removeAttribute('data-checked'));
-                event.target.setAttribute('data-checked', 'true');
-                output.textContent = `Prices are shown in ${event.detail.value}.`;
+                command.querySelector(`[value="${value}"]`).setAttribute('data-checked', 'true');
+                output.textContent = `Prices are shown in ${value}.`;
             });
         })();
     </script>
