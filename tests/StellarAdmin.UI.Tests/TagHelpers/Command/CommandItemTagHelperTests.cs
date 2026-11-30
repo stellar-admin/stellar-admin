@@ -13,6 +13,8 @@ public class CommandItemTagHelperTests
         {
             Value = "kyoto",
             Keywords = "japan",
+            Label = "Kyoto",
+            CommandPage = "kyoto-trips",
             Shortcut = "mod+k",
             Disabled = true,
             Checked = true,
@@ -25,6 +27,8 @@ public class CommandItemTagHelperTests
         var item = html.QuerySelector("ui-command-item");
         await Assert.That(item?.GetAttribute("value")).IsEqualTo("kyoto");
         await Assert.That(item?.GetAttribute("keywords")).IsEqualTo("japan");
+        await Assert.That(item?.GetAttribute("label")).IsEqualTo("Kyoto");
+        await Assert.That(item?.GetAttribute("page")).IsEqualTo("kyoto-trips");
         await Assert.That(item?.GetAttribute("shortcut")).IsEqualTo("mod+k");
         await Assert.That(item?.HasAttribute("disabled")).IsTrue();
         await Assert.That(item?.GetAttribute("data-checked")).IsEqualTo("true");
@@ -45,6 +49,8 @@ public class CommandItemTagHelperTests
         var item = html.QuerySelector("ui-command-item");
         await Assert.That(item?.HasAttribute("value")).IsFalse();
         await Assert.That(item?.HasAttribute("keywords")).IsFalse();
+        await Assert.That(item?.HasAttribute("label")).IsFalse();
+        await Assert.That(item?.HasAttribute("page")).IsFalse();
         await Assert.That(item?.HasAttribute("shortcut")).IsFalse();
         await Assert.That(item?.HasAttribute("disabled")).IsFalse();
         await Assert.That(item?.HasAttribute("data-checked")).IsFalse();

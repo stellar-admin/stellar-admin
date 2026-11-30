@@ -47,6 +47,29 @@ public sealed class CommandItemTagHelper : StellarAdminTagHelperBase
     public string? Keywords { get; set; }
 
     /// <summary>
+    ///     Gets or sets the text that the search matches, when the item's content isn't plain
+    ///     text.
+    /// </summary>
+    /// <value>
+    ///     The default is the item's text.
+    /// </value>
+    /// <remarks>
+    ///     It isn't the item's accessible name. Use <c>aria-label</c> for that.
+    /// </remarks>
+    [HtmlAttributeName("label")]
+    public string? Label { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the page that choosing the item opens.
+    /// </summary>
+    /// <value>
+    ///     The <c>value</c> of an <c>&lt;sa-command-page&gt;</c> in the same command. The default
+    ///     is no page.
+    /// </value>
+    [HtmlAttributeName("page")]
+    public string? CommandPage { get; set; }
+
+    /// <summary>
     ///     Gets or sets a keyboard shortcut that runs the item, such as <c>mod+p</c>.
     /// </summary>
     /// <value>
@@ -92,6 +115,8 @@ public sealed class CommandItemTagHelper : StellarAdminTagHelperBase
             _iconOptions,
             Value,
             Keywords,
+            Label,
+            CommandPage,
             Shortcut,
             Disabled,
             Checked

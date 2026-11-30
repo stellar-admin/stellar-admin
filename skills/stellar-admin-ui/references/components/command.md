@@ -1,6 +1,6 @@
 ---
 component: Command
-tags: [sa-command, sa-command-dialog, sa-command-empty, sa-command-group, sa-command-input, sa-command-item, sa-command-item-link, sa-command-list, sa-command-separator, sa-command-shortcut]
+tags: [sa-command, sa-command-dialog, sa-command-empty, sa-command-group, sa-command-input, sa-command-item, sa-command-item-icon, sa-command-item-link, sa-command-item-text, sa-command-list, sa-command-page, sa-command-separator, sa-command-shortcut, sa-command-status]
 generated: true
 ---
 
@@ -11,13 +11,14 @@ Renders a searchable menu of commands or options that the keyboard navigates fro
 <!-- structure:begin -->
 ## Composition and behavior
 
-Put one `<sa-command-input>` and one `<sa-command-list>` inside `<sa-command>`. The list holds `<sa-command-empty>`, `<sa-command-item>`/`<sa-command-item-link>` entries, optional `<sa-command-group title="...">` sections and `<sa-command-separator>` between groups. Name the menu with `label` (a visually hidden label for the input); a placeholder is not a label. Focus stays in the input: the arrow keys move the highlighted item and Enter runs it. Escape clears the search. `loop="true"` wraps navigation.
+Put one `<sa-command-input>` and one `<sa-command-list>` inside `<sa-command>`. The list holds `<sa-command-empty>`, `<sa-command-item>`/`<sa-command-item-link>` entries, optional `<sa-command-group title="...">` sections and `<sa-command-separator>` between groups. Name the menu with `label` (a visually hidden label for the input); a placeholder is not a label. Focus stays in the input: the arrow keys move the highlighted item and Enter runs it. Escape clears the search. Navigation wraps from the last item to the first; `loop="false"` stops at the ends.
 
-With the default `filter="CommandFilter.Client"`, typing hides items that don't match their text or `keywords`; groups and separators left empty are hidden too. Running an item (click, Enter or its shortcut) raises an `action` event on the `<sa-command>` element with the item's `value` in `event.detail.value`. The event doesn't bubble, so listen on the command itself. Set `value` on items whose handler needs to know which one ran; without it the value is generated. Link items also navigate. Use `checked="true"` for a check mark (hidden when the item has a shortcut) and move it yourself in the `action` handler by setting `data-checked="true"` on the item with that `value`.
+With the default `filter="CommandFilter.Fuzzy"`, typing hides items that don't contain the typed letters in order (in their text, `label` or `keywords`) and ranks the best match first; `CommandFilter.Contains` and `CommandFilter.StartsWith` match the typed text itself. Groups and separators left empty are hidden too. Set `label` on an item whose content isn't plain text. Wrap an item's text in `<sa-command-item-text>` to mark what matched, and its icon in `<sa-command-item-icon>` (`mirror="true"` for arrows that flip in right-to-left text). By default the first item, and then the best match, is highlighted; `auto-highlight="false"` waits for an arrow key or the pointer. `default-value`, `default-query` and `default-pages` set the highlighted item, the search text and the open pages when the command loads. Running an item (click, Enter or its shortcut) raises an `action` event on the `<sa-command>` element with the item's `value` in `event.detail.value`. The event doesn't bubble, so listen on the command itself. Set `value` on items whose handler needs to know which one ran; without it the value is generated. Link items also navigate. Use `checked="true"` for a check mark (hidden when the item has a shortcut) and move it yourself in the `action` handler by setting `data-checked="true"` on the item with that `value`.
 
+For nested choices, put `<sa-command-page>` elements in the list: one without `value` holds the first items, and an item with `page="theme"` opens `<sa-command-page value="theme">`. Backspace in the empty search goes back, Escape clears the search and then goes back, and the command raises `pageschange` with the stack of pages in `event.detail.value`; a Go back item can call `api.pop()` on the command element. 
 `shortcut="mod+p"` on an item runs it while the command is on the page, even when the search hides it (`mod` is ⌘ on Apple platforms, Ctrl elsewhere); inside a dialog, only while the dialog is open. An empty `<sa-command-shortcut />` in the item shows the keys for the user's platform.
 
-For server-side search set `filter="CommandFilter.None"`: the menu never hides items. Unrecognized attributes on `<sa-command-input>` (e.g. `name="q"`, `hx-get`, `hx-trigger="input changed delay:200ms"`, `hx-sync="this:replace"`) land on the `<input>`; target the list, whose id is the command's `id` + `-list`, and swap its contents with a partial of groups/items. The partial must include `<sa-command-empty>`, since the swap replaces it. New items are picked up and the first result is highlighted.
+For server-side search set `filter="CommandFilter.None"`: the menu never hides items. Unrecognized attributes on `<sa-command-input>` (e.g. `name="q"`, `hx-get`, `hx-trigger="input changed delay:200ms"`, `hx-sync="this:replace"`) land on the `<input>`; target the list, whose id is the command's `id` + `-list`, and swap its contents with a partial of groups/items. The partial must include `<sa-command-empty>`, since the swap replaces it. New items are picked up and the first result is highlighted. For a loading or failure message, add `<sa-command-status>` outside the list, set its text, and set the command element's `status` attribute to `loading`, `error` or `idle`. While an `action` handler passes a promise to `event.detail.waitUntil()`, the item is pending, and `pending-announcement` sets what screen readers hear after a second.
 
 `<sa-command-dialog id="...">` is a modal dialog around a `<sa-command>`. Open it with `<sa-dialog-trigger for="..." shortcut="mod+k">` around a button, which also opens it with ⌘K/Ctrl+K, and close it in the command's `action` handler by setting the dialog element's `open` to `false`.
 <!-- structure:end -->
@@ -32,10 +33,14 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides i
 | `<sa-command-group>` | Renders a set of related items in a command menu. |
 | `<sa-command-input>` | Renders the search input of a command menu. |
 | `<sa-command-item>` | Renders an option in a command menu. |
+| `<sa-command-item-icon>` | Renders the icon of a command menu item. |
 | `<sa-command-item-link>` | Renders a command menu item as a link. |
+| `<sa-command-item-text>` | Renders the text of a command menu item and marks the parts that the search matched. |
 | `<sa-command-list>` | Renders the scrollable list that holds the groups and items of a command menu. |
+| `<sa-command-page>` | Renders a page of a command menu, which shows its items in place of the others. |
 | `<sa-command-separator>` | Renders a divider between groups in a command menu. |
 | `<sa-command-shortcut>` | Renders the keyboard shortcut of a command menu item, at the item's end. |
+| `<sa-command-status>` | Renders a message that describes loading and failed results in a command menu, such as "Searching…". |
 
 ## Attributes
 
@@ -43,9 +48,14 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides i
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
-| `filter` | `CommandFilter` | `Client` | `Client`, `None` |
+| `auto-highlight` | `bool` | `true` | `true`, `false` |
+| `default-pages` | `string` | — | — |
+| `default-query` | `string` | — | — |
+| `default-value` | `string` | — | — |
+| `filter` | `CommandFilter` | `Fuzzy` | `Fuzzy`, `Contains`, `StartsWith`, `None` |
 | `label` | `string` | — | — |
-| `loop` | `bool` | `false` | `true`, `false` |
+| `loop` | `bool` | `true` | `true`, `false` |
+| `pending-announcement` | `string` | — | — |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
@@ -73,8 +83,17 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides i
 | `checked` | `bool` | `false` | `true`, `false` |
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `keywords` | `string` | — | — |
+| `label` | `string` | — | — |
+| `page` | `string` | — | — |
 | `shortcut` | `string` | — | — |
 | `value` | `string` | — | — |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+### `<sa-command-item-icon>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `mirror` | `bool` | `false` | `true`, `false` |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-command-item-link>`
@@ -84,6 +103,8 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides i
 | `checked` | `bool` | `false` | `true`, `false` |
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `keywords` | `string` | — | — |
+| `label` | `string` | — | — |
+| `page` | `string` | — | — |
 | `shortcut` | `string` | — | — |
 | `value` | `string` | — | — |
 | `asp-action` | `string` | — | — |
@@ -97,6 +118,13 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides i
 | `asp-route` | `string` | — | — |
 | `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
 | `asp-route-*` | `IDictionary<string, string?>` | — | — |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+### `<sa-command-page>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `value` | `string` | — | — |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples

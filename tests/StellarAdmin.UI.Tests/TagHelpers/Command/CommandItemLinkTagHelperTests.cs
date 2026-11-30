@@ -13,6 +13,8 @@ public class CommandItemLinkTagHelperTests
         {
             ViewContext = context.ViewContext,
             Value = "trips",
+            Label = "My trips",
+            CommandPage = "trips",
             Shortcut = "mod+t",
         };
 
@@ -23,6 +25,8 @@ public class CommandItemLinkTagHelperTests
         var item = html.QuerySelector("ui-command-item[as-child]");
         var link = item?.QuerySelector(":scope > a.sa-command-item");
         await Assert.That(item?.GetAttribute("value")).IsEqualTo("trips");
+        await Assert.That(item?.GetAttribute("label")).IsEqualTo("My trips");
+        await Assert.That(item?.GetAttribute("page")).IsEqualTo("trips");
         await Assert.That(item?.GetAttribute("shortcut")).IsEqualTo("mod+t");
         await Assert.That(link).IsNotNull();
     }

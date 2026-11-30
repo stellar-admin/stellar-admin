@@ -2,7 +2,8 @@
    command dialog (ui-dialog).
    Replaces: .sa-command, .sa-command-dialog, .sa-command-input-wrapper, .sa-command-input-group,
    .sa-command-input-icon, .sa-command-input, .sa-command-list, .sa-command-empty, .sa-command-group,
-   .sa-command-separator, .sa-command-item, .sa-command-item-indicator, .sa-command-shortcut */
+   .sa-command-separator, .sa-command-item, .sa-command-item-indicator, .sa-command-shortcut
+   New: .sa-command-page, .sa-command-item-text, .sa-command-item-icon, .sa-command-status */
 
 @layer sa.components {
   .sa-command {
@@ -68,6 +69,13 @@
     font-size: var(--sa-text-body);
     text-align: center;
   }
+  .sa-command-status {
+    padding: calc(1.5 * var(--sa-unit)) calc(2 * var(--sa-unit)) 0;
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+
+    &:empty { display: none; }
+  }
   .sa-command-group {
     padding: var(--sa-space-overlay);
     overflow: hidden;
@@ -113,6 +121,19 @@
     }
     &[data-disabled] { opacity: var(--sa-disabled-opacity); pointer-events: none; }
   }
+  .sa-command-item-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+
+    &[data-mirror]:dir(rtl) { scale: -1 1; }
+  }
+  .sa-command-item-text mark {
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   /* The check of a checked item; a shortcut takes its place. */
   .sa-command-item-indicator {
     margin-inline-start: auto;
@@ -131,7 +152,7 @@
 
     [data-highlighted] > & { color: inherit; }
   }
-  .sa-command :is(.sa-command-item, .sa-command-group, .sa-command-empty, .sa-command-separator)[hidden] {
+  .sa-command :is(.sa-command-page, .sa-command-item, .sa-command-group, .sa-command-empty, .sa-command-separator)[hidden] {
     display: none;
   }
 

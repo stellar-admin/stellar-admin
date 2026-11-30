@@ -239,6 +239,23 @@ Changes:
 
 Verified: Command tests 10/10 (7 rewritten, link item and shortcut tests added); UI 833/849, the 16 failures all Slider; IntegrationTests 787/804, the 17 failures Slider, Sheet, Dialog and Alert Dialog (the lookup and command palette tests are updated); UI.IntegrationTests 19/19. Client `build` and `check` pass; `skills check` up to date. In headless Chromium, 18 checks on DocsSamples and AdminPlayground (on a copy of `app.db`): shortcuts show `Ctrl+I` and set `aria-keyshortcuts`, the check mark hides beside them; Ctrl+I runs the item from anywhere on the page; Checked moves the check by click and by Enter after a search; Ctrl+K opens the Keyboard Shortcut palette with focus in the search, Ctrl+S inside it runs Settings and closes it, Enter runs an item and closes it; the site palette opens with Ctrl+K and navigates; the admin palette opens from Ctrl+K and its button, filters and navigates; a lookup result is selected by Enter and by click and closes the sheet; Load more appends results by click and keeps the sheet open; in a multi lookup Enter toggles the check and keeps the sheet open. Not checked: ComponentPlayground's server search, a screen reader. On the DocsSamples Command page the site palette and the sample both bind Ctrl+K (the sample wins), and Intro and Scrollable share their Account shortcuts; the website shows each demo on its own page.
 
+### Command additions (2026-11-28)
+
+Jerrie's decisions:
+
+- 54: pages: `<sa-command-page value>` renders `ui-command-page`, `page` on `<sa-command-item>` and `<sa-command-item-link>` opens one, and `default-pages` (comma-separated) on `<sa-command>`.
+- 63: the `page` attribute's property is `CommandPage` on both items, since the link's anchor base already has `Page` (`asp-page`).
+- 64: `loop` follows ui-sdk's default of `true`; only `loop="false"` is written. Before, the docs said `false` and `loop="false"` did nothing.
+- 65: matched text is semibold and underlined, like ui-sdk's site.
+- 55: `CommandFilter` takes ui-sdk's values: `Fuzzy` (default, was `Client`), `Contains`, `StartsWith`, `None`.
+- 56: `default-value` and `default-query` on `<sa-command>`, since server markup only sets starting state; `value` and `query` stay script properties.
+- 57: `auto-highlight` (`bool?`, ui-sdk's default is on; only `false` is written).
+- 58–62: `pending-announcement` on `<sa-command>`; `label` on both item tag helpers; `<sa-command-item-text>`, `<sa-command-item-icon mirror>` and `<sa-command-status>` render their ui-sdk parts.
+
+CSS: matched text is semibold and underlined with no background; a mirrored icon flips with `scale: -1 1` under `:dir(rtl)`; an empty status is hidden; inactive pages are hidden like other `[hidden]` parts.
+
+Verified: Command tests 21/21; UI 844/860, the 16 failures all Slider; solution build and client `check` pass; `skills check` up to date. In headless Chromium, 18 checks on raw ui-sdk markup with our classes on the DocsSamples Command page: only the first page shows; an item's `page` opens its page and Backspace goes back, with `pageschange`; the first item is highlighted by default and `auto-highlight="false"` highlights nothing; `label` is searched; `startsWith` filters; `default-pages`, `default-value` and `default-query` apply at load; matches are marked; the mirrored icon flips only in RTL; the status hides while empty and has `role="status"`. Not added: DocsSamples examples and website docs for these.
+
 ## Findings
 
 What each concern turned out like:

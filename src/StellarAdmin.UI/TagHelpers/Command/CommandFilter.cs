@@ -7,13 +7,28 @@ namespace StellarAdmin.UI;
 public enum CommandFilter
 {
     /// <summary>
-    ///     The browser filters and ranks the items.
+    ///     Keeps the items that contain the typed letters in order, even apart, best matches
+    ///     first.
     /// </summary>
-    Client,
+    [DataAttributeText("fuzzy")]
+    Fuzzy,
+
+    /// <summary>
+    ///     Keeps the items that contain the typed text.
+    /// </summary>
+    [DataAttributeText("contains")]
+    Contains,
+
+    /// <summary>
+    ///     Keeps the items that start with the typed text.
+    /// </summary>
+    [DataAttributeText("startsWith")]
+    StartsWith,
 
     /// <summary>
     ///     The browser doesn't filter the items. The application replaces the list contents itself,
     ///     for example with results from the server.
     /// </summary>
+    [DataAttributeText("false")]
     None,
 }

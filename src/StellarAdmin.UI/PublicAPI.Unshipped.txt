@@ -749,8 +749,6 @@ StellarAdmin.UI.CommandDialogTagHelper.Title.set -> void
 StellarAdmin.UI.CommandEmptyTagHelper
 StellarAdmin.UI.CommandEmptyTagHelper.CommandEmptyTagHelper() -> void
 StellarAdmin.UI.CommandFilter
-StellarAdmin.UI.CommandFilter.Client = 0 -> StellarAdmin.UI.CommandFilter
-StellarAdmin.UI.CommandFilter.None = 1 -> StellarAdmin.UI.CommandFilter
 StellarAdmin.UI.CommandGroupTagHelper
 StellarAdmin.UI.CommandGroupTagHelper.CommandGroupTagHelper() -> void
 StellarAdmin.UI.CommandGroupTagHelper.Title.get -> string?
@@ -2939,3 +2937,41 @@ StellarAdmin.UI.MenubarTagHelper.Orientation.set -> void
 override StellarAdmin.UI.MenubarTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 StellarAdmin.UI.MenuTriggerTagHelper.Disabled.get -> bool?
 StellarAdmin.UI.MenuTriggerTagHelper.Disabled.set -> void
+StellarAdmin.UI.CommandFilter.Fuzzy = 0 -> StellarAdmin.UI.CommandFilter
+StellarAdmin.UI.CommandFilter.Contains = 1 -> StellarAdmin.UI.CommandFilter
+StellarAdmin.UI.CommandFilter.StartsWith = 2 -> StellarAdmin.UI.CommandFilter
+StellarAdmin.UI.CommandFilter.None = 3 -> StellarAdmin.UI.CommandFilter
+StellarAdmin.UI.CommandItemLinkTagHelper.Label.get -> string?
+StellarAdmin.UI.CommandItemLinkTagHelper.Label.set -> void
+StellarAdmin.UI.CommandItemTagHelper.Label.get -> string?
+StellarAdmin.UI.CommandItemTagHelper.Label.set -> void
+StellarAdmin.UI.CommandItemTagHelper.CommandPage.get -> string?
+StellarAdmin.UI.CommandItemTagHelper.CommandPage.set -> void
+StellarAdmin.UI.CommandTagHelper.AutoHighlight.get -> bool?
+StellarAdmin.UI.CommandTagHelper.AutoHighlight.set -> void
+StellarAdmin.UI.CommandTagHelper.DefaultPages.get -> string?
+StellarAdmin.UI.CommandTagHelper.DefaultPages.set -> void
+StellarAdmin.UI.CommandTagHelper.DefaultQuery.get -> string?
+StellarAdmin.UI.CommandTagHelper.DefaultQuery.set -> void
+StellarAdmin.UI.CommandTagHelper.DefaultValue.get -> string?
+StellarAdmin.UI.CommandTagHelper.DefaultValue.set -> void
+StellarAdmin.UI.CommandTagHelper.PendingAnnouncement.get -> string?
+StellarAdmin.UI.CommandTagHelper.PendingAnnouncement.set -> void
+StellarAdmin.UI.CommandPageTagHelper
+StellarAdmin.UI.CommandPageTagHelper.CommandPageTagHelper() -> void
+override StellarAdmin.UI.CommandPageTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+StellarAdmin.UI.CommandItemTextTagHelper
+StellarAdmin.UI.CommandItemTextTagHelper.CommandItemTextTagHelper() -> void
+override StellarAdmin.UI.CommandItemTextTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+StellarAdmin.UI.CommandItemIconTagHelper
+StellarAdmin.UI.CommandItemIconTagHelper.CommandItemIconTagHelper() -> void
+override StellarAdmin.UI.CommandItemIconTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+StellarAdmin.UI.CommandStatusTagHelper
+StellarAdmin.UI.CommandStatusTagHelper.CommandStatusTagHelper() -> void
+override StellarAdmin.UI.CommandStatusTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+StellarAdmin.UI.CommandPageTagHelper.Value.get -> string?
+StellarAdmin.UI.CommandPageTagHelper.Value.set -> void
+StellarAdmin.UI.CommandItemIconTagHelper.Mirror.get -> bool?
+StellarAdmin.UI.CommandItemIconTagHelper.Mirror.set -> void
+StellarAdmin.UI.CommandItemLinkTagHelper.CommandPage.get -> string?
+StellarAdmin.UI.CommandItemLinkTagHelper.CommandPage.set -> void
