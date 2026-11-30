@@ -61,6 +61,10 @@
 
     &::-webkit-scrollbar { display: none; }
   }
+  /* Groups pad themselves; items outside a group get the same space from the list. */
+  .sa-command-list:has(> .sa-command-item, > .sa-command-page > .sa-command-item) {
+    padding: var(--sa-space-overlay);
+  }
   /* ui-sdk marks the empty message while no command matches; it's hidden otherwise, and before the
      script loads. */
   .sa-command-empty:not([data-empty]) { display: none; }
@@ -146,6 +150,8 @@
 
     [data-checked="true"] > & { opacity: 1; }
     :has(> [data-slot="command-shortcut"]) > & { display: none; }
+    /* Only a list with checked items keeps room for the check. */
+    .sa-command-list:not(:has([data-checked])) & { display: none; }
   }
   .sa-command-shortcut {
     margin-inline-start: auto;
