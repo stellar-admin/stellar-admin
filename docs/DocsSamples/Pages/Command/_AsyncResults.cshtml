@@ -1,0 +1,63 @@
+<div class="flex min-h-[340px] w-full flex-col items-center gap-4">
+    <!-- code begin -->
+    <sa-command id="--command-async" label="Hotels" filter="CommandFilter.None" class="h-auto w-full max-w-sm border shadow-md">
+        <sa-command-input placeholder="Search hotels, or type “error”..." />
+        <sa-command-status />
+        <sa-command-list>
+            <sa-command-empty>No hotels found.</sa-command-empty>
+            <sa-command-item value="harbour-view">Harbour View, Cape Town</sa-command-item>
+            <sa-command-item value="gion-house">Gion House, Kyoto</sa-command-item>
+            <sa-command-item value="northern-lights">Northern Lights Lodge, Reykjavík</sa-command-item>
+        </sa-command-list>
+    </sa-command>
+    <script>
+        (() => {
+            const hotels = [
+                ['harbour-view', 'Harbour View, Cape Town'],
+                ['table-mountain', 'Table Mountain Suites, Cape Town'],
+                ['gion-house', 'Gion House, Kyoto'],
+                ['bamboo-grove', 'Bamboo Grove Inn, Kyoto'],
+                ['northern-lights', 'Northern Lights Lodge, Reykjavík'],
+                ['riad-medina', 'Riad Medina, Marrakesh'],
+            ];
+            const command = document.getElementById('--command-async');
+            const status = command.querySelector('ui-command-status');
+            const list = command.querySelector('ui-command-list');
+            let search = 0;
+
+            // Stands in for a request to the server: wait, then show the matching hotels.
+            command.addEventListener('querychange', (event) => {
+                const query = event.detail.value.trim().toLowerCase();
+                const current = ++search;
+                command.setAttribute('status', 'loading');
+                status.textContent = 'Searching…';
+
+                setTimeout(() => {
+                    if (current !== search) {
+                        return;
+                    }
+
+                    if (query === 'error') {
+                        command.setAttribute('status', 'error');
+                        status.textContent = "Couldn't load hotels. Try again.";
+                        return;
+                    }
+
+                    const matches = hotels.filter(([, name]) => name.toLowerCase().includes(query));
+                    list.querySelectorAll('ui-command-item').forEach((item) => item.remove());
+                    for (const [value, name] of matches) {
+                        const item = document.createElement('ui-command-item');
+                        item.className = 'sa-command-item';
+                        item.setAttribute('value', value);
+                        item.textContent = name;
+                        list.append(item);
+                    }
+
+                    command.setAttribute('status', 'idle');
+                    status.textContent = `${matches.length} ${matches.length === 1 ? 'hotel' : 'hotels'}`;
+                }, 400);
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>

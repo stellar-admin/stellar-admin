@@ -1,0 +1,18 @@
+<div class="flex min-h-[340px] w-full flex-col items-center gap-4">
+    <!-- code begin -->
+    <sa-command label="Departure airport" filter="CommandFilter.StartsWith" class="h-auto w-full max-w-sm border shadow-md">
+        <sa-command-input placeholder="Type a city, like “lo”..." />
+        <sa-command-list>
+            <sa-command-empty>No airports found.</sa-command-empty>
+            <sa-command-group title="Airports">
+                <sa-command-item value="LHR">London Heathrow</sa-command-item>
+                <sa-command-item value="LGW">London Gatwick</sa-command-item>
+                <sa-command-item value="LIS">Lisbon</sa-command-item>
+                <sa-command-item value="LAX">Los Angeles</sa-command-item>
+                <sa-command-item value="JFK">New York JFK</sa-command-item>
+                <sa-command-item value="CPT">Cape Town</sa-command-item>
+            </sa-command-group>
+        </sa-command-list>
+    </sa-command>
+    <!-- code end -->
+</div>

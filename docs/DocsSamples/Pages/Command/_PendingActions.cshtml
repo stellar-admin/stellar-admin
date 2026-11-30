@@ -1,0 +1,44 @@
+<div class="flex min-h-[300px] w-full flex-col items-center gap-4">
+    <!-- code begin -->
+    <sa-command id="--command-pending" label="Trip actions" pending-announcement="Still working…" class="h-auto w-full max-w-sm border shadow-md">
+        <sa-command-input placeholder="Search actions..." />
+        <sa-command-list>
+            <sa-command-empty>No actions found.</sa-command-empty>
+            <sa-command-item value="book">
+                <span class="flex-1">Book Kyoto trip</span>
+                <sa-spinner class="hidden in-data-pending:block" />
+            </sa-command-item>
+            <sa-command-item value="sync">
+                <span class="flex-1">Sync itinerary</span>
+                <sa-spinner class="hidden in-data-pending:block" />
+            </sa-command-item>
+        </sa-command-list>
+    </sa-command>
+    <p class="text-muted-foreground text-sm" id="--command-pending-output">Run an action.</p>
+    <script>
+        (() => {
+            const command = document.getElementById('--command-pending');
+            const output = document.getElementById('--command-pending-output');
+            const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+            // The item stays pending, and can't run again, until the promise settles.
+            command.addEventListener('action', (event) => {
+                const { value, waitUntil } = event.detail;
+                if (value === 'book') {
+                    output.textContent = 'Booking…';
+                    waitUntil(wait(1500).then(() => (output.textContent = 'Kyoto trip booked.')));
+                }
+
+                if (value === 'sync') {
+                    output.textContent = 'Syncing…';
+                    const sync = wait(1000).then(() => {
+                        throw new Error('Offline');
+                    });
+                    waitUntil(sync);
+                    sync.catch(() => (output.textContent = "Couldn't sync your itinerary. Try again."));
+                }
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>

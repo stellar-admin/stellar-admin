@@ -127,6 +127,11 @@
 
     &[data-mirror]:dir(rtl) { scale: -1 1; }
   }
+  /* ui-sdk marks the list while any item has an icon part; items without one line up with the
+     icons' text. */
+  .sa-command-list[data-has-icons] .sa-command-item:not([data-has-icon]) {
+    padding-inline-start: calc(4 * var(--sa-unit) + var(--sa-control-icon));
+  }
   .sa-command-item-text mark {
     background: transparent;
     color: inherit;

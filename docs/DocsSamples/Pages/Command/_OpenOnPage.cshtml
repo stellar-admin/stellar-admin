@@ -1,0 +1,24 @@
+<div class="flex min-h-[320px] w-full flex-col items-center gap-4">
+    <!-- code begin -->
+    <sa-command label="Trip preferences" default-pages="currency" default-value="GBP" class="h-auto w-full max-w-sm border shadow-md">
+        <sa-command-input placeholder="Search preferences..." />
+        <sa-command-list>
+            <sa-command-empty>No results found.</sa-command-empty>
+            <sa-command-page>
+                <sa-command-item value="currency" page="currency">Change currency…</sa-command-item>
+                <sa-command-item value="cabin" page="cabin">Choose cabin class…</sa-command-item>
+            </sa-command-page>
+            <sa-command-page value="currency">
+                <sa-command-item value="USD">US dollar</sa-command-item>
+                <sa-command-item value="EUR">Euro</sa-command-item>
+                <sa-command-item value="GBP">British pound</sa-command-item>
+                <sa-command-item value="JPY">Japanese yen</sa-command-item>
+            </sa-command-page>
+            <sa-command-page value="cabin">
+                <sa-command-item value="Economy">Economy</sa-command-item>
+                <sa-command-item value="Business">Business</sa-command-item>
+            </sa-command-page>
+        </sa-command-list>
+    </sa-command>
+    <!-- code end -->
+</div>
