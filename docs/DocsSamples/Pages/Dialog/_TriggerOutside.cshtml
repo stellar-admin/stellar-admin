@@ -1,0 +1,35 @@
+﻿<div class="min-h-[450px]">
+    <!-- code begin -->
+    <sa-group justify="GroupJustify.Center">
+        <sa-dialog-trigger for="--dialog-trigger-outside">
+            <sa-button variant="ButtonVariant.Outline">
+                Contact Support
+            </sa-button>
+        </sa-dialog-trigger>
+    </sa-group>
+    <sa-dialog id="--dialog-trigger-outside">
+        <sa-dialog-content>
+            <sa-dialog-header>
+                <sa-dialog-title>Contact support</sa-dialog-title>
+                <sa-dialog-description>Our travel desk replies within one business day.</sa-dialog-description>
+            </sa-dialog-header>
+            <sa-field>
+                <sa-label for="--dialog-trigger-outside-message">Message</sa-label>
+                <sa-textarea id="--dialog-trigger-outside-message" name="message" placeholder="How can we help with your trip?"/>
+            </sa-field>
+            <sa-dialog-footer>
+                <sa-dialog-close>
+                    <sa-button variant="ButtonVariant.Outline">
+                        Cancel
+                    </sa-button>
+                </sa-dialog-close>
+                <sa-dialog-close>
+                    <sa-button>
+                        Send
+                    </sa-button>
+                </sa-dialog-close>
+            </sa-dialog-footer>
+        </sa-dialog-content>
+    </sa-dialog>
+    <!-- code end -->
+</div>

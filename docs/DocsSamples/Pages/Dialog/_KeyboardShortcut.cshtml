@@ -1,0 +1,48 @@
+﻿<div class="min-h-[450px]">
+    <!-- code begin -->
+    <sa-stack align="StackAlign.Center" gap="StackGap.Default">
+        <sa-dialog>
+            <sa-dialog-trigger shortcut="mod+k">
+                <sa-button variant="ButtonVariant.Outline">
+                    Find Booking
+                </sa-button>
+            </sa-dialog-trigger>
+            <sa-dialog-content>
+                <sa-dialog-header>
+                    <sa-dialog-title>Find a booking</sa-dialog-title>
+                    <sa-dialog-description>Enter the booking reference from the confirmation email.</sa-dialog-description>
+                </sa-dialog-header>
+                <sa-field>
+                    <sa-label for="--dialog-keyboard-shortcut-reference">Booking reference</sa-label>
+                    <sa-input id="--dialog-keyboard-shortcut-reference" name="reference" placeholder="VT-48213"/>
+                </sa-field>
+                <sa-dialog-footer>
+                    <sa-dialog-close>
+                        <sa-button variant="ButtonVariant.Outline">
+                            Cancel
+                        </sa-button>
+                    </sa-dialog-close>
+                    <sa-dialog-close>
+                        <sa-button>
+                            Find
+                        </sa-button>
+                    </sa-dialog-close>
+                </sa-dialog-footer>
+            </sa-dialog-content>
+        </sa-dialog>
+        <p class="text-muted-foreground text-sm">
+            Press
+            <sa-kbd-group>
+                <sa-kbd>⌘</sa-kbd>
+                <sa-kbd>K</sa-kbd>
+            </sa-kbd-group>
+            or
+            <sa-kbd-group>
+                <sa-kbd>Ctrl</sa-kbd>
+                <sa-kbd>K</sa-kbd>
+            </sa-kbd-group>
+            to find a booking
+        </p>
+    </sa-stack>
+    <!-- code end -->
+</div>

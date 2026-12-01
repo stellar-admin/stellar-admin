@@ -1,0 +1,41 @@
+<div class="min-h-[450px]">
+    <!-- code begin -->
+    <sa-stack align="StackAlign.Center" gap="StackGap.Default">
+        <sa-alert-dialog id="--alert-dialog-return-value">
+            <sa-alert-dialog-trigger>
+                <sa-button variant="ButtonVariant.Outline">
+                    Leave Itinerary
+                </sa-button>
+            </sa-alert-dialog-trigger>
+            <sa-alert-dialog-content>
+                <sa-alert-dialog-header>
+                    <sa-alert-dialog-title>Save your changes?</sa-alert-dialog-title>
+                    <sa-alert-dialog-description>
+                        You have unsaved changes to your itinerary for Trip #TRV-987.
+                    </sa-alert-dialog-description>
+                </sa-alert-dialog-header>
+                <sa-alert-dialog-footer>
+                    <sa-alert-dialog-cancel>Keep editing</sa-alert-dialog-cancel>
+                    <sa-alert-dialog-action variant="ButtonVariant.Outline" value="discard">Discard</sa-alert-dialog-action>
+                    <sa-alert-dialog-action value="save">Save</sa-alert-dialog-action>
+                </sa-alert-dialog-footer>
+            </sa-alert-dialog-content>
+        </sa-alert-dialog>
+        <p class="text-muted-foreground text-sm" id="--alert-dialog-return-value-output">
+            Return value: none yet
+        </p>
+    </sa-stack>
+    <script>
+        (function () {
+            const dialog = document.getElementById("--alert-dialog-return-value");
+            const output = document.getElementById("--alert-dialog-return-value-output");
+
+            dialog.addEventListener("openchange", (e) => {
+                const { value, returnValue } = e.detail;
+                if (value) return;
+                output.textContent = `Return value: ${returnValue || "none (Esc)"}`;
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>
