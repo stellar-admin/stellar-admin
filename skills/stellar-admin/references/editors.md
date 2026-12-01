@@ -101,7 +101,7 @@ Settings left unset are inferred from the property (for example, `SliderEditor` 
 | `CheckboxGroupEditor` | `UseItems(...)`, `Appearance` (`CheckboxGroupAppearance.Default`, `Cards`), `Columns(...)`, `Flow` (`CheckboxGroupFlow.Across`, `Down`); collection properties |
 | `SegmentedControlEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText` |
 | `ToggleGroupEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText`, `Appearance` (`ToggleGroupAppearance.Chips`, `Joined`, `Buttons`), `CheckPlacement` (`ToggleGroupCheckPlacement.ReplaceMedia`, `Start`, `End`); several values on a collection property, one otherwise |
-| `SliderEditor` | `Min`, `Max` (from `[Range]`, else 0–100), `Step`, `ShowValue`, `ValueFormat` (`"{0} km"`), `MarkInterval`, `MarkLabels` (`SliderMarkLabels.None`, `Ends`, `All`), `AddMark(value, label)` |
+| `SliderEditor` | `Min`, `Max` (from `[Range]`, else 0–100), `Step`, `ShowValue`, `MarkInterval`, `MarkLabels` (`SliderMarkLabels.None`, `Ends`, `All`), `AddMark(value, label)` |
 | `OneTimeCodeEditor` | `Length` (from max length, else 6) |
 | `ListEditor` | `MinItems`, `MaxItems` (from `[MinLength]`, `[MaxLength]`, `[Length]`), `Sortable`, `Numbered`, `Unique`, `Pattern`, `PatternMessage`, `MaxLength`, `Min`, `Max`, `Step`, `Casing` (`ListEditorCasing.None`, `Upper`, `Lower`), `Align` (`ListEditorAlign.Start`, `End`; numbers default to `End`), `Prefix`, `Suffix`, `Placeholder`, `AddText`, `EmptyText`; see [lists and dictionaries](#lists-and-dictionaries) |
 | `DictionaryEditor` | `MinItems`, `MaxItems`, `Numbered`, `AddText`, `EmptyText`, `Key(...)` and `Value(...)` with `Label`, `Placeholder`, `Pattern`, `PatternMessage`, `MaxLength`, `Casing` (`DictionaryEditorCasing`) and `UseItems(...)` or `UseResource<T>()`; `Value(...)` also has `Min`, `Max`, `Step`, `Prefix`, `Suffix` and `Align` (`DictionaryEditorAlign`); see [lists and dictionaries](#lists-and-dictionaries) |
@@ -115,7 +115,7 @@ Every editor also has `ClassNames` for extra CSS classes on its parts (`ClassNam
 fields.Add(booking => booking.Travellers).UseSliderEditor(slider =>
 {
     slider.MarkInterval = 1;
-    slider.ValueFormat = "{0} travellers";
+    slider.MarkLabels = SliderMarkLabels.All;
 });
 ```
 

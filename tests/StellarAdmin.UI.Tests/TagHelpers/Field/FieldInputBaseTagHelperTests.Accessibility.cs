@@ -165,7 +165,7 @@ public partial class FieldInputBaseTagHelperTests
     [Arguments("checkbox-group", "[role=group]")]
     [Arguments("segmented-control", "[role=radiogroup]")]
     [Arguments("toggle-group", "[role=group]")]
-    [Arguments("slider", "[role=slider]")]
+    [Arguments("slider", "ui-slider-thumb")]
     public async Task ProcessAsync_WithDescriptionAndError_DescribesGroupByBoth(
         string kind,
         string selector
@@ -240,7 +240,7 @@ public partial class FieldInputBaseTagHelperTests
         using var context = new RenderingContext();
         var sut = (SliderTagHelper)CreateSut("slider", context);
         sut.Name = "value";
-        sut.Value = "20,80";
+        sut.Value = "20/80";
         sut.Error = "Error text";
 
         // Act
@@ -251,7 +251,7 @@ public partial class FieldInputBaseTagHelperTests
 
         // Assert
         var error = FieldPart(html, "field-error");
-        var thumbs = html.QuerySelectorAll("[role=slider]");
+        var thumbs = html.QuerySelectorAll("ui-slider-thumb");
         await Assert.That(thumbs.Length).IsEqualTo(2);
         foreach (var thumb in thumbs)
         {
@@ -261,7 +261,7 @@ public partial class FieldInputBaseTagHelperTests
             await Assert.That(thumb.GetAttribute("aria-invalid")).IsEqualTo("true");
         }
 
-        var host = html.QuerySelector("sel-slider");
+        var host = html.QuerySelector("ui-slider");
         await Assert.That(host?.HasAttribute("aria-describedby")).IsFalse();
         await Assert.That(host?.HasAttribute("aria-invalid")).IsFalse();
     }
@@ -270,7 +270,7 @@ public partial class FieldInputBaseTagHelperTests
     [Arguments("radio-group", "[role=radiogroup]")]
     [Arguments("segmented-control", "[role=radiogroup]")]
     [Arguments("toggle-group", "[role=group]")]
-    [Arguments("slider", "[role=slider]")]
+    [Arguments("slider", "ui-slider-thumb")]
     public async Task ProcessAsync_WhenModelStateHasError_MarksGroupInvalid(
         string kind,
         string selector

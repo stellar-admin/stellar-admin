@@ -18,7 +18,6 @@ import "@ui-sdk/web/menu";
 import "@ui-sdk/web/menubar";
 import "@ui-sdk/web/slider";
 import "@ui-sdk/web/tabs";
-import "./web-components/slider.js";
 
 import "./image.js";
 

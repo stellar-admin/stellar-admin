@@ -18,7 +18,6 @@ internal static class SliderMarkRenderer
         yield return new("data-slot", "slider-mark");
         yield return new("data-orientation", slider.Orientation.GetDataAttributeText());
         yield return new("data-value", value.ToString(CultureInfo.InvariantCulture));
-        yield return new("data-state", slider.IsInRange(value) ? "in-range" : "out-of-range");
         if (value == slider.Min || value == slider.Max)
         {
             // Labels at the bounds align to the track's ends rather than overhanging them
@@ -99,20 +98,12 @@ internal static class SliderMarkRenderer
         }
     }
 
-    // A mark sits where its thumb's centre would. Edge-aligned thumbs travel a track shortened by
-    // their own size, so the centre is offset by half a thumb. slider.css sets the thumb size as
-    // --_slider-thumb (the client's measurement once it has one); 1rem stands in without the CSS.
+    // A mark sits where a thumb at its value is centred
     private static string PositionStyle(SliderContext slider, double value)
     {
-        var fraction = (value - slider.Min) / (slider.Max - slider.Min);
+        var percent = (value - slider.Min) / (slider.Max - slider.Min) * 100d;
         var side = slider.Orientation == SliderOrientation.Vertical ? "bottom" : "left";
-        if (slider.ThumbAlignment == SliderThumbAlignment.Center)
-        {
-            return $"{side}: {(fraction * 100d).ToString("0.####", CultureInfo.InvariantCulture)}%;";
-        }
 
-        var factor = fraction.ToString("0.######", CultureInfo.InvariantCulture);
-
-        return $"{side}: calc({factor} * (100% - var(--_slider-thumb, 1rem)) + var(--_slider-thumb, 1rem) / 2);";
+        return $"{side}: {percent.ToString("0.####", CultureInfo.InvariantCulture)}%;";
     }
 }

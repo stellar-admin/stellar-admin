@@ -40,7 +40,7 @@ public sealed class SliderGallery
     [Display(Name = "int · ClassNames.Control")]
     public int StyledVolume { get; set; }
 
-    [Display(Name = "int · ValueFormat \"{0} km\" · MarkInterval 10")]
+    [Display(Name = "int · Max 50 · MarkInterval 10")]
     public int DistanceFromCenter { get; set; }
 
     [Range(1, 8)]

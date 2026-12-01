@@ -27,19 +27,19 @@ public partial class SliderTagHelperTests
         // Assert
         await Assert.That(html.QuerySelectorAll(".slider-control").Length).IsEqualTo(1);
         await Assert
-            .That(html.QuerySelectorAll("sel-slider.sa-slider.slider-control").Length)
+            .That(html.QuerySelectorAll("ui-slider.sa-slider.slider-control").Length)
             .IsEqualTo(1);
         await Assert.That(html.QuerySelectorAll(".slider-track").Length).IsEqualTo(1);
         await Assert
-            .That(html.QuerySelectorAll("span.sa-slider-track.slider-track").Length)
+            .That(html.QuerySelectorAll("ui-slider-track.sa-slider-track.slider-track").Length)
             .IsEqualTo(1);
         await Assert.That(html.QuerySelectorAll(".slider-range").Length).IsEqualTo(1);
         await Assert
-            .That(html.QuerySelectorAll("span.sa-slider-range.slider-range").Length)
+            .That(html.QuerySelectorAll("ui-slider-indicator.sa-slider-range.slider-range").Length)
             .IsEqualTo(1);
         await Assert.That(html.QuerySelectorAll(".slider-thumb").Length).IsEqualTo(1);
         await Assert
-            .That(html.QuerySelectorAll("span.sa-slider-thumb.slider-thumb").Length)
+            .That(html.QuerySelectorAll("ui-slider-thumb.sa-slider-thumb.slider-thumb").Length)
             .IsEqualTo(1);
     }
 

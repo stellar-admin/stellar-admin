@@ -2194,14 +2194,18 @@ StellarAdmin.UI.SliderOrientation.Vertical = 1 -> StellarAdmin.UI.SliderOrientat
 StellarAdmin.UI.SliderTagHelper
 StellarAdmin.UI.SliderTagHelper.Disabled.get -> bool?
 StellarAdmin.UI.SliderTagHelper.Disabled.set -> void
+StellarAdmin.UI.SliderTagHelper.LargeStep.get -> double?
+StellarAdmin.UI.SliderTagHelper.LargeStep.set -> void
+StellarAdmin.UI.SliderTagHelper.Locale.get -> string?
+StellarAdmin.UI.SliderTagHelper.Locale.set -> void
 StellarAdmin.UI.SliderTagHelper.FormName.get -> string?
 StellarAdmin.UI.SliderTagHelper.FormName.set -> void
 StellarAdmin.UI.SliderTagHelper.Max.get -> double?
 StellarAdmin.UI.SliderTagHelper.Max.set -> void
 StellarAdmin.UI.SliderTagHelper.Min.get -> double?
 StellarAdmin.UI.SliderTagHelper.Min.set -> void
-StellarAdmin.UI.SliderTagHelper.MinDistance.get -> double?
-StellarAdmin.UI.SliderTagHelper.MinDistance.set -> void
+StellarAdmin.UI.SliderTagHelper.MinStepsBetweenThumbs.get -> int?
+StellarAdmin.UI.SliderTagHelper.MinStepsBetweenThumbs.set -> void
 StellarAdmin.UI.SliderTagHelper.Orientation.get -> StellarAdmin.UI.SliderOrientation?
 StellarAdmin.UI.SliderTagHelper.Orientation.set -> void
 StellarAdmin.UI.SliderTagHelper.ReadOnly.get -> bool?
@@ -2209,22 +2213,11 @@ StellarAdmin.UI.SliderTagHelper.ReadOnly.set -> void
 StellarAdmin.UI.SliderTagHelper.SliderTagHelper(Microsoft.AspNetCore.Mvc.ViewFeatures.IHtmlGenerator! htmlGenerator) -> void
 StellarAdmin.UI.SliderTagHelper.Step.get -> double?
 StellarAdmin.UI.SliderTagHelper.Step.set -> void
-StellarAdmin.UI.SliderTagHelper.ThumbAlignment.get -> StellarAdmin.UI.SliderThumbAlignment?
-StellarAdmin.UI.SliderTagHelper.ThumbAlignment.set -> void
 StellarAdmin.UI.SliderTagHelper.ThumbLabels.get -> string?
 StellarAdmin.UI.SliderTagHelper.ThumbLabels.set -> void
 StellarAdmin.UI.SliderTagHelper.Value.get -> string?
 StellarAdmin.UI.SliderTagHelper.Value.set -> void
-StellarAdmin.UI.SliderTagHelper.ValueFormat.get -> string?
-StellarAdmin.UI.SliderTagHelper.ValueFormat.set -> void
-StellarAdmin.UI.SliderThumbAlignment
-StellarAdmin.UI.SliderThumbAlignment.Center = 0 -> StellarAdmin.UI.SliderThumbAlignment
-StellarAdmin.UI.SliderThumbAlignment.Edge = 1 -> StellarAdmin.UI.SliderThumbAlignment
 StellarAdmin.UI.SliderValueTagHelper
-StellarAdmin.UI.SliderValueTagHelper.For.get -> string?
-StellarAdmin.UI.SliderValueTagHelper.For.set -> void
-StellarAdmin.UI.SliderValueTagHelper.Index.get -> int?
-StellarAdmin.UI.SliderValueTagHelper.Index.set -> void
 StellarAdmin.UI.SliderValueTagHelper.SliderValueTagHelper() -> void
 StellarAdmin.UI.SlotContentTagHelper
 StellarAdmin.UI.SlotContentTagHelper.Name.get -> string!

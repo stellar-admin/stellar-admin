@@ -31,7 +31,6 @@ public sealed class InputsSliderScenario : Scenario
                             slider.Min = 2;
                             slider.Max = 16;
                             slider.MarkInterval = 2;
-                            slider.ValueFormat = "{0} people";
                         });
                 })
             );

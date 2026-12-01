@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using StellarAdmin.UI.Tests.Support;
 
@@ -6,7 +7,7 @@ namespace StellarAdmin.UI.Tests.TagHelpers.Slider;
 public partial class SliderTagHelperTests
 {
     [Test]
-    public async Task ProcessAsync_TemplateModelExpression_NamesInputFromPrefix()
+    public async Task ProcessAsync_TemplateModelExpression_NamesHostFromPrefix()
     {
         // Arrange
         using var context = new RenderingContext();
@@ -21,15 +22,15 @@ public partial class SliderTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var input = html.QuerySelector("input[type=hidden]");
-        await Assert.That(input?.GetAttribute("name")).IsEqualTo("Booking.Passengers");
-        await Assert.That(input?.GetAttribute("value")).IsEqualTo("4");
+        var host = html.QuerySelector("ui-slider");
+        await Assert.That(host?.GetAttribute("name")).IsEqualTo("Booking.Passengers");
+        await Assert.That(host?.GetAttribute("default-value")).IsEqualTo("4");
     }
 
     [Test]
     [Arguments(0, "1")]
     [Arguments(12, "9")]
-    public async Task ProcessAsync_BoundValueOutsideBounds_ClampsThumbAndInput(
+    public async Task ProcessAsync_BoundValueOutsideBounds_ClampsDefaultValue(
         int model,
         string expected
     )
@@ -52,15 +53,105 @@ public partial class SliderTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("input[type=hidden]")?.GetAttribute("value"))
-            .IsEqualTo(expected);
-        await Assert
-            .That(html.QuerySelector("[role=slider]")?.GetAttribute("aria-valuenow"))
+            .That(html.QuerySelector("ui-slider")?.GetAttribute("default-value"))
             .IsEqualTo(expected);
     }
 
     [Test]
-    public async Task ProcessAsync_ReadOnly_MarksHostAndThumbAndPostsValue()
+    public async Task ProcessAsync_WhenValueIsARange_RendersSlashSeparatedValueAndThumbPerValue()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var sut = new SliderTagHelper(context.Generator)
+        {
+            ViewContext = context.ViewContext,
+            Name = "price",
+            Value = "20/80",
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        await Assert
+            .That(html.QuerySelector("ui-slider")?.GetAttribute("default-value"))
+            .IsEqualTo("20/80");
+        var indexes = html.QuerySelectorAll("ui-slider-thumb")
+            .Select(thumb => thumb.GetAttribute("index"));
+        await Assert.That(string.Join(" ", indexes)).IsEqualTo("0 1");
+        await Assert
+            .That(html.QuerySelector("input[type=hidden]")?.GetAttribute("name"))
+            .IsEqualTo("__sa_slider_range.price");
+    }
+
+    [Test]
+    public async Task ProcessAsync_WhenStepsAreSet_RendersUiSdkAttributes()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var sut = new SliderTagHelper(context.Generator)
+        {
+            ViewContext = context.ViewContext,
+            Step = 5,
+            LargeStep = 25,
+            MinStepsBetweenThumbs = 2,
+            Value = "20/80",
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var host = html.QuerySelector("ui-slider");
+        await Assert.That(host?.GetAttribute("step")).IsEqualTo("5");
+        await Assert.That(host?.GetAttribute("large-step")).IsEqualTo("25");
+        await Assert.That(host?.GetAttribute("min-steps-between-thumbs")).IsEqualTo("2");
+    }
+
+    [Test]
+    public async Task ProcessAsync_WhenStepsAreNotSet_OmitsLargeStepAndThumbDistance()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var sut = new SliderTagHelper(context.Generator) { ViewContext = context.ViewContext };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var host = html.QuerySelector("ui-slider");
+        await Assert.That(host?.HasAttribute("large-step")).IsFalse();
+        await Assert.That(host?.HasAttribute("min-steps-between-thumbs")).IsFalse();
+    }
+
+    [Test]
+    [Arguments(null, "de-DE")]
+    [Arguments("fr-FR", "fr-FR")]
+    public async Task ProcessAsync_RendersLocaleFromAttributeOrCurrentCulture(
+        string? locale,
+        string expected
+    )
+    {
+        // Arrange
+        CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+        using var context = new RenderingContext();
+        var sut = new SliderTagHelper(context.Generator)
+        {
+            ViewContext = context.ViewContext,
+            Locale = locale,
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        await Assert
+            .That(html.QuerySelector("ui-slider")?.GetAttribute("locale"))
+            .IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task ProcessAsync_ReadOnly_MarksHostReadOnlyAndKeepsItEnabled()
     {
         // Arrange
         using var context = new RenderingContext();
@@ -76,19 +167,14 @@ public partial class SliderTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        await Assert
-            .That(html.QuerySelector("sel-slider")?.GetAttribute("data-readonly"))
-            .IsEqualTo("true");
-        var thumb = html.QuerySelector("[role=slider]");
-        await Assert.That(thumb?.GetAttribute("aria-readonly")).IsEqualTo("true");
-        await Assert.That(thumb?.GetAttribute("tabindex")).IsEqualTo("0");
-        await Assert
-            .That(html.QuerySelector("input[type=hidden]")?.HasAttribute("disabled"))
-            .IsFalse();
+        var host = html.QuerySelector("ui-slider");
+        await Assert.That(host?.HasAttribute("read-only")).IsTrue();
+        await Assert.That(host?.GetAttribute("data-readonly")).IsEqualTo("true");
+        await Assert.That(host?.HasAttribute("disabled")).IsFalse();
     }
 
     [Test]
-    public async Task ProcessAsync_Disabled_DisablesHiddenInput()
+    public async Task ProcessAsync_Disabled_DisablesHostAndRangeMarker()
     {
         // Arrange
         using var context = new RenderingContext();
@@ -96,7 +182,7 @@ public partial class SliderTagHelperTests
         {
             ViewContext = context.ViewContext,
             Name = "budget",
-            Value = "20,80",
+            Value = "20/80",
             Disabled = true,
         };
 
@@ -104,12 +190,9 @@ public partial class SliderTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
+        await Assert.That(html.QuerySelector("ui-slider")?.HasAttribute("disabled")).IsTrue();
         await Assert
-            .That(
-                html.QuerySelectorAll("input[type=hidden]")
-                    .All(input => input.HasAttribute("disabled"))
-            )
+            .That(html.QuerySelector("input[type=hidden]")?.HasAttribute("disabled"))
             .IsTrue();
-        await Assert.That(html.QuerySelectorAll("input[type=hidden]").Length).IsEqualTo(2);
     }
 }

@@ -66,7 +66,7 @@ public class SliderMarksTagHelperTests
     }
 
     [Test]
-    public async Task ProcessAsync_WhenLabelsAreEnds_LabelsMinimumAndMaximumWithValueFormat()
+    public async Task ProcessAsync_WhenLabelsAreEnds_LabelsMinimumAndMaximumInSliderLocale()
     {
         // Arrange
         CultureInfo.CurrentCulture = new CultureInfo("en-US");
@@ -80,7 +80,7 @@ public class SliderMarksTagHelperTests
             slider =>
             {
                 slider.Max = 1000;
-                slider.ValueFormat = "${0}";
+                slider.Locale = "de-DE";
             }
         );
 
@@ -88,7 +88,7 @@ public class SliderMarksTagHelperTests
         await Assert.That(MarkValues(html)).IsEqualTo("0 250 500 750 1000");
         var labels = html.QuerySelectorAll("[data-slot=slider-mark-label]")
             .Select(label => label.TextContent);
-        await Assert.That(string.Join(" ", labels)).IsEqualTo("$0 $1,000");
+        await Assert.That(string.Join(" ", labels)).IsEqualTo("0 1.000");
     }
 
     [Test]
@@ -124,26 +124,6 @@ public class SliderMarksTagHelperTests
     }
 
     [Test]
-    public async Task ProcessAsync_WithRangeSlider_MarksValuesBetweenThumbsInRange()
-    {
-        // Arrange
-        using var context = new RenderingContext();
-        var sut = new SliderMarksTagHelper { Interval = 20 };
-
-        // Act
-        using var html = await RenderInSliderAsync(context, sut, slider => slider.Value = "20,60");
-
-        // Assert
-        var states = html.QuerySelectorAll("[data-slot=slider-mark]")
-            .Select(mark => $"{mark.GetAttribute("data-value")}:{mark.GetAttribute("data-state")}");
-        await Assert
-            .That(string.Join(" ", states))
-            .IsEqualTo(
-                "0:out-of-range 20:in-range 40:in-range 60:in-range 80:out-of-range 100:out-of-range"
-            );
-    }
-
-    [Test]
     public async Task ProcessAsync_MarksTheMinimumAndMaximumAsBounds()
     {
         // Arrange
@@ -160,13 +140,10 @@ public class SliderMarksTagHelperTests
     }
 
     [Test]
-    [Arguments(SliderThumbAlignment.Center, "left: 25%;")]
-    [Arguments(
-        SliderThumbAlignment.Edge,
-        "left: calc(0.25 * (100% - var(--_slider-thumb, 1rem)) + var(--_slider-thumb, 1rem) / 2);"
-    )]
+    [Arguments(SliderOrientation.Horizontal, "left: 25%;")]
+    [Arguments(SliderOrientation.Vertical, "bottom: 25%;")]
     public async Task ProcessAsync_PositionsMarksAtThumbCentres(
-        SliderThumbAlignment alignment,
+        SliderOrientation orientation,
         string expected
     )
     {
@@ -178,7 +155,7 @@ public class SliderMarksTagHelperTests
         using var html = await RenderInSliderAsync(
             context,
             sut,
-            slider => slider.ThumbAlignment = alignment
+            slider => slider.Orientation = orientation
         );
 
         // Assert

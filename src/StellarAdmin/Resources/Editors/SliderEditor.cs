@@ -82,20 +82,6 @@ public sealed class SliderEditor : FieldEditor
     /// <inheritdoc />
     public override string TemplateName => "Editors/Slider";
 
-    /// <summary>
-    ///     Gets or sets how values are displayed.
-    /// </summary>
-    /// <value>
-    ///     A format with <c>{0}</c> for the number, such as <c>{0} km</c>, or
-    ///     <see langword="null" /> to show the number alone. The default is
-    ///     <see langword="null" />.
-    /// </value>
-    /// <remarks>
-    ///     The format applies to the shown value, the mark labels and the value screen readers
-    ///     announce.
-    /// </remarks>
-    public string? ValueFormat { get; set; }
-
     internal IReadOnlyList<SliderEditorMark> Marks => _marks;
 
     /// <summary>

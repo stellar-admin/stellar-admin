@@ -1,6 +1,6 @@
 # ui-sdk trial
 
-Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated (2026-11-24, renamed from Dropdown Menu, see Menu pass), with its website docs committed (2026-11-25); Menubar is added on ui-sdk's Menubar (2026-11-28, see Menubar pass), with its website docs committed (`c2b24a71`); Command has dropped its compatibility layer (2026-11-28, see Command pass), with its website docs written (2026-11-30, uncommitted in `../website`).
+Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated (2026-11-24, renamed from Dropdown Menu, see Menu pass), with its website docs committed (2026-11-25); Menubar is added on ui-sdk's Menubar (2026-11-28, see Menubar pass), with its website docs committed (`c2b24a71`); Command has dropped its compatibility layer (2026-11-28, see Command pass), with its website docs committed (`28de85e4`); Slider has dropped its compatibility layer (2026-11-30, see Slider pass), website docs not yet written.
 
 The aim is to find out whether ui-sdk's web components (`@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.13, Apache-2.0) can replace the web components we wrote ourselves. The trial swaps four components and removes our versions, so the samples show the real result.
 
@@ -90,8 +90,8 @@ Work through the swapped components one at a time. For each, replace the compati
 - Done 2026-11-28: `command-events.js` (our bubbling `itemselect`) is removed; see Command pass below.
 - Done 2026-11-23: `tabs-events.js` (our `tabshow` and `tabhide`) and `sel-tab-list.js` (the More menu) are removed; see Tabs pass below.
 - Done 2026-11-24: `menu-events.js` is removed; see Menu pass below.
-- `slider.js`: our `value-format`, `<output>` readouts and mark states on top of ui-sdk's slider.
-- `SliderRangeValueProviderFactory` and its hidden marker: splits the posted `"start/end"` range back into one value per thumb.
+- Done 2026-11-30: `slider.js` (our `value-format`, `<output>` readouts and mark states) is removed; see Slider pass below.
+- Kept (decision 2026-11-30): `SliderRangeValueProviderFactory` and its hidden marker, which split the posted `"start/end"` range back into one value per thumb; MVC can't bind it to an array otherwise.
 - `wrappers/dialog.js` and `alert-dialog.js`: `stellarAdmin.dialog()`, `alertDialog()` and `confirmAsync()` over `api.open()`, plus the native path for the image lightbox.
 - `AlertDialogActionTagHelper`: `type="submit"` keeps a plain submit button instead of a close part.
 - Done 2026-11-24: Dropdown Menu items (our `<button>`/`<a>` wrapped in `ui-menu-item as-child`) are bare `ui-menu-item`s or `as-child` on the developer's own element.
@@ -258,7 +258,23 @@ Verified: Command tests 21/21; UI 844/860, the 16 failures all Slider; solution 
 
 CSS (2026-11-30): a list with items outside a group pads itself like a group (ui-sdk pads its list), so the first item no longer touches the search field; the check mark's space is kept only in lists with a checked item, so trailing content such as a pending spinner sits at the item's end.
 
-Website (2026-11-30, uncommitted in `../website`): `command.mdx` is rewritten for ui-sdk: `action` instead of `itemselect`, item shortcuts, `<sa-dialog-trigger shortcut>`, pages, filter modes, highlighted matches, `label`, starting state, keyboard navigation, loading results with `<sa-command-status>`, server-side search (code only) and pending actions, plus the API reference for every tag. The JavaScript page's Command row follows. The demo export kept only the Command demos and snippets and the three new shared assets they reference; the other pages' regenerated demos and includes (Dialog, Alert Dialog, Sheet, Sidebar, Attachment) were reverted until their passes. Checked: `pnpm types:check`, the page and its 14 demos load in `vite dev`, and the exported Pages demo shows only its first page. `pnpm examples:export` not run.
+Website (2026-11-30, committed as `28de85e4` in the website checkout): `command.mdx` is rewritten for ui-sdk: `action` instead of `itemselect`, item shortcuts, `<sa-dialog-trigger shortcut>`, pages, filter modes, highlighted matches, `label`, starting state, keyboard navigation, loading results with `<sa-command-status>`, server-side search (code only) and pending actions, plus the API reference for every tag. The JavaScript page's Command row follows. The demo export kept only the Command demos and snippets and the three new shared assets they reference; the other pages' regenerated demos and includes (Dialog, Alert Dialog, Sheet, Sidebar, Attachment) were reverted until their passes. Checked: `pnpm types:check`, the page and its 14 demos load in `vite dev`, and the exported Pages demo shows only its first page. `pnpm examples:export` not run.
+
+### Slider pass (2026-11-30)
+
+Jerrie: as close to ui-sdk's Slider as possible, breaking changes allowed. Decisions:
+
+- A range's `value` is written as ui-sdk's `20/80` instead of `20,80`. The attribute stays `value`, as on every other `sa-*` input.
+- `min-distance` is replaced by ui-sdk's `min-steps-between-thumbs` (in steps). New: ui-sdk's `large-step`, and `locale` (default: the current culture), which also formats generated mark labels.
+- `value-format` and `slider.js` are dropped (also `SliderEditor.ValueFormat`). ui-sdk's `format` is a JavaScript property only, so a page sets `slider.format` itself; the Value sample shows it. Mark labels are plain numbers in the locale.
+- `<sa-slider-value>` renders ui-sdk's `ui-slider-value` and must sit inside `<sa-slider>`; `for` and `index` are gone. Any other content of `<sa-slider>` renders above the control, as in ui-sdk's Field example; marks still go into the control beside the track.
+- `thumb-alignment` and `SliderThumbAlignment` are removed: thumbs are centred on their value, as ui-sdk places them, and marks are positioned the same way.
+- Marks stay (our addition), rendered by the server, without the live in-range `data-state`.
+- Unchanged: `readonly` (renders `read-only`), `thumb-labels`, the range value provider.
+
+Admin panel: the slider editor's label and value move inside `<sa-slider>` when `ShowValue` is on. AdminPlayground's gallery and the docs screenshot scenario drop `ValueFormat`. DocsSamples: Thumb Alignment is removed; Value labels each thumb through `aria-labelledby` and sets `format` in a script; Custom Marks names its slider with `label` instead of the value sentence. A label whose `for` points at the slider doesn't name its thumb (checked in Chromium's accessibility tree), so samples that put `<sa-field-label>` inside use `aria-labelledby`, as the admin editor does.
+
+Verified: UI tests 860/860; IntegrationTests 794/803, the 9 failures the known Sheet, Dialog and Alert Dialog ones (InputEditor 17/17, SliderEditor 9/9). Client `build` and `check` pass; `skills check` up to date (generated Slider reference, and the editors and conventions references edited). In headless Chromium on DocsSamples, 13 checks: all 18 sliders upgrade; Value shows `$200 – $800` and `15 km` above the track, and ArrowRight makes it `16 km`; the field label names the distance thumb; range thumbs sit at 20% and 80%; `min-steps-between-thumbs` stops the first thumb at 70 of 80; a mark's tick lines up with the thumb centre; generated end labels read `0` and `1,000`; vertical sliders move with ArrowUp; read-only ignores keys; disabled has `data-disabled`; a range posts `200/800`; plus screenshots. Not checked: the admin panel editor in a browser, a screen reader, right-to-left marks (positioned with `left`).
 
 ## Findings
 

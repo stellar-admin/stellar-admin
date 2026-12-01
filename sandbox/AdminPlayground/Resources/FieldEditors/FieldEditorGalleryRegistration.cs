@@ -1690,13 +1690,12 @@ internal static class FieldEditorGalleryRegistration
             section =>
             {
                 section.Description =
-                    "The value shows beside the label and the bounds under the track by default. ValueFormat formats both.";
+                    "The value shows beside the label and the bounds under the track by default.";
                 section
                     .Add(model => model.DistanceFromCenter)
                     .UseSliderEditor(slider =>
                     {
                         slider.Max = 50;
-                        slider.ValueFormat = "{0} km";
                         slider.MarkInterval = 10;
                     });
                 section
