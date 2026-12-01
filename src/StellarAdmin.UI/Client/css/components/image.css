@@ -143,7 +143,7 @@
     gap: 0;
     overflow: hidden;
     background: var(--sa-color-surface-sunken);
-    &[open] { place-items: center; }
+    &:not([hidden]) { place-items: center; }
     & > img {
       display: block;
       max-width: min(92vw, 80rem);

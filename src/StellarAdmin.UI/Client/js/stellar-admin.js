@@ -1,7 +1,6 @@
 ﻿import "./web-components/sel-carousel.js";
 import "./web-components/sel-collapsible.js";
 import "./web-components/sel-collection-editor.js";
-import "./web-components/sel-dialog.js";
 import "./web-components/sel-icon-picker.js";
 import "./web-components/sel-image-upload.js";
 import "./web-components/sel-input-otp.js";

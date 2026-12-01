@@ -55,33 +55,32 @@ if (document.readyState === "loading") {
   settleAll();
 }
 
-/** @type {HTMLDialogElement | null} */
+/** @type {(HTMLElement & { api: { open(): Promise<unknown> } }) | null} */
 let lightbox = null;
 
 /**
  * Opens the shared lightbox on an image.
  * @param {string} src
  */
-export function openLightbox(src, label = "Image") {
+export async function openLightbox(src, label = "Image") {
   if (!lightbox) {
     const template = /** @type {HTMLTemplateElement | null} */ (
       document.querySelector('template[data-slot="image-lightbox-template"]')
     );
     if (!template) return;
     document.body.append(template.content.cloneNode(true));
-    lightbox = /** @type {HTMLDialogElement | null} */ (
-      document.querySelector("#sa-image-lightbox")
-    );
+    lightbox = /** @type {any} */ (document.querySelector("#sa-image-lightbox"));
     if (!lightbox) return;
   }
 
-  const img = /** @type {HTMLImageElement | null} */ (
+  const img = /** @type {HTMLImageElement} */ (
     lightbox.querySelector('[data-slot="image-lightbox-image"]')
   );
   img.src = src;
   img.alt = label;
-  lightbox.setAttribute("aria-label", label);
-  lightbox.showModal();
+  lightbox.querySelector("ui-dialog-content")?.setAttribute("aria-label", label);
+  await customElements.whenDefined("ui-dialog");
+  lightbox.api.open();
 }
 
 document.addEventListener("click", (event) => {

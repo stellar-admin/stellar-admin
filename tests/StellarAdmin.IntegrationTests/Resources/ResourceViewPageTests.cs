@@ -143,10 +143,14 @@ public class ResourceViewPageTests
             .That(actions.RequiredElement("[data-slot='view-back']").GetAttribute("href"))
             .IsEqualTo("/stellaradmin/products");
         await Assert
-            .That(actions.QuerySelector("button[commandfor='delete-confirm-dialog']"))
+            .That(
+                actions.QuerySelector(
+                    "ui-alert-dialog-trigger[for='delete-confirm-dialog'] > button"
+                )
+            )
             .IsNotNull();
         var deleteForm = document.RequiredElement(
-            "dialog[id='delete-confirm-dialog'] form[action='/stellaradmin/products/delete/7']"
+            "ui-alert-dialog[id='delete-confirm-dialog'] form[action='/stellaradmin/products/delete/7']"
         );
         await Assert
             .That(deleteForm.RequiredElement("input[name='origin']").GetAttribute("value"))

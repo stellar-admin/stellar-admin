@@ -50,12 +50,15 @@ public class ResourcePageHeaderTests
             .IsEqualTo("Notebook");
         await Assert.That(document.Title).StartsWith("Notebook");
         var actions = document.RequiredElement("[data-slot='page-header-actions']");
-        var delete = actions.RequiredElement("button[commandfor='delete-confirm-dialog']");
+        var trigger = actions.RequiredElement(
+            "ui-alert-dialog-trigger[for='delete-confirm-dialog']"
+        );
+        var delete = trigger.RequiredElement("button");
         await Assert
             .That(delete.ClassList.Contains("sa-button-variant-outline-destructive"))
             .IsTrue();
         await Assert
-            .That(delete.NextElementSibling?.GetAttribute("data-slot"))
+            .That(trigger.NextElementSibling?.GetAttribute("data-slot"))
             .IsEqualTo("view-back");
     }
 

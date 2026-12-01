@@ -1,5 +1,4 @@
-/* Dialog: a modal window in ui-sdk's ui-dialog, with a header, title, description and footer. The
-   native <dialog> rules serve the image lightbox, which still uses one.
+/* Dialog: a modal window in ui-sdk's ui-dialog, with a header, title, description and footer.
    Replaces: .sa-dialog-content, .sa-dialog-overlay, .sa-dialog-close, .sa-dialog-header,
    .sa-dialog-footer, .sa-dialog-title, .sa-dialog-description */
 
@@ -29,23 +28,19 @@
     font-size: var(--sa-text-body);
     line-height: calc(1.25 / 0.875);
     outline: none;
-    &[open] {
-      display: grid;
-      gap: var(--sa-space-container);
-      animation: sa-dialog-in var(--sa-motion-fast) var(--sa-motion-ease);
-    }
-    &::backdrop {
-      background: var(--sa-color-scrim);
-    }
-    &[open]::backdrop {
-      animation: sa-dialog-backdrop-in var(--sa-motion-fast) var(--sa-motion-ease);
-    }
-    /* ui-sdk's ui-dialog-content, in the top layer, over its ui-dialog-backdrop */
-    &[data-open] {
+    /* In the top layer, over its ui-dialog-backdrop. ui-sdk keeps it on the page until the exit
+       transition ends, so the layout holds until it's hidden */
+    transition-property: opacity, scale;
+    transition-duration: var(--sa-motion-fast);
+    transition-timing-function: var(--sa-motion-ease);
+    &:not([hidden]) {
       z-index: 50;
       display: grid;
       gap: var(--sa-space-container);
-      animation: sa-dialog-in var(--sa-motion-fast) var(--sa-motion-ease);
+    }
+    &:is([data-starting-style], [data-closed]) {
+      opacity: 0;
+      scale: 0.95;
     }
   }
   /* ui-sdk's scroll lock keeps an empty gutter where the scrollbar was, which nothing in the top layer covers, so the
@@ -61,7 +56,10 @@
     inset: 0;
     z-index: 50;
     background: var(--sa-color-scrim);
-    &[data-open] { animation: sa-dialog-backdrop-in var(--sa-motion-fast) var(--sa-motion-ease); }
+    transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+    /* data-closed, not data-ending-style: ui-sdk drops that once the fade ends, but keeps the
+       backdrop on the page until a slower sheet has slid out */
+    &:is([data-starting-style], [data-closed]) { opacity: 0; }
   }
   .sa-dialog-close {
     position: absolute;
@@ -106,17 +104,10 @@
     }
   }
 
-  @keyframes sa-dialog-in {
-    from { opacity: 0; scale: 0.95; }
-  }
-  @keyframes sa-dialog-backdrop-in {
-    from { opacity: 0; }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .sa-dialog-content:is([open], [data-open]),
-    .sa-dialog-content[open]::backdrop,
-    .sa-dialog-overlay[data-open] {
-      animation: none;
+    .sa-dialog-content,
+    .sa-dialog-overlay {
+      transition: none;
     }
   }
 }

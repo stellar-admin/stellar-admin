@@ -116,8 +116,6 @@ internal static class ImageRendering
             "button",
             [
                 new TagHelperAttribute("type", "button"),
-                new TagHelperAttribute("commandfor", "sa-image-lightbox"),
-                new TagHelperAttribute("command", "close"),
                 new TagHelperAttribute("aria-label", "Close"),
                 new TagHelperAttribute("class", "sa-image-lightbox-close"),
             ],
@@ -136,21 +134,29 @@ internal static class ImageRendering
         img.Attributes.Add("data-slot", "image-lightbox-image");
         img.Attributes.Add("alt", string.Empty);
 
-        var dialog = new TagBuilder("dialog");
-        dialog.Attributes.Add("id", "sa-image-lightbox");
-        dialog.Attributes.Add("data-slot", "dialog-content");
-        dialog.Attributes.Add("class", "sa-dialog-content sa-image-lightbox");
-        dialog.Attributes.Add("closedby", "any");
-        dialog.Attributes.Add("aria-label", "Image");
-        dialog.InnerHtml.AppendHtml(img);
-        dialog.InnerHtml.AppendHtml(close);
+        var closePart = new TagBuilder("ui-dialog-close");
+        closePart.InnerHtml.AppendHtml(close);
 
-        var host = new TagBuilder("sel-dialog");
-        host.InnerHtml.AppendHtml(dialog);
+        var content = new TagBuilder("ui-dialog-content");
+        content.Attributes.Add("class", "sa-dialog-content sa-image-lightbox");
+        content.Attributes.Add("aria-label", "Image");
+        content.Attributes.Add("hidden", string.Empty);
+        content.InnerHtml.AppendHtml(img);
+        content.InnerHtml.AppendHtml(closePart);
+
+        var backdrop = new TagBuilder("ui-dialog-backdrop");
+        backdrop.Attributes.Add("class", "sa-dialog-overlay");
+        backdrop.Attributes.Add("hidden", string.Empty);
+
+        var dialog = new TagBuilder("ui-dialog");
+        dialog.Attributes.Add("id", "sa-image-lightbox");
+        dialog.Attributes.Add("close-on-outside-press", "true");
+        dialog.InnerHtml.AppendHtml(backdrop);
+        dialog.InnerHtml.AppendHtml(content);
 
         var template = new TagBuilder("template");
         template.Attributes.Add("data-slot", "image-lightbox-template");
-        template.InnerHtml.AppendHtml(host);
+        template.InnerHtml.AppendHtml(dialog);
 
         return template;
     }

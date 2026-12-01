@@ -22,7 +22,7 @@ A handful of tag helpers render a custom element around or in place of their mar
 |------------|---------|----------------------|
 | `<sa-collapsible>` | `<sel-collapsible>` | Handles the `--toggle`, `--show` and `--hide` commands; keeps `aria-expanded` in sync on the trigger buttons. |
 | `<sa-list-editor>`, `<sa-dictionary-editor>` | `<sel-collection-editor>` | Adds, removes and reorders rows; renumbers the indexed names they post; keyboard, paste and dragging; checks the rows, blocks the submit while one is invalid, and drops blank rows on submit. |
-| `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | `<sel-dialog>` | Locks page scrolling while a modal is open; mirrors open state in `data-open`. |
+| `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | ui-sdk's `<ui-dialog>`, `<ui-alert-dialog>` | Opening from triggers anywhere on the page (`for`, `shortcut`), the backdrop, focus trapping and return, page scroll lock, Esc and outside-press dismissal, and return values from close parts and `<form method="dialog">`. The root raises `openchange` (with `returnValue` in `detail` when closing) and `openchangecomplete`; its `api.open()` resolves when it closes. |
 | `<sa-menu>` and its parts | ui-sdk's `<ui-menu>` | Opening and placing the panel or sheet, triggers outside the menu, context menus, trigger shortcuts, arrow-key focus, Home/End, type-ahead, close-on-select, checkbox and radio items, submenus, shortcut hints. Choosing an item raises `select` on the item and `action` (with the item's `value` in `detail.value`) on the menu; neither bubbles. Pass a promise to `event.detail.waitUntil()` in either listener to keep the item pending, with the menu open, until it settles. The menu raises `openchange` when it opens or closes, and `dismissattempt` when `dismissible="false"` refuses Escape or an outside press. A button bound with `as-child` runs through `select` on Enter or Space without being clicked, so a submit button's form only submits by pointer. |
 | `<sa-input-otp>` | `<sel-input-otp>` | Keeps the visual slot cells in sync with the backing `<input>`, shows the active cell and caret, enforces the pattern. |
 | `<sa-rich-text-editor>` | `<sel-rich-text-editor>` | The editor itself: toolbar state, the selection bubble, the `/` menu, links, tables and image uploads, writing the HTML to the child textarea. It is in its own file, which the tag helper loads (see below). |
@@ -70,9 +70,9 @@ Two constraints:
 
 Tooltips and hover-triggered popovers use [interest invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers): an `interestfor` attribute on the trigger shows the target popover on hover, focus and long-press. The `interestfor` polyfill **is** bundled, so this works regardless of native support. Browsers with native support honour `interestfor` only on buttons and links, so the bundle also handles it on other elements, such as inputs, selects and toggles; a control inside a label (a toggle's checkbox) takes its hover from the label, and the tooltip lines up with the label.
 
-## `window.stellarAdmin.dialog(selector, options?)`
+## `window.stellarAdmin.dialog(selector)`
 
-Wraps an existing `<dialog>` (such as the one `<sa-dialog>` or `<sa-sheet>` renders) so you can drive it in async/await style. Throws if the element can't be found or isn't an `HTMLDialogElement`.
+Wraps the dialog that `<sa-dialog>` or `<sa-sheet>` renders (ui-sdk's `<ui-dialog>`, which carries the `id`) so you can drive it in async/await style. Throws if the element can't be found or isn't a dialog.
 
 ```js
 const result = await window.stellarAdmin.dialog("#booking-dialog").showAsync();
@@ -85,8 +85,7 @@ if (result.confirmed) {
 
 | Argument | Type | Description |
 |----------|------|-------------|
-| `selector` | `string \| HTMLDialogElement` | A CSS selector or the element itself. |
-| `options` | `{ clearReturnValueOnOpen?: boolean }` | `clearReturnValueOnOpen` (default `true`) resets `returnValue` each time `showAsync()` opens the dialog. |
+| `selector` | `string \| HTMLElement` | A CSS selector or the element itself. |
 
 **Wrapper methods**
 
@@ -100,15 +99,15 @@ if (result.confirmed) {
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `confirmed` | `boolean` | `false` when light-dismissed, dismissed with `Esc`, closed with no `returnValue` (e.g. a `command="close"` button or a sheet's close button), or when `returnValue` is `"cancel"`. `true` otherwise. |
-| `returnValue` | `string` | The dialog's `returnValue` when it closed. |
+| `confirmed` | `boolean` | `false` when dismissed with `Esc` or an outside press, closed with no `returnValue` (e.g. an `<sa-dialog-close>` without a `value`, or a sheet's close button), or when `returnValue` is `"cancel"`. `true` otherwise. |
+| `returnValue` | `string` | The `value` of the close part or submit button that closed the dialog; `""` when it had none. |
 | `data` | `object \| null` | The dialog's form values via `FormData` when confirmed; `null` when cancelled or when there is no form. |
 
-Set `returnValue` from markup with a `<form method="dialog">` whose submit buttons carry a `value` — a `command="close"` button does **not** set it.
+Set `returnValue` from markup with `<sa-dialog-close value="…">`, or a `<form method="dialog">` whose submit buttons carry a `value`.
 
 ## `window.stellarAdmin.alertDialog(selector)`
 
-A confirmation-focused wrapper over `dialog()`, for `<sa-alert-dialog>`. `selector` takes the same `string | HTMLDialogElement` as `dialog()`. Because an alert dialog exists to await a yes/no, it resolves to a plain boolean.
+A confirmation-focused wrapper over `dialog()`, for `<sa-alert-dialog>`. `selector` takes the same `string | HTMLElement` as `dialog()`. Because an alert dialog exists to await a yes/no, it resolves to a plain boolean.
 
 ```js
 const alertDialog = window.stellarAdmin.alertDialog("#delete-confirm");

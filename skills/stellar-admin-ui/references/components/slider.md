@@ -91,18 +91,19 @@ Renders an input that selects a number, or a range of numbers, by dragging thumb
 ```razor
 <sa-field>
     <sa-slider id="--price-slider" asp-for="PricePerNight" max="1000" step="50"
-               thumb-labels="Minimum price,Maximum price">
+               thumb-labels="Minimum price,Maximum price" aria-labelledby="--price-label">
         <div class="flex items-center justify-between gap-2">
-            <sa-field-label asp-for="PricePerNight"/>
+            <sa-field-label id="--price-label" asp-for="PricePerNight"/>
             <sa-slider-value/>
         </div>
     </sa-slider>
     <sa-field-description asp-for="PricePerNight"/>
 </sa-field>
 <sa-field>
-    <sa-slider id="--distance-slider" asp-for="MaximumDistanceFromCenter" max="50">
+    <sa-slider id="--distance-slider" asp-for="MaximumDistanceFromCenter" max="50"
+               aria-labelledby="--distance-label">
         <div class="flex items-center justify-between gap-2">
-            <sa-field-label asp-for="MaximumDistanceFromCenter"/>
+            <sa-field-label id="--distance-label" asp-for="MaximumDistanceFromCenter"/>
             <sa-slider-value/>
         </div>
     </sa-slider>

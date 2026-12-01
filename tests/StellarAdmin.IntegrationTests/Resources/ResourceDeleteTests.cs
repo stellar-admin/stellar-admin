@@ -277,14 +277,10 @@ public class ResourceDeleteTests
             .That(document.RequiredElement("[id='--resource-delete-7']").TextContent.Trim())
             .IsEqualTo(button);
         await Assert
-            .That(document.RequiredElement("[data-slot='alert-dialog-title']").TextContent.Trim())
+            .That(document.RequiredElement("ui-alert-dialog-title").TextContent.Trim())
             .IsEqualTo(title);
         await Assert
-            .That(
-                document
-                    .RequiredElement("[data-slot='alert-dialog-description']")
-                    .TextContent.Trim()
-            )
+            .That(document.RequiredElement("ui-alert-dialog-description").TextContent.Trim())
             .IsEqualTo(message);
         await Assert
             .That(document.RequiredElement("[data-slot='alert-dialog-action']").TextContent.Trim())

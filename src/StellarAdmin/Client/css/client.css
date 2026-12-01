@@ -1038,7 +1038,7 @@
     }
 
     /* An open sheet or dialog covers the page, the indicator included */
-    body:has(dialog:modal, ui-dialog-content[data-open][aria-modal="true"]) .sa-configuration-problems {
+    body:has(ui-dialog-content[data-open][aria-modal="true"]) .sa-configuration-problems {
         display: none;
     }
 

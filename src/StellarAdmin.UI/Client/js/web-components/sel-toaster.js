@@ -31,9 +31,8 @@
 const SWIPE_THRESHOLD = 40;
 let nextId = 1;
 
-// The open modal dialogs: native ones, and ui-sdk's modal dialog and alert dialog content
-const MODAL =
-  "dialog:modal, ui-dialog-content[data-open][aria-modal='true'], ui-alert-dialog-content[data-open]";
+// The open modal dialogs: ui-sdk's modal dialog and alert dialog content
+const MODAL = "ui-dialog-content[data-open][aria-modal='true'], ui-alert-dialog-content[data-open]";
 
 /**
  * Shows toasts from the server-rendered template. It reproduces Base UI's Toast state contract
@@ -461,13 +460,6 @@ export class Toaster extends HTMLElement {
       { signal },
     );
 
-    // Dialogs fire toggle (open and close) and close; neither bubbles, so capture.
-    /** @param {Event} event */
-    const onDialog = (event) => {
-      if (event.target instanceof HTMLDialogElement) queueMicrotask(() => this.#syncHost());
-    };
-    document.addEventListener("toggle", onDialog, { capture: true, signal });
-    document.addEventListener("close", onDialog, { capture: true, signal });
     // ui-sdk's dialogs report opening and closing once done, without bubbling
     document.addEventListener(
       "openchangecomplete",

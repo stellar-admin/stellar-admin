@@ -30,12 +30,20 @@
     font-size: var(--sa-text-body);
     line-height: calc(1.25 / 0.875);
     outline: none;
-    /* ui-sdk's ui-alert-dialog-content, in the top layer over its backdrop (.sa-dialog-overlay) */
-    &[data-open] {
+    /* ui-sdk's ui-alert-dialog-content, in the top layer over its backdrop (.sa-dialog-overlay).
+       ui-sdk keeps it on the page until the exit transition ends, so the layout holds until it's
+       hidden */
+    transition-property: opacity, scale;
+    transition-duration: var(--sa-motion-fast);
+    transition-timing-function: var(--sa-motion-ease);
+    &:not([hidden]) {
       z-index: 50;
       display: grid;
       gap: var(--sa-space-container);
-      animation: sa-dialog-in var(--sa-motion-fast) var(--sa-motion-ease);   /* keyframes in dialog.css */
+    }
+    &:is([data-starting-style], [data-closed]) {
+      opacity: 0;
+      scale: 0.95;
     }
   }
 
@@ -128,8 +136,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sa-alert-dialog-content[data-open] {
-      animation: none;
+    .sa-alert-dialog-content {
+      transition: none;
     }
   }
 }
