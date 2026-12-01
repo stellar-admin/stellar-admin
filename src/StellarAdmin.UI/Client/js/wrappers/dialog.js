@@ -1,6 +1,6 @@
 /**
- * @typedef {{ confirmed: boolean; returnValue: string; data: any }} DialogResult
- * @typedef {HTMLElement & { api: { open(): Promise<{ returnValue?: unknown }>; close(options?: { returnValue?: string }): boolean } }} UiDialogElement
+ * @typedef {{ confirmed: boolean; returnValue: string; reason: string; data: any }} DialogResult
+ * @typedef {HTMLElement & { open: boolean; api: { open(): Promise<{ reason: string; returnValue?: unknown }>; close(options?: { returnValue?: string }): boolean } }} UiDialogElement
  */
 
 /**
@@ -21,50 +21,57 @@ export function dialog(selector) {
 
   const dialogEl = /** @type {UiDialogElement} */ (el);
 
-  /** @type {((result: DialogResult) => void) | null} */
-  let _resolve = null;
-  /** @type {any} */
-  let data = null;
+  /** @type {{ value: any } | null} */
+  let confirmedData = null;
 
   const formData = () => {
     const form = dialogEl.querySelector("form");
     return form ? Object.fromEntries(new FormData(form)) : null;
   };
 
-  // Read the form while it's still on the page: the content can leave it once closed
-  dialogEl.addEventListener("openchange", (event) => {
-    if (!(/** @type {CustomEvent} */ (event).detail.value)) data = formData();
-  });
-
-  /** @param {DialogResult} result */
-  const settle = (result) => {
-    const resolve = _resolve;
-    _resolve = null;
-    resolve?.(result);
+  /** @param {string} returnValue */
+  const close = (returnValue) => {
+    if (!dialogEl.open) throw new Error("No dialog is currently open.");
+    dialogEl.api.close({ returnValue });
   };
 
   return {
     /** @returns {Promise<DialogResult>} */
     async showAsync() {
       await customElements.whenDefined(dialogEl.localName);
-      const result = new Promise((resolve) => (_resolve = resolve));
-      dialogEl.api.open().then(({ returnValue }) => {
+      confirmedData = null;
+
+      // Read the form while it's still on the page: the content can leave it once closed
+      let data = null;
+      /** @param {Event} event */
+      const onOpenChange = (event) => {
+        if (!(/** @type {CustomEvent} */ (event).detail.value)) data = formData();
+      };
+      dialogEl.addEventListener("openchange", onOpenChange);
+
+      try {
+        const { reason, returnValue } = await dialogEl.api.open();
         const value = typeof returnValue === "string" ? returnValue : "";
         const confirmed = value !== "" && value !== "cancel";
-        settle({ confirmed, returnValue: value, data: confirmed ? data : null });
-      });
-      return result;
+        if (confirmed && confirmedData) data = confirmedData.value;
+        return {
+          confirmed,
+          returnValue: value,
+          reason,
+          data: confirmed ? data : null,
+        };
+      } finally {
+        dialogEl.removeEventListener("openchange", onOpenChange);
+        confirmedData = null;
+      }
     },
-    /** @param {any} [value] */
+    /** @param {any} [value] Resolves with this instead of the form's data */
     confirm(value) {
-      if (!_resolve) throw new Error("No dialog is currently open.");
-      settle({ confirmed: true, returnValue: "confirm", data: value ?? formData() });
-      dialogEl.api.close({ returnValue: "confirm" });
+      if (value !== undefined) confirmedData = { value };
+      close("confirm");
     },
     cancel() {
-      if (!_resolve) throw new Error("No dialog is currently open.");
-      settle({ confirmed: false, returnValue: "cancel", data: null });
-      dialogEl.api.close({ returnValue: "cancel" });
+      close("cancel");
     },
   };
 }

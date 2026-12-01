@@ -101,6 +101,7 @@ if (result.confirmed) {
 |----------|------|-------------|
 | `confirmed` | `boolean` | `false` when dismissed with `Esc` or an outside press, closed with no `returnValue` (e.g. an `<sa-dialog-close>` without a `value`, or a sheet's close button), or when `returnValue` is `"cancel"`. `true` otherwise. |
 | `returnValue` | `string` | The `value` of the close part or submit button that closed the dialog; `""` when it had none. |
+| `reason` | `string` | Why it closed, from ui-sdk: `"close-press"` for a close part or `<form method="dialog">`, `"escape-key"`, `"outside-press"`, or `"imperative"` for `confirm()`, `cancel()` and other calls from code. |
 | `data` | `object \| null` | The dialog's form values via `FormData` when confirmed; `null` when cancelled or when there is no form. |
 
 Set `returnValue` from markup with `<sa-dialog-close value="…">`, or a `<form method="dialog">` whose submit buttons carry a `value`.
