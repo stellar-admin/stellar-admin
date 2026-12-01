@@ -1,6 +1,6 @@
 ---
 component: Dialog
-tags: [sa-dialog, sa-dialog-close, sa-dialog-description, sa-dialog-footer, sa-dialog-header, sa-dialog-title, sa-dialog-trigger]
+tags: [sa-dialog, sa-dialog-close, sa-dialog-content, sa-dialog-description, sa-dialog-footer, sa-dialog-header, sa-dialog-title, sa-dialog-trigger]
 generated: true
 ---
 
@@ -14,6 +14,7 @@ Renders a modal window over the page.
 |-----|-------------|
 | `<sa-dialog>` | Renders a modal window over the page. |
 | `<sa-dialog-close>` | Wraps a button inside a dialog that closes it. |
+| `<sa-dialog-content>` | Renders the window of a dialog, which holds its header, content and footer. |
 | `<sa-dialog-description>` | Renders the description of a dialog, below its title. |
 | `<sa-dialog-footer>` | Renders the footer of a dialog, which holds its action buttons. |
 | `<sa-dialog-header>` | Renders the header of a dialog, which holds the title and description. |
@@ -51,70 +52,74 @@ Renders a modal window over the page.
 
 ```razor
 <div class="flex justify-center">
-    <sa-dialog-trigger for="--dialog-intro">
-        <sa-button variant="ButtonVariant.Outline">
-            Open
-        </sa-button>
-    </sa-dialog-trigger>
-</div>
-<sa-dialog id="--dialog-intro">
-    <sa-dialog-header>
-        <sa-dialog-title>Edit traveller</sa-dialog-title>
-        <sa-dialog-description>Update the traveller's details here. Click save when you're done.</sa-dialog-description>
-    </sa-dialog-header>
-    <sa-field-group>
-        <sa-field>
-            <sa-label for="--dialog-intro-name">Name</sa-label>
-            <sa-input id="--dialog-intro-name" name="name" value="Ibn Battuta"/>
-        </sa-field>
-        <sa-field>
-            <sa-label for="--dialog-intro-username">Username</sa-label>
-            <sa-input id="--dialog-intro-username" name="username" value="@@ibnbattuta"/>
-        </sa-field>
-    </sa-field-group>
-    <sa-dialog-footer>
-        <sa-dialog-close>
+    <sa-dialog>
+        <sa-dialog-trigger>
             <sa-button variant="ButtonVariant.Outline">
-                Cancel
+                Open
             </sa-button>
-        </sa-dialog-close>
-        <sa-dialog-close>
-            <sa-button>
-                Save Changes
-            </sa-button>
-        </sa-dialog-close>
-    </sa-dialog-footer>
-</sa-dialog>
+        </sa-dialog-trigger>
+        <sa-dialog-content>
+            <sa-dialog-header>
+                <sa-dialog-title>Edit traveller</sa-dialog-title>
+                <sa-dialog-description>Update the traveller's details here. Click save when you're done.</sa-dialog-description>
+            </sa-dialog-header>
+            <sa-field-group>
+                <sa-field>
+                    <sa-label for="--dialog-intro-name">Name</sa-label>
+                    <sa-input id="--dialog-intro-name" name="name" value="Ibn Battuta"/>
+                </sa-field>
+                <sa-field>
+                    <sa-label for="--dialog-intro-username">Username</sa-label>
+                    <sa-input id="--dialog-intro-username" name="username" value="@@ibnbattuta"/>
+                </sa-field>
+            </sa-field-group>
+            <sa-dialog-footer>
+                <sa-dialog-close>
+                    <sa-button variant="ButtonVariant.Outline">
+                        Cancel
+                    </sa-button>
+                </sa-dialog-close>
+                <sa-dialog-close>
+                    <sa-button>
+                        Save Changes
+                    </sa-button>
+                </sa-dialog-close>
+            </sa-dialog-footer>
+        </sa-dialog-content>
+    </sa-dialog>
+</div>
 ```
 
 *From `Pages/Dialog/_ReturnValue.cshtml`*
 
 ```razor
 <div class="flex justify-center">
-    <sa-dialog-trigger for="--dialog-return-value">
-        <sa-button variant="ButtonVariant.Outline">
-            Open Alert Dialog
-        </sa-button>
-    </sa-dialog-trigger>
+    <sa-dialog id="--dialog-return-value">
+        <sa-dialog-trigger>
+            <sa-button variant="ButtonVariant.Outline">
+                Open Alert Dialog
+            </sa-button>
+        </sa-dialog-trigger>
+        <sa-dialog-content>
+            <sa-dialog-header>
+                <sa-dialog-title>Are you absolutely sure?</sa-dialog-title>
+                <sa-dialog-description>
+                    This action cannot be undone. This will permanently cancel booking VT-48213 and release the reserved seats.
+                </sa-dialog-description>
+            </sa-dialog-header>
+            <form method="dialog">
+                <sa-dialog-footer>
+                    <sa-button variant="ButtonVariant.Outline" type="submit" value="cancel">
+                        Cancel
+                    </sa-button>
+                    <sa-button type="submit" value="confirm" autofocus>
+                        Continue
+                    </sa-button>
+                </sa-dialog-footer>
+            </form>
+        </sa-dialog-content>
+    </sa-dialog>
 </div>
-<sa-dialog id="--dialog-return-value">
-    <sa-dialog-header>
-        <sa-dialog-title>Are you absolutely sure?</sa-dialog-title>
-        <sa-dialog-description>
-            This action cannot be undone. This will permanently cancel booking VT-48213 and release the reserved seats.
-        </sa-dialog-description>
-    </sa-dialog-header>
-    <form method="dialog">
-        <sa-dialog-footer>
-            <sa-button variant="ButtonVariant.Outline" type="submit" value="cancel">
-                Cancel
-            </sa-button>
-            <sa-button type="submit" value="confirm" autofocus>
-                Continue
-            </sa-button>
-        </sa-dialog-footer>
-    </form>
-</sa-dialog>
 <script>
     (function() {
         const dialog = document.getElementById("--dialog-return-value");

@@ -72,9 +72,6 @@ public sealed class CommandDialogTagHelper : StellarAdminTagHelperBase
         var dialog = new TagBuilder("ui-dialog");
         dialog.Attributes["id"] = dialogId;
         output.PreElement.AppendHtml(dialog.RenderStartTag());
-        output.PreElement.AppendHtml(
-            "<ui-dialog-backdrop class=\"sa-dialog-overlay\" hidden></ui-dialog-backdrop>"
-        );
         output.PostElement.AppendHtml(dialog.RenderEndTag());
 
         output.TagName = "ui-dialog-content";

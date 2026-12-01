@@ -383,8 +383,6 @@ StellarAdmin.UI.AlertDialogSize.Default = 0 -> StellarAdmin.UI.AlertDialogSize
 StellarAdmin.UI.AlertDialogSize.Small = 1 -> StellarAdmin.UI.AlertDialogSize
 StellarAdmin.UI.AlertDialogTagHelper
 StellarAdmin.UI.AlertDialogTagHelper.AlertDialogTagHelper() -> void
-StellarAdmin.UI.AlertDialogTagHelper.Size.get -> StellarAdmin.UI.AlertDialogSize?
-StellarAdmin.UI.AlertDialogTagHelper.Size.set -> void
 StellarAdmin.UI.AlertDialogTitleTagHelper
 StellarAdmin.UI.AlertDialogTitleTagHelper.AlertDialogTitleTagHelper() -> void
 StellarAdmin.UI.AlertTagHelper
@@ -2968,3 +2966,11 @@ StellarAdmin.UI.CommandItemIconTagHelper.Mirror.get -> bool?
 StellarAdmin.UI.CommandItemIconTagHelper.Mirror.set -> void
 StellarAdmin.UI.CommandItemLinkTagHelper.CommandPage.get -> string?
 StellarAdmin.UI.CommandItemLinkTagHelper.CommandPage.set -> void
+StellarAdmin.UI.AlertDialogContentTagHelper
+StellarAdmin.UI.AlertDialogContentTagHelper.AlertDialogContentTagHelper() -> void
+StellarAdmin.UI.AlertDialogContentTagHelper.Size.get -> StellarAdmin.UI.AlertDialogSize?
+StellarAdmin.UI.AlertDialogContentTagHelper.Size.set -> void
+override StellarAdmin.UI.AlertDialogContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+StellarAdmin.UI.DialogContentTagHelper
+StellarAdmin.UI.DialogContentTagHelper.DialogContentTagHelper() -> void
+override StellarAdmin.UI.DialogContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!

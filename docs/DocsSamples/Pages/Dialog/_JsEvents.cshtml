@@ -15,21 +15,23 @@
         </div>
     </sa-stack>
     <sa-dialog id="--dialog-js-events-dialog">
-        <sa-dialog-header>
-            <sa-dialog-title>Events</sa-dialog-title>
-        </sa-dialog-header>
-        <p>This dialog is used to demonstrate events.</p>
-        <sa-input type="checkbox"
-                   id="--dialog-js-events-prevent-escape-checkbox"
-                   label="PreventDefault() when Esc closes it"
-                   description="Will keep the dialog open when you press Esc"/>
-        <sa-dialog-footer>
-            <sa-dialog-close>
-                <sa-button variant="ButtonVariant.Outline">
-                    Close
-                </sa-button>
-            </sa-dialog-close>
-        </sa-dialog-footer>
+        <sa-dialog-content>
+            <sa-dialog-header>
+                <sa-dialog-title>Events</sa-dialog-title>
+            </sa-dialog-header>
+            <p>This dialog is used to demonstrate events.</p>
+            <sa-input type="checkbox"
+                       id="--dialog-js-events-prevent-escape-checkbox"
+                       label="PreventDefault() when Esc closes it"
+                       description="Will keep the dialog open when you press Esc"/>
+            <sa-dialog-footer>
+                <sa-dialog-close>
+                    <sa-button variant="ButtonVariant.Outline">
+                        Close
+                    </sa-button>
+                </sa-dialog-close>
+            </sa-dialog-footer>
+        </sa-dialog-content>
     </sa-dialog>
     <script>
         (function () {

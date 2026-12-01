@@ -1,30 +1,32 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
     <div class="flex justify-center">
-        <sa-dialog-trigger for="--dialog-return-value">
-            <sa-button variant="ButtonVariant.Outline">
-                Open Alert Dialog
-            </sa-button>
-        </sa-dialog-trigger>
+        <sa-dialog id="--dialog-return-value">
+            <sa-dialog-trigger>
+                <sa-button variant="ButtonVariant.Outline">
+                    Open Alert Dialog
+                </sa-button>
+            </sa-dialog-trigger>
+            <sa-dialog-content>
+                <sa-dialog-header>
+                    <sa-dialog-title>Are you absolutely sure?</sa-dialog-title>
+                    <sa-dialog-description>
+                        This action cannot be undone. This will permanently cancel booking VT-48213 and release the reserved seats.
+                    </sa-dialog-description>
+                </sa-dialog-header>
+                <form method="dialog">
+                    <sa-dialog-footer>
+                        <sa-button variant="ButtonVariant.Outline" type="submit" value="cancel">
+                            Cancel
+                        </sa-button>
+                        <sa-button type="submit" value="confirm" autofocus>
+                            Continue
+                        </sa-button>
+                    </sa-dialog-footer>
+                </form>
+            </sa-dialog-content>
+        </sa-dialog>
     </div>
-    <sa-dialog id="--dialog-return-value">
-        <sa-dialog-header>
-            <sa-dialog-title>Are you absolutely sure?</sa-dialog-title>
-            <sa-dialog-description>
-                This action cannot be undone. This will permanently cancel booking VT-48213 and release the reserved seats.
-            </sa-dialog-description>
-        </sa-dialog-header>
-        <form method="dialog">
-            <sa-dialog-footer>
-                <sa-button variant="ButtonVariant.Outline" type="submit" value="cancel">
-                    Cancel
-                </sa-button>
-                <sa-button type="submit" value="confirm" autofocus>
-                    Continue
-                </sa-button>
-            </sa-dialog-footer>
-        </form>
-    </sa-dialog>
     <script>
         (function() {
             const dialog = document.getElementById("--dialog-return-value");

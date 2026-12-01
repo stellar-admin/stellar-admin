@@ -28,8 +28,8 @@
     font-size: var(--sa-text-body);
     line-height: calc(1.25 / 0.875);
     outline: none;
-    /* In the top layer, over its ui-dialog-backdrop. ui-sdk keeps it on the page until the exit
-       transition ends, so the layout holds until it's hidden */
+    /* In the top layer, as a manual popover, so the scrim is its ::backdrop. ui-sdk keeps it on
+       the page until the exit transition ends, so the layout holds until it's hidden */
     transition-property: opacity, scale;
     transition-duration: var(--sa-motion-fast);
     transition-timing-function: var(--sa-motion-ease);
@@ -43,6 +43,14 @@
       scale: 0.95;
     }
   }
+  /* Also the alert dialog's, the command dialog's and the image lightbox's scrim */
+  :is(.sa-dialog-content, .sa-alert-dialog-content)::backdrop {
+    background: var(--sa-color-scrim);
+    transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+  }
+  :is(.sa-dialog-content, .sa-alert-dialog-content):is([data-starting-style], [data-closed])::backdrop {
+    opacity: 0;
+  }
   /* ui-sdk's scroll lock keeps an empty gutter where the scrollbar was, which nothing in the top layer covers, so the
      page drops the gutter and pads the body to the same width instead */
   html[style*="--scrollbar-width"] {
@@ -51,6 +59,7 @@
       padding-inline-end: var(--scrollbar-width);
     }
   }
+  /* The sheet's backdrop element */
   .sa-dialog-overlay {
     position: fixed;
     inset: 0;
@@ -106,6 +115,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .sa-dialog-content,
+    :is(.sa-dialog-content, .sa-alert-dialog-content)::backdrop,
     .sa-dialog-overlay {
       transition: none;
     }

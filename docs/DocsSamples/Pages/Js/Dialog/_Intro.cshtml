@@ -11,22 +11,24 @@ asp-antiforgery="false"
         <div class="font-mono w-full h-40 overflow-y-auto rounded-lg border border-border bg-muted p-3 text-foreground" id="--js-dialog-intro-result">-</div>
     </sa-stack>
     <sa-dialog id="--js-dialog-intro-dialog">
-        <sa-dialog-header>
-            <sa-dialog-title>Are you absolutely sure?</sa-dialog-title>
-            <sa-dialog-description>
-                This action cannot be undone. This will permanently delete your account from our servers.
-            </sa-dialog-description>
-        </sa-dialog-header>
-        <form method="dialog" asp-antiforgery="false">
-            <sa-dialog-footer>
-                <sa-button variant="ButtonVariant.Outline" type="submit" value="cancel">
-                    Cancel
-                </sa-button>
-                <sa-button type="submit" value="confirm" autofocus>
-                    Continue
-                </sa-button>
-            </sa-dialog-footer>
-        </form>
+        <sa-dialog-content>
+            <sa-dialog-header>
+                <sa-dialog-title>Are you absolutely sure?</sa-dialog-title>
+                <sa-dialog-description>
+                    This action cannot be undone. This will permanently delete your account from our servers.
+                </sa-dialog-description>
+            </sa-dialog-header>
+            <form method="dialog" asp-antiforgery="false">
+                <sa-dialog-footer>
+                    <sa-button variant="ButtonVariant.Outline" type="submit" value="cancel">
+                        Cancel
+                    </sa-button>
+                    <sa-button type="submit" value="confirm" autofocus>
+                        Continue
+                    </sa-button>
+                </sa-dialog-footer>
+            </form>
+        </sa-dialog-content>
     </sa-dialog>
     <script type="module">
         (function () {

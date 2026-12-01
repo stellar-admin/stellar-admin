@@ -3,10 +3,30 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
-// Dialog and Alert Dialog render ui-sdk's parts: the root carries the id, so a trigger
-// elsewhere opens it with for="id", and the author's other attributes stay on the content.
 internal static class DialogInternals
 {
+    // Dialog and Alert Dialog: the author's tag renders ui-sdk's root, which carries the id, so a
+    // trigger inside it needs no for and one elsewhere opens it with for="id"
+    public static void RenderDialogRoot(TagHelperOutput output, string prefix)
+    {
+        output.TagName = $"ui-{prefix}";
+        output.TagMode = TagMode.StartTagAndEndTag;
+    }
+
+    public static void RenderContent(TagHelperOutput output, string prefix, string contentClass)
+    {
+        output.TagName = $"ui-{prefix}-content";
+        output.TagMode = TagMode.StartTagAndEndTag;
+
+        // Closed until the script upgrades it; ui-sdk owns the attribute from then on
+        output.Attributes.SetAttribute("hidden", "");
+        output.Attributes.SetAttribute(
+            "class",
+            StellarAdminTagHelperBase.JoinCssClasses(contentClass, output.GetUserSuppliedClass())
+        );
+    }
+
+    // Sheet: still renders the content with the root and backdrop around it, until its own pass
     public static TagBuilder RenderRoot(
         TagHelperOutput output,
         string prefix,

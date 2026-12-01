@@ -89,29 +89,31 @@ Tag helpers that render an `<a>` — Link Button, Breadcrumb links, Pagination l
 
 No overlay uses a JS click handler. But **which** declarative mechanism depends on the component, and the two are not interchangeable:
 
-### Modals — `commandfor` + `command` (Invoker Commands API)
+### Modals — trigger and close parts
 
-`<sa-dialog>`, `<sa-alert-dialog>` and `<sa-sheet>` render a native `<dialog>` and are driven by the **Invoker Commands API**:
+`<sa-dialog>`, `<sa-alert-dialog>` and `<sa-sheet>` open from a trigger part wrapped around a button, and close from close parts or a `<form method="dialog">`:
 
-- Give the overlay an `id` (or let the tag helper auto-generate one).
-- A trigger **button** carries `commandfor="<overlay-id>"` and a `command`:
-  - `command="show-modal"` to open,
-  - `command="close"` to close.
+- Put `<sa-dialog-trigger>` inside the `<sa-dialog>`, next to its `<sa-dialog-content>`. `<sa-alert-dialog>` works the same way, with `<sa-alert-dialog-trigger>` and `<sa-alert-dialog-content>`.
+- A trigger elsewhere on the page names the overlay with `for="<overlay-id>"`. A `<sa-sheet-trigger>` always needs `for`.
+- `<sa-dialog-close>` (or `<sa-sheet-close>`) around a button closes the overlay; in an alert dialog, `<sa-alert-dialog-cancel>` and `<sa-alert-dialog-action>` close it.
 
 ```razor
-<sa-button variant="ButtonVariant.Outline" commandfor="edit-profile" command="show-modal">
-    Open
-</sa-button>
-
-<sa-sheet id="edit-profile">
-    <sa-sheet-header>
-        <sa-sheet-title>Edit profile</sa-sheet-title>
-    </sa-sheet-header>
-    <!-- ... -->
-    <sa-sheet-footer>
-        <sa-button commandfor="edit-profile" command="close">Save</sa-button>
-    </sa-sheet-footer>
-</sa-sheet>
+<sa-dialog id="edit-profile">
+    <sa-dialog-trigger>
+        <sa-button variant="ButtonVariant.Outline">Open</sa-button>
+    </sa-dialog-trigger>
+    <sa-dialog-content>
+        <sa-dialog-header>
+            <sa-dialog-title>Edit profile</sa-dialog-title>
+        </sa-dialog-header>
+        <!-- ... -->
+        <sa-dialog-footer>
+            <sa-dialog-close>
+                <sa-button>Save</sa-button>
+            </sa-dialog-close>
+        </sa-dialog-footer>
+    </sa-dialog-content>
+</sa-dialog>
 ```
 
 ### Popovers — `popovertarget` (Popover API)

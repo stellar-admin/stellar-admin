@@ -22,7 +22,7 @@ A handful of tag helpers render a custom element around or in place of their mar
 |------------|---------|----------------------|
 | `<sa-collapsible>` | `<sel-collapsible>` | Handles the `--toggle`, `--show` and `--hide` commands; keeps `aria-expanded` in sync on the trigger buttons. |
 | `<sa-list-editor>`, `<sa-dictionary-editor>` | `<sel-collection-editor>` | Adds, removes and reorders rows; renumbers the indexed names they post; keyboard, paste and dragging; checks the rows, blocks the submit while one is invalid, and drops blank rows on submit. |
-| `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | ui-sdk's `<ui-dialog>`, `<ui-alert-dialog>` | Opening from triggers anywhere on the page (`for`, `shortcut`), the backdrop, focus trapping and return, page scroll lock, Esc and outside-press dismissal, and return values from close parts and `<form method="dialog">`. The root raises `openchange` (with `returnValue` in `detail` when closing) and `openchangecomplete`; its `api.open()` resolves when it closes. |
+| `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | ui-sdk's `<ui-dialog>`, `<ui-alert-dialog>` | Opening from triggers inside the dialog or anywhere on the page (`for`, `shortcut`), the backdrop, focus trapping and return, page scroll lock, Esc and outside-press dismissal, and return values from close parts and `<form method="dialog">`. The root raises `openchange` (with `returnValue` in `detail` when closing) and `openchangecomplete`; its `api.open()` resolves when it closes. |
 | `<sa-menu>` and its parts | ui-sdk's `<ui-menu>` | Opening and placing the panel or sheet, triggers outside the menu, context menus, trigger shortcuts, arrow-key focus, Home/End, type-ahead, close-on-select, checkbox and radio items, submenus, shortcut hints. Choosing an item raises `select` on the item and `action` (with the item's `value` in `detail.value`) on the menu; neither bubbles. Pass a promise to `event.detail.waitUntil()` in either listener to keep the item pending, with the menu open, until it settles. The menu raises `openchange` when it opens or closes, and `dismissattempt` when `dismissible="false"` refuses Escape or an outside press. A button bound with `as-child` runs through `select` on Enter or Space without being clicked, so a submit button's form only submits by pointer. |
 | `<sa-input-otp>` | `<sel-input-otp>` | Keeps the visual slot cells in sync with the backing `<input>`, shows the active cell and caret, enforces the pattern. |
 | `<sa-rich-text-editor>` | `<sel-rich-text-editor>` | The editor itself: toolbar state, the selection bubble, the `/` menu, links, tables and image uploads, writing the HTML to the child textarea. It is in its own file, which the tag helper loads (see below). |
@@ -34,7 +34,7 @@ A handful of tag helpers render a custom element around or in place of their mar
 
 All of these render in the **light DOM** — there is no shadow root, so the server-rendered markup stays visible to CSS, to Tailwind utilities and to your own scripts, and the elements participate in layout like any other.
 
-Where a component can degrade gracefully it does: a `<sa-table selection="true">` table still posts its checked rows without the script, and a `<sa-dialog>` still opens from a plain `command="show-modal"` button.
+Where a component can degrade gracefully it does: a `<sa-table selection="true">` table still posts its checked rows without the script.
 
 Large components that few pages use keep their script out of the bundle. The rich text editor is one: `<sa-rich-text-editor>` renders a `<script type="module">` for `rich-text-editor.js` inside its element, so the file loads only on pages with an editor, once however many editors there are, and also when an htmx response swaps an editor in. There is nothing to add to the layout.
 
@@ -46,18 +46,14 @@ await customElements.whenDefined("sel-table");
 
 ## Invoker Commands
 
-Opening and closing overlays uses the native [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API), so no JavaScript is required:
+Custom commands of the native [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) (`--toggle`, `--show`, `--hide`) drive `<sa-collapsible>`, so no JavaScript is required:
 
 ```razor
-<sa-button commandfor="booking-dialog" command="show-modal">Edit booking</sa-button>
-
-<sa-dialog id="booking-dialog">
-    ...
-    <sa-button commandfor="booking-dialog" command="close">Cancel</sa-button>
-</sa-dialog>
+<sa-button commandfor="booking-details" command="--toggle">Details</sa-button>
+<sa-collapsible id="booking-details">...</sa-collapsible>
 ```
 
-Built-in commands drive `<sa-dialog>`, `<sa-alert-dialog>` and `<sa-sheet>`: use `command="show-modal"` to open and `command="close"` to close. Custom commands (`--toggle`, `--show`, `--hide`) drive `<sa-collapsible>`.
+Dialogs, alert dialogs and sheets don't use commands: they open from their trigger parts (conventions.md §7).
 
 **Popovers are a different mechanism.** `<sa-popover>` renders a native popover, so their triggers use `popovertarget="<id>"` rather than `commandfor` / `command` — see conventions.md §7.
 

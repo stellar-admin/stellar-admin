@@ -6,10 +6,11 @@ namespace StellarAdmin.UI;
 ///     Renders a modal dialog that asks the user to confirm an important action.
 /// </summary>
 /// <remarks>
-///     Open it with an <c>&lt;sa-alert-dialog-trigger&gt;</c> whose <c>for</c> names the dialog's
-///     <c>id</c>, or from script with the dialog element's <c>open</c> property or
-///     <c>api.open()</c>. Pressing Esc closes it, but clicking outside it doesn't. Requires
-///     <c>stellar-admin.js</c>.
+///     Put an <c>&lt;sa-alert-dialog-content&gt;</c> inside it with the dialog's content, and an
+///     <c>&lt;sa-alert-dialog-trigger&gt;</c> to open it. A trigger elsewhere on the page opens it
+///     with <c>for</c> set to the dialog's <c>id</c>. Script can open it with the dialog element's
+///     <c>open</c> property or <c>api.open()</c>. Pressing Esc closes it, but clicking outside it
+///     doesn't. Requires <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-alert-dialog")]
 public sealed class AlertDialogTagHelper : StellarAdminTagHelperBase
@@ -24,36 +25,15 @@ public sealed class AlertDialogTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("dismissible")]
     public bool? Dismissible { get; set; }
 
-    /// <summary>
-    ///     Gets or sets the size of the dialog.
-    /// </summary>
-    /// <value>
-    ///     One of the enumeration values that specifies the size. The default is
-    ///     <see cref="AlertDialogSize.Default" />.
-    /// </value>
-    [HtmlAttributeName("size")]
-    public AlertDialogSize? Size { get; set; }
-
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        var effectiveSize = Size ?? AlertDialogSize.Default;
-
-        var root = DialogInternals.RenderRoot(
-            output,
-            "alert-dialog",
-            "sa-alert-dialog-content",
-            output.Attributes["id"]?.Value?.ToString()
-        );
+        DialogInternals.RenderDialogRoot(output, "alert-dialog");
 
         if (Dismissible == false)
         {
-            root.Attributes["dismissible"] = "false";
+            output.Attributes.SetAttribute("dismissible", "false");
         }
-
-        output.Attributes.SetAttribute("data-size", effectiveSize.GetDataAttributeText());
-
-        DialogInternals.Wrap(output, root, "alert-dialog");
 
         return Task.CompletedTask;
     }

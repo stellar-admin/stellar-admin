@@ -8,18 +8,20 @@
         <div class="font-mono w-full rounded-md border border-border bg-muted p-3 text-foreground" id="--alert-dialog-js-result">-</div>
     </sa-stack>
     <sa-alert-dialog id="--alert-dialog-js">
-        <sa-alert-dialog-header>
-            <sa-alert-dialog-title>Remove from your wishlist?</sa-alert-dialog-title>
-            <sa-alert-dialog-description>
-                Kyoto will be removed from your saved destinations. You can add it back anytime.
-            </sa-alert-dialog-description>
-        </sa-alert-dialog-header>
-        <form method="dialog">
-            <sa-alert-dialog-footer>
-                <sa-alert-dialog-cancel>Keep it</sa-alert-dialog-cancel>
-                <sa-alert-dialog-action variant="ButtonVariant.Destructive">Remove</sa-alert-dialog-action>
-            </sa-alert-dialog-footer>
-        </form>
+        <sa-alert-dialog-content>
+            <sa-alert-dialog-header>
+                <sa-alert-dialog-title>Remove from your wishlist?</sa-alert-dialog-title>
+                <sa-alert-dialog-description>
+                    Kyoto will be removed from your saved destinations. You can add it back anytime.
+                </sa-alert-dialog-description>
+            </sa-alert-dialog-header>
+            <form method="dialog">
+                <sa-alert-dialog-footer>
+                    <sa-alert-dialog-cancel>Keep it</sa-alert-dialog-cancel>
+                    <sa-alert-dialog-action variant="ButtonVariant.Destructive">Remove</sa-alert-dialog-action>
+                </sa-alert-dialog-footer>
+            </form>
+        </sa-alert-dialog-content>
     </sa-alert-dialog>
     <script type="module">
         (function () {

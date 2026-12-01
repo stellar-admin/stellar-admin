@@ -144,14 +144,9 @@ internal static class ImageRendering
         content.InnerHtml.AppendHtml(img);
         content.InnerHtml.AppendHtml(closePart);
 
-        var backdrop = new TagBuilder("ui-dialog-backdrop");
-        backdrop.Attributes.Add("class", "sa-dialog-overlay");
-        backdrop.Attributes.Add("hidden", string.Empty);
-
         var dialog = new TagBuilder("ui-dialog");
         dialog.Attributes.Add("id", "sa-image-lightbox");
         dialog.Attributes.Add("close-on-outside-press", "true");
-        dialog.InnerHtml.AppendHtml(backdrop);
         dialog.InnerHtml.AppendHtml(content);
 
         var template = new TagBuilder("template");

@@ -6,14 +6,14 @@ namespace StellarAdmin.UI;
 ///     Wraps the button that opens a dialog.
 /// </summary>
 /// <remarks>
-///     Set <c>for</c> to the dialog's <c>id</c>, so the button can sit anywhere on the page. Put
-///     a single button inside it, such as an <c>&lt;sa-button&gt;</c>.
+///     Inside the dialog it needs no <c>for</c>; elsewhere on the page, set <c>for</c> to the
+///     dialog's <c>id</c>. Put a single button inside it, such as an <c>&lt;sa-button&gt;</c>.
 /// </remarks>
 [HtmlTargetElement("sa-dialog-trigger")]
 public sealed class DialogTriggerTagHelper : StellarAdminTagHelperBase
 {
     /// <summary>
-    ///     Gets or sets the id of the dialog the trigger opens.
+    ///     Gets or sets the id of the dialog the trigger opens, when the trigger isn't inside it.
     /// </summary>
     [HtmlAttributeName("for")]
     public string? For { get; set; }

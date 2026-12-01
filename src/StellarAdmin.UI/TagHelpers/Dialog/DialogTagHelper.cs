@@ -6,10 +6,10 @@ namespace StellarAdmin.UI;
 ///     Renders a modal window over the page.
 /// </summary>
 /// <remarks>
-///     Open it with an <c>&lt;sa-dialog-trigger&gt;</c> whose <c>for</c> names the dialog's
-///     <c>id</c>, or from script with the dialog element's <c>open</c> property or
-///     <c>api.open()</c>. Close it with an <c>&lt;sa-dialog-close&gt;</c>, or a form with
-///     <c>method="dialog"</c>. Requires <c>stellar-admin.js</c>.
+///     Put an <c>&lt;sa-dialog-content&gt;</c> inside it with the dialog's content, and an
+///     <c>&lt;sa-dialog-trigger&gt;</c> to open it. A trigger elsewhere on the page opens it with
+///     <c>for</c> set to the dialog's <c>id</c>. Script can open it with the dialog element's
+///     <c>open</c> property or <c>api.open()</c>. Requires <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-dialog")]
 public sealed class DialogTagHelper : StellarAdminTagHelperBase
@@ -39,20 +39,16 @@ public sealed class DialogTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        var root = DialogInternals.RenderRoot(
-            output,
-            "dialog",
-            "sa-dialog-content",
-            output.Attributes["id"]?.Value?.ToString()
-        );
+        DialogInternals.RenderDialogRoot(output, "dialog");
 
-        root.Attributes["close-on-outside-press"] = CloseOnOutsidePress == true ? "true" : "false";
+        output.Attributes.SetAttribute(
+            "close-on-outside-press",
+            CloseOnOutsidePress == true ? "true" : "false"
+        );
         if (Dismissible == false)
         {
-            root.Attributes["dismissible"] = "false";
+            output.Attributes.SetAttribute("dismissible", "false");
         }
-
-        DialogInternals.Wrap(output, root, "dialog");
 
         return Task.CompletedTask;
     }
