@@ -29,6 +29,7 @@ Renders a modal dialog that asks the user to confirm an important action.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `dismissible` | `bool` | `true` | `true`, `false` |
+| `pending-announcement` | `string` | — | — |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
@@ -37,6 +38,7 @@ Renders a modal dialog that asks the user to confirm an important action.
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
+| `action` | `bool` | `false` | `true`, `false` |
 | `value` | `string` | — | — |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 

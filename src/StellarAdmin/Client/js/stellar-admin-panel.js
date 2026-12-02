@@ -619,6 +619,94 @@ document.addEventListener("htmx:after:request", (event) => {
   }
 });
 
+// The index page's delete confirmation stays open while the delete runs. A row's delete form asks for confirmation:
+// that request is dropped while the dialog asks, and the dialog's Delete action submits the form again, which goes
+// through and settles the action. A failed delete returns the index with its errors, which the dialog shows instead
+let deleteForm = null;
+let deleteRun = null;
+
+function deleteDialog() {
+  return document.getElementById("--delete-confirmation-dialog");
+}
+
+document.addEventListener("htmx:confirm", (event) => {
+  const form =
+    event.target instanceof Element ? event.target.closest("[data-resource-delete]") : null;
+  const dialog = deleteDialog();
+  if (!(form instanceof HTMLFormElement) || !dialog) return;
+
+  event.preventDefault();
+  if (deleteRun && !deleteRun.ctx && form === deleteForm) {
+    deleteRun.ctx = event.detail.ctx;
+    event.detail.issueRequest();
+    return;
+  }
+
+  event.detail.dropRequest();
+  deleteForm = form;
+  dialog.querySelector("[data-delete-error]").hidden = true;
+  dialog.open = true;
+});
+
+// The dialog's events don't bubble, so this listens as they pass the document on their way down
+document.addEventListener(
+  "action",
+  (event) => {
+    const close =
+      event.target instanceof Element ? event.target.closest("[data-delete-confirm]") : null;
+    const form = deleteForm;
+    if (!close || !form) return;
+
+    deleteDialog().querySelector("[data-delete-error]").hidden = true;
+    const done = new Promise((resolve, reject) => {
+      deleteRun = { ctx: null, error: null, resolve, reject };
+    });
+    event.detail.waitUntil(done);
+    done.then(
+      () => (deleteForm = null),
+      () => {},
+    );
+    form.requestSubmit();
+  },
+  true,
+);
+
+document.addEventListener("htmx:after:request", (event) => {
+  const ctx = event.detail?.ctx;
+  if (!deleteRun || ctx !== deleteRun.ctx) return;
+
+  const errors =
+    ctx.response.status >= 400
+      ? []
+      : [
+          ...new DOMParser()
+            .parseFromString(ctx.text, "text/html")
+            .querySelectorAll("#index-page-data-grid .validation-summary-errors li"),
+        ].map((item) => item.textContent.trim());
+  if (ctx.response.status >= 400 || errors.length > 0) {
+    ctx.swap = "none";
+    deleteRun.error = errors;
+  }
+});
+
+document.addEventListener("htmx:finally:request", (event) => {
+  const ctx = event.detail?.ctx;
+  const run = deleteRun;
+  if (!run || ctx !== run.ctx) return;
+
+  deleteRun = null;
+  if (run.error === null && ctx.status === "swapped") {
+    run.resolve();
+    return;
+  }
+
+  const alert = deleteDialog().querySelector("[data-delete-error]");
+  const messages = run.error?.length ? run.error : [alert.dataset.deleteError];
+  alert.querySelector("[data-slot='alert-description']").textContent = messages.join(" ");
+  alert.hidden = false;
+  run.reject(new Error(messages.join(" ")));
+});
+
 document.addEventListener("mousemove", (event) => {
   const levels = AdminRemoteSheet.levels;
   const covered = AdminRemoteSheet.coveredAt(event);

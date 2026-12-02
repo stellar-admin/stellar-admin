@@ -1,25 +1,24 @@
 @model ResourceIndexDeleteDialogViewModel
 
-<sa-alert-dialog id="--delete-confirmation-dialog">
+@* A row's delete form opens it, and its Delete button sends the form, keeping the dialog open until the delete is done.
+   The admin panel's script handles both *@
+<sa-alert-dialog id="--delete-confirmation-dialog" pending-announcement="@Model.PendingAnnouncement">
     <sa-alert-dialog-content>
         <sa-alert-dialog-header>
             <sa-alert-dialog-title>@Model.Title</sa-alert-dialog-title>
             <sa-alert-dialog-description>@Model.Message</sa-alert-dialog-description>
         </sa-alert-dialog-header>
+        <sa-alert variant="AlertVariant.Destructive" data-delete-error="@ResourceIndexDeleteDialogViewModel.ErrorMessage" hidden>
+            <sa-icon name="circle-alert" />
+            <sa-alert-description></sa-alert-description>
+        </sa-alert>
         <sa-alert-dialog-footer>
             <sa-alert-dialog-close>
                 <sa-button variant="ButtonVariant.Outline">@Model.CancelLabel</sa-button>
             </sa-alert-dialog-close>
-            <sa-alert-dialog-close value="confirm">
+            <sa-alert-dialog-close value="confirm" action="true" data-delete-confirm>
                 <sa-button variant="ButtonVariant.Destructive">@Model.ConfirmLabel</sa-button>
             </sa-alert-dialog-close>
         </sa-alert-dialog-footer>
     </sa-alert-dialog-content>
 </sa-alert-dialog>
-
-<script>
-    async function confirmResourceDelete() {
-        const dialog = window.stellarAdmin.alertDialog("#--delete-confirmation-dialog");
-        return await dialog.confirmAsync();
-    }
-</script>

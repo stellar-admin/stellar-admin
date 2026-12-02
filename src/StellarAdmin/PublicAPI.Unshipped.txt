@@ -275,6 +275,7 @@ StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceFormPageViewModel.Title.get -
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexDeleteDialogViewModel
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexDeleteDialogViewModel.CancelLabel.get -> string!
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexDeleteDialogViewModel.ConfirmLabel.get -> string!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexDeleteDialogViewModel.PendingAnnouncement.get -> string!
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexDeleteDialogViewModel.Message.get -> string!
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexDeleteDialogViewModel.Title.get -> string!
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexInlineRowsViewModel
@@ -535,6 +536,7 @@ StellarAdmin.Resources.Builders.ResourceDeleteLabelsBuilder
 StellarAdmin.Resources.Builders.ResourceDeleteLabelsBuilder.CancelLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceDeleteLabelsBuilder.ConfirmLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceDeleteLabelsBuilder.Message.set -> void
+StellarAdmin.Resources.Builders.ResourceDeleteLabelsBuilder.PendingAnnouncement.set -> void
 StellarAdmin.Resources.Builders.ResourceDeleteLabelsBuilder.Title.set -> void
 StellarAdmin.Resources.Builders.ResourceDetailsBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceDetailsBuilder<TResource>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder!
@@ -1484,6 +1486,8 @@ StellarAdmin.Resources.Options.ResourceDeleteLabelOptions.ConfirmLabel.set -> vo
 StellarAdmin.Resources.Options.ResourceDeleteLabelOptions.Message.get -> System.Func<StellarAdmin.Resources.ResourceLabelContext!, string!>!
 StellarAdmin.Resources.Options.ResourceDeleteLabelOptions.Message.set -> void
 StellarAdmin.Resources.Options.ResourceDeleteLabelOptions.ResourceDeleteLabelOptions() -> void
+StellarAdmin.Resources.Options.ResourceDeleteLabelOptions.PendingAnnouncement.get -> System.Func<StellarAdmin.Resources.ResourceLabelContext!, string!>!
+StellarAdmin.Resources.Options.ResourceDeleteLabelOptions.PendingAnnouncement.set -> void
 StellarAdmin.Resources.Options.ResourceDeleteLabelOptions.Title.get -> System.Func<StellarAdmin.Resources.ResourceLabelContext!, string!>!
 StellarAdmin.Resources.Options.ResourceDeleteLabelOptions.Title.set -> void
 StellarAdmin.Resources.Options.ResourceDeleteOptions

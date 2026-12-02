@@ -13,6 +13,21 @@ namespace StellarAdmin.UI;
 public sealed class AlertDialogCloseTagHelper : StellarAdminTagHelperBase
 {
     /// <summary>
+    ///     Gets or sets a value that indicates whether the dialog waits for an action before it
+    ///     closes.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if pressing the button raises a non-bubbling <c>action</c>
+    ///     event on this part, and the dialog stays open until the promise passed to
+    ///     <c>event.detail.waitUntil()</c> resolves; otherwise, <see langword="false" />. While
+    ///     the promise is pending, the part has <c>data-pending</c> and nothing else closes the
+    ///     dialog. A rejected promise keeps the dialog open. The default is
+    ///     <see langword="false" />.
+    /// </value>
+    [HtmlAttributeName("action")]
+    public bool Action { get; set; }
+
+    /// <summary>
     ///     Gets or sets the dialog's return value when this button closes it.
     /// </summary>
     /// <value>
@@ -27,6 +42,11 @@ public sealed class AlertDialogCloseTagHelper : StellarAdminTagHelperBase
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         DialogInternals.RenderWrapper(output, "ui-alert-dialog-close");
+        if (Action)
+        {
+            output.Attributes.SetAttribute(new TagHelperAttribute("action"));
+        }
+
         if (Value != null)
         {
             output.Attributes.SetAttribute("value", Value);

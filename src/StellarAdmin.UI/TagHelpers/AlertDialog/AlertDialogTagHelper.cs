@@ -25,6 +25,17 @@ public sealed class AlertDialogTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("dismissible")]
     public bool? Dismissible { get; set; }
 
+    /// <summary>
+    ///     Gets or sets what screen readers announce while a close part's action is running.
+    /// </summary>
+    /// <value>
+    ///     The text screen readers hear once an action set with <c>action</c> on an
+    ///     <c>&lt;sa-alert-dialog-close&gt;</c> has been running for a second, such as
+    ///     <c>Deleting trip</c>. The default is no announcement.
+    /// </value>
+    [HtmlAttributeName("pending-announcement")]
+    public string? PendingAnnouncement { get; set; }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -33,6 +44,11 @@ public sealed class AlertDialogTagHelper : StellarAdminTagHelperBase
         if (Dismissible == false)
         {
             output.Attributes.SetAttribute("dismissible", "false");
+        }
+
+        if (PendingAnnouncement != null)
+        {
+            output.Attributes.SetAttribute("pending-announcement", PendingAnnouncement);
         }
 
         return Task.CompletedTask;

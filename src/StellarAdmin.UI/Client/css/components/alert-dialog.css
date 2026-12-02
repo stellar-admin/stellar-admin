@@ -105,6 +105,21 @@
     border-radius: 0 0 var(--sa-radius-container) var(--sa-radius-container);
     background: color-mix(in oklab, var(--sa-color-surface-subtle) calc(var(--_footer-fill) * 100%), transparent);
   }
+  /* A close part's button shows a spinner before its label while the part's action runs */
+  .sa-alert-dialog-footer > ui-alert-dialog-close > [data-pending] {
+    cursor: progress;
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      width: var(--sa-control-icon);
+      height: var(--sa-control-icon);
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: sa-spinner-spin 1s linear infinite;
+      @media (prefers-reduced-motion: reduce) { animation-duration: 3s; }
+    }
+  }
   /* Small: two equal buttons side by side. */
   .sa-alert-dialog-content[data-size="sm"] .sa-alert-dialog-footer {
     display: grid;

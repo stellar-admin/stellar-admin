@@ -222,7 +222,8 @@ internal sealed partial class ResourceController<TResource>
                         _resourceOptions.Delete.ConfirmLabel
                             ?? _labelOptions.Delete.ConfirmLabel(labels),
                         _resourceOptions.Delete.CancelLabel
-                            ?? _labelOptions.Delete.CancelLabel(labels)
+                            ?? _labelOptions.Delete.CancelLabel(labels),
+                        _labelOptions.Delete.PendingAnnouncement(labels)
                     ),
             DeleteLabel =
                 _resourceOptions.Index.DeleteLabel ?? _labelOptions.Index.DeleteLabel(labels),

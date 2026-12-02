@@ -75,6 +75,28 @@ public sealed class ResourceDeleteLabelsBuilder
     }
 
     /// <summary>
+    ///     Sets the callback that generates what screen readers announce while a delete from the
+    ///     index page is running.
+    /// </summary>
+    /// <value>
+    ///     The default returns <c>Deleting</c> followed by the singular resource label.
+    /// </value>
+    /// <exception cref="ArgumentNullException">
+    ///     The value is <see langword="null" />.
+    /// </exception>
+    public Func<ResourceLabelContext, string> PendingAnnouncement
+    {
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+
+            _services.Configure<ResourceLabelOptions>(options =>
+                options.Delete.PendingAnnouncement = value
+            );
+        }
+    }
+
+    /// <summary>
     ///     Sets the callback that generates the delete confirmation's default title.
     /// </summary>
     /// <value>

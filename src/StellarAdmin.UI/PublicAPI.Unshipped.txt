@@ -2964,6 +2964,10 @@ StellarAdmin.UI.AlertDialogCloseTagHelper
 StellarAdmin.UI.AlertDialogCloseTagHelper.AlertDialogCloseTagHelper() -> void
 StellarAdmin.UI.AlertDialogCloseTagHelper.Value.get -> string?
 StellarAdmin.UI.AlertDialogCloseTagHelper.Value.set -> void
+StellarAdmin.UI.AlertDialogCloseTagHelper.Action.get -> bool
+StellarAdmin.UI.AlertDialogCloseTagHelper.Action.set -> void
+StellarAdmin.UI.AlertDialogTagHelper.PendingAnnouncement.get -> string?
+StellarAdmin.UI.AlertDialogTagHelper.PendingAnnouncement.set -> void
 StellarAdmin.UI.AlertDialogContentTagHelper
 StellarAdmin.UI.AlertDialogContentTagHelper.AlertDialogContentTagHelper() -> void
 StellarAdmin.UI.AlertDialogContentTagHelper.Size.get -> StellarAdmin.UI.AlertDialogSize?

@@ -101,6 +101,24 @@ if (await alertDialog.confirmAsync()) {
 
 A button in `<sa-alert-dialog-close value="confirm">` confirms; any other close part, and `Esc`, cancel.
 
+### Keeping the dialog open while the action runs
+
+To keep the alert dialog open until the confirmed work finishes, set `action="true"` on the confirming `<sa-alert-dialog-close>`, and `pending-announcement` on `<sa-alert-dialog>` for screen readers. Pressing the button raises a non-bubbling `action` event on the close part; pass the work's promise to `event.detail.waitUntil()`. While it's pending, the button has `data-pending` and `aria-busy` and shows a spinner, and nothing else closes the dialog. A resolved promise closes it; a rejected one keeps it open, so show the error yourself and let the user press the button again.
+
+```js
+async function deleteTrip() {
+    const response = await fetch("/trips/42", { method: "DELETE" });
+    if (!response.ok) {
+        throw new Error("The trip couldn't be deleted.");
+    }
+}
+
+const close = document.querySelector("#delete-trip [value='confirm']");
+close.addEventListener("action", (event) => {
+    event.detail.waitUntil(deleteTrip());
+});
+```
+
 ## `window.stellarAdmin.toast`
 
 Shows toasts in the page's `<sa-toaster>` (add one to the layout; every method throws without it). For toasts raised on the server with `IToastNotifier`, see components/toaster.md.

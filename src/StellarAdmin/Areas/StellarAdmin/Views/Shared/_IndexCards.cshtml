@@ -275,7 +275,7 @@ else
                           asp-route-page="@(query.Page is null ? null : Model.Paging?.Page)"
                           asp-route-search="@query.Search" asp-route-scope="@query.Scope"
                           asp-route-sortBy="@query.SortBy" asp-route-sortDirection="@query.SortDirection"
-                          data-resource-delete hx-confirm="js:confirmResourceDelete()" hx-push-url="false">
+                          data-resource-delete hx-confirm="@Model.Delete!.Message" hx-push-url="false">
                         <sa-menu-item as-child="true" variant="MenuItemVariant.Destructive">
                             <button type="submit">
                                 <sa-icon name="trash" />

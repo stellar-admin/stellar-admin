@@ -179,7 +179,7 @@ admin.ConfigureResourceLabels(labels =>
 | `Index` | `Title`, `CreateLabel`, `EditLabel`, `ViewLabel`, `DeleteLabel`, `SearchPlaceholder` |
 | `Create`, `Edit` | `Title`, `SubmitLabel`; `Create` also has `AddAnotherLabel` |
 | `View` | `Title` |
-| `Delete` | `Title`, `Message`, `ConfirmLabel`, `CancelLabel` |
+| `Delete` | `Title`, `Message`, `ConfirmLabel`, `CancelLabel`, `PendingAnnouncement` (what screen readers hear while a delete from the index page runs) |
 | `Lookup` | `ChooseLabel`, `CreateLabel`, `NoneText`, `LoadMoreLabel`, `NoResultsTitle` and the other lookup texts (`LookupLabelContext`) |
 | `ListEditor`, `DictionaryEditor` | `AddText`, `EmptyText`, `NoneText`, `CountText`, `FullText`, `TooFewText`, `DuplicateText`, `PatternText`, `MaxLengthText`, `RangeText`, `RemoveLabel`; `ListEditor` also has `ItemLabel` and `MoveLabel`, and `DictionaryEditor` `KeyLabel`, `ValueLabel` and `RequiredText` (`ListEditorLabelContext`, `DictionaryEditorLabelContext`). `{n}`, `{count}` and `{value}` in a text are filled in as rows change |
 | `Sheet` | `SaveErrorDescription`, `ErrorTitle`, `ErrorDescription`, `RetryLabel` (plain strings) |

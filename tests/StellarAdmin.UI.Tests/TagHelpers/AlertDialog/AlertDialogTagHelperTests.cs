@@ -27,4 +27,19 @@ public class AlertDialogTagHelperTests
             .IsNotNull();
         await Assert.That(html.QuerySelector("ui-alert-dialog-backdrop")).IsNull();
     }
+
+    [Test]
+    public async Task ProcessAsync_WithPendingAnnouncement_WritesPendingAnnouncement()
+    {
+        // Arrange
+        var sut = new AlertDialogTagHelper { PendingAnnouncement = "Deleting trip" };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        await Assert
+            .That(html.QuerySelector("ui-alert-dialog")?.GetAttribute("pending-announcement"))
+            .IsEqualTo("Deleting trip");
+    }
 }

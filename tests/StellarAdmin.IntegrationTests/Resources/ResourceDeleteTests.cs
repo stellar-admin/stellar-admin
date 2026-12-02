@@ -283,13 +283,68 @@ public class ResourceDeleteTests
             .That(document.RequiredElement("ui-alert-dialog-description").TextContent.Trim())
             .IsEqualTo(message);
         await Assert
-            .That(document.RequiredElement("ui-alert-dialog-close[value='confirm'] button").TextContent.Trim())
+            .That(
+                document
+                    .RequiredElement("ui-alert-dialog-close[value='confirm'] button")
+                    .TextContent.Trim()
+            )
             .IsEqualTo(confirm);
         await Assert
-            .That(document.RequiredElement("ui-alert-dialog-close:not([value]) button").TextContent.Trim())
+            .That(
+                document
+                    .RequiredElement("ui-alert-dialog-close:not([value]) button")
+                    .TextContent.Trim()
+            )
             .IsEqualTo(cancel);
         await Assert.That(state.DeleteCalls).IsEqualTo(0);
         await Assert.That(state.Products.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments(false, "Deleting Product")]
+    [Arguments(true, "Removing Product")]
+    public async Task IndexDeleteDialog_WaitsForTheDeleteAndAnnouncesIt(
+        bool configured,
+        string announcement
+    )
+    {
+        // Arrange
+        var state = new ProductState([new(7, "Notebook", 8.50m)]);
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            state,
+            resource => resource.UseKey(product => product.Id).AllowDelete(),
+            admin =>
+            {
+                if (configured)
+                {
+                    admin.ConfigureResourceLabels(labels =>
+                        labels.Delete(delete =>
+                            delete.PendingAnnouncement = resource =>
+                                $"Removing {resource.SingularLabel}"
+                        )
+                    );
+                }
+            }
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products");
+
+        // Assert
+        await Assert
+            .That(document.RequiredElement("ui-alert-dialog").GetAttribute("pending-announcement"))
+            .IsEqualTo(announcement);
+        await Assert
+            .That(
+                document
+                    .RequiredElement("ui-alert-dialog-close[value='confirm']")
+                    .HasAttribute("action")
+            )
+            .IsTrue();
+        await Assert
+            .That(document.RequiredElement("form[data-resource-delete]").GetAttribute("hx-confirm"))
+            .IsEqualTo("Are you sure you want to delete this Product?");
     }
 
     [Test]
