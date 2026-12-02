@@ -42,8 +42,11 @@ class AdminRemoteSheet extends HTMLElement {
     trigger.hidden = true;
     trigger.innerHTML = '<button type="button" tabindex="-1"></button>';
     sheet.#dialog.prepend(trigger);
+    // Without a transition, ui-sdk skips finalFocus and returns focus to the element focused before the level opened,
+    // so the opener takes focus first, as it does when it's clicked or opened from the keyboard
     queueMicrotask(() => {
       levelContent(sheet.#dialog).finalFocus = `#${CSS.escape(opener.id)}`;
+      opener.focus({ preventScroll: true });
       trigger.querySelector("button").click();
     });
     sheet.#load();

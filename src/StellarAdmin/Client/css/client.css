@@ -643,6 +643,13 @@
         background: transparent;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+        .sa-sheet-stack-level,
+        .sa-sheet-stack-level::after {
+            transition: none;
+        }
+    }
+
     /* Phones: the levels above the first fill the width, and covered levels hide */
     @media (width < 40rem) {
         .sa-sheet-stack-level[data-nested][data-side] {

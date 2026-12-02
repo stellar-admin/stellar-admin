@@ -330,6 +330,8 @@ Verified: UI tests 872/872; IntegrationTests 803/803; solution build; client `bu
 
 Not fixed, found at HEAD too: closing the top level moves focus to the first field of the level below, not to the button that opened it, although the level's `finalFocus` names that button. Cause not found. Headless Chromium stalls animation frames after CDP input here, so the checks ran with reduced motion or transitions off and clicked buttons from script. Not checked: a screen reader, other browsers, phones. `.sa-sheet-stack-level`'s transitions don't follow `prefers-reduced-motion` (unchanged).
 
+Fixed 2026-12-02: without a transition, ui-sdk ignores `finalFocus` and returns focus to the element focused before the level opened. A scripted click doesn't focus the opener, so focus went to the level below or to the next button on the page. Each level now focuses its opener before it opens. `.sa-sheet-stack-level` and its overlay drop their transitions under `prefers-reduced-motion`. Verified in headless Chromium on AdminPlayground (copy of `app.db`), with scripted clicks, transitions off and on: one level closed by Esc, Done, toggle + Esc and toggle + Done returns focus to the opener (8/8); with two levels, Esc on the create level returns focus to New and Esc on the picker to the opener (2/2 each way); with reduced motion emulated, the levels have no transition and Esc on level 2 returns focus to New. Panel JS formatted. Not checked: a real keyboard or mouse, other browsers.
+
 ### Delete dialog pass (2026-12-02)
 
 The index page's delete dialog stays open while the delete runs, on ui-sdk's Close part `action`.
