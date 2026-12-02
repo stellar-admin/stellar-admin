@@ -15,7 +15,7 @@ From the first review of ui-sdk's web components (2026-11-22, from their docs), 
 | `sel-slider` | Slider | Replaced in the trial; a range posts one `"start/end"` value, so it needed a value provider. |
 | `sel-tabs` | Tabs | Replaced; `sel-tab-list`'s More menu is dropped, and a list that doesn't fit scrolls. |
 | `sel-toaster` | Toast | Replaced (2026-12-02); `<sa-toaster>` renders ui-sdk's region and template, and `window.stellarAdmin.toast` is ui-sdk's toaster. |
-| `sel-input-otp` | OTP Input | Good candidate, not tried. Same design as ours: one native input, display-only slots. |
+| `sel-input-otp` | OTP Input | Replaced (2026-12-02); `<sa-input-otp>` renders ui-sdk's `ui-otp-input`, and `pattern` takes ui-sdk's per-character presets or regular expression. |
 | `sel-carousel` | Carousel | Close match, not tried; both use native scroll-snap. |
 | `sel-dialog` (Dialog, Alert Dialog) | Dialog, Alert Dialog | Stage 2. First review said little to gain, but Jerrie wants ui-sdk's triggers from anywhere (`for`, `payload`, `api.open()` returning the result). |
 | `sel-dialog` (Sheet) | Dialog, placed against an edge | Replaced in stage 2; the nested lookup sheets pass. `sel-dialog` is gone (no longer in `src`, checked 2026-12-02). |
@@ -368,6 +368,20 @@ Website: `docs generate demos` rewrote 605 files and deleted 4 old assets. Only 
 
 Design kept (Jerrie, 2026-12-02): `<sa-toaster>` stays a single tag with no child parts, and the theme decides how toasts look; developers don't supply their own template. Possible later, not started: a `close-label` attribute for the close button's "Close toast", and ui-sdk's cancel button. The website Toast page needed no further change for this.
 
+### Input OTP pass (2026-12-02)
+
+`<sa-input-otp>` renders ui-sdk's OTP Input; `sel-input-otp.js` is removed.
+
+- `<sa-input-otp>` renders `ui-otp-input` (`max-length`, `default-value`, `pattern`, `input-mode`, `disabled`, `read-only`), with `ui-otp-input-group`, `ui-otp-input-slot` (`index` only when set) and `ui-otp-input-separator`, and the input inside `ui-otp-input-control`. ui-sdk takes that input as its own, so it keeps the name, id, bound value, validation attributes, `aria-describedby` and `aria-invalid` the server rendered, and a label's `for` still reaches it. ui-sdk starts from `default-value`, not the input's value, so the code is written to both. The server writes ui-sdk's `data-slot` values and the characters in the slots for the first paint.
+- Breaking: `pattern` is ui-sdk's, `digits` (default), `letters`, `alphanumeric`, or a regular expression each character must match, instead of a regular expression for the whole value. `inputmode` has no default of its own: the keyboard follows the pattern. The DocsSamples Pattern sample uses `alphanumeric`. The slots' `data-slot` is now `otp-input-slot`, so the Size sample's `*:data-[slot=…]` variant changed.
+- Behaviour change: ui-sdk sets `minlength` and a native `pattern` on the input, so the browser won't submit a partial code. An empty code still submits unless the input is required. This includes the admin panel's one-time code editor.
+- Removed: the caret classes (`sa-input-otp-caret`, `-caret-line`) and their `data-caret-*` hand-over, `--root-height`, the inline overlay styles, the slots' `aria-invalid` and `data-index`, and the separator's `role`. `input-otp.css` draws the caret from `data-fake-caret`, the active slot from `data-active`, and the invalid state from the input's `aria-invalid` or `.input-validation-error`; it positions the input for the first paint.
+- Size: `stellar-admin.js` grew 8.4 KB, to 353,494 B (115,875 B gzipped, +2.8 KB).
+
+Verified: solution build; UI tests 879/879, UI integration tests 19/19, IntegrationTests 805/805, StellarAdmin.Tests 404/404; client `build`, `check` and `fmt:check`; `skills generate`, then `skills check` up to date (the generated Input OTP reference and the JavaScript reference's row); website `pnpm types:check`. Headless Chromium on DocsSamples: all 15 inputs upgrade with one input each; focus puts the caret in the first slot; typing fills the slots and a letter is ignored; the code completes and Backspace deletes; the Pattern sample takes letters and digits and drops `-`; read-only keeps its code, is focusable and shows no caret; disabled is dimmed with `data-disabled`; labels and descriptions reach the input; invalid samples have danger borders; Size slots are 48px; seeded codes show in the slots. The exported Pattern, Size, Masonry and Theme Showcase demos work when served statically. Not checked: paste, autofill, a screen reader, other browsers, phones, a right-to-left page, the admin panel's editor and ComponentPlayground in a browser.
+
+Website: the Input OTP page (Size, Pattern, Validation, Accessibility and API reference) and the JavaScript page's row. Its layout follows the Dialog and Alert Dialog pages (Jerrie, 2026-12-02): a short intro before the demo, Usage (with its `asp-for`/`name` callout) removed, and a Composition section with the generated form (`maxlength`, `groups`) and the composed tree. The Composition example is renamed Composed, with Custom separator moved below it. `docs generate demos` rewrote 614 files; only the Input OTP demos and snippets, the Masonry and Theme Showcase demos and the three new assets they reference are kept, and the rest were restored to HEAD.
+
 ## Findings
 
 What each concern turned out like:
@@ -489,7 +503,6 @@ StellarAdmin.UI (`src/StellarAdmin.UI/Client/js/web-components/` unless noted):
 
 | Ours | ui-sdk counterpart |
 |---|---|
-| `sel-input-otp` | OTP Input |
 | `sel-carousel` | Carousel |
 | `sel-collapsible` | Collapsible |
 | `sel-image-upload` | File Input, perhaps Image Cropper (partial) |

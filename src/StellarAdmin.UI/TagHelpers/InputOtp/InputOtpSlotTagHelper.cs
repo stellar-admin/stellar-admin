@@ -38,17 +38,16 @@ public sealed class InputOtpSlotTagHelper : StellarAdminTagHelperBase
             index = 0;
         }
 
-        var hasError = inputOtpContext?.HasError ?? false;
-
-        output.TagName = "div";
+        output.TagName = "ui-otp-input-slot";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("data-slot", "input-otp-slot");
-        output.Attributes.SetAttribute("data-index", index.ToString(CultureInfo.InvariantCulture));
-        output.Attributes.SetAttribute("data-active", "false");
-        if (hasError)
+        output.Attributes.SetAttribute("data-slot", "otp-input-slot");
+        if (Index.HasValue)
         {
-            output.Attributes.SetAttribute("aria-invalid", "true");
+            output.Attributes.SetAttribute(
+                "index",
+                Index.Value.ToString(CultureInfo.InvariantCulture)
+            );
         }
         output.Attributes.SetAttribute(
             "class",
@@ -57,10 +56,11 @@ public sealed class InputOtpSlotTagHelper : StellarAdminTagHelperBase
             )
         );
 
-        // Render the character and the specified index
+        // Render the character at the index for the first paint
         var character = inputOtpContext?.CharAt(index);
         if (!string.IsNullOrEmpty(character))
         {
+            output.Attributes.SetAttribute("data-filled", "");
             output.Content.SetContent(character);
         }
         else

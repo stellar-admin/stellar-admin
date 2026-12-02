@@ -1,15 +1,41 @@
-/* Input OTP: <sel-input-otp>, a row of character slots over one transparent native input (styled
-   inline by the script), in groups with separators. The active slot shows focus and a blinking caret.
-   Replaces: .sa-input-otp, .sa-input-otp-caret, .sa-input-otp-caret-line, .sa-input-otp-group,
-   .sa-input-otp-input, .sa-input-otp-separator, .sa-input-otp-slot */
+/* Input OTP: ui-sdk's <ui-otp-input>, a row of character slots over one transparent native input
+   (styled inline by ui-sdk once it upgrades), in groups with separators. The active slot shows focus
+   and, while empty, a blinking caret (data-fake-caret).
+   Replaces: .sa-input-otp, .sa-input-otp-group, .sa-input-otp-input, .sa-input-otp-separator,
+   .sa-input-otp-slot */
 
 @layer sa.components {
   .sa-input-otp {
+    position: relative;
     display: flex;
     align-items: center;
     gap: calc(2 * var(--sa-unit));
+    cursor: text;
+    user-select: none;
+    &[data-disabled],
     &:has(:disabled) {
       opacity: var(--sa-disabled-opacity);
+    }
+  }
+
+  /* The first paint, before ui-sdk writes the same as inline styles */
+  .sa-input-otp-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    &::selection {
+      background: transparent;
+    }
+    &:disabled {
+      cursor: not-allowed;
     }
   }
 
@@ -18,9 +44,6 @@
     align-items: center;
     border-radius: var(--sa-radius-control);
     box-shadow: var(--sa-shadow-control);
-    &:has([aria-invalid="true"], .input-validation-error) {
-      box-shadow: var(--sa-shadow-control), var(--sa-invalid-shadow);
-    }
   }
 
   .sa-input-otp-slot {
@@ -50,15 +73,32 @@
       border-start-end-radius: var(--sa-radius-control);
       border-end-end-radius: var(--sa-radius-control);
     }
-    &:is([aria-invalid="true"], .input-validation-error) {
-      border-color: var(--sa-color-danger);
-    }
-    &[data-active="true"] {
+    &[data-active] {
       z-index: 10;
       border-color: var(--sa-focus-border);
       box-shadow: var(--sa-focus-shadow-field);
-      &:is([aria-invalid="true"], .input-validation-error) {
-        border-color: var(--sa-color-danger);
+    }
+    &[data-fake-caret]::after {
+      content: "";
+      width: 1px;
+      height: 1rem;
+      background: var(--sa-color-ink);
+      animation: sa-input-otp-caret-blink 1s ease-out infinite;
+    }
+  }
+
+  /* A read-only code has no caret to show */
+  .sa-input-otp[read-only] .sa-input-otp-slot[data-fake-caret]::after {
+    content: none;
+  }
+
+  .sa-input-otp:has(.sa-input-otp-input:is([aria-invalid="true"], .input-validation-error)) {
+    & .sa-input-otp-group {
+      box-shadow: var(--sa-shadow-control), var(--sa-invalid-shadow);
+    }
+    & .sa-input-otp-slot {
+      border-color: var(--sa-color-danger);
+      &[data-active] {
         box-shadow: var(--sa-invalid-focus-shadow);
       }
     }
@@ -74,30 +114,12 @@
     }
   }
 
-  .sa-input-otp-caret {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-  }
-  .sa-input-otp-caret-line {
-    width: 1px;
-    height: 1rem;
-    background: var(--sa-color-ink);
-    animation: sa-input-otp-caret-blink 1s ease-out infinite;
-  }
-  .sa-input-otp-input:disabled {
-    cursor: not-allowed;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .sa-input-otp-slot {
       transition-duration: 0s;
-    }
-    .sa-input-otp-caret-line {
-      animation: none;
+      &[data-fake-caret]::after {
+        animation: none;
+      }
     }
   }
 }

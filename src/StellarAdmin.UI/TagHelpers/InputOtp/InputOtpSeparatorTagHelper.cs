@@ -29,10 +29,9 @@ public sealed class InputOtpSeparatorTagHelper : StellarAdminTagHelperBase
     {
         var userClass = output.GetUserSuppliedClass();
 
-        output.TagName = "div";
+        output.TagName = "ui-otp-input-separator";
         output.TagMode = TagMode.StartTagAndEndTag;
-        output.Attributes.SetAttribute("data-slot", "input-otp-separator");
-        output.Attributes.SetAttribute("role", "separator");
+        output.Attributes.SetAttribute("data-slot", "otp-input-separator");
         output.Attributes.SetAttribute(
             "class",
             InputOtpRenderer.SeparatorClass(
