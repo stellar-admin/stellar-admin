@@ -1,72 +1,78 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
-    <div class="flex justify-center gap-2">
-        <sa-sheet-trigger for="--sheet-dismiss-default">
-            <sa-button variant="ButtonVariant.Outline">
-                Default Dismiss
-            </sa-button>
-        </sa-sheet-trigger>
-        <sa-sheet-trigger for="--sheet-dismiss-light">
-            <sa-button variant="ButtonVariant.Outline">
-                Light Dismiss
-            </sa-button>
-        </sa-sheet-trigger>
-        <sa-sheet-trigger for="--sheet-dismiss-manual">
-            <sa-button variant="ButtonVariant.Outline">
-                Manual Dismiss
-            </sa-button>
-        </sa-sheet-trigger>
-    </div>
-    <sa-sheet id="--sheet-dismiss-default">
-        <sa-sheet-header>
-            <sa-sheet-title>Default Dismiss</sa-sheet-title>
-        </sa-sheet-header>
-        <div class="p-4">
-            <p>This sheet can be closed by pressing the
-                <sa-kbd>Esc</sa-kbd>
-                key or clicking the close button below.
-            </p>
-        </div>
-        <sa-sheet-footer>
-            <sa-sheet-close>
+    <sa-group justify="GroupJustify.Center">
+        <sa-sheet>
+            <sa-sheet-trigger>
                 <sa-button variant="ButtonVariant.Outline">
-                    Close
+                    Default Dismiss
                 </sa-button>
-            </sa-sheet-close>
-        </sa-sheet-footer>
-    </sa-sheet>
-    <sa-sheet id="--sheet-dismiss-light" close-on-outside-press="true">
-        <sa-sheet-header>
-            <sa-sheet-title>Light Dismiss</sa-sheet-title>
-        </sa-sheet-header>
-        <div class="p-4">
-            <p>This sheet can be closed by pressing the
-                <sa-kbd>Esc</sa-kbd>
-                key, clicking on the backdrop, or clicking the close button below.
-            </p>
-        </div>
-        <sa-sheet-footer>
-            <sa-sheet-close>
+            </sa-sheet-trigger>
+            <sa-sheet-content>
+                <sa-sheet-header>
+                    <sa-sheet-title>Default Dismiss</sa-sheet-title>
+                </sa-sheet-header>
+                <div class="p-4">
+                    <p>This sheet can be closed by pressing the
+                        <sa-kbd>Esc</sa-kbd>
+                        key or clicking the close button below.
+                    </p>
+                </div>
+                <sa-sheet-footer>
+                    <sa-sheet-close>
+                        <sa-button variant="ButtonVariant.Outline">
+                            Close
+                        </sa-button>
+                    </sa-sheet-close>
+                </sa-sheet-footer>
+            </sa-sheet-content>
+        </sa-sheet>
+        <sa-sheet close-on-outside-press="true">
+            <sa-sheet-trigger>
                 <sa-button variant="ButtonVariant.Outline">
-                    Close
+                    Light Dismiss
                 </sa-button>
-            </sa-sheet-close>
-        </sa-sheet-footer>
-    </sa-sheet>
-    <sa-sheet id="--sheet-dismiss-manual" dismissible="false">
-        <sa-sheet-header>
-            <sa-sheet-title>Manual Dismiss</sa-sheet-title>
-        </sa-sheet-header>
-        <div class="p-4">
-            <p>This sheet can only be closed by clicking the close button below.</p>
-        </div>
-        <sa-sheet-footer>
-            <sa-sheet-close>
+            </sa-sheet-trigger>
+            <sa-sheet-content>
+                <sa-sheet-header>
+                    <sa-sheet-title>Light Dismiss</sa-sheet-title>
+                </sa-sheet-header>
+                <div class="p-4">
+                    <p>This sheet can be closed by pressing the
+                        <sa-kbd>Esc</sa-kbd>
+                        key, clicking on the backdrop, or clicking the close button below.
+                    </p>
+                </div>
+                <sa-sheet-footer>
+                    <sa-sheet-close>
+                        <sa-button variant="ButtonVariant.Outline">
+                            Close
+                        </sa-button>
+                    </sa-sheet-close>
+                </sa-sheet-footer>
+            </sa-sheet-content>
+        </sa-sheet>
+        <sa-sheet dismissible="false">
+            <sa-sheet-trigger>
                 <sa-button variant="ButtonVariant.Outline">
-                    Close
+                    Manual Dismiss
                 </sa-button>
-            </sa-sheet-close>
-        </sa-sheet-footer>
-    </sa-sheet>
+            </sa-sheet-trigger>
+            <sa-sheet-content>
+                <sa-sheet-header>
+                    <sa-sheet-title>Manual Dismiss</sa-sheet-title>
+                </sa-sheet-header>
+                <div class="p-4">
+                    <p>This sheet can only be closed by clicking the close button below.</p>
+                </div>
+                <sa-sheet-footer>
+                    <sa-sheet-close>
+                        <sa-button variant="ButtonVariant.Outline">
+                            Close
+                        </sa-button>
+                    </sa-sheet-close>
+                </sa-sheet-footer>
+            </sa-sheet-content>
+        </sa-sheet>
+    </sa-group>
     <!-- code end -->
 </div>

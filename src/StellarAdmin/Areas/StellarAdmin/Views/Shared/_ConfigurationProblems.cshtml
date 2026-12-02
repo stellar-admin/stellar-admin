@@ -32,72 +32,74 @@
     </sa-sheet-trigger>
 </div>
 
-<sa-sheet id="configuration-problems" aria-labelledby="configuration-problems-title" style="width: min(34rem, 100vw); max-width: none">
-    <sa-sheet-header>
-        <sa-sheet-title id="configuration-problems-title">@title</sa-sheet-title>
-        <sa-sheet-description>@description</sa-sheet-description>
-    </sa-sheet-header>
-    <div class="sa-configuration-problems-list">
-        @foreach (var file in sheet.Files)
-        {
-            <section class="sa-configuration-problems-file">
-                <div class="sa-configuration-problems-file-head">
-                    <h3 class="sa-configuration-problems-location" title="@file.FilePath">
-                        <sa-icon name="file-code"/>
-                        <span class="sa-configuration-problems-path">
-                            <span class="sa-configuration-problems-directory"><bdi>@file.Directory</bdi></span>
-                            <span class="sa-configuration-problems-file-name">@file.FileName</span>
-                        </span>
-                    </h3>
-                    @{ await Badges(file.Counts); }
-                </div>
-                <div class="sa-configuration-problems-lines">
-                    @foreach (var row in file.Rows)
-                    {
-                        if (row.IsGap)
+<sa-sheet id="configuration-problems">
+    <sa-sheet-content aria-labelledby="configuration-problems-title" style="width: min(34rem, 100vw); max-width: none">
+        <sa-sheet-header>
+            <sa-sheet-title id="configuration-problems-title">@title</sa-sheet-title>
+            <sa-sheet-description>@description</sa-sheet-description>
+        </sa-sheet-header>
+        <div class="sa-configuration-problems-list">
+            @foreach (var file in sheet.Files)
+            {
+                <section class="sa-configuration-problems-file">
+                    <div class="sa-configuration-problems-file-head">
+                        <h3 class="sa-configuration-problems-location" title="@file.FilePath">
+                            <sa-icon name="file-code"/>
+                            <span class="sa-configuration-problems-path">
+                                <span class="sa-configuration-problems-directory"><bdi>@file.Directory</bdi></span>
+                                <span class="sa-configuration-problems-file-name">@file.FileName</span>
+                            </span>
+                        </h3>
+                        @{ await Badges(file.Counts); }
+                    </div>
+                    <div class="sa-configuration-problems-lines">
+                        @foreach (var row in file.Rows)
                         {
-                            <div class="sa-configuration-problems-gap" aria-hidden="true">⋯</div>
-                            continue;
-                        }
+                            if (row.IsGap)
+                            {
+                                <div class="sa-configuration-problems-gap" aria-hidden="true">⋯</div>
+                                continue;
+                            }
 
-                        @* Only a line that configured a problem has a level, which colours it *@
-                        if (row.Level is { } rowLevel)
-                        {
-                            <span class="sa-configuration-problems-number" data-level="@LevelName(rowLevel)">@row.Number</span>
-                            <span class="sa-configuration-problems-code" data-level="@LevelName(rowLevel)">@ConfigurationProblemsSheet.HighlightCode(row.Text)</span>
+                            @* Only a line that configured a problem has a level, which colours it *@
+                            if (row.Level is { } rowLevel)
+                            {
+                                <span class="sa-configuration-problems-number" data-level="@LevelName(rowLevel)">@row.Number</span>
+                                <span class="sa-configuration-problems-code" data-level="@LevelName(rowLevel)">@ConfigurationProblemsSheet.HighlightCode(row.Text)</span>
+                            }
+                            else
+                            {
+                                <span class="sa-configuration-problems-number">@row.Number</span>
+                                <span class="sa-configuration-problems-code">@ConfigurationProblemsSheet.HighlightCode(row.Text)</span>
+                            }
+                            foreach (var problem in row.Problems)
+                            {
+                                await Problem(problem);
+                            }
                         }
-                        else
-                        {
-                            <span class="sa-configuration-problems-number">@row.Number</span>
-                            <span class="sa-configuration-problems-code">@ConfigurationProblemsSheet.HighlightCode(row.Text)</span>
-                        }
-                        foreach (var problem in row.Problems)
-                        {
-                            await Problem(problem);
-                        }
+                    </div>
+                </section>
+            }
+            @foreach (var group in sheet.Unlocated.GroupBy(problem => problem.Resource ?? "Admin panel"))
+            {
+                <section class="sa-configuration-problems-file">
+                    <div class="sa-configuration-problems-file-head">
+                        <h3 class="sa-configuration-problems-location">
+                            <span class="sa-configuration-problems-resource">@group.Key</span>
+                        </h3>
+                        @{ await Badges(ConfigurationProblemCounts.From(group)); }
+                    </div>
+                    @foreach (var problem in group.OrderBy(problem => problem.Level))
+                    {
+                        await Problem(problem);
                     }
-                </div>
-            </section>
-        }
-        @foreach (var group in sheet.Unlocated.GroupBy(problem => problem.Resource ?? "Admin panel"))
-        {
-            <section class="sa-configuration-problems-file">
-                <div class="sa-configuration-problems-file-head">
-                    <h3 class="sa-configuration-problems-location">
-                        <span class="sa-configuration-problems-resource">@group.Key</span>
-                    </h3>
-                    @{ await Badges(ConfigurationProblemCounts.From(group)); }
-                </div>
-                @foreach (var problem in group.OrderBy(problem => problem.Level))
-                {
-                    await Problem(problem);
-                }
-            </section>
-        }
-    </div>
-    <sa-sheet-footer>
-        <p class="sa-configuration-problems-footnote">Only Development shows this. Every environment logs each problem once at startup, at its level, from <code>StellarAdmin.Configuration</code>.</p>
-    </sa-sheet-footer>
+                </section>
+            }
+        </div>
+        <sa-sheet-footer>
+            <p class="sa-configuration-problems-footnote">Only Development shows this. Every environment logs each problem once at startup, at its level, from <code>StellarAdmin.Configuration</code>.</p>
+        </sa-sheet-footer>
+    </sa-sheet-content>
 </sa-sheet>
 
 @functions {

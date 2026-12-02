@@ -1,46 +1,54 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
-    <div class="flex justify-center gap-2">
-        <sa-sheet-trigger for="--sheet-sides-top">
-            <sa-button variant="ButtonVariant.Outline">
-                Top
-            </sa-button>
-        </sa-sheet-trigger>
-        <sa-sheet-trigger for="--sheet-sides-right">
-            <sa-button variant="ButtonVariant.Outline">
-                Right
-            </sa-button>
-        </sa-sheet-trigger>
-        <sa-sheet-trigger for="--sheet-sides-bottom">
-            <sa-button variant="ButtonVariant.Outline">
-                Bottom
-            </sa-button>
-        </sa-sheet-trigger>
-        <sa-sheet-trigger for="--sheet-sides-left">
-            <sa-button variant="ButtonVariant.Outline">
-                Left
-            </sa-button>
-        </sa-sheet-trigger>
-    </div>
-    <sa-sheet id="--sheet-sides-top" side="SheetSide.Top" class="data-[side=top]:h-[50vh]">
-        <div class="p-4">
-            Open on the top
-        </div>
-    </sa-sheet>
-    <sa-sheet id="--sheet-sides-right" side="SheetSide.Right">
-        <div class="p-4">
-            Open on the right
-        </div>
-    </sa-sheet>
-    <sa-sheet id="--sheet-sides-bottom" side="SheetSide.Bottom" class="data-[side=bottom]:h-[50vh]">
-        <div class="p-4">
-            Open on the bottom
-        </div>
-    </sa-sheet>
-    <sa-sheet id="--sheet-sides-left" side="SheetSide.Left">
-        <div class="p-4">
-            Open on the left
-        </div>
-    </sa-sheet>
+    <sa-group justify="GroupJustify.Center">
+        <sa-sheet>
+            <sa-sheet-trigger>
+                <sa-button variant="ButtonVariant.Outline">
+                    Top
+                </sa-button>
+            </sa-sheet-trigger>
+            <sa-sheet-content side="SheetSide.Top" class="h-[50vh]">
+                <div class="p-4">
+                    Open on the top
+                </div>
+            </sa-sheet-content>
+        </sa-sheet>
+        <sa-sheet>
+            <sa-sheet-trigger>
+                <sa-button variant="ButtonVariant.Outline">
+                    Right
+                </sa-button>
+            </sa-sheet-trigger>
+            <sa-sheet-content side="SheetSide.Right">
+                <div class="p-4">
+                    Open on the right
+                </div>
+            </sa-sheet-content>
+        </sa-sheet>
+        <sa-sheet>
+            <sa-sheet-trigger>
+                <sa-button variant="ButtonVariant.Outline">
+                    Bottom
+                </sa-button>
+            </sa-sheet-trigger>
+            <sa-sheet-content side="SheetSide.Bottom" class="h-[50vh]">
+                <div class="p-4">
+                    Open on the bottom
+                </div>
+            </sa-sheet-content>
+        </sa-sheet>
+        <sa-sheet>
+            <sa-sheet-trigger>
+                <sa-button variant="ButtonVariant.Outline">
+                    Left
+                </sa-button>
+            </sa-sheet-trigger>
+            <sa-sheet-content side="SheetSide.Left">
+                <div class="p-4">
+                    Open on the left
+                </div>
+            </sa-sheet-content>
+        </sa-sheet>
+    </sa-group>
     <!-- code end -->
 </div>

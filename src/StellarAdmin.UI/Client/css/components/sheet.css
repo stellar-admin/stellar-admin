@@ -1,7 +1,7 @@
 /* Sheet: a panel over ui-sdk's ui-dialog-content that slides in from an edge of the screen (data-side), drawn
    like the dialog (scrim, raised surface, footer switches), with a corner close button and a body
    that stretches the footer to the bottom.
-   Replaces: .sa-sheet-content, .sa-sheet-overlay, .sa-sheet-close, .sa-sheet-body,
+   Replaces: .sa-sheet-content, .sa-sheet-close, .sa-sheet-body,
    .sa-sheet-header, .sa-sheet-footer, .sa-sheet-title, .sa-sheet-description */
 
 @layer sa.tokens {
@@ -32,8 +32,8 @@
     font-size: var(--sa-text-body);
     line-height: calc(1.25 / 0.875);
     outline: none;
-    /* ui-sdk's ui-dialog-content, in the top layer, over its ui-dialog-backdrop; it slides in from
-       its edge and back out before ui-sdk hides it */
+    /* ui-sdk's ui-dialog-content, in the top layer with the scrim as its ::backdrop (dialog.css);
+       it slides in from its edge and back out before ui-sdk hides it */
     transition: translate calc(2 * var(--sa-motion-fast)) var(--sa-motion-ease);
     &:not([hidden]) {
       z-index: 50;

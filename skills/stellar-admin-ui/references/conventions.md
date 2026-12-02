@@ -93,8 +93,8 @@ No overlay uses a JS click handler. But **which** declarative mechanism depends 
 
 `<sa-dialog>`, `<sa-alert-dialog>` and `<sa-sheet>` open from a trigger part wrapped around a button, and close from close parts or a `<form method="dialog">`:
 
-- Put `<sa-dialog-trigger>` inside the `<sa-dialog>`, next to its `<sa-dialog-content>`. `<sa-alert-dialog>` works the same way, with `<sa-alert-dialog-trigger>` and `<sa-alert-dialog-content>`.
-- A trigger elsewhere on the page names the overlay with `for="<overlay-id>"`. A `<sa-sheet-trigger>` always needs `for`.
+- Put `<sa-dialog-trigger>` inside the `<sa-dialog>`, next to its `<sa-dialog-content>`. `<sa-alert-dialog>` and `<sa-sheet>` work the same way, with `<sa-alert-dialog-trigger>` and `<sa-alert-dialog-content>`, and `<sa-sheet-trigger>` and `<sa-sheet-content>`.
+- A trigger elsewhere on the page names the overlay with `for="<overlay-id>"`.
 - `<sa-dialog-close>` (or `<sa-sheet-close>`) around a button closes the overlay; in an alert dialog, `<sa-alert-dialog-close>` does, with `value="confirm"` on the one that confirms.
 
 ```razor

@@ -55,7 +55,7 @@
 | [SegmentedControl](components/segmented-control.md) | `<sa-segmented-control>`, `<sa-segmented-control-item>` | Renders a group of radio buttons as a segmented control. |
 | [Select](components/select.md) | `<sa-select>` | Renders a styled native `<select>` for choosing an option. |
 | [Separator](components/separator.md) | `<sa-separator>` | Renders a thin line between sections of content. |
-| [Sheet](components/sheet.md) | `<sa-sheet>`, `<sa-sheet-close>`, `<sa-sheet-description>`, … | Renders a panel that slides in from an edge of the screen. |
+| [Sheet](components/sheet.md) | `<sa-sheet>`, `<sa-sheet-close>`, `<sa-sheet-content>`, … | Renders a panel that slides in from an edge of the screen. |
 | [Sidebar](components/sidebar.md) | `<sa-sidebar>`, `<sa-sidebar-content>`, `<sa-sidebar-footer>`, … | Renders a sidebar that holds a header, content and footer. |
 | [Skeleton](components/skeleton.md) | `<sa-skeleton>` | Renders a pulsing placeholder shape to show while content loads. |
 | [Slider](components/slider.md) | `<sa-slider>`, `<sa-slider-mark>`, `<sa-slider-marks>`, … | Renders an input that selects a number, or a range of numbers, by dragging thumbs along a track. |

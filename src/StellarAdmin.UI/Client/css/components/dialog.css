@@ -1,5 +1,5 @@
 /* Dialog: a modal window in ui-sdk's ui-dialog, with a header, title, description and footer.
-   Replaces: .sa-dialog-content, .sa-dialog-overlay, .sa-dialog-close, .sa-dialog-header,
+   Replaces: .sa-dialog-content, .sa-dialog-close, .sa-dialog-header,
    .sa-dialog-footer, .sa-dialog-title, .sa-dialog-description */
 
 @layer sa.tokens {
@@ -43,12 +43,12 @@
       scale: 0.95;
     }
   }
-  /* Also the alert dialog's, the command dialog's and the image lightbox's scrim */
-  :is(.sa-dialog-content, .sa-alert-dialog-content)::backdrop {
+  /* Also the alert dialog's, the sheet's, the command dialog's and the image lightbox's scrim */
+  :is(.sa-dialog-content, .sa-alert-dialog-content, .sa-sheet-content)::backdrop {
     background: var(--sa-color-scrim);
     transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
   }
-  :is(.sa-dialog-content, .sa-alert-dialog-content):is([data-starting-style], [data-closed])::backdrop {
+  :is(.sa-dialog-content, .sa-alert-dialog-content, .sa-sheet-content):is([data-starting-style], [data-closed])::backdrop {
     opacity: 0;
   }
   /* ui-sdk's scroll lock keeps an empty gutter where the scrollbar was, which nothing in the top layer covers, so the
@@ -58,17 +58,6 @@
     & body {
       padding-inline-end: var(--scrollbar-width);
     }
-  }
-  /* The sheet's backdrop element */
-  .sa-dialog-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: var(--sa-color-scrim);
-    transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
-    /* data-closed, not data-ending-style: ui-sdk drops that once the fade ends, but keeps the
-       backdrop on the page until a slower sheet has slid out */
-    &:is([data-starting-style], [data-closed]) { opacity: 0; }
   }
   .sa-dialog-close {
     position: absolute;
@@ -115,8 +104,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .sa-dialog-content,
-    :is(.sa-dialog-content, .sa-alert-dialog-content)::backdrop,
-    .sa-dialog-overlay {
+    :is(.sa-dialog-content, .sa-alert-dialog-content, .sa-sheet-content)::backdrop {
       transition: none;
     }
   }

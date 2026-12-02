@@ -6,14 +6,14 @@ namespace StellarAdmin.UI;
 ///     Wraps the button that opens a sheet.
 /// </summary>
 /// <remarks>
-///     Set <c>for</c> to the sheet's <c>id</c>, so the button can sit anywhere on the page. Put
-///     a single button inside it, such as an <c>&lt;sa-button&gt;</c>.
+///     Inside the sheet it needs no <c>for</c>; elsewhere on the page, set <c>for</c> to the
+///     sheet's <c>id</c>. Put a single button inside it, such as an <c>&lt;sa-button&gt;</c>.
 /// </remarks>
 [HtmlTargetElement("sa-sheet-trigger")]
 public sealed class SheetTriggerTagHelper : StellarAdminTagHelperBase
 {
     /// <summary>
-    ///     Gets or sets the id of the sheet the trigger opens.
+    ///     Gets or sets the id of the sheet the trigger opens, when the trigger isn't inside it.
     /// </summary>
     [HtmlAttributeName("for")]
     public string? For { get; set; }

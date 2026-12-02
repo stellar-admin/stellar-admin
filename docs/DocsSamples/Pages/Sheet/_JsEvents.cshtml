@@ -15,22 +15,24 @@
         </div>
     </sa-stack>
     <sa-sheet id="--sheet-js-events-sheet">
-        <sa-sheet-header>
-            <sa-sheet-title>Events</sa-sheet-title>
-        </sa-sheet-header>
-        <div class="p-4">
-            <sa-input type="checkbox"
-                       id="--sheet-js-events-prevent-escape-checkbox"
-                       label="PreventDefault() when Esc closes it"
-                       description="Will keep the sheet open when you press Esc"/>
-        </div>
-        <sa-sheet-footer>
-            <sa-sheet-close>
-                <sa-button variant="ButtonVariant.Outline">
-                    Close
-                </sa-button>
-            </sa-sheet-close>
-        </sa-sheet-footer>
+        <sa-sheet-content>
+            <sa-sheet-header>
+                <sa-sheet-title>Events</sa-sheet-title>
+            </sa-sheet-header>
+            <div class="p-4">
+                <sa-input type="checkbox"
+                           id="--sheet-js-events-prevent-escape-checkbox"
+                           label="PreventDefault() when Esc closes it"
+                           description="Will keep the sheet open when you press Esc"/>
+            </div>
+            <sa-sheet-footer>
+                <sa-sheet-close>
+                    <sa-button variant="ButtonVariant.Outline">
+                        Close
+                    </sa-button>
+                </sa-sheet-close>
+            </sa-sheet-footer>
+        </sa-sheet-content>
     </sa-sheet>
     <script>
         (function () {

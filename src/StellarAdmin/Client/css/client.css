@@ -627,20 +627,19 @@
         }
     }
 
+    /* The top level's ::backdrop doesn't take the pointer, so a covered level's own overlay does, keeping its
+       content out of reach; a click on it goes back to that level */
     .sa-sheet-stack-level[data-nested-open]::after {
         opacity: 1;
+        pointer-events: auto;
+        cursor: pointer;
     }
 
-    /* A click on the top level's backdrop over a covered level goes back to it */
     .sa-sheet-stack-level[data-nested-open][data-hover]::after {
         opacity: 0.4;
     }
 
-    admin-remote-sheet ui-dialog-backdrop[data-pointing] {
-        cursor: pointer;
-    }
-
-    admin-remote-sheet ui-dialog-backdrop[data-nested] {
+    .sa-sheet-stack-level[data-nested]::backdrop {
         background: transparent;
     }
 

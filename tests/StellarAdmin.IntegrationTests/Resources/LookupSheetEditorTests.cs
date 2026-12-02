@@ -998,7 +998,7 @@ public class LookupSheetEditorTests
             .That(root.GetAttribute("for"))
             .IsEqualTo(page.RequiredElement("[data-lookup='value']").Id);
         await Assert
-            .That(root.RequiredElement("[data-slot='sheet-title']").TextContent)
+            .That(root.RequiredElement("ui-dialog-title.sa-sheet-title").TextContent)
             .IsEqualTo("Select category");
         var search = root.RequiredElement("[data-lookup='search']");
         await Assert.That(search.GetAttribute("placeholder")).IsEqualTo("Search categories");

@@ -56,28 +56,16 @@ class AdminRemoteSheet extends HTMLElement {
     );
   }
 
-  // The covered level whose visible edge is under a click on the top level's backdrop, nearest first
+  // The covered level under the pointer: its visible edge is covered by its ::after, so the event's target is its
+  // content
   static coveredAt(event) {
     const levels = AdminRemoteSheet.levels;
-    const top = levels.at(-1);
-    if (
-      !top ||
-      event.target !== top.querySelector(":scope > ui-dialog-backdrop") ||
-      matchMedia("(width < 40rem)").matches
-    ) {
+    if (matchMedia("(width < 40rem)").matches) {
       return -1;
     }
 
-    return levels.findLastIndex((dialog, index) => {
-      const box = levelContent(dialog).getBoundingClientRect();
-      return (
-        index < levels.length - 1 &&
-        event.clientX >= box.left &&
-        event.clientX <= box.right &&
-        event.clientY >= box.top &&
-        event.clientY <= box.bottom
-      );
-    });
+    const index = levels.findIndex((dialog) => event.target === levelContent(dialog));
+    return index < levels.length - 1 ? index : -1;
   }
 
   constructor() {
@@ -93,7 +81,6 @@ class AdminRemoteSheet extends HTMLElement {
 
         for (const dialog of AdminRemoteSheet.levels) {
           levelContent(dialog).removeAttribute("data-hover");
-          dialog.querySelector(":scope > ui-dialog-backdrop").removeAttribute("data-pointing");
         }
 
         for (const element of [
@@ -195,11 +182,13 @@ document.addEventListener("click", (event) => {
   const opener = event.target.closest("[data-sheet-open]");
   if (opener) {
     AdminRemoteSheet.open(opener);
-    return;
   }
+});
 
-  // Closing the level above the covered one closes the levels nested in it
-  const covered = AdminRemoteSheet.coveredAt(event);
+// ui-sdk cancels a press outside the top level, so no click follows it. Closing the level above the covered one closes
+// the levels nested in it.
+document.addEventListener("pointerdown", (event) => {
+  const covered = event.button === 0 ? AdminRemoteSheet.coveredAt(event) : -1;
   if (covered >= 0) {
     AdminRemoteSheet.levels[covered + 1].api.close();
   }
@@ -636,10 +625,6 @@ document.addEventListener("mousemove", (event) => {
   levels.forEach((dialog, index) =>
     levelContent(dialog).toggleAttribute("data-hover", index === covered),
   );
-  levels
-    .at(-1)
-    ?.querySelector(":scope > ui-dialog-backdrop")
-    .toggleAttribute("data-pointing", covered >= 0);
 });
 
 customElements.define("admin-remote-sheet", AdminRemoteSheet);

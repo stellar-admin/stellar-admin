@@ -13,22 +13,24 @@
         <div class="font-mono w-full rounded-md border border-border bg-muted p-3 text-foreground" id="--sheet-js-api-result">-</div>
     </sa-stack>
     <sa-sheet id="--sheet-js-api-sheet">
-        <sa-sheet-header>
-            <sa-sheet-title>Opened from script</sa-sheet-title>
-        </sa-sheet-header>
-        <div class="p-4">
-            This is the sheet content...
-        </div>
-        <sa-sheet-footer>
-            <sa-button variant="ButtonVariant.Outline" id="--sheet-js-api-close-button">
-                Close via JS
-            </sa-button>
-            <sa-sheet-close value="done">
-                <sa-button>
-                    Done
+        <sa-sheet-content>
+            <sa-sheet-header>
+                <sa-sheet-title>Opened from script</sa-sheet-title>
+            </sa-sheet-header>
+            <div class="p-4">
+                This is the sheet content...
+            </div>
+            <sa-sheet-footer>
+                <sa-button variant="ButtonVariant.Outline" id="--sheet-js-api-close-button">
+                    Close via JS
                 </sa-button>
-            </sa-sheet-close>
-        </sa-sheet-footer>
+                <sa-sheet-close value="done">
+                    <sa-button>
+                        Done
+                    </sa-button>
+                </sa-sheet-close>
+            </sa-sheet-footer>
+        </sa-sheet-content>
     </sa-sheet>
     <script>
         (function() {

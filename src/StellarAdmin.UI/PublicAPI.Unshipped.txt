@@ -25,6 +25,12 @@ StellarAdmin.UI.SheetCloseTagHelper
 StellarAdmin.UI.SheetCloseTagHelper.SheetCloseTagHelper() -> void
 StellarAdmin.UI.SheetCloseTagHelper.Value.get -> string?
 StellarAdmin.UI.SheetCloseTagHelper.Value.set -> void
+StellarAdmin.UI.SheetContentTagHelper
+StellarAdmin.UI.SheetContentTagHelper.SheetContentTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
+StellarAdmin.UI.SheetContentTagHelper.ShowCloseButton.get -> bool?
+StellarAdmin.UI.SheetContentTagHelper.ShowCloseButton.set -> void
+StellarAdmin.UI.SheetContentTagHelper.Side.get -> StellarAdmin.UI.SheetSide?
+StellarAdmin.UI.SheetContentTagHelper.Side.set -> void
 StellarAdmin.UI.SheetTagHelper.CloseOnOutsidePress.get -> bool?
 StellarAdmin.UI.SheetTagHelper.CloseOnOutsidePress.set -> void
 StellarAdmin.UI.SheetTagHelper.Dismissible.get -> bool?
@@ -260,6 +266,7 @@ override StellarAdmin.UI.SeparatorTagHelper.ProcessAsync(Microsoft.AspNetCore.Ra
 override StellarAdmin.UI.SheetDescriptionTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.SheetFooterTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.SheetHeaderTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.SheetContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.SheetTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.SheetTitleTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.SidebarContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
@@ -2043,11 +2050,7 @@ StellarAdmin.UI.SheetSide.Left = 3 -> StellarAdmin.UI.SheetSide
 StellarAdmin.UI.SheetSide.Right = 1 -> StellarAdmin.UI.SheetSide
 StellarAdmin.UI.SheetSide.Top = 0 -> StellarAdmin.UI.SheetSide
 StellarAdmin.UI.SheetTagHelper
-StellarAdmin.UI.SheetTagHelper.SheetTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
-StellarAdmin.UI.SheetTagHelper.ShowCloseButton.get -> bool?
-StellarAdmin.UI.SheetTagHelper.ShowCloseButton.set -> void
-StellarAdmin.UI.SheetTagHelper.Side.get -> StellarAdmin.UI.SheetSide?
-StellarAdmin.UI.SheetTagHelper.Side.set -> void
+StellarAdmin.UI.SheetTagHelper.SheetTagHelper() -> void
 StellarAdmin.UI.SheetTitleTagHelper
 StellarAdmin.UI.SheetTitleTagHelper.SheetTitleTagHelper() -> void
 StellarAdmin.UI.SidebarCollapsible
