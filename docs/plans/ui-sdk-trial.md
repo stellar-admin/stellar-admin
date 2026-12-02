@@ -455,8 +455,7 @@ Not checked yet:
 
 ## Remaining work if ui-sdk is kept
 
-- Rewrite the remaining failing tests for the new markup in each pass: UI 16 (Slider) and integration 17 (Slider, Sheet, Dialog and Alert Dialog) as of the Command pass.
 - Decide on the menus that need the script, and the Load more highlight reset.
-- Decide which of the untried candidates to convert (Toast, OTP Input, Carousel; maybe Collapsible and Dialog), and record why the others stay.
-- Add ui-sdk to THIRD-PARTY-NOTICES.
+- Decide which of the untried candidates to convert (Toast, OTP Input, Carousel; maybe Collapsible), and record why the others stay.
+- Done 2026-12-02: ui-sdk (Apache-2.0, `@ui-sdk/core` and `@ui-sdk/web`) is in THIRD-PARTY-NOTICES, with its license text.
 - Website docs and consumer skills for the changed markup and events.
