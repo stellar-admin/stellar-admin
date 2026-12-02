@@ -119,7 +119,7 @@ if (await alertDialog.confirmAsync()) {
 | `confirm(data?): void` | Closes and resolves `true`. Throws if no dialog is open. |
 | `cancel(): void` | Closes and resolves `false`. Throws if no dialog is open. |
 
-`<sa-alert-dialog-action>` confirms; `<sa-alert-dialog-cancel>` and `Esc` cancel.
+A button in `<sa-alert-dialog-close value="confirm">` confirms; a button in `<sa-alert-dialog-close>` without a `value`, and `Esc`, cancel.
 
 ## `window.stellarAdmin.toast`
 

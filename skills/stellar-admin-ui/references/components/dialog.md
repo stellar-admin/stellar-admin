@@ -90,50 +90,82 @@ Renders a modal window over the page.
 </div>
 ```
 
+*From `Pages/Dialog/_TriggerOutside.cshtml`*
+
+```razor
+<sa-group justify="GroupJustify.Center">
+    <sa-dialog-trigger for="--dialog-trigger-outside">
+        <sa-button variant="ButtonVariant.Outline">
+            Contact Support
+        </sa-button>
+    </sa-dialog-trigger>
+</sa-group>
+<sa-dialog id="--dialog-trigger-outside">
+    <sa-dialog-content>
+        <sa-dialog-header>
+            <sa-dialog-title>Contact support</sa-dialog-title>
+            <sa-dialog-description>Our travel desk replies within one business day.</sa-dialog-description>
+        </sa-dialog-header>
+        <sa-field>
+            <sa-label for="--dialog-trigger-outside-message">Message</sa-label>
+            <sa-textarea id="--dialog-trigger-outside-message" name="message" placeholder="How can we help with your trip?"/>
+        </sa-field>
+        <sa-dialog-footer>
+            <sa-dialog-close>
+                <sa-button variant="ButtonVariant.Outline">
+                    Cancel
+                </sa-button>
+            </sa-dialog-close>
+            <sa-dialog-close>
+                <sa-button>
+                    Send
+                </sa-button>
+            </sa-dialog-close>
+        </sa-dialog-footer>
+    </sa-dialog-content>
+</sa-dialog>
+```
+
 *From `Pages/Dialog/_ReturnValue.cshtml`*
 
 ```razor
-<div class="flex justify-center">
+<sa-stack align="StackAlign.Center" gap="StackGap.Default">
     <sa-dialog id="--dialog-return-value">
         <sa-dialog-trigger>
             <sa-button variant="ButtonVariant.Outline">
-                Open Alert Dialog
+                Choose Seat
             </sa-button>
         </sa-dialog-trigger>
         <sa-dialog-content>
             <sa-dialog-header>
-                <sa-dialog-title>Are you absolutely sure?</sa-dialog-title>
+                <sa-dialog-title>Choose a seat</sa-dialog-title>
                 <sa-dialog-description>
-                    This action cannot be undone. This will permanently cancel booking VT-48213 and release the reserved seats.
+                    Pick a seat for your flight to Lisbon on booking VT-48213.
                 </sa-dialog-description>
             </sa-dialog-header>
-            <form method="dialog">
-                <sa-dialog-footer>
-                    <sa-button variant="ButtonVariant.Outline" type="submit" value="cancel">
-                        Cancel
-                    </sa-button>
-                    <sa-button type="submit" value="confirm" autofocus>
-                        Continue
-                    </sa-button>
-                </sa-dialog-footer>
-            </form>
+            <sa-dialog-footer>
+                <sa-dialog-close value="window">
+                    <sa-button variant="ButtonVariant.Outline">Window</sa-button>
+                </sa-dialog-close>
+                <sa-dialog-close value="aisle">
+                    <sa-button variant="ButtonVariant.Outline">Aisle</sa-button>
+                </sa-dialog-close>
+            </sa-dialog-footer>
         </sa-dialog-content>
     </sa-dialog>
-</div>
+    <p class="text-muted-foreground text-sm" id="--dialog-return-value-output">
+        Return value: none yet
+    </p>
+</sa-stack>
 <script>
-    (function() {
+    (function () {
         const dialog = document.getElementById("--dialog-return-value");
+        const output = document.getElementById("--dialog-return-value-output");
 
-        // openchange reports the submit button's value as returnValue; Esc reports none
         dialog.addEventListener("openchange", (e) => {
             const { value, returnValue } = e.detail;
             if (value) return;
-            if (returnValue !== "confirm") {
-                alert("The action has been cancelled");
-                return;
-            }
-
-            alert("The action has been confirmed");
+            output.textContent = `Return value: ${returnValue || "none"}`;
         });
     })();
 </script>

@@ -4,7 +4,7 @@
 |-----------|------|---------|
 | [Accordion](components/accordion.md) | `<sa-accordion>`, `<sa-accordion-item>`, `<sa-accordion-item-content>`, … | Renders a vertical stack of items that each expand to show their content. |
 | [Alert](components/alert.md) | `<sa-alert>`, `<sa-alert-action>`, `<sa-alert-description>`, … | Renders a callout that shows a short, important message. |
-| [AlertDialog](components/alert-dialog.md) | `<sa-alert-dialog>`, `<sa-alert-dialog-action>`, `<sa-alert-dialog-cancel>`, … | Renders a modal dialog that asks the user to confirm an important action. |
+| [AlertDialog](components/alert-dialog.md) | `<sa-alert-dialog>`, `<sa-alert-dialog-close>`, `<sa-alert-dialog-content>`, … | Renders a modal dialog that asks the user to confirm an important action. |
 | [AppHeader](components/app-header.md) | `<sa-app-header>`, `<sa-app-header-actions>`, `<sa-app-header-separator>` | Renders the bar at the top of the application, as a `<header>` element. |
 | [Attachment](components/attachment.md) | `<sa-attachment>`, `<sa-attachment-action>`, `<sa-attachment-actions>`, … | Renders a file with its media, details, upload state and actions. |
 | [Avatar](components/avatar.md) | `<sa-avatar>`, `<sa-avatar-badge>`, `<sa-avatar-group>`, … | Renders a user's image, or their initials when there's no image. |

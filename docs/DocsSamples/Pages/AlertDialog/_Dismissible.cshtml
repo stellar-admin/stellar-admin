@@ -15,8 +15,12 @@
                     </sa-alert-dialog-description>
                 </sa-alert-dialog-header>
                 <sa-alert-dialog-footer>
-                    <sa-alert-dialog-cancel>Decline</sa-alert-dialog-cancel>
-                    <sa-alert-dialog-action>Accept</sa-alert-dialog-action>
+                    <sa-alert-dialog-close>
+                        <sa-button variant="ButtonVariant.Outline">Decline</sa-button>
+                    </sa-alert-dialog-close>
+                    <sa-alert-dialog-close value="confirm">
+                        <sa-button>Accept</sa-button>
+                    </sa-alert-dialog-close>
                 </sa-alert-dialog-footer>
             </sa-alert-dialog-content>
         </sa-alert-dialog>

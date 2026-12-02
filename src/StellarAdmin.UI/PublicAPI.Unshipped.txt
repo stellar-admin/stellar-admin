@@ -43,6 +43,7 @@ const StellarAdmin.UI.ResponsiveGrid.FullSpan = 2147483647 -> int
 const StellarAdmin.UI.ResponsiveGrid.MaxColumns = 12 -> int
 override StellarAdmin.UI.AlertDialogTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.DialogCloseTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.AlertDialogCloseTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.DialogTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.SheetCloseTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.SheetTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
@@ -53,8 +54,6 @@ override StellarAdmin.UI.AccordionItemTitleTagHelper.ProcessAsync(Microsoft.AspN
 override StellarAdmin.UI.AccordionTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.AlertActionTagHelper.Process(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> void
 override StellarAdmin.UI.AlertDescriptionTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.AlertDialogActionTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.AlertDialogCancelTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.AlertDialogDescriptionTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.AlertDialogFooterTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.AlertDialogHeaderTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
@@ -362,14 +361,6 @@ StellarAdmin.UI.AlertActionTagHelper
 StellarAdmin.UI.AlertActionTagHelper.AlertActionTagHelper() -> void
 StellarAdmin.UI.AlertDescriptionTagHelper
 StellarAdmin.UI.AlertDescriptionTagHelper.AlertDescriptionTagHelper() -> void
-StellarAdmin.UI.AlertDialogActionTagHelper
-StellarAdmin.UI.AlertDialogActionTagHelper.AlertDialogActionTagHelper() -> void
-StellarAdmin.UI.AlertDialogActionTagHelper.Variant.get -> StellarAdmin.UI.ButtonVariant?
-StellarAdmin.UI.AlertDialogActionTagHelper.Variant.set -> void
-StellarAdmin.UI.AlertDialogCancelTagHelper
-StellarAdmin.UI.AlertDialogCancelTagHelper.AlertDialogCancelTagHelper() -> void
-StellarAdmin.UI.AlertDialogCancelTagHelper.Variant.get -> StellarAdmin.UI.ButtonVariant?
-StellarAdmin.UI.AlertDialogCancelTagHelper.Variant.set -> void
 StellarAdmin.UI.AlertDialogDescriptionTagHelper
 StellarAdmin.UI.AlertDialogDescriptionTagHelper.AlertDialogDescriptionTagHelper() -> void
 StellarAdmin.UI.AlertDialogFooterTagHelper
@@ -2966,6 +2957,10 @@ StellarAdmin.UI.CommandItemIconTagHelper.Mirror.get -> bool?
 StellarAdmin.UI.CommandItemIconTagHelper.Mirror.set -> void
 StellarAdmin.UI.CommandItemLinkTagHelper.CommandPage.get -> string?
 StellarAdmin.UI.CommandItemLinkTagHelper.CommandPage.set -> void
+StellarAdmin.UI.AlertDialogCloseTagHelper
+StellarAdmin.UI.AlertDialogCloseTagHelper.AlertDialogCloseTagHelper() -> void
+StellarAdmin.UI.AlertDialogCloseTagHelper.Value.get -> string?
+StellarAdmin.UI.AlertDialogCloseTagHelper.Value.set -> void
 StellarAdmin.UI.AlertDialogContentTagHelper
 StellarAdmin.UI.AlertDialogContentTagHelper.AlertDialogContentTagHelper() -> void
 StellarAdmin.UI.AlertDialogContentTagHelper.Size.get -> StellarAdmin.UI.AlertDialogSize?

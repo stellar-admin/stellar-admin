@@ -15,12 +15,14 @@
                     Kyoto will be removed from your saved destinations. You can add it back anytime.
                 </sa-alert-dialog-description>
             </sa-alert-dialog-header>
-            <form method="dialog">
-                <sa-alert-dialog-footer>
-                    <sa-alert-dialog-cancel>Keep it</sa-alert-dialog-cancel>
-                    <sa-alert-dialog-action variant="ButtonVariant.Destructive">Remove</sa-alert-dialog-action>
-                </sa-alert-dialog-footer>
-            </form>
+            <sa-alert-dialog-footer>
+                <sa-alert-dialog-close>
+                    <sa-button variant="ButtonVariant.Outline">Keep it</sa-button>
+                </sa-alert-dialog-close>
+                <sa-alert-dialog-close value="confirm">
+                    <sa-button variant="ButtonVariant.Destructive">Remove</sa-button>
+                </sa-alert-dialog-close>
+            </sa-alert-dialog-footer>
         </sa-alert-dialog-content>
     </sa-alert-dialog>
     <script type="module">

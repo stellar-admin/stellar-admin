@@ -9,10 +9,12 @@
             <sa-alert-dialog-description>@Model.Message</sa-alert-dialog-description>
         </sa-alert-dialog-header>
         <sa-alert-dialog-footer>
-            <sa-alert-dialog-cancel>@Model.CancelLabel</sa-alert-dialog-cancel>
+            <sa-alert-dialog-close>
+                <sa-button variant="ButtonVariant.Outline">@Model.CancelLabel</sa-button>
+            </sa-alert-dialog-close>
             <form method="post" asp-action="Delete" asp-route-id="@Model.EntityId">
                 <input type="hidden" name="origin" value="@Model.Origin" />
-                <sa-alert-dialog-action type="submit" variant="ButtonVariant.Destructive">@Model.ConfirmLabel</sa-alert-dialog-action>
+                <sa-button type="submit" variant="ButtonVariant.Destructive">@Model.ConfirmLabel</sa-button>
             </form>
         </sa-alert-dialog-footer>
     </sa-alert-dialog-content>

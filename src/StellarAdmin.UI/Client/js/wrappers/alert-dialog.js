@@ -12,8 +12,8 @@ import { dialog } from "./dialog.js";
  * }
  * ```
  *
- * `confirmAsync()` resolves `true` when the user activates the action button (a non-empty
- * `returnValue` other than `"cancel"`) and `false` on cancel, Esc dismissal or a plain close. `confirm()` / `cancel()`
+ * `confirmAsync()` resolves `true` when a close part with a `value` other than `"cancel"`, such as
+ * `value="confirm"`, closes the dialog, and `false` on Esc or a close part without a value. `confirm()` / `cancel()`
  * are passed through for manual resolution.
  * @param {string | HTMLElement} selector
  */

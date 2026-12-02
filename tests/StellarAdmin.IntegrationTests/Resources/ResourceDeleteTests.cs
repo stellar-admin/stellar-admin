@@ -283,10 +283,10 @@ public class ResourceDeleteTests
             .That(document.RequiredElement("ui-alert-dialog-description").TextContent.Trim())
             .IsEqualTo(message);
         await Assert
-            .That(document.RequiredElement("[data-slot='alert-dialog-action']").TextContent.Trim())
+            .That(document.RequiredElement("ui-alert-dialog-close[value='confirm'] button").TextContent.Trim())
             .IsEqualTo(confirm);
         await Assert
-            .That(document.RequiredElement("[data-slot='alert-dialog-cancel']").TextContent.Trim())
+            .That(document.RequiredElement("ui-alert-dialog-close:not([value]) button").TextContent.Trim())
             .IsEqualTo(cancel);
         await Assert.That(state.DeleteCalls).IsEqualTo(0);
         await Assert.That(state.Products.Count).IsEqualTo(1);

@@ -6,13 +6,14 @@
             <sa-alert-dialog-title>@Model.Title</sa-alert-dialog-title>
             <sa-alert-dialog-description>@Model.Message</sa-alert-dialog-description>
         </sa-alert-dialog-header>
-        <form method="dialog">
-            <sa-alert-dialog-footer>
-                <sa-alert-dialog-cancel>@Model.CancelLabel</sa-alert-dialog-cancel>
-                <sa-alert-dialog-action
-                    variant="ButtonVariant.Destructive">@Model.ConfirmLabel</sa-alert-dialog-action>
-            </sa-alert-dialog-footer>
-        </form>
+        <sa-alert-dialog-footer>
+            <sa-alert-dialog-close>
+                <sa-button variant="ButtonVariant.Outline">@Model.CancelLabel</sa-button>
+            </sa-alert-dialog-close>
+            <sa-alert-dialog-close value="confirm">
+                <sa-button variant="ButtonVariant.Destructive">@Model.ConfirmLabel</sa-button>
+            </sa-alert-dialog-close>
+        </sa-alert-dialog-footer>
     </sa-alert-dialog-content>
 </sa-alert-dialog>
 

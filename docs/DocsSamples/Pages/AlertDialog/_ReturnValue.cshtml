@@ -15,9 +15,15 @@
                     </sa-alert-dialog-description>
                 </sa-alert-dialog-header>
                 <sa-alert-dialog-footer>
-                    <sa-alert-dialog-cancel>Keep editing</sa-alert-dialog-cancel>
-                    <sa-alert-dialog-action variant="ButtonVariant.Outline" value="discard">Discard</sa-alert-dialog-action>
-                    <sa-alert-dialog-action value="save">Save</sa-alert-dialog-action>
+                    <sa-alert-dialog-close>
+                        <sa-button variant="ButtonVariant.Outline">Keep editing</sa-button>
+                    </sa-alert-dialog-close>
+                    <sa-alert-dialog-close value="discard">
+                        <sa-button variant="ButtonVariant.Outline">Discard</sa-button>
+                    </sa-alert-dialog-close>
+                    <sa-alert-dialog-close value="save">
+                        <sa-button>Save</sa-button>
+                    </sa-alert-dialog-close>
                 </sa-alert-dialog-footer>
             </sa-alert-dialog-content>
         </sa-alert-dialog>
@@ -33,7 +39,7 @@
             dialog.addEventListener("openchange", (e) => {
                 const { value, returnValue } = e.detail;
                 if (value) return;
-                output.textContent = `Return value: ${returnValue || "none (Esc)"}`;
+                output.textContent = `Return value: ${returnValue || "none"}`;
             });
         })();
     </script>

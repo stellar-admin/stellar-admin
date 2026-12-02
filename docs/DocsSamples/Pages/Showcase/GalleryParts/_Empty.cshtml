@@ -17,12 +17,14 @@
                 <sa-alert-dialog-title>Start fresh?</sa-alert-dialog-title>
                 <sa-alert-dialog-description>A confirmation gives you a moment to decide.</sa-alert-dialog-description>
             </sa-alert-dialog-header>
-            <form method="dialog">
-                <sa-alert-dialog-footer>
-                    <sa-alert-dialog-cancel>Go back</sa-alert-dialog-cancel>
-                    <sa-alert-dialog-action>Continue</sa-alert-dialog-action>
-                </sa-alert-dialog-footer>
-            </form>
+            <sa-alert-dialog-footer>
+                <sa-alert-dialog-close>
+                    <sa-button variant="ButtonVariant.Outline">Go back</sa-button>
+                </sa-alert-dialog-close>
+                <sa-alert-dialog-close value="confirm">
+                    <sa-button>Continue</sa-button>
+                </sa-alert-dialog-close>
+            </sa-alert-dialog-footer>
         </sa-alert-dialog-content>
     </sa-alert-dialog>
 </div>
