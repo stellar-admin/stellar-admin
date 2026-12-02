@@ -550,7 +550,7 @@ public class MultiLookupSheetEditorTests
             .That(picker.RequiredElement("[data-lookup='clear-all']").HasAttribute("hidden"))
             .IsTrue();
         await Assert
-            .That(picker.RequiredElement("[data-lookup='done']").TextContent.Trim())
+            .That(picker.RequiredElement("ui-dialog-close > [data-lookup='done']").TextContent.Trim())
             .IsEqualTo("Done");
     }
 

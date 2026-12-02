@@ -794,8 +794,6 @@ class AdminLookupPicker extends HTMLElement {
         this.#search();
       } else if (event.target.closest("[data-lookup='clear-all']")) {
         this.#clearAll();
-      } else if (event.target.closest("[data-lookup='done']")) {
-        closeSheet(this);
       }
     });
 
@@ -807,7 +805,7 @@ class AdminLookupPicker extends HTMLElement {
       }
     });
 
-    // Ctrl+Enter closes before the command list sees the Enter; a plain Enter marks the toggle as made from the
+    // Ctrl+Enter presses Done, a close part, before the command list sees the Enter; a plain Enter marks the toggle as made from the
     // keyboard, so the search text is selected for the next search. Alt+N is matched by its key's position, since ⌥N
     // types a character on a Mac.
     this.addEventListener(
@@ -832,7 +830,7 @@ class AdminLookupPicker extends HTMLElement {
         if (AdminLookupPicker.#mac ? event.metaKey : event.ctrlKey) {
           event.preventDefault();
           event.stopPropagation();
-          closeSheet(this);
+          this.querySelector("[data-lookup='done']").click();
         } else {
           this.#enter = true;
           setTimeout(() => (this.#enter = false));
