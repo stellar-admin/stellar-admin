@@ -12,7 +12,7 @@ It contains three things:
 
 - the **`<sel-*>` web components** that some tag helpers render,
 - the **`interestfor` polyfill**, so hover-triggered tooltips and popovers work in browsers that don't implement it natively,
-- the **`window.stellarAdmin`** object with the `dialog()` and `alertDialog()` helpers and the `toast` API.
+- the **`window.stellarAdmin`** object with the `alertDialog()` helper and the `toast` API.
 
 ## Web components
 
@@ -66,45 +66,25 @@ Two constraints:
 
 Tooltips and hover-triggered popovers use [interest invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers): an `interestfor` attribute on the trigger shows the target popover on hover, focus and long-press. The `interestfor` polyfill **is** bundled, so this works regardless of native support. Browsers with native support honour `interestfor` only on buttons and links, so the bundle also handles it on other elements, such as inputs, selects and toggles; a control inside a label (a toggle's checkbox) takes its hover from the label, and the tooltip lines up with the label.
 
-## `window.stellarAdmin.dialog(selector)`
+## Driving a dialog from JavaScript
 
-Wraps the dialog that `<sa-dialog>` or `<sa-sheet>` renders (ui-sdk's `<ui-dialog>`, which carries the `id`) so you can drive it in async/await style. Throws if the element can't be found or isn't a dialog.
+`<sa-dialog>` renders ui-sdk's `<ui-dialog>`, which carries the `id`. Set its `open` property to open or close it. To open it and wait until it closes, call `api.open()`: it resolves with `{ reason, returnValue }`, and never rejects. `returnValue` is the `value` of the close part or `<form method="dialog">` submit button that closed it, and is missing when it closed another way, such as with `Esc`. `reason` is `"close-press"`, `"escape-key"`, `"outside-press"` or `"imperative"`, among others.
+
+The dialog's content stays on the page when it closes, so read its form once `api.open()` resolves:
 
 ```js
-const result = await window.stellarAdmin.dialog("#booking-dialog").showAsync();
-if (result.confirmed) {
-    console.log(result.data);   // the dialog's form values
+const dialog = document.getElementById("booking-dialog");
+const { returnValue } = await dialog.api.open();
+if (returnValue === "confirm") {
+    const data = Object.fromEntries(new FormData(dialog.querySelector("form")));
 }
 ```
 
-**Arguments**
-
-| Argument | Type | Description |
-|----------|------|-------------|
-| `selector` | `string \| HTMLElement` | A CSS selector or the element itself. |
-
-**Wrapper methods**
-
-| Method | Description |
-|--------|-------------|
-| `showAsync(): Promise<Result>` | Opens the dialog as a modal; resolves when it closes. |
-| `confirm(data?): void` | Closes the open dialog and resolves with `confirmed: true`. With `data` omitted, the dialog's form data is serialized instead. Throws if no dialog is open. |
-| `cancel(): void` | Closes the open dialog and resolves with `confirmed: false`. Throws if no dialog is open. |
-
-**Result object**
-
-| Property | Type | Description |
-|----------|------|-------------|
-| `confirmed` | `boolean` | `false` when dismissed with `Esc` or an outside press, closed with no `returnValue` (e.g. an `<sa-dialog-close>` without a `value`, or a sheet's close button), or when `returnValue` is `"cancel"`. `true` otherwise. |
-| `returnValue` | `string` | The `value` of the close part or submit button that closed the dialog; `""` when it had none. |
-| `reason` | `string` | Why it closed, from ui-sdk: `"close-press"` for a close part or `<form method="dialog">`, `"escape-key"`, `"outside-press"`, or `"imperative"` for `confirm()`, `cancel()` and other calls from code. |
-| `data` | `object \| null` | The dialog's form values via `FormData` when confirmed; `null` when cancelled or when there is no form. |
-
-Set `returnValue` from markup with `<sa-dialog-close value="…">`, or a `<form method="dialog">` whose submit buttons carry a `value`.
+To close it from code, call `dialog.api.close({ returnValue })`; `returnValue` can be any value, such as an object, and is what `api.open()` resolves with.
 
 ## `window.stellarAdmin.alertDialog(selector)`
 
-A confirmation-focused wrapper over `dialog()`, for `<sa-alert-dialog>`. `selector` takes the same `string | HTMLElement` as `dialog()`. Because an alert dialog exists to await a yes/no, it resolves to a plain boolean.
+A confirmation-focused wrapper over ui-sdk's `api.open()`, for `<sa-alert-dialog>`. `selector` is a CSS selector or the element itself (`string | HTMLElement`). Because an alert dialog exists to await a yes/no, it resolves to a plain boolean. Throws if the element can't be found or isn't an alert dialog.
 
 ```js
 const alertDialog = window.stellarAdmin.alertDialog("#delete-confirm");
@@ -115,11 +95,11 @@ if (await alertDialog.confirmAsync()) {
 
 | Method | Description |
 |--------|-------------|
-| `confirmAsync(): Promise<boolean>` | Opens as a modal; resolves `true` when confirmed, `false` when cancelled or dismissed with `Esc`. |
-| `confirm(data?): void` | Closes and resolves `true`. Throws if no dialog is open. |
+| `confirmAsync(): Promise<boolean>` | Opens as a modal; resolves `true` when the close part with `value="confirm"` closes it, `false` on any other close part or `Esc`. |
+| `confirm(): void` | Closes and resolves `true`. Throws if no dialog is open. |
 | `cancel(): void` | Closes and resolves `false`. Throws if no dialog is open. |
 
-A button in `<sa-alert-dialog-close value="confirm">` confirms; a button in `<sa-alert-dialog-close>` without a `value`, and `Esc`, cancel.
+A button in `<sa-alert-dialog-close value="confirm">` confirms; any other close part, and `Esc`, cancel.
 
 ## `window.stellarAdmin.toast`
 
@@ -173,6 +153,6 @@ If the page already defines `window.stellarAdmin`, the bundle logs a console war
 
 ## Stability
 
-These are part of the public contract and change only as a breaking change: the `window.stellarAdmin` object with `dialog()`, `alertDialog()` and `toast`, the name of the `SA-Toasts` response header, and the CSS layer names and order ([setup](setup.md#optional-tailwind-utilities-in-your-own-markup)).
+These are part of the public contract and change only as a breaking change: the `window.stellarAdmin` object with `alertDialog()` and `toast`, the name of the `SA-Toasts` response header, and the CSS layer names and order ([setup](setup.md#optional-tailwind-utilities-in-your-own-markup)).
 
 These are internal and may change in any version: the `<sel-*>` element names, the runtime `data-*` attributes they set, and the JSON inside the `SA-Toasts` header. Read the header only through `toast.fromResponse(...)`.

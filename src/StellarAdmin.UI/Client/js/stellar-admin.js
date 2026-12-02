@@ -21,13 +21,12 @@ import "@ui-sdk/web/tabs";
 import "./image.js";
 
 import { alertDialog } from "./wrappers/alert-dialog.js";
-import { dialog } from "./wrappers/dialog.js";
 import { toast } from "./wrappers/toast.js";
 
 import "interestfor";
 import "./interest-fallback.js";
 
-const stellarAdmin = { alertDialog, dialog, toast };
+const stellarAdmin = { alertDialog, toast };
 
 const page = /** @type {Window & { stellarAdmin?: typeof stellarAdmin }} */ (window);
 

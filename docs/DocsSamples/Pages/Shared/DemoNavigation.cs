@@ -138,7 +138,6 @@ internal static class DemoNavigation
             "JavaScript Helpers",
             [
                 new DemoItem("Js/AlertDialog", "/Js/AlertDialog/Index"),
-                new DemoItem("Js/Dialog", "/Js/Dialog/Index"),
             ]
         ),
         new DemoGroup(
