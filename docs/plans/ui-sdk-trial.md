@@ -54,7 +54,7 @@ Other notes from the review: ui-sdk is beta (0.1.0-beta.13), and its Apache-2.0 
 
 ## Outstanding questions
 
-1. Are the bundle growth (see Size) and menus that need the script to open acceptable? If not, ui-sdk probably isn't viable as a full replacement.
+1. Are the bundle growth (see Size) and menus that need the script to open acceptable? If not, ui-sdk probably isn't viable as a full replacement. Decided 2026-12-02: menus that need the script are accepted, as the price of web components.
 
 ## Stage 2: Dialog, Alert Dialog and Sheet
 
@@ -357,7 +357,7 @@ What each concern turned out like:
 
 - Markup and CSS: mostly a tag swap. The slider was the hard one: ui-sdk positions thumbs with its own inline styles, so the server now writes the same styles for the first paint, and our edge thumb alignment became a CSS `transform`.
 - Before the script loads: tabs, command and slider render correctly from the server. Menus don't open without the script; ours did, through native `popover`.
-- htmx: items added later are picked up (lookup-sheet results, Load more, the tab list's More menu rebuilt on resize). After Load more the highlight jumps back to the first result.
+- htmx: items added later are picked up (lookup-sheet results, Load more, the tab list's More menu rebuilt on resize). After Load more the highlight jumped back to the first result; fixed 2026-12-02: the picker highlights the first result Load more added. Checked in headless Chromium on a copy of `app.db`: in the single and the multi lookup, Load more by click and by Enter (after ArrowUp to it) leaves the highlight on the 21st of 32 results, in view.
 - Extending theirs: `sel-tab-list` now runs on ui-sdk's Tabs and Menu. It needed the shims listed under Changes.
 - Model binding: a range slider posts `"200/800"` as one value; a value provider splits it back per thumb.
 - Dialogs: ui-sdk handles scroll lock, focus return, `aria-labelledby`/`aria-describedby`, `role=alertdialog` and form `method=dialog` return values itself. One synthetic Esc logged two cancelled `openchange` events in the events sample; not checked with a real key press.
@@ -457,7 +457,7 @@ Not checked yet:
 
 ## Remaining work if ui-sdk is kept
 
-- Decide on the menus that need the script, and the Load more highlight reset.
+- Done 2026-12-02: menus that need the script are accepted, and Load more keeps the highlight on the first result it added.
 - Migrate the web components listed under Web components still to migrate.
 - Done 2026-12-02: ui-sdk (Apache-2.0, `@ui-sdk/core` and `@ui-sdk/web`) is in THIRD-PARTY-NOTICES, with its license text.
 - Website docs and consumer skills for the changed markup and events.

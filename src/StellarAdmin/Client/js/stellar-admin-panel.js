@@ -774,6 +774,23 @@ class AdminLookupPicker extends HTMLElement {
       }
     });
 
+    // Load more swaps itself out, which sends ui-sdk's highlight back to the first result, so the first result it loaded
+    // takes the highlight
+    this.addEventListener("htmx:before:swap", (event) => {
+      if (!event.target.matches?.("[data-lookup='more']")) {
+        return;
+      }
+
+      const previous = event.target.previousElementSibling;
+      const command = event.target.closest("ui-command");
+      rowSwaps.set(event.detail.ctx, () => {
+        const first = previous?.nextElementSibling;
+        if (first?.matches("[data-lookup='item']")) {
+          command.value = first.getAttribute("value");
+        }
+      });
+    });
+
     // A failed search shows the error in the results, and a failed Load more in its place; cancelled requests show nothing
     for (const name of ["htmx:response:error", "htmx:error"]) {
       this.addEventListener(name, (event) => {
