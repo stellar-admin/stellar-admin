@@ -5,7 +5,7 @@
     <sa-toaster />
     <script type="module">
         document.getElementById("--toast-intro-button").addEventListener("click", () =>
-            window.stellarAdmin.toast.success("Itinerary saved", "Your Lisbon trip is ready to share."));
+            window.stellarAdmin.toast.success("Itinerary saved", { description: "Your Lisbon trip is ready to share." }));
     </script>
     <!-- code end -->
 </div>

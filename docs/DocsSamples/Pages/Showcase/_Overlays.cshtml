@@ -90,8 +90,8 @@
         menu.open = true;
         document.getElementById("overlays-tooltip").showPopover({ source: document.querySelector('[interestfor="overlays-tooltip"]') });
         const toast = window.stellarAdmin.toast;
-        toast.add({ title: "Fare alert", description: "Flights to Kyoto dropped 12% this week.", type: "info", duration: 0 });
-        toast.add({ title: "Passport expires soon", description: "Renew it before the March trip.", type: "warning", duration: 0 });
-        toast.add({ title: "Booking confirmed", description: "Lisbon departs 14 October.", type: "success", duration: 0 });
+        toast.info("Fare alert", { description: "Flights to Kyoto dropped 12% this week.", duration: Infinity });
+        toast.warning("Passport expires soon", { description: "Renew it before the March trip.", duration: Infinity });
+        toast.success("Booking confirmed", { description: "Lisbon departs 14 October.", duration: Infinity });
     });
 </script>

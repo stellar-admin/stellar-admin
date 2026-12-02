@@ -14,7 +14,7 @@ From the first review of ui-sdk's web components (2026-11-22, from their docs), 
 | `sel-command` | Command | Replaced in the trial (fuzzy, contains and server-side filtering). |
 | `sel-slider` | Slider | Replaced in the trial; a range posts one `"start/end"` value, so it needed a value provider. |
 | `sel-tabs` | Tabs | Replaced; `sel-tab-list`'s More menu is dropped, and a list that doesn't fit scrolls. |
-| `sel-toaster` | Toast | Good candidate, not tried. Ours already uses Base UI's state attributes and `--toast-*` variables, which theirs shares. |
+| `sel-toaster` | Toast | Replaced (2026-12-02); `<sa-toaster>` renders ui-sdk's region and template, and `window.stellarAdmin.toast` is ui-sdk's toaster. |
 | `sel-input-otp` | OTP Input | Good candidate, not tried. Same design as ours: one native input, display-only slots. |
 | `sel-carousel` | Carousel | Close match, not tried; both use native scroll-snap. |
 | `sel-dialog` (Dialog, Alert Dialog) | Dialog, Alert Dialog | Stage 2. First review said little to gain, but Jerrie wants ui-sdk's triggers from anywhere (`for`, `payload`, `api.open()` returning the result). |
@@ -54,7 +54,7 @@ Other notes from the review: ui-sdk is beta (0.1.0-beta.13), and its Apache-2.0 
 
 ## Outstanding questions
 
-1. Are the bundle growth (see Size) and menus that need the script to open acceptable? If not, ui-sdk probably isn't viable as a full replacement. Decided 2026-12-02: menus that need the script are accepted, as the price of web components.
+1. Are the bundle growth (see Size) and menus that need the script to open acceptable? If not, ui-sdk probably isn't viable as a full replacement. Decided 2026-12-02: menus that need the script are accepted, as the price of web components. Decided 2026-12-02: the bundle growth is accepted too.
 
 ## Stage 2: Dialog, Alert Dialog and Sheet
 
@@ -351,6 +351,23 @@ Verified: UI tests 875/875 (3 new); IntegrationTests 805/805 (2 new cases); solu
 
 Verified: lookup integration tests 107/107; client `build`; panel JS formatted. AdminPlayground on a copy of `app.db`, headless Chromium on the Multi lookup edit page, 5/5: Done is inside a `ui-dialog-close` with `display: contents`, as wide as New; toggling an item then Done closes the sheet and removes the level; Ctrl+Enter closes it; Esc closes it; New opens a create level on top, its Cancel closes only that level, and Done then closes the picker. Focus returns to the opener after Esc, Done, toggle + Esc and toggle + Done. With transitions disabled in the page, focus sometimes lands on `body` after Esc as well as Done, so that's the existing sheet focus issue, not this change. Not checked: a screen reader, reduced motion in a real browser.
 
+### Toaster pass (2026-12-02)
+
+`<sa-toaster>` renders ui-sdk's Toast; `sel-toaster.js` is removed.
+
+- `<sa-toaster>` renders `ui-toast-region` (class `sa-toast-viewport`, `side`, `align`, `max-visible`, `data-duration`) with a `<template>` holding a `ui-toast` with the type icons (`data-show`), `ui-toast-title`, `ui-toast-description`, a `ui-toast-action` link and a `ui-toast-close` button. The toasts queued for the page stay a `<script type="application/json">` inside the region. The C# API is unchanged: `duration`, `limit` and `position` map to the toaster's duration, `max-visible`, and `side` and `align`. Left and right become `start` and `end`, so they swap on a right-to-left page (noted on `ToasterPosition`).
+- `wrappers/toast.js`: `window.stellarAdmin.toast` is ui-sdk's toaster, made with `createToaster()` and the first region's `data-duration`, set as that region's `toaster`, with `fromResponse()` added. A `renderToast` sets the action link's `href`. It shows the toasts in the page's JSON, and maps the server's duration 0 to `Infinity`. The JavaScript API is now ui-sdk's: `toast(title, options)` instead of `add(options)`, `dismiss(id?)` instead of `close(id)`, typed shortcuts take an options object instead of a description string, `loading()` is new, `promise()` returns the toast's id, and `Infinity` keeps a toast open instead of `0`. Without a `<sa-toaster>`, toasts are queued and nothing shows; before, every method threw.
+- The modal dialog workaround (moving the viewport into the open dialog) is gone: ui-sdk keeps the region usable above a modal dialog.
+- `toaster.css` reads ui-sdk's state (`data-front`, `--toast-offset`, `--toast-front-height`, `--toast-swipe-x/-y`, `data-side`/`data-align`); `data-limited` is gone, as ui-sdk doesn't render toasts past `max-visible`. The region's `align` attribute is an old HTML alignment hint that right-aligned the text, so the region sets `text-align: start`.
+- Samples (Toast Intro and Types, the Overlays showcase, ComponentPlayground's Toast demo), the skills references (`javascript.md`, the Toaster structure region) and the website's Toast and JavaScript pages use the new API.
+- Size: `stellar-admin.js` grew 13.6 KB, to 345,142 B (113,086 B gzipped, +5.1 KB).
+
+Verified: solution build; UI tests 875/875, UI integration tests 19/19, IntegrationTests 805/805; client `build`, `check` and `fmt:check`; `skills generate`, then `skills check` up to date; website `pnpm types:check`. Headless Chromium on DocsSamples: toasts sit bottom right with only their type's icon, the stack peeks and expands on hover (screenshots compared), the close button, F6 to the newest toast, Esc closing it and focus returning to where it was, a 5 s expiry from the region's `data-duration`, `promise()` going from loading to success, three visible at most, and on the Overlays showcase a toast above the open dialog takes the press and closing it leaves the dialog open; the Toast samples and the showcase run through their own buttons and script. ComponentPlayground: a full-page post that redirects shows the server's toast from the page's JSON, and the htmx post, the `fetch` with `fromResponse()` (with its action link's `href`) and a failing `promise()` show theirs. The exported `toast-types` demo works when served statically. Not checked: swiping, a screen reader, other browsers, phones, a right-to-left page, the admin panel's toasts in AdminPlayground.
+
+Website: `docs generate demos` rewrote 605 files and deleted 4 old assets. Only the Toast and Overlays demos and snippets, and the two new assets they reference, are kept; the other 599 files were restored to HEAD (Jerrie, 2026-12-02). The JavaScript API change is approved (Jerrie, 2026-12-02).
+
+Design kept (Jerrie, 2026-12-02): `<sa-toaster>` stays a single tag with no child parts, and the theme decides how toasts look; developers don't supply their own template. Possible later, not started: a `close-label` attribute for the close button's "Close toast", and ui-sdk's cancel button. The website Toast page needed no further change for this.
+
 ## Findings
 
 What each concern turned out like:
@@ -378,6 +395,8 @@ What each concern turned out like:
 | Gzipped | 27,046 B | 108,924 B | 4.0× |
 
 Stage 2: Dialog and Alert Dialog added 1.4 KB (335,643 B, 109,182 B gzipped); Dialog was already in for the command palette. Sheet added nothing: it uses Dialog.
+
+2026-12-02, after the passes up to Admin panel sheets: 331,535 B (107,941 B gzipped). Bundle growth is accepted (Jerrie, 2026-12-02). The Toaster pass added 13.6 KB: 345,142 B (113,086 B gzipped).
 
 The build had to turn off code splitting (`codeSplitting: false` in `rolldown.config.js`), because ui-sdk loads its parts with dynamic imports and we ship one file. CSS size wasn't compared.
 
@@ -470,7 +489,6 @@ StellarAdmin.UI (`src/StellarAdmin.UI/Client/js/web-components/` unless noted):
 
 | Ours | ui-sdk counterpart |
 |---|---|
-| `sel-toaster` (and `js/wrappers/toast.js`) | Toast |
 | `sel-input-otp` | OTP Input |
 | `sel-carousel` | Carousel |
 | `sel-collapsible` | Collapsible |

@@ -12,12 +12,12 @@
     <script type="module">
         const toast = window.stellarAdmin.toast;
         const types = {
-            default: () => toast.add({ title: "Itinerary archived", description: "3 bookings moved to archive." }),
-            success: () => toast.success("Booking confirmed", "Your trip to Lisbon departs 14 October."),
-            info: () => toast.info("Fare alert", "Flights to Kyoto dropped 12% this week."),
-            warning: () => toast.warning("Passport expires soon", "Renew it before your March trip to Cape Town."),
-            error: () => toast.error("Payment declined", "Your card ending 4242 was declined."),
-            loading: () => toast.add({ title: "Checking seat availability...", type: "loading", duration: 3000 }),
+            default: () => toast("Itinerary archived", { description: "3 bookings moved to archive." }),
+            success: () => toast.success("Booking confirmed", { description: "Your trip to Lisbon departs 14 October." }),
+            info: () => toast.info("Fare alert", { description: "Flights to Kyoto dropped 12% this week." }),
+            warning: () => toast.warning("Passport expires soon", { description: "Renew it before your March trip to Cape Town." }),
+            error: () => toast.error("Payment declined", { description: "Your card ending 4242 was declined." }),
+            loading: () => toast.loading("Checking seat availability...", { duration: 3000 }),
         };
 
         document.querySelectorAll("[data-toast-type]").forEach((button) =>

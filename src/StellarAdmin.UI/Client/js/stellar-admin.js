@@ -8,7 +8,6 @@ import "./web-components/sel-message-scroller.js";
 import "./web-components/sel-questionnaire.js";
 import "./web-components/sel-sidebar.js";
 import "./web-components/sel-table.js";
-import "./web-components/sel-toaster.js";
 
 import "@ui-sdk/web/alert-dialog";
 import "@ui-sdk/web/command";
@@ -17,6 +16,7 @@ import "@ui-sdk/web/menu";
 import "@ui-sdk/web/menubar";
 import "@ui-sdk/web/slider";
 import "@ui-sdk/web/tabs";
+import "@ui-sdk/web/toast";
 
 import "./image.js";
 

@@ -30,7 +30,7 @@ A handful of tag helpers render a custom element around or in place of their mar
 | `<sa-sidebar-wrapper>` | `<sel-sidebar>` | Tracks expanded/collapsed on desktop and the drawer state on mobile; handles `--toggle-sidebar`, `--open-mobile`, `--close-mobile`. |
 | `<sa-slider>` | `<sel-slider>` | Pointer and keyboard interaction for the thumbs; keeps the range fill, `aria-valuenow` and hidden form inputs in sync. |
 | `<sa-table selection="true">`, `<sa-table row-details="true">`, `<sa-data-grid>` | `<sel-table>` | One element per table, rendered only when selection, row details or (in the grid) edit templates are used, with the behaviors switched on: select-all / indeterminate handling and the `data-state="selected"` row highlight (`data-selection`); expanding and collapsing row details (`data-row-details`); for rows in edit mode (`tr[data-editing]`), locking the column widths and putting the display row back when a `[data-row-cancel]` element is clicked, or removing a new row (`data-editing`). |
-| `<sa-toaster>` | `<sel-toaster>` | Shows, stacks, times and closes toasts; renders toasts queued on the server; exposes the element that `window.stellarAdmin.toast` drives. |
+| `<sa-toaster>` | ui-sdk's `<ui-toast-region>` | Shows, stacks, times and closes toasts, and announces them to screen readers; stays usable above an open modal dialog. `stellar-admin.js` shows the toasts the server queued for the page in it, and `window.stellarAdmin.toast` adds to it. |
 
 All of these render in the **light DOM** — there is no shadow root, so the server-rendered markup stays visible to CSS, to Tailwind utilities and to your own scripts, and the elements participate in layout like any other.
 
@@ -121,12 +121,12 @@ close.addEventListener("action", (event) => {
 
 ## `window.stellarAdmin.toast`
 
-Shows toasts in the page's `<sa-toaster>` (add one to the layout; every method throws without it). For toasts raised on the server with `IToastNotifier`, see components/toaster.md.
+Shows toasts in the page's first `<sa-toaster>`; add one to the layout, as nothing shows without it. It's ui-sdk's toaster, created with the `<sa-toaster>`'s `duration`, plus `fromResponse()`. For toasts raised on the server with `IToastNotifier`, see components/toaster.md.
 
 ```js
-window.stellarAdmin.toast.success("Booking confirmed", "Your trip to Lisbon departs 14 October.");
+window.stellarAdmin.toast.success("Booking confirmed", { description: "Your trip to Lisbon departs 14 October." });
 
-const id = window.stellarAdmin.toast.add({ title: "Uploading documents...", type: "loading" });
+const id = window.stellarAdmin.toast.loading("Uploading documents...");
 window.stellarAdmin.toast.update(id, { title: "Documents uploaded", type: "success", duration: 5000 });
 
 window.stellarAdmin.toast.promise(saveItinerary(), {
@@ -138,14 +138,14 @@ window.stellarAdmin.toast.promise(saveItinerary(), {
 
 | Method | Description |
 |--------|-------------|
-| `add(options): string` | Shows a toast and returns its id. |
-| `success` / `info` / `warning` / `error(title, details?): string` | Typed shortcuts. `details` is a description string or the remaining options. |
-| `update(id, options): void` | Changes an open toast; omitted options keep their values. |
-| `close(id): Promise<void>` | Closes a toast; resolves after its exit animation. |
-| `promise(promise, { loading, success, error }): Promise<T>` | Loading toast that becomes success or error. `success` and `error` can be functions of the result or error. Returns the original promise. |
+| `toast(title, options?)` or `toast(options): string` | Shows a toast and returns its id. |
+| `success` / `info` / `warning` / `error` / `loading(title, options?): string` | Set the type. |
+| `update(id, options): boolean` | Changes an open toast; omitted options keep their values. Returns whether it was still open. |
+| `dismiss(id?): void` | Closes a toast, or every toast without an id. |
+| `promise(promise, { loading, success, error }): string` | Loading toast that becomes success or error. `success` and `error` can be functions of the result or error. Returns the toast's id. |
 | `fromResponse(source): string[]` | Shows the toasts in the `SA-Toasts` response header. Takes a `Response`, `Headers`, an `XMLHttpRequest`, the header string, or `null`; a missing header does nothing. |
 
-Options: `title` (required), `description`, `type` (`"default"`, `"success"`, `"info"`, `"warning"`, `"error"`, `"loading"`), `duration` in milliseconds (`0` keeps it open; defaults to the toaster's duration, and loading toasts stay open), `action: { label, href }` (a link), and `id`.
+Options: `title`, `description`, `type` (`"default"`, `"success"`, `"info"`, `"warning"`, `"error"`, `"loading"`), `duration` in milliseconds (`Infinity` keeps it open; defaults to the toaster's duration, and loading toasts stay open), `action: { label, href }` (a link), `priority` (`"polite"` or `"assertive"`), `dismissible`, `onDismiss` and `id`. The toaster's action is always a link, so give it an `href`.
 
 ### Server toasts in AJAX responses
 
@@ -173,4 +173,4 @@ If the page already defines `window.stellarAdmin`, the bundle logs a console war
 
 These are part of the public contract and change only as a breaking change: the `window.stellarAdmin` object with `alertDialog()` and `toast`, the name of the `SA-Toasts` response header, and the CSS layer names and order ([setup](setup.md#optional-tailwind-utilities-in-your-own-markup)).
 
-These are internal and may change in any version: the `<sel-*>` element names, the runtime `data-*` attributes they set, and the JSON inside the `SA-Toasts` header. Read the header only through `toast.fromResponse(...)`.
+These are internal and may change in any version: the `<sel-*>` and `<ui-*>` element names, the runtime `data-*` attributes they set, and the JSON inside the `SA-Toasts` header. Read the header only through `toast.fromResponse(...)`.
