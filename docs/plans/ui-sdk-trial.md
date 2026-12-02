@@ -18,7 +18,7 @@ From the first review of ui-sdk's web components (2026-11-22, from their docs), 
 | `sel-input-otp` | OTP Input | Good candidate, not tried. Same design as ours: one native input, display-only slots. |
 | `sel-carousel` | Carousel | Close match, not tried; both use native scroll-snap. |
 | `sel-dialog` (Dialog, Alert Dialog) | Dialog, Alert Dialog | Stage 2. First review said little to gain, but Jerrie wants ui-sdk's triggers from anywhere (`for`, `payload`, `api.open()` returning the result). |
-| `sel-dialog` (Sheet) | Dialog, placed against an edge | Replaced in stage 2; the nested lookup sheets pass. `sel-dialog` remains only for the image lightbox. |
+| `sel-dialog` (Sheet) | Dialog, placed against an edge | Replaced in stage 2; the nested lookup sheets pass. `sel-dialog` is gone (no longer in `src`, checked 2026-12-02). |
 | `sel-collapsible` | Collapsible | Little to gain: ours is a thin layer over native elements and invoker commands. |
 | `sel-message-scroller`, `sel-image-upload` | Scroll Area (`stick-to-end`), File Input | Partial match only; our preview and scrolling would stay custom. |
 
@@ -456,6 +456,29 @@ Not checked yet:
 ## Remaining work if ui-sdk is kept
 
 - Decide on the menus that need the script, and the Load more highlight reset.
-- Decide which of the untried candidates to convert (Toast, OTP Input, Carousel; maybe Collapsible), and record why the others stay.
+- Migrate the web components listed under Web components still to migrate.
 - Done 2026-12-02: ui-sdk (Apache-2.0, `@ui-sdk/core` and `@ui-sdk/web`) is in THIRD-PARTY-NOTICES, with its license text.
 - Website docs and consumer skills for the changed markup and events.
+
+## Web components still to migrate
+
+2026-12-02: Jerrie wants all of our own web components migrated to ui-sdk. This list only records what's left. When and how each one is migrated is decided as it comes up, including whether one without a ui-sdk counterpart is rebuilt from `@ui-sdk/core` behaviors. The ui-sdk column is from the component docs that ship with `@ui-sdk/web`, not from checking each one in detail.
+
+StellarAdmin.UI (`src/StellarAdmin.UI/Client/js/web-components/` unless noted):
+
+| Ours | ui-sdk counterpart |
+|---|---|
+| `sel-toaster` (and `js/wrappers/toast.js`) | Toast |
+| `sel-input-otp` | OTP Input |
+| `sel-carousel` | Carousel |
+| `sel-collapsible` | Collapsible |
+| `sel-image-upload` | File Input, perhaps Image Cropper (partial) |
+| `sel-message-scroller` | Scroll Area (partial) |
+| `sel-icon-picker` | Combobox or Listbox as a base (partial) |
+| `sel-sidebar` | None; Drawer or Collapsible may cover parts |
+| `sel-table` | None |
+| `sel-collection-editor` | None |
+| `sel-questionnaire` | None |
+| `sel-rich-text-editor` (`js/rich-text-editor/`, ProseKit) | None |
+
+Admin panel (`src/StellarAdmin/Client/js/stellar-admin-panel.js`), only as far as the ui-sdk components they use affect them: `admin-remote-sheet`, `admin-create-sheet`, `admin-lookup-picker`, `admin-lookup-created`, `admin-lookup-sheet-editor`, `admin-multi-lookup-sheet-editor` and `admin-dependent-field`. ui-sdk has no counterpart for any of them; they tie the panel's sheets, lookups and fields together over ui-sdk's Dialog.
