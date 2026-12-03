@@ -37,6 +37,8 @@ public class Index : PageModel
 
         public PackingModel Empty { get; set; } = new PackingModel();
 
+        public StopsModel EntryLimits { get; set; } = new StopsModel();
+
         public TripModel Validation { get; set; } = new TripModel();
 
         public TripModel ReadOnly { get; set; } = new TripModel();
@@ -85,5 +87,11 @@ public class Index : PageModel
             Description = "Sent to travellers a week before departure."
         )]
         public List<string> PackingList { get; set; } = [];
+    }
+
+    public class StopsModel
+    {
+        [Display(Name = "Trip stops", Description = "Include between 2 and 4 stops on the route.")]
+        public List<string> Stops { get; set; } = ["Lisbon", "Sintra", "Cascais"];
     }
 }

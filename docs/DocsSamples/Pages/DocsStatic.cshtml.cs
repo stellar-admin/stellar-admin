@@ -66,6 +66,7 @@ public class DocsStatic : PageModel
             "Label/_ModelBinding" => new Label.Index.ModelBindingModel(),
             "ListEditor/_Affixes" => new ListEditor.Index.TrailModel(),
             "ListEditor/_Empty" => new ListEditor.Index.PackingModel(),
+            "ListEditor/_EntryLimits" => new ListEditor.Index.StopsModel(),
             "ListEditor/_Intro"
             or "ListEditor/_Numbered"
             or "ListEditor/_ReadOnly"

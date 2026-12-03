@@ -1,0 +1,14 @@
+@model Index.StopsModel
+
+<div class="w-full max-w-md">
+    <form onsubmit="event.preventDefault()">
+        <sa-stack>
+            <!-- code begin -->
+            <sa-list-editor asp-for="Stops" min-items="2" max-items="4" add-text="Add stop" />
+            <!-- code end -->
+            <div>
+                <sa-button type="submit">Save stops</sa-button>
+            </div>
+        </sa-stack>
+    </form>
+</div>
