@@ -47,19 +47,23 @@ public partial class InputOtpTagHelperTests
         // Assert
         await Assert.That(html.QuerySelectorAll(".otp-control").Length).IsEqualTo(1);
         await Assert
-            .That(html.QuerySelectorAll("sel-input-otp.sa-input-otp.otp-control").Length)
+            .That(html.QuerySelectorAll("ui-otp-input.sa-input-otp.otp-control").Length)
             .IsEqualTo(1);
         await Assert.That(html.QuerySelectorAll(".otp-group").Length).IsEqualTo(1);
         await Assert
-            .That(html.QuerySelectorAll("div.sa-input-otp-group.otp-group").Length)
+            .That(html.QuerySelectorAll("ui-otp-input-group.sa-input-otp-group.otp-group").Length)
             .IsEqualTo(1);
         await Assert.That(html.QuerySelectorAll(".otp-slot").Length).IsEqualTo(1);
         await Assert
-            .That(html.QuerySelectorAll("div.sa-input-otp-slot.otp-slot").Length)
+            .That(html.QuerySelectorAll("ui-otp-input-slot.sa-input-otp-slot.otp-slot").Length)
             .IsEqualTo(1);
         await Assert.That(html.QuerySelectorAll(".otp-separator").Length).IsEqualTo(1);
         await Assert
-            .That(html.QuerySelectorAll("div.sa-input-otp-separator.otp-separator").Length)
+            .That(
+                html.QuerySelectorAll(
+                    "ui-otp-input-separator.sa-input-otp-separator.otp-separator"
+                ).Length
+            )
             .IsEqualTo(1);
         await Assert.That(html.QuerySelectorAll(".sa-input-otp-group").Length).IsEqualTo(1);
         await Assert.That(html.QuerySelectorAll(".sa-input-otp-slot").Length).IsEqualTo(1);

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Razor.TagHelpers;
+﻿using Microsoft.AspNetCore.Razor.TagHelpers;
 using StellarAdmin.UI.Tests.Support;
 
 namespace StellarAdmin.UI.Tests.TagHelpers.Tabs;
@@ -23,23 +23,17 @@ public class TabTagHelperTests
         );
 
         // Assert
-        var tab = html.QuerySelector("#summary-tab");
+        var tab = html.QuerySelector("ui-tabs-tab[value=summary] > #summary-tab");
         await Assert.That(tab?.TagName).IsEqualTo("BUTTON");
         await Assert.That(tab?.GetAttribute("type")).IsEqualTo("button");
-        await Assert.That(tab?.GetAttribute("role")).IsEqualTo("tab");
-        await Assert.That(tab?.GetAttribute("command")).IsEqualTo("--select-tab");
-        await Assert
-            .That(tab?.GetAttribute("commandfor"))
-            .IsEqualTo(html.QuerySelector("sel-tabs")?.Id);
-        await Assert.That(tab?.GetAttribute("aria-controls")).IsEqualTo("summary");
-        await Assert.That(tab?.GetAttribute("data-slot")).IsEqualTo("tabs-trigger");
+        await Assert.That(tab?.HasAttribute("role")).IsFalse();
         await Assert.That(tab?.ClassList).Contains("sa-tabs-trigger");
         await Assert.That(tab?.ClassList).Contains("existing-class");
         await Assert.That(tab?.TextContent).IsEqualTo("Summary");
     }
 
     [Test]
-    public async Task ProcessAsync_WhenSelected_RendersSelectedFocusableTab()
+    public async Task ProcessAsync_WhenSelected_MarksTabSelected()
     {
         // Arrange
         var sut = new TabTagHelper { For = "summary" };
@@ -51,14 +45,13 @@ public class TabTagHelperTests
         );
 
         // Assert
-        var tab = html.QuerySelector("#summary-tab");
-        await Assert.That(tab?.GetAttribute("aria-selected")).IsEqualTo("true");
-        await Assert.That(tab?.GetAttribute("tabindex")).IsEqualTo("0");
-        await Assert.That(tab?.HasAttribute("data-active")).IsTrue();
+        await Assert
+            .That(html.QuerySelector("#summary-tab")?.HasAttribute("data-selected"))
+            .IsTrue();
     }
 
     [Test]
-    public async Task ProcessAsync_WhenNotSelected_RendersUnselectedTabOutOfTabOrder()
+    public async Task ProcessAsync_WhenNotSelected_DoesNotMarkTabSelected()
     {
         // Arrange
         var sut = new TabTagHelper { For = "summary" };
@@ -70,14 +63,13 @@ public class TabTagHelperTests
         );
 
         // Assert
-        var tab = html.QuerySelector("#summary-tab");
-        await Assert.That(tab?.GetAttribute("aria-selected")).IsEqualTo("false");
-        await Assert.That(tab?.GetAttribute("tabindex")).IsEqualTo("-1");
-        await Assert.That(tab?.HasAttribute("data-active")).IsFalse();
+        await Assert
+            .That(html.QuerySelector("#summary-tab")?.HasAttribute("data-selected"))
+            .IsFalse();
     }
 
     [Test]
-    public async Task ProcessAsync_WhenDisabled_DisablesButton()
+    public async Task ProcessAsync_WhenDisabled_DisablesTab()
     {
         // Arrange
         var sut = new TabTagHelper { For = "summary", Disabled = true };
@@ -89,7 +81,12 @@ public class TabTagHelperTests
         );
 
         // Assert
-        await Assert.That(html.QuerySelector("#summary-tab")?.HasAttribute("disabled")).IsTrue();
+        await Assert
+            .That(html.QuerySelector("ui-tabs-tab[value=summary]")?.HasAttribute("disabled"))
+            .IsTrue();
+        await Assert
+            .That(html.QuerySelector("#summary-tab")?.HasAttribute("data-disabled"))
+            .IsTrue();
     }
 
     [Test]
@@ -111,8 +108,8 @@ public class TabTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("#summary-trigger")?.GetAttribute("aria-controls"))
-            .IsEqualTo("summary");
+            .That(html.QuerySelector("ui-tabs-tab[value=summary] > #summary-trigger"))
+            .IsNotNull();
     }
 
     [Test]

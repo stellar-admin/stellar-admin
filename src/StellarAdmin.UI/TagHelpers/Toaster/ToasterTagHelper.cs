@@ -103,20 +103,22 @@ public sealed class ToasterTagHelper : StellarAdminTagHelperBase
         }
 
         var userClass = output.GetUserSuppliedClass();
-        output.Attributes.RemoveAll("class");
+        var (side, align) = GetSideAndAlign(effectivePosition);
 
-        output.TagName = "sel-toaster";
+        output.TagName = "ui-toast-region";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("data-slot", "toaster");
+        output.Attributes.SetAttribute("class", JoinCssClasses("sa-toast-viewport", userClass));
+        output.Attributes.SetAttribute("side", side);
+        output.Attributes.SetAttribute("align", align);
+        output.Attributes.SetAttribute("max-visible", effectiveLimit.ToString());
+        // A toaster's default duration is set in script, when stellar-admin.js creates it
         output.Attributes.SetAttribute(
-            "duration",
+            "data-duration",
             ((long)effectiveDuration.TotalMilliseconds).ToString()
         );
-        output.Attributes.SetAttribute("limit", effectiveLimit.ToString());
 
         output.Content.AppendHtml(RenderToastTemplate());
-        output.Content.AppendHtml(RenderViewport(effectivePosition, userClass));
 
         // Toasts queued for this page, from this request or carried over a redirect. AJAX
         // responses have already moved theirs into the SA-Toasts header.
@@ -132,51 +134,35 @@ public sealed class ToasterTagHelper : StellarAdminTagHelperBase
         return Task.CompletedTask;
     }
 
-    private static TagBuilder RenderViewport(ToasterPosition position, string? userClass)
-    {
-        // popover="manual" keeps the viewport in the top layer; sel-toaster shows it for the
-        // page's lifetime so the live region exists before anything is announced.
-        var viewport = new TagBuilder("div");
-        viewport.Attributes.Add("data-slot", "toast-viewport");
-        viewport.Attributes.Add("data-position", position.GetDataAttributeText());
-        viewport.Attributes.Add("popover", "manual");
-        viewport.Attributes.Add("tabindex", "-1");
-        viewport.Attributes.Add("role", "region");
-        viewport.Attributes.Add("aria-label", "Notifications");
-        viewport.Attributes.Add("aria-live", "polite");
-        viewport.Attributes.Add("aria-atomic", "false");
-        viewport.Attributes.Add("aria-relevant", "additions text");
-        viewport.Attributes.Add("class", JoinCssClasses("sa-toast-viewport", userClass));
-
-        // Error toasts are also announced assertively. The announcer lives inside the viewport
-        // so it moves into a modal dialog along with the toasts.
-        var announcer = new TagBuilder("div");
-        announcer.Attributes.Add("data-slot", "toast-announcer");
-        announcer.Attributes.Add("aria-live", "assertive");
-        announcer.Attributes.Add("class", "sr-only");
-        viewport.InnerHtml.AppendHtml(announcer);
-
-        return viewport;
-    }
+    // Left and right become start and end, so they follow the writing direction
+    private static (string Side, string Align) GetSideAndAlign(ToasterPosition position) =>
+        position switch
+        {
+            ToasterPosition.TopLeft => ("top", "start"),
+            ToasterPosition.TopCenter => ("top", "center"),
+            ToasterPosition.TopRight => ("top", "end"),
+            ToasterPosition.BottomLeft => ("bottom", "start"),
+            ToasterPosition.BottomCenter => ("bottom", "center"),
+            _ => ("bottom", "end"),
+        };
 
     private IHtmlContent RenderToastTemplate()
     {
+        // Every type's icon is in the template; the toaster's CSS shows the one for the toast's type
         var icon = new TagBuilder("span");
         icon.Attributes.Add("data-slot", "toast-icon");
         icon.Attributes.Add("class", "sa-toast-icon");
         foreach (var (type, role) in TypeIcons)
         {
             icon.InnerHtml.AppendHtml(
-                _iconOptions.RenderIcon(role, ("data-toast-icon", type), ("aria-hidden", "true"))
+                _iconOptions.RenderIcon(role, ("data-show", type), ("aria-hidden", "true"))
             );
         }
 
-        var title = new TagBuilder("div");
-        title.Attributes.Add("data-slot", "toast-title");
+        var title = new TagBuilder("ui-toast-title");
         title.Attributes.Add("class", "sa-toast-title");
 
-        var description = new TagBuilder("div");
-        description.Attributes.Add("data-slot", "toast-description");
+        var description = new TagBuilder("ui-toast-description");
         description.Attributes.Add("class", "sa-toast-description");
 
         var text = new TagBuilder("div");
@@ -185,30 +171,37 @@ public sealed class ToasterTagHelper : StellarAdminTagHelperBase
         text.InnerHtml.AppendHtml(title);
         text.InnerHtml.AppendHtml(description);
 
-        var action = new TagHelperOutput(
+        // A link: stellar-admin.js sets its href from the toast's action
+        var actionLink = new TagHelperOutput(
             "a",
-            [
-                new TagHelperAttribute("data-slot", "toast-action"),
-                new TagHelperAttribute("class", "sa-toast-action"),
-            ],
+            [new TagHelperAttribute("class", "sa-toast-action")],
             (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
         );
-        ButtonRenderingHelper.RenderAttributes(action, ButtonVariant.Outline, ButtonSize.Small);
+        ButtonRenderingHelper.RenderAttributes(actionLink, ButtonVariant.Outline, ButtonSize.Small);
+        var action = new TagBuilder("ui-toast-action");
+        action.Attributes.Add("class", "sa-toast-action-part");
+        action.InnerHtml.AppendHtml(actionLink);
 
-        var close = new TagHelperOutput(
+        var closeButton = new TagHelperOutput(
             "button",
             [
                 new TagHelperAttribute("type", "button"),
-                new TagHelperAttribute("data-slot", "toast-close"),
                 new TagHelperAttribute("aria-label", "Close toast"),
                 new TagHelperAttribute("class", "sa-toast-close"),
             ],
             (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
         );
-        ButtonRenderingHelper.RenderAttributes(close, ButtonVariant.Ghost, ButtonSize.IconSmall);
-        close.Content.AppendHtml(
+        ButtonRenderingHelper.RenderAttributes(
+            closeButton,
+            ButtonVariant.Ghost,
+            ButtonSize.IconSmall
+        );
+        closeButton.Content.AppendHtml(
             _iconOptions.RenderIcon(SemanticIconRole.Close, ("aria-hidden", "true"))
         );
+        var close = new TagBuilder("ui-toast-close");
+        close.Attributes.Add("class", "sa-toast-close-part");
+        close.InnerHtml.AppendHtml(closeButton);
 
         var content = new TagBuilder("div");
         content.Attributes.Add("data-slot", "toast-content");
@@ -218,17 +211,12 @@ public sealed class ToasterTagHelper : StellarAdminTagHelperBase
         content.InnerHtml.AppendHtml(action);
         content.InnerHtml.AppendHtml(close);
 
-        var toast = new TagBuilder("div");
-        toast.Attributes.Add("data-slot", "toast");
-        toast.Attributes.Add("tabindex", "0");
-        toast.Attributes.Add("role", "dialog");
-        toast.Attributes.Add("aria-modal", "false");
+        var toast = new TagBuilder("ui-toast");
         toast.Attributes.Add("class", "sa-toast");
         toast.InnerHtml.AppendHtml(content);
 
-        // sel-toaster clones this for every toast, whether it came from the server or the browser.
+        // The region copies this for every toast, whether it came from the server or the browser
         var template = new TagBuilder("template");
-        template.Attributes.Add("data-slot", "toast-template");
         template.InnerHtml.AppendHtml(toast);
 
         return template;

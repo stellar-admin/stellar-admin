@@ -1,0 +1,24 @@
+<div class="min-h-[300px]">
+    <!-- code begin -->
+    <sa-menu id="--itinerary-menu">
+        <sa-menu-context-trigger class="flex h-36 w-72 items-center justify-center rounded-lg border border-dashed text-sm">
+            Right-click or long-press the itinerary
+        </sa-menu-context-trigger>
+        <sa-menu-content class="w-52">
+            <sa-menu-item value="Added a stop" shortcut="mod+n">Add Stop</sa-menu-item>
+            <sa-menu-item value="Duplicated the day" shortcut="mod+d">Duplicate Day</sa-menu-item>
+            <sa-menu-item value="Printed" shortcut="mod+p">Print Itinerary</sa-menu-item>
+            <sa-menu-separator/>
+            <sa-menu-checkbox-item checked="true">Show Travel Times</sa-menu-checkbox-item>
+            <sa-menu-separator/>
+            <sa-menu-item value="Cleared the day" variant="MenuItemVariant.Destructive">Clear Day</sa-menu-item>
+        </sa-menu-content>
+    </sa-menu>
+    <p class="text-muted-foreground mt-3 text-sm" id="--itinerary-output">Nothing chosen yet.</p>
+    <script>
+        document.getElementById('--itinerary-menu').addEventListener('action', (event) => {
+            document.getElementById('--itinerary-output').textContent = event.detail.value + '.';
+        });
+    </script>
+    <!-- code end -->
+</div>

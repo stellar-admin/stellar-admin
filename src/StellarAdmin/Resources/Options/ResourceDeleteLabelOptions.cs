@@ -35,6 +35,16 @@ public sealed class ResourceDeleteLabelOptions
         resource => $"Are you sure you want to delete this {resource.SingularLabel}?";
 
     /// <summary>
+    ///     Gets or sets the callback that generates what screen readers announce while a delete
+    ///     from the index page is running.
+    /// </summary>
+    /// <value>
+    ///     The default returns <c>Deleting</c> followed by the singular resource label.
+    /// </value>
+    public Func<ResourceLabelContext, string> PendingAnnouncement { get; set; } =
+        resource => $"Deleting {resource.SingularLabel}";
+
+    /// <summary>
     ///     Gets or sets the callback that generates the delete confirmation's default title.
     /// </summary>
     /// <value>

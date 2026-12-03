@@ -122,7 +122,7 @@ public class ResourceReferenceTests
         await Assert.That(request.Fields.Count).IsEqualTo(1);
         var values = document
             .QuerySelectorAll("[data-lookup='item']")
-            .Select(item => item.GetAttribute("data-value"))
+            .Select(item => item.GetAttribute("value"))
             .ToArray();
         await Assert.That(values.Length).IsEqualTo(20);
         await Assert.That(values[0]).IsEqualTo("1");

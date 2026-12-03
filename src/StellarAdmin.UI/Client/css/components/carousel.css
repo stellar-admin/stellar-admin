@@ -1,7 +1,10 @@
-/* Carousel: a scroll-snapping row (or column) of items, with previous and next buttons (sa-button)
-   beside it and optional indicator dots below. sel-carousel sets data-ready and builds the dots.
-   Replaces: .sa-carousel, .sa-carousel-content, .sa-carousel-item, .sa-carousel-previous,
-   .sa-carousel-next, .sa-carousel-indicators, .sa-carousel-indicator */
+/* Carousel: ui-sdk's ui-carousel. A scroll-snapping row (or column) of slides in the viewport, with
+   Previous and Next (sa-button) beside it when they're direct children of the carousel, and
+   indicator dots below. ui-sdk writes the viewport's overflow and snapping inline once it upgrades;
+   the same styles here keep it scrolling before then.
+   Replaces: .sa-carousel, .sa-carousel-viewport, .sa-carousel-content, .sa-carousel-item,
+   .sa-carousel-previous, .sa-carousel-next, .sa-carousel-indicator-group, .sa-carousel-indicator,
+   .sa-carousel-indicator-dot, .sa-carousel-play-toggle */
 
 @layer sa.components {
   .sa-carousel {
@@ -9,17 +12,16 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
-    &:not([data-ready]) > :is(.sa-carousel-previous, .sa-carousel-next, .sa-carousel-indicators) {
+    &:not(:defined) > :is(.sa-carousel-previous, .sa-carousel-next, .sa-carousel-indicator-group, .sa-carousel-play-toggle) {
       visibility: hidden;
     }
-    &[data-ready]:has(> .sa-carousel-previous):has(> .sa-carousel-next) > .sa-carousel-content {
+    &:defined:has(> .sa-carousel-previous):has(> .sa-carousel-next) > .sa-carousel-viewport {
       scrollbar-width: none;
     }
   }
-  .sa-carousel-content {
-    display: flex;
+  .sa-carousel-viewport {
+    display: block;
     grid-area: 1 / 1;
-    gap: var(--carousel-spacing, calc(4 * var(--sa-unit)));
     min-width: 0;
     overflow: auto;
     scroll-snap-type: x mandatory;
@@ -29,55 +31,73 @@
       outline-offset: 4px;
     }
     &[data-orientation="vertical"] {
-      flex-direction: column;
       scroll-snap-type: y mandatory;
       overscroll-behavior-y: contain;
     }
+    &[data-dragging] {
+      cursor: grabbing;
+      user-select: none;
+    }
+  }
+  .sa-carousel-content {
+    display: flex;
+    gap: var(--carousel-spacing, calc(4 * var(--sa-unit)));
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+      height: 100%;
+    }
   }
   .sa-carousel-item {
+    display: block;
     flex: 0 0 100%;
     min-width: 0;
     padding: 1px;
     scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
-  /* The buttons are sa-button: placed with translate, so the button's pressed transform still applies. */
-  .sa-button:is(.sa-carousel-previous, .sa-carousel-next) {
-    --_radius: var(--sa-radius-round);
+  /* Previous and Next beside the viewport, when they're direct children of the carousel. ui-sdk
+     makes the parts display: contents, so the buttons are placed. They're placed with translate,
+     so the button's pressed transform still applies. */
+  .sa-carousel > :is(.sa-carousel-previous, .sa-carousel-next) > * {
     position: absolute;
     grid-area: 1 / 1;
     top: 50%;
     translate: 0 -50%;
+  }
+  .sa-carousel > :is(.sa-carousel-previous, .sa-carousel-next)[data-orientation="vertical"] > * {
+    top: auto;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .sa-carousel > .sa-carousel-previous {
+    &:not([data-orientation="vertical"]) > * { inset-inline-start: calc(-1 * 3rem); }
+    &[data-orientation="vertical"] > * { top: calc(-1 * 3rem); }
+  }
+  .sa-carousel > .sa-carousel-next {
+    &:not([data-orientation="vertical"]) > * { inset-inline-end: calc(-1 * 3rem); }
+    &[data-orientation="vertical"] > * { bottom: calc(-1 * 3rem); }
+  }
+  :is(.sa-carousel-previous, .sa-carousel-next) > .sa-button {
+    --_radius: var(--sa-radius-round);
     touch-action: manipulation;
-    &[data-orientation="vertical"] {
-      top: auto;
-      left: 50%;
-      translate: -50% 0;
+  }
+  :is(.sa-carousel-previous, .sa-carousel-next) {
+    &[data-orientation="vertical"] > .sa-button > svg {
       rotate: 90deg;
     }
-    &:dir(rtl):not([data-orientation="vertical"]) > svg {
-      transform: rotate(180deg);
+    &:dir(rtl):not([data-orientation="vertical"]) > .sa-button > svg {
+      rotate: 180deg;
     }
   }
-  .sa-button.sa-carousel-previous {
-    &[data-orientation="horizontal"] { inset-inline-start: calc(-1 * 3rem); }
-    &[data-orientation="vertical"] { top: calc(-1 * 3rem); }
-  }
-  .sa-button.sa-carousel-next {
-    &[data-orientation="horizontal"] { inset-inline-end: calc(-1 * 3rem); }
-    &[data-orientation="vertical"] { bottom: calc(-1 * 3rem); }
-  }
 
-  .sa-carousel-indicators {
+  .sa-carousel-indicator-group {
     display: flex;
     flex-wrap: wrap;
-    grid-area: 2 / 1;
     justify-content: center;
     gap: var(--sa-unit);
     padding-top: calc(3 * var(--sa-unit));
   }
-  .sa-carousel-indicator {
+  .sa-carousel-indicator-dot {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -93,7 +113,7 @@
       background: color-mix(in oklab, var(--sa-color-ink-muted) 40%, transparent);
       transition: background-color var(--sa-motion-fast) var(--sa-motion-ease);
     }
-    &[aria-current="true"]::before {
+    &[data-selected]::before {
       background: var(--sa-color-ink);
     }
     &:focus-visible {

@@ -247,13 +247,12 @@ public class InputEditorTests
         var document = await client.GetDocumentAsync("/stellaradmin/products/create");
 
         // Assert
-        var slider = document.RequiredElement("[data-slot='slider']");
+        var slider = document.RequiredElement("ui-slider");
         await Assert.That(slider.GetAttribute("min")).IsEqualTo("1");
         await Assert.That(slider.GetAttribute("max")).IsEqualTo("9");
         await Assert.That(slider.GetAttribute("step")).IsEqualTo("1");
-        await Assert
-            .That(slider.RequiredElement("input[name='Entity.Passengers']").GetAttribute("value"))
-            .IsEqualTo("2");
+        await Assert.That(slider.GetAttribute("name")).IsEqualTo("Entity.Passengers");
+        await Assert.That(slider.GetAttribute("default-value")).IsEqualTo("2");
     }
 
     [Test]
@@ -275,7 +274,7 @@ public class InputEditorTests
         var document = await client.GetDocumentAsync("/stellaradmin/products/create");
 
         // Assert
-        var slider = document.RequiredElement("[data-slot='slider']");
+        var slider = document.RequiredElement("ui-slider");
         await Assert.That(slider.GetAttribute("min")).IsEqualTo("1");
         await Assert.That(slider.GetAttribute("max")).IsEqualTo("8");
         await Assert.That(slider.GetAttribute("step")).IsEqualTo("2");
@@ -356,7 +355,11 @@ public class InputEditorTests
 
         // Assert
         await Assert
-            .That(document.RequiredElement("input[name='Entity.Passengers']").GetAttribute("value"))
+            .That(
+                document
+                    .RequiredElement("ui-slider[name='Entity.Passengers']")
+                    .GetAttribute("default-value")
+            )
             .IsEqualTo("7");
     }
 

@@ -18,7 +18,7 @@ Each component reference lists the enum type and its allowed members. When an en
 
 ## 2. Attributes are kebab-case
 
-A bound C# property maps to a kebab-case HTML attribute: `ShowCloseButton` → `show-close-button`, `MinDistance` → `min-distance`.
+A bound C# property maps to a kebab-case HTML attribute: `ShowCloseButton` → `show-close-button`, `MinStepsBetweenThumbs` → `min-steps-between-thumbs`.
 
 ## 3. Unlisted attributes pass straight through
 
@@ -79,7 +79,7 @@ See the [forms](forms.md) guide for the full form story.
 
 ## 6. Links and routing
 
-Tag helpers that render an `<a>` — Link Button, Breadcrumb links, Pagination links, Tab links, Link Item, Dropdown Menu links, Sidebar menu links — accept either a raw `href` or the standard ASP.NET Core routing attributes (`asp-page`, `asp-controller` / `asp-action`, `asp-route-*`, `asp-area`, `asp-fragment` and friends). Routing attributes are resolved by the framework's own anchor tag helper, so they behave exactly as they do on a plain `<a>`.
+Tag helpers that render an `<a>` — Link Button, Breadcrumb links, Pagination links, Tab links, Link Item, Sidebar menu links — accept either a raw `href` or the standard ASP.NET Core routing attributes (`asp-page`, `asp-controller` / `asp-action`, `asp-route-*`, `asp-area`, `asp-fragment` and friends). Routing attributes are resolved by the framework's own anchor tag helper, so they behave exactly as they do on a plain `<a>`.
 
 ```razor
 <sa-link-button asp-page="/Bookings/Edit" asp-route-id="@booking.Id">Edit</sa-link-button>
@@ -89,34 +89,36 @@ Tag helpers that render an `<a>` — Link Button, Breadcrumb links, Pagination l
 
 No overlay uses a JS click handler. But **which** declarative mechanism depends on the component, and the two are not interchangeable:
 
-### Modals — `commandfor` + `command` (Invoker Commands API)
+### Modals — trigger and close parts
 
-`<sa-dialog>`, `<sa-alert-dialog>` and `<sa-sheet>` render a native `<dialog>` and are driven by the **Invoker Commands API**:
+`<sa-dialog>`, `<sa-alert-dialog>` and `<sa-sheet>` open from a trigger part wrapped around a button, and close from close parts or a `<form method="dialog">`:
 
-- Give the overlay an `id` (or let the tag helper auto-generate one).
-- A trigger **button** carries `commandfor="<overlay-id>"` and a `command`:
-  - `command="show-modal"` to open,
-  - `command="close"` to close.
+- Put `<sa-dialog-trigger>` inside the `<sa-dialog>`, next to its `<sa-dialog-content>`. `<sa-alert-dialog>` and `<sa-sheet>` work the same way, with `<sa-alert-dialog-trigger>` and `<sa-alert-dialog-content>`, and `<sa-sheet-trigger>` and `<sa-sheet-content>`.
+- A trigger elsewhere on the page names the overlay with `for="<overlay-id>"`.
+- `<sa-dialog-close>` (or `<sa-sheet-close>`) around a button closes the overlay; in an alert dialog, `<sa-alert-dialog-close>` does, with `value="confirm"` on the one that confirms.
 
 ```razor
-<sa-button variant="ButtonVariant.Outline" commandfor="edit-profile" command="show-modal">
-    Open
-</sa-button>
-
-<sa-sheet id="edit-profile">
-    <sa-sheet-header>
-        <sa-sheet-title>Edit profile</sa-sheet-title>
-    </sa-sheet-header>
-    <!-- ... -->
-    <sa-sheet-footer>
-        <sa-button commandfor="edit-profile" command="close">Save</sa-button>
-    </sa-sheet-footer>
-</sa-sheet>
+<sa-dialog id="edit-profile">
+    <sa-dialog-trigger>
+        <sa-button variant="ButtonVariant.Outline">Open</sa-button>
+    </sa-dialog-trigger>
+    <sa-dialog-content>
+        <sa-dialog-header>
+            <sa-dialog-title>Edit profile</sa-dialog-title>
+        </sa-dialog-header>
+        <!-- ... -->
+        <sa-dialog-footer>
+            <sa-dialog-close>
+                <sa-button>Save</sa-button>
+            </sa-dialog-close>
+        </sa-dialog-footer>
+    </sa-dialog-content>
+</sa-dialog>
 ```
 
 ### Popovers — `popovertarget` (Popover API)
 
-`<sa-popover>` and `<sa-dropdown-menu-content>` render a native **popover**, not a dialog. The trigger points at them with `popovertarget` — there is **no** `commandfor` / `command` here:
+`<sa-popover>` renders a native **popover**, not a dialog. The trigger points at them with `popovertarget` — there is **no** `commandfor` / `command` here:
 
 ```razor
 <sa-button variant="ButtonVariant.Outline" popovertarget="view-options">
@@ -127,19 +129,19 @@ No overlay uses a JS click handler. But **which** declarative mechanism depends 
 </sa-popover>
 ```
 
-`<sa-dropdown-menu>` wires this up for you: `<sa-dropdown-menu-trigger>` emits the `popovertarget` pointing at the generated `<sa-dropdown-menu-content>` id, so you just nest them and write no ids at all.
+`<sa-menu>` needs none of this: nest `<sa-menu-trigger>` and `<sa-menu-content>` inside it and write no ids at all. Only a trigger elsewhere on the page names its menu, with `for="<menu-id>"` on `<sa-menu-trigger>`. A menu link is a plain `<a>` (with `href` or the routing attributes) inside `<sa-menu-item as-child="true">`.
 
 Tooltips and hover-triggered popovers use `interestfor` on the trigger instead — see `javascript.md`.
 
 ### Both mechanisms
 
-The trigger **must be a button** — a `<sa-button>` renders one; `commandfor` or `popovertarget` on any other element does nothing. The target attribute must reference a real element `id`. Some components also take custom commands (`--toggle`, `--show`, `--hide` on Collapsible). To drive a dialog from your own code instead, use `window.stellarAdmin.dialog()` — see `javascript.md`.
+The trigger **must be a button** — a `<sa-button>` renders one; `commandfor` or `popovertarget` on any other element does nothing. The target attribute must reference a real element `id`. Some components also take custom commands (`--toggle-sidebar` on the sidebar). To drive a dialog from your own code instead, use its `api.open()` — see `javascript.md`.
 
 > Component examples often use ids that begin with a double hyphen (`id="--dialog-intro"`). That is a docs-site convention for keeping demo ids from colliding, **not** a requirement. Use ordinary ids in your own markup. (The double hyphen on a *`command`* value is different and IS required — it marks a custom command, as in `command="--toggle"`.)
 
 ## 8. Composite components have a required tag hierarchy
 
-Many components are a family of tags that must nest correctly (sidebar, accordion, select, dropdown menu, field groups, table). Children must sit inside their parent in the documented order — e.g. `<sa-sidebar-menu-item>` inside `<sa-sidebar-menu>` inside `<sa-sidebar-group-content>`. Follow the nesting in each component's reference; don't flatten it.
+Many components are a family of tags that must nest correctly (sidebar, accordion, select, menu, field groups, table). Children must sit inside their parent in the documented order — e.g. `<sa-sidebar-menu-item>` inside `<sa-sidebar-menu>` inside `<sa-sidebar-group-content>`. Follow the nesting in each component's reference; don't flatten it.
 
 ## 9. Icons: `<sa-icon name="...">`
 

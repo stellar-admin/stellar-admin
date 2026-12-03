@@ -16,10 +16,10 @@ public sealed class InputOtpGroupTagHelper : StellarAdminTagHelperBase
     {
         var userClass = output.GetUserSuppliedClass();
 
-        output.TagName = "div";
+        output.TagName = "ui-otp-input-group";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("data-slot", "input-otp-group");
+        output.Attributes.SetAttribute("data-slot", "otp-input-group");
         output.Attributes.SetAttribute(
             "class",
             InputOtpRenderer.GroupClass(

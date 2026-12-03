@@ -152,7 +152,7 @@ Fill a slot with `<sa-slot-content>` inside the tag:
 </sa-view-page>
 ```
 
-The edit page has no Delete button; to add one, override Edit and put a `ButtonVariant.OutlineDestructive` button with `command="show-modal" commandfor="delete-confirm-dialog"` in `form-leading-actions`, then render `<partial name="_FormDeleteDialog" model="Model.Delete" />` after `<sa-form-page>` (both only when `Model.Delete` isn't null). `view="_MyIndexPage"` renders the tag through your own partial instead of the built-in one; in a view or form page partial, keep `<partial name="_PageSummary" />` after the title to show the [record summary](view-pages.md#record-summary).
+The edit page has no Delete button; to add one, override Edit and put a `ButtonVariant.OutlineDestructive` button inside `<sa-alert-dialog-trigger for="delete-confirm-dialog">` in `form-leading-actions`, then render `<partial name="_FormDeleteDialog" model="Model.Delete" />` after `<sa-form-page>` (both only when `Model.Delete` isn't null). `view="_MyIndexPage"` renders the tag through your own partial instead of the built-in one; in a view or form page partial, keep `<partial name="_PageSummary" />` after the title to show the [record summary](view-pages.md#record-summary).
 
 ## Global labels
 
@@ -179,7 +179,7 @@ admin.ConfigureResourceLabels(labels =>
 | `Index` | `Title`, `CreateLabel`, `EditLabel`, `ViewLabel`, `DeleteLabel`, `SearchPlaceholder` |
 | `Create`, `Edit` | `Title`, `SubmitLabel`; `Create` also has `AddAnotherLabel` |
 | `View` | `Title` |
-| `Delete` | `Title`, `Message`, `ConfirmLabel`, `CancelLabel` |
+| `Delete` | `Title`, `Message`, `ConfirmLabel`, `CancelLabel`, `PendingAnnouncement` (what screen readers hear while a delete from the index page runs) |
 | `Lookup` | `ChooseLabel`, `CreateLabel`, `NoneText`, `LoadMoreLabel`, `NoResultsTitle` and the other lookup texts (`LookupLabelContext`) |
 | `ListEditor`, `DictionaryEditor` | `AddText`, `EmptyText`, `NoneText`, `CountText`, `FullText`, `TooFewText`, `DuplicateText`, `PatternText`, `MaxLengthText`, `RangeText`, `RemoveLabel`; `ListEditor` also has `ItemLabel` and `MoveLabel`, and `DictionaryEditor` `KeyLabel`, `ValueLabel` and `RequiredText` (`ListEditorLabelContext`, `DictionaryEditorLabelContext`). `{n}`, `{count}` and `{value}` in a text are filled in as rows change |
 | `Sheet` | `SaveErrorDescription`, `ErrorTitle`, `ErrorDescription`, `RetryLabel` (plain strings) |

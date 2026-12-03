@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using StellarAdmin.UI.Icons;
@@ -22,28 +21,26 @@ internal static class InputOtpRenderer
         StellarAdminTagHelperBase.JoinCssClasses("sa-input-otp-separator", userClass)
         ?? string.Empty;
 
-    /// <summary>
-    ///     Builds a single presentational slot cell. The character (if any) seeds the first paint;
-    ///     the web component re-distributes the live value once hydrated.
-    /// </summary>
-    internal static TagBuilder BuildSlot(
-        int index,
-        string? character,
-        bool hasError,
-        string? className
-    )
+    internal static TagBuilder BuildGroup(string? className)
     {
-        var slot = new TagBuilder("div");
-        slot.Attributes.Add("data-slot", "input-otp-slot");
-        slot.Attributes.Add("data-index", index.ToString(CultureInfo.InvariantCulture));
-        slot.Attributes.Add("data-active", "false");
-        if (hasError)
-        {
-            slot.Attributes.Add("aria-invalid", "true");
-        }
+        var group = new TagBuilder("ui-otp-input-group");
+        group.Attributes.Add("data-slot", "otp-input-group");
+        group.Attributes.Add("class", GroupClass(className));
+        return group;
+    }
+
+    /// <summary>
+    ///     Builds a slot. The character (if any) seeds the first paint; ui-sdk shows the live code
+    ///     once it upgrades the element.
+    /// </summary>
+    internal static TagBuilder BuildSlot(string? character, string? className)
+    {
+        var slot = new TagBuilder("ui-otp-input-slot");
+        slot.Attributes.Add("data-slot", "otp-input-slot");
         slot.Attributes.Add("class", SlotClass(className));
         if (!string.IsNullOrEmpty(character))
         {
+            slot.Attributes.Add("data-filled", "");
             slot.InnerHtml.Append(character);
         }
         return slot;

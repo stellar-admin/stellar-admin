@@ -8,20 +8,22 @@
         <div class="font-mono w-full rounded-md border border-border bg-muted p-3 text-foreground" id="--js-alert-dialog-manual-result">-</div>
     </sa-stack>
     <sa-alert-dialog id="--js-alert-dialog-manual-dialog">
-        <sa-alert-dialog-header>
-            <sa-alert-dialog-title>Manual Result</sa-alert-dialog-title>
-            <sa-alert-dialog-description>
-                Demonstrates how you can manually resolve the confirmation.
-            </sa-alert-dialog-description>
-        </sa-alert-dialog-header>
-        <sa-alert-dialog-footer>
-            <sa-button id="--js-alert-dialog-manual-button-cancel" variant="ButtonVariant.Outline">
-                Cancel
-            </sa-button>
-            <sa-button id="--js-alert-dialog-manual-button-confirm" variant="ButtonVariant.Default" autofocus>
-                Confirm
-            </sa-button>
-        </sa-alert-dialog-footer>
+        <sa-alert-dialog-content>
+            <sa-alert-dialog-header>
+                <sa-alert-dialog-title>Manual Result</sa-alert-dialog-title>
+                <sa-alert-dialog-description>
+                    Demonstrates how you can manually resolve the confirmation.
+                </sa-alert-dialog-description>
+            </sa-alert-dialog-header>
+            <sa-alert-dialog-footer>
+                <sa-button id="--js-alert-dialog-manual-button-cancel" variant="ButtonVariant.Outline">
+                    Cancel
+                </sa-button>
+                <sa-button id="--js-alert-dialog-manual-button-confirm" variant="ButtonVariant.Default" autofocus>
+                    Confirm
+                </sa-button>
+            </sa-alert-dialog-footer>
+        </sa-alert-dialog-content>
     </sa-alert-dialog>
     <script type="module">
         (function () {

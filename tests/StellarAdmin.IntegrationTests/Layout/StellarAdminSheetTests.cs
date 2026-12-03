@@ -59,7 +59,9 @@ public class StellarAdminSheetTests
         var template = (
             (IHtmlTemplateElement)document.RequiredElement("template#admin-sheet-template")
         ).Content;
-        var sheet = template.RequiredElement("admin-remote-sheet > sel-dialog > #admin-sheet");
+        var sheet = template.RequiredElement(
+            "admin-remote-sheet > ui-dialog#admin-sheet > ui-dialog-content.sa-sheet-stack-level"
+        );
         await Assert
             .That(sheet.RequiredElement("[data-sheet='content']").Id)
             .IsEqualTo("admin-sheet-content");

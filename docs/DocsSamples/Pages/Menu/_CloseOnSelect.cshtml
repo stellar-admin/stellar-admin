@@ -1,0 +1,40 @@
+<div class="min-h-[360px]">
+    <!-- code begin -->
+    <sa-stack gap="StackGap.Small" align="StackAlign.Center">
+        <sa-menu>
+            <sa-menu-trigger variant="ButtonVariant.Outline">
+                <sa-icon name="settings-2" class="text-muted-foreground"/>
+                Booking Options
+            </sa-menu-trigger>
+            <sa-menu-content class="w-64">
+                <sa-menu-label>Availability</sa-menu-label>
+                <sa-menu-separator/>
+                <!-- A plain item closes the menu by default; close-on-select="false" keeps it
+                     open so you can choose it repeatedly. -->
+                <sa-menu-item id="--refresh-availability" close-on-select="false">
+                    <sa-icon name="refresh-cw"/>
+                    Refresh availability
+                </sa-menu-item>
+                <sa-menu-separator/>
+                <sa-menu-label>Preferences</sa-menu-label>
+                <!-- Checkbox items stay open by default... -->
+                <sa-menu-checkbox-item checked="true">Include breakfast</sa-menu-checkbox-item>
+                <!-- ...while close-on-select="true" applies the choice and dismisses the menu. -->
+                <sa-menu-checkbox-item close-on-select="true">Flexible dates (apply &amp; close)</sa-menu-checkbox-item>
+            </sa-menu-content>
+        </sa-menu>
+        <p class="text-muted-foreground text-sm" id="--booking-options-output">Refreshed 0 times.</p>
+    </sa-stack>
+    <script>
+        (() => {
+            let count = 0;
+            // An item raises "select" when it's chosen, by the mouse or the keyboard
+            document.getElementById('--refresh-availability').addEventListener('select', () => {
+                count++;
+                document.getElementById('--booking-options-output').textContent =
+                    'Refreshed ' + count + ' time' + (count === 1 ? '' : 's') + ' — the menu stayed open.';
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>

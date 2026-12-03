@@ -1,0 +1,44 @@
+<div class="min-h-[220px]">
+    <!-- code begin -->
+    <sa-stack gap="StackGap.Small" align="StackAlign.Center">
+        <!-- A disabled trigger stays in the bar's keyboard order, but its menu can't open -->
+        <sa-menubar>
+            <sa-menu>
+                <sa-menu-trigger>Trip</sa-menu-trigger>
+                <sa-menu-content class="w-44">
+                    <sa-menu-item>New Trip</sa-menu-item>
+                    <sa-menu-item>Open Itinerary…</sa-menu-item>
+                </sa-menu-content>
+            </sa-menu>
+            <sa-menu>
+                <sa-menu-trigger disabled="true">Payments</sa-menu-trigger>
+                <sa-menu-content class="w-44">
+                    <sa-menu-item>Pay Balance</sa-menu-item>
+                </sa-menu-content>
+            </sa-menu>
+            <sa-menu>
+                <sa-menu-trigger>View</sa-menu-trigger>
+                <sa-menu-content class="w-44">
+                    <sa-menu-item>Map</sa-menu-item>
+                    <sa-menu-item>List</sa-menu-item>
+                </sa-menu-content>
+            </sa-menu>
+        </sa-menubar>
+        <!-- No menu in a disabled bar can open -->
+        <sa-menubar disabled="true">
+            <sa-menu>
+                <sa-menu-trigger>Trip</sa-menu-trigger>
+                <sa-menu-content class="w-44">
+                    <sa-menu-item>New Trip</sa-menu-item>
+                </sa-menu-content>
+            </sa-menu>
+            <sa-menu>
+                <sa-menu-trigger>View</sa-menu-trigger>
+                <sa-menu-content class="w-44">
+                    <sa-menu-item>Map</sa-menu-item>
+                </sa-menu-content>
+            </sa-menu>
+        </sa-menubar>
+    </sa-stack>
+    <!-- code end -->
+</div>

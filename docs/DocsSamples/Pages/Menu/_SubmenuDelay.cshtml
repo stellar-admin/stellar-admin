@@ -1,0 +1,32 @@
+<div class="min-h-[300px]">
+    <!-- code begin -->
+    <!-- The pointer rests on Destinations for half a second before its submenu opens -->
+    <sa-menu delay="500">
+        <sa-menu-trigger variant="ButtonVariant.Outline">Explore</sa-menu-trigger>
+        <sa-menu-content class="w-48">
+            <sa-menu-item>Deals</sa-menu-item>
+            <!-- Inside Destinations, the region submenus open at once -->
+            <sa-menu-sub delay="0">
+                <sa-menu-sub-trigger>Destinations</sa-menu-sub-trigger>
+                <sa-menu-sub-content class="w-44">
+                    <sa-menu-sub>
+                        <sa-menu-sub-trigger>Europe</sa-menu-sub-trigger>
+                        <sa-menu-sub-content>
+                            <sa-menu-item>Lisbon</sa-menu-item>
+                            <sa-menu-item>Prague</sa-menu-item>
+                        </sa-menu-sub-content>
+                    </sa-menu-sub>
+                    <sa-menu-sub>
+                        <sa-menu-sub-trigger>Asia</sa-menu-sub-trigger>
+                        <sa-menu-sub-content>
+                            <sa-menu-item>Kyoto</sa-menu-item>
+                            <sa-menu-item>Hanoi</sa-menu-item>
+                        </sa-menu-sub-content>
+                    </sa-menu-sub>
+                </sa-menu-sub-content>
+            </sa-menu-sub>
+            <sa-menu-item>Travel Guides</sa-menu-item>
+        </sa-menu-content>
+    </sa-menu>
+    <!-- code end -->
+</div>

@@ -198,7 +198,7 @@ public class LookupCreateTests
         var sheet = document.RequiredElement("admin-create-sheet");
         await Assert.That(sheet.GetAttribute("for")).IsEqualTo("Entity_CategoryId");
         await Assert
-            .That(sheet.RequiredElement("[data-slot='sheet-title']").TextContent)
+            .That(sheet.RequiredElement("ui-dialog-title.sa-sheet-title").TextContent)
             .IsEqualTo("Create Category");
         var form = sheet.RequiredElement("form");
         await Assert.That(form.GetAttribute("hx-post")).IsEqualTo(CreateSheetUrl);

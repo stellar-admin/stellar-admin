@@ -14,11 +14,9 @@ public sealed class CommandSeparatorTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "div";
+        output.TagName = "ui-command-separator";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("role", "separator");
-        output.Attributes.SetAttribute("data-slot", "command-separator");
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-command-separator", output.GetUserSuppliedClass())

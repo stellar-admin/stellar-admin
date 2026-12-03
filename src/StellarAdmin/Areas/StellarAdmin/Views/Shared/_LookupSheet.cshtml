@@ -100,7 +100,9 @@
                         @labels.Lookup.CreateLabel(Model.Labels)
                     </sa-button>
                 }
-                <sa-button type="button" class="flex-1" aria-keyshortcuts="Control+Enter" data-lookup="done">@labels.Lookup.DoneLabel(Model.Labels)</sa-button>
+                <sa-sheet-close>
+                    <sa-button type="button" class="flex-1" aria-keyshortcuts="Control+Enter" data-lookup="done">@labels.Lookup.DoneLabel(Model.Labels)</sa-button>
+                </sa-sheet-close>
             </div>
         </sa-sheet-footer>
     }

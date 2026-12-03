@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -36,7 +37,7 @@ public sealed class SliderMarksTagHelper : StellarAdminTagHelperBase
     ///     is <see cref="SliderMarkLabels.None" />.
     /// </value>
     /// <remarks>
-    ///     Values are formatted with the slider's <c>value-format</c>.
+    ///     Values are formatted in the slider's <c>locale</c>.
     /// </remarks>
     [HtmlAttributeName("labels")]
     public SliderMarkLabels? Labels { get; set; }
@@ -65,22 +66,21 @@ public sealed class SliderMarksTagHelper : StellarAdminTagHelperBase
         var effectiveShowTicks = ShowTicks ?? true;
         var effectiveLabels = Labels ?? SliderMarkLabels.None;
 
-        output.TagName = "span";
-        output.TagMode = TagMode.StartTagAndEndTag;
-        output.Attributes.SetAttribute("data-slot", "slider-marks");
-        output.Attributes.SetAttribute(
-            "data-orientation",
-            slider.Orientation.GetDataAttributeText()
-        );
+        // The slider places the marks in its control, beside the track, so this renders nothing here
+        var marks = new TagBuilder("span");
+        foreach (var attribute in output.Attributes)
+        {
+            marks.Attributes[attribute.Name] = attribute.Value?.ToString();
+        }
+
+        marks.Attributes["data-slot"] = "slider-marks";
+        marks.Attributes["data-orientation"] = slider.Orientation.GetDataAttributeText();
         // The thumbs already expose every value, so the marks would only be read as stray text
-        output.Attributes.SetAttribute("aria-hidden", "true");
-        output.Attributes.SetAttribute(
-            "class",
-            JoinCssClasses(
-                "sa-slider-marks",
-                slider.ClassNames?.Marks,
-                output.GetUserSuppliedClass()
-            )
+        marks.Attributes["aria-hidden"] = "true";
+        marks.Attributes["class"] = JoinCssClasses(
+            "sa-slider-marks",
+            slider.ClassNames?.Marks,
+            output.GetUserSuppliedClass()
         );
 
         SetContext(context, new SliderMarksContext { ShowTicks = effectiveShowTicks });
@@ -88,25 +88,29 @@ public sealed class SliderMarksTagHelper : StellarAdminTagHelperBase
         var childContent = await output.GetChildContentAsync();
         if (!childContent.IsEmptyOrWhiteSpace)
         {
-            output.Content.SetHtmlContent(childContent);
-            return;
+            marks.InnerHtml.AppendHtml(childContent);
+        }
+        else
+        {
+            foreach (var value in GenerateValues(slider, effectiveShowTicks, effectiveLabels))
+            {
+                var showLabel =
+                    effectiveLabels == SliderMarkLabels.All
+                    || effectiveLabels == SliderMarkLabels.Ends
+                        && (value == slider.Min || value == slider.Max);
+                marks.InnerHtml.AppendHtml(
+                    SliderMarkRenderer.Build(
+                        slider,
+                        effectiveShowTicks,
+                        value,
+                        showLabel ? slider.FormatValue(value) : null
+                    )
+                );
+            }
         }
 
-        foreach (var value in GenerateValues(slider, effectiveShowTicks, effectiveLabels))
-        {
-            var showLabel =
-                effectiveLabels == SliderMarkLabels.All
-                || effectiveLabels == SliderMarkLabels.Ends
-                    && (value == slider.Min || value == slider.Max);
-            output.Content.AppendHtml(
-                SliderMarkRenderer.Build(
-                    slider,
-                    effectiveShowTicks,
-                    value,
-                    showLabel ? slider.FormatValue(value) : null
-                )
-            );
-        }
+        slider.Marks = marks;
+        output.SuppressOutput();
     }
 
     private List<double> GenerateValues(

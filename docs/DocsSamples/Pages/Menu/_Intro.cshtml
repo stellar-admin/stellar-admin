@@ -1,0 +1,35 @@
+<div class="min-h-[330px]">
+    <sa-group justify="GroupJustify.Center">
+        <!-- code begin -->
+        <sa-menu>
+            <sa-menu-trigger variant="ButtonVariant.Outline">
+                <sa-icon name="circle-user-round" class="text-muted-foreground"/>
+                Ibn Battuta
+            </sa-menu-trigger>
+            <sa-menu-content class="w-56">
+                <sa-menu-label>My Account</sa-menu-label>
+                <sa-menu-separator/>
+                <sa-menu-group>
+                    <sa-menu-item shortcut="mod+shift+p">
+                        <sa-icon name="user"/>
+                        Profile
+                    </sa-menu-item>
+                    <sa-menu-item shortcut="mod+b">
+                        <sa-icon name="luggage"/>
+                        My Bookings
+                    </sa-menu-item>
+                    <sa-menu-item shortcut="mod+,">
+                        <sa-icon name="settings"/>
+                        Settings
+                    </sa-menu-item>
+                </sa-menu-group>
+                <sa-menu-separator/>
+                <sa-menu-item variant="MenuItemVariant.Destructive" shortcut="mod+shift+q">
+                    <sa-icon name="log-out"/>
+                    Log out
+                </sa-menu-item>
+            </sa-menu-content>
+        </sa-menu>
+        <!-- code end -->
+    </sa-group>
+</div>

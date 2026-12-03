@@ -1,0 +1,64 @@
+<div class="flex min-h-[380px] w-full flex-col items-center gap-4">
+    <!-- code begin -->
+    <sa-command id="--command-pages" label="Trip preferences" class="h-auto w-full max-w-sm border shadow-md">
+        <sa-command-input placeholder="Search preferences..." />
+        <sa-command-list>
+            <sa-command-empty>No results found.</sa-command-empty>
+            <sa-command-page>
+                <sa-command-group title="Trip preferences">
+                    <sa-command-item value="currency" page="currency">
+                        <sa-command-item-icon><sa-icon name="banknote" /></sa-command-item-icon>
+                        <span>Change currency…</span>
+                    </sa-command-item>
+                    <sa-command-item value="cabin" page="cabin">
+                        <sa-command-item-icon><sa-icon name="armchair" /></sa-command-item-icon>
+                        <span>Choose cabin class…</span>
+                    </sa-command-item>
+                </sa-command-group>
+            </sa-command-page>
+            <sa-command-page value="currency">
+                <sa-command-item value="currency-back">
+                    <sa-command-item-icon mirror="true"><sa-icon name="arrow-left" /></sa-command-item-icon>
+                    <span>Go back</span>
+                </sa-command-item>
+                <sa-command-item value="USD">US dollar</sa-command-item>
+                <sa-command-item value="EUR">Euro</sa-command-item>
+                <sa-command-item value="GBP">British pound</sa-command-item>
+                <sa-command-item value="JPY">Japanese yen</sa-command-item>
+            </sa-command-page>
+            <sa-command-page value="cabin">
+                <sa-command-item value="cabin-back">
+                    <sa-command-item-icon mirror="true"><sa-icon name="arrow-left" /></sa-command-item-icon>
+                    <span>Go back</span>
+                </sa-command-item>
+                <sa-command-item value="Economy">Economy</sa-command-item>
+                <sa-command-item value="Premium economy">Premium economy</sa-command-item>
+                <sa-command-item value="Business">Business</sa-command-item>
+                <sa-command-item value="First">First</sa-command-item>
+            </sa-command-page>
+        </sa-command-list>
+    </sa-command>
+    <p class="text-muted-foreground text-sm" id="--command-pages-output">Choose a preference to open its page.</p>
+    <script>
+        (() => {
+            const command = document.getElementById('--command-pages');
+            const output = document.getElementById('--command-pages-output');
+
+            command.addEventListener('action', (event) => {
+                const { value } = event.detail;
+                if (value === 'currency' || value === 'cabin') {
+                    return;
+                }
+
+                if (value.endsWith('-back')) {
+                    command.api.pop();
+                    return;
+                }
+
+                output.textContent = `${value} saved.`;
+                command.api.setPages([]);
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>

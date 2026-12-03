@@ -1,10 +1,12 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Html;
 
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     The shared state a <c>sa-slider</c> publishes for its marks: the resolved bounds, values,
-///     layout and value format, so every mark positions, styles and labels itself like the thumbs.
+///     The shared state a <c>sa-slider</c> publishes for its children: the resolved bounds and
+///     layout, so every mark positions and labels itself like the thumbs, and the rendered marks,
+///     which the slider places in its control.
 /// </summary>
 internal sealed class SliderContext
 {
@@ -19,41 +21,17 @@ internal sealed class SliderContext
     // The decimal places of the minimum and step, which every stepped value shares
     public required int Decimals { get; init; }
 
-    public required IReadOnlyList<double> Values { get; init; }
-
     public required SliderOrientation Orientation { get; init; }
-
-    public required SliderThumbAlignment ThumbAlignment { get; init; }
-
-    /// <summary>
-    ///     The template each displayed number is substituted into at its <c>{0}</c> placeholder, or
-    ///     <c>null</c> to display the number alone.
-    /// </summary>
-    public string? ValueFormat { get; init; }
 
     public required CultureInfo Culture { get; init; }
 
-    public string FormatValue(double value) => FormatValue(value, ValueFormat, Culture, Decimals);
+    public IHtmlContent? Marks { get; set; }
 
-    /// <summary>
-    ///     Whether <paramref name="value" /> lies within the filled range: between the lowest and
-    ///     highest thumb of a range slider, or from the start up to the single thumb.
-    /// </summary>
-    public bool IsInRange(double value) =>
-        Values.Count > 1 ? value >= Values.Min() && value <= Values.Max() : value <= Values[0];
+    public string FormatValue(double value) => FormatValue(value, Culture, Decimals);
 
-    // Matches the client, which formats with Intl.NumberFormat and up to the slider's decimals
-    public static string FormatValue(
-        double value,
-        string? format,
-        CultureInfo culture,
-        int decimals
-    )
-    {
-        var number = value.ToString("#,0." + new string('#', decimals), culture);
-
-        return format?.Replace("{0}", number, StringComparison.Ordinal) ?? number;
-    }
+    // Matches ui-sdk, which formats with Intl.NumberFormat in the slider's locale
+    public static string FormatValue(double value, CultureInfo culture, int decimals) =>
+        value.ToString("#,0." + new string('#', decimals), culture);
 
     public static int CountDecimals(double value)
     {

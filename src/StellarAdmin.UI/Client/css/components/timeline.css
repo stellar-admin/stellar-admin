@@ -92,12 +92,17 @@
     }
     &[data-rail="none"]::before { content: none; }
 
-    & > * {
+    /* A collapsible's trigger and panel take their places in the row, as if they were its own */
+    & > :where([data-slot="collapsible"]) { display: contents; }
+
+    & > *,
+    & > :where([data-slot="collapsible"]) > * {
       grid-column: body / end;
       min-inline-size: 0;
       order: 4;
     }
-    & > :not(.sa-timeline-item-marker, .sa-timeline-item-media, .sa-timeline-item-title, .sa-timeline-item-description, .sa-timeline-item-time, .sa-timeline-item-actions) {
+    & > :not(.sa-timeline-item-marker, .sa-timeline-item-media, .sa-timeline-item-title, .sa-timeline-item-description, .sa-timeline-item-time, .sa-timeline-item-actions),
+    & > :where([data-slot="collapsible"]) > :not(.sa-timeline-item-marker, .sa-timeline-item-media, .sa-timeline-item-title, .sa-timeline-item-description, .sa-timeline-item-time, .sa-timeline-item-actions) {
       margin-block-start: calc(2 * var(--sa-unit));
     }
 

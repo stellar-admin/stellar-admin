@@ -18,15 +18,12 @@ public class ToasterTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var toaster = html.QuerySelector("sel-toaster[data-slot=toaster]");
-        var viewport = toaster?.QuerySelector("[data-slot=toast-viewport]");
-        await Assert.That(toaster?.GetAttribute("duration")).IsEqualTo("5000");
-        await Assert.That(toaster?.GetAttribute("limit")).IsEqualTo("3");
-        await Assert.That(viewport?.GetAttribute("data-position")).IsEqualTo("bottom-right");
-        await Assert.That(viewport?.GetAttribute("popover")).IsEqualTo("manual");
-        await Assert.That(viewport?.GetAttribute("role")).IsEqualTo("region");
-        await Assert.That(viewport?.GetAttribute("aria-live")).IsEqualTo("polite");
-        await Assert.That(toaster?.QuerySelector("script")).IsNull();
+        var region = html.QuerySelector("ui-toast-region");
+        await Assert.That(region?.GetAttribute("data-duration")).IsEqualTo("5000");
+        await Assert.That(region?.GetAttribute("max-visible")).IsEqualTo("3");
+        await Assert.That(region?.GetAttribute("side")).IsEqualTo("bottom");
+        await Assert.That(region?.GetAttribute("align")).IsEqualTo("end");
+        await Assert.That(region?.QuerySelector("script")).IsNull();
     }
 
     [Test]
@@ -43,15 +40,15 @@ public class ToasterTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var toaster = html.QuerySelector("sel-toaster");
-        var viewport = toaster?.QuerySelector("[data-slot=toast-viewport]");
-        await Assert.That(toaster?.GetAttribute("duration")).IsEqualTo("8000");
-        await Assert.That(toaster?.GetAttribute("limit")).IsEqualTo("5");
-        await Assert.That(viewport?.GetAttribute("data-position")).IsEqualTo("top-center");
+        var region = html.QuerySelector("ui-toast-region");
+        await Assert.That(region?.GetAttribute("data-duration")).IsEqualTo("8000");
+        await Assert.That(region?.GetAttribute("max-visible")).IsEqualTo("5");
+        await Assert.That(region?.GetAttribute("side")).IsEqualTo("top");
+        await Assert.That(region?.GetAttribute("align")).IsEqualTo("center");
     }
 
     [Test]
-    public async Task ProcessAsync_WhenClassIsSet_AppliesItToViewport()
+    public async Task ProcessAsync_WhenClassIsSet_AppliesItToRegion()
     {
         // Arrange
         using var context = new RenderingContext();
@@ -61,11 +58,9 @@ public class ToasterTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var toaster = html.QuerySelector("sel-toaster");
-        var viewport = toaster?.QuerySelector("[data-slot=toast-viewport]");
-        await Assert.That(toaster?.HasAttribute("class")).IsFalse();
-        await Assert.That(viewport?.ClassList.Contains("sa-toast-viewport")).IsTrue();
-        await Assert.That(viewport?.ClassList.Contains("existing-class")).IsTrue();
+        var region = html.QuerySelector("ui-toast-region");
+        await Assert.That(region?.ClassList.Contains("sa-toast-viewport")).IsTrue();
+        await Assert.That(region?.ClassList.Contains("existing-class")).IsTrue();
     }
 
     [Test]
@@ -79,15 +74,15 @@ public class ToasterTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var template =
-            html.QuerySelector("template[data-slot=toast-template]") as IHtmlTemplateElement;
-        var toast = template?.Content.QuerySelector("[data-slot=toast]");
+        var template = html.QuerySelector("ui-toast-region > template") as IHtmlTemplateElement;
+        var toast = template?.Content.QuerySelector("ui-toast");
         var icons = toast
-            ?.QuerySelectorAll("[data-slot=toast-icon] [data-toast-icon]")
-            .Select(icon => icon.GetAttribute("data-toast-icon") ?? "");
-        await Assert.That(toast?.GetAttribute("role")).IsEqualTo("dialog");
-        await Assert.That(toast?.QuerySelector("[data-slot=toast-close]")).IsNotNull();
-        await Assert.That(toast?.QuerySelector("a[data-slot=toast-action]")).IsNotNull();
+            ?.QuerySelectorAll("[data-slot=toast-icon] [data-show]")
+            .Select(icon => icon.GetAttribute("data-show") ?? "");
+        await Assert.That(toast?.QuerySelector("ui-toast-title")).IsNotNull();
+        await Assert.That(toast?.QuerySelector("ui-toast-description")).IsNotNull();
+        await Assert.That(toast?.QuerySelector("ui-toast-close > button")).IsNotNull();
+        await Assert.That(toast?.QuerySelector("ui-toast-action > a")).IsNotNull();
         await Assert
             .That(icons)
             .IsEquivalentTo(new[] { "success", "info", "warning", "error", "loading" });

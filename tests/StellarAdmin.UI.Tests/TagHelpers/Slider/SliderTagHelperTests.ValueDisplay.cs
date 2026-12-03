@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using StellarAdmin.UI.Tests.Support;
@@ -7,103 +6,6 @@ namespace StellarAdmin.UI.Tests.TagHelpers.Slider;
 
 public partial class SliderTagHelperTests
 {
-    [Test]
-    public async Task ProcessAsync_WhenValueFormatIsSet_FormatsThumbValueTextInCurrentCulture()
-    {
-        // Arrange
-        CultureInfo.CurrentCulture = new CultureInfo("de-DE");
-        using var context = new RenderingContext();
-        var sut = new SliderTagHelper(context.Generator)
-        {
-            ViewContext = context.ViewContext,
-            Max = 2000,
-            Value = "1500",
-            ValueFormat = "{0} €",
-        };
-
-        // Act
-        using var html = await TagHelperRenderer.RenderAsync(sut);
-
-        // Assert
-        var host = html.QuerySelector("sel-slider");
-        await Assert.That(host?.GetAttribute("data-value-format")).IsEqualTo("{0} €");
-        await Assert.That(host?.GetAttribute("data-value-locale")).IsEqualTo("de-DE");
-        await Assert
-            .That(html.QuerySelector("[role=slider]")?.GetAttribute("aria-valuetext"))
-            .IsEqualTo("1.500 €");
-    }
-
-    [Test]
-    public async Task ProcessAsync_WhenStepIsFractional_FormatsValuesWithStepDecimals()
-    {
-        // Arrange
-        CultureInfo.CurrentCulture = new CultureInfo("de-DE");
-        using var context = new RenderingContext();
-        var sut = new SliderTagHelper(context.Generator)
-        {
-            ViewContext = context.ViewContext,
-            Max = 10,
-            Step = 0.25,
-            Value = "2.5",
-            ValueFormat = "{0} km",
-            Name = "Distance",
-        };
-
-        // Act
-        using var html = await TagHelperRenderer.RenderAsync(sut);
-
-        // Assert
-        var thumb = html.QuerySelector("[role=slider]");
-        await Assert.That(html.QuerySelector("sel-slider")?.GetAttribute("step")).IsEqualTo("0.25");
-        await Assert.That(thumb?.GetAttribute("aria-valuenow")).IsEqualTo("2.5");
-        await Assert.That(thumb?.GetAttribute("aria-valuetext")).IsEqualTo("2,5 km");
-        await Assert
-            .That(html.QuerySelector("input[type=hidden]")?.GetAttribute("value"))
-            .IsEqualTo("2.5");
-    }
-
-    [Test]
-    public async Task ProcessAsync_WhenValueFormatIsNotSet_OmitsValueText()
-    {
-        // Arrange
-        using var context = new RenderingContext();
-        var sut = new SliderTagHelper(context.Generator) { ViewContext = context.ViewContext };
-
-        // Act
-        using var html = await TagHelperRenderer.RenderAsync(sut);
-
-        // Assert
-        await Assert
-            .That(html.QuerySelector("[role=slider]")?.HasAttribute("aria-valuetext"))
-            .IsFalse();
-        await Assert
-            .That(html.QuerySelector("sel-slider")?.HasAttribute("data-value-format"))
-            .IsFalse();
-    }
-
-    [Test]
-    public async Task ProcessAsync_WhenValueFormatIsEmpty_OmitsValueText()
-    {
-        // Arrange
-        using var context = new RenderingContext();
-        var sut = new SliderTagHelper(context.Generator)
-        {
-            ViewContext = context.ViewContext,
-            ValueFormat = string.Empty,
-        };
-
-        // Act
-        using var html = await TagHelperRenderer.RenderAsync(sut);
-
-        // Assert
-        await Assert
-            .That(html.QuerySelector("[role=slider]")?.HasAttribute("aria-valuetext"))
-            .IsFalse();
-        await Assert
-            .That(html.QuerySelector("sel-slider")?.HasAttribute("data-value-format"))
-            .IsFalse();
-    }
-
     [Test]
     [Arguments(0d)]
     [Arguments(-1d)]
@@ -127,21 +29,21 @@ public partial class SliderTagHelperTests
     }
 
     [Test]
-    public async Task ProcessAsync_WhenValueFormatHasNoPlaceholder_ThrowsArgumentException()
+    public async Task ProcessAsync_WhenLargeStepIsNotPositive_ThrowsArgumentOutOfRangeException()
     {
         // Arrange
         using var context = new RenderingContext();
         var sut = new SliderTagHelper(context.Generator)
         {
             ViewContext = context.ViewContext,
-            ValueFormat = "km",
+            LargeStep = 0,
         };
 
         // Act
         var render = async () => await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        await Assert.That(render).Throws<ArgumentException>();
+        await Assert.That(render).Throws<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -153,7 +55,7 @@ public partial class SliderTagHelperTests
         {
             ViewContext = context.ViewContext,
             Label = "Price per night",
-            Value = "20,80",
+            Value = "20/80",
         };
 
         // Act
@@ -163,7 +65,7 @@ public partial class SliderTagHelperTests
         var label = html.QuerySelector("[data-slot=field-label]");
         await Assert.That(label?.Id).IsNotNull();
         await Assert.That(label?.HasAttribute("for")).IsFalse();
-        foreach (var thumb in html.QuerySelectorAll("[role=slider]"))
+        foreach (var thumb in html.QuerySelectorAll("ui-slider-thumb"))
         {
             await Assert.That(thumb.GetAttribute("aria-labelledby")).IsEqualTo(label?.Id);
         }
@@ -179,14 +81,14 @@ public partial class SliderTagHelperTests
             ViewContext = context.ViewContext,
             Label = "Price per night",
             ThumbLabels = "Minimum price, Maximum price",
-            Value = "20,80",
+            Value = "20/80",
         };
 
         // Act
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var thumbs = html.QuerySelectorAll("[role=slider]");
+        var thumbs = html.QuerySelectorAll("ui-slider-thumb");
         await Assert.That(thumbs[0].GetAttribute("aria-label")).IsEqualTo("Minimum price");
         await Assert.That(thumbs[1].GetAttribute("aria-label")).IsEqualTo("Maximum price");
         await Assert.That(thumbs[0].HasAttribute("aria-labelledby")).IsFalse();
@@ -194,7 +96,7 @@ public partial class SliderTagHelperTests
     }
 
     [Test]
-    public async Task ProcessAsync_WhenMarksAreChildren_RendersThemBetweenTrackAndThumbs()
+    public async Task ProcessAsync_WhenChildrenAreSet_RendersContentAboveControlAndMarksBesideTrack()
     {
         // Arrange
         using var context = new RenderingContext();
@@ -203,19 +105,30 @@ public partial class SliderTagHelperTests
         // Act
         using var html = await TagHelperRenderer.RenderAsync(
             sut,
-            parent =>
-                TagHelperRenderer.RenderChildAsync(
+            async parent =>
+                await TagHelperRenderer.RenderChildAsync(new SliderValueTagHelper(), parent)
+                + await TagHelperRenderer.RenderChildAsync(
                     new SliderMarksTagHelper { Interval = 50 },
                     parent
                 )
         );
 
         // Assert
-        var parts = html.QuerySelector("sel-slider")!
-            .Children.Select(child => child.GetAttribute("data-slot"));
+        var host = html.QuerySelector("ui-slider")!;
         await Assert
-            .That(string.Join(" ", parts))
-            .IsEqualTo("slider-track slider-marks slider-thumb");
+            .That(string.Join(" ", host.Children.Select(child => child.LocalName)))
+            .IsEqualTo("ui-slider-value ui-slider-control");
+        var control = host.QuerySelector("ui-slider-control")!;
+        await Assert
+            .That(
+                string.Join(
+                    " ",
+                    control.Children.Select(child =>
+                        child.GetAttribute("data-slot") ?? child.LocalName
+                    )
+                )
+            )
+            .IsEqualTo("slider-marks ui-slider-track");
     }
 
     [Test]
@@ -239,6 +152,6 @@ public partial class SliderTagHelperTests
         );
 
         // Assert
-        await Assert.That(html.QuerySelector("sel-slider")?.Id).IsEqualTo("passengers");
+        await Assert.That(html.QuerySelector("ui-slider")?.Id).IsEqualTo("passengers");
     }
 }

@@ -1,0 +1,24 @@
+<div class="flex min-h-[300px] w-full flex-col items-center gap-4">
+    <!-- code begin -->
+    <sa-command label="Flights" class="h-auto w-full max-w-sm border shadow-md">
+        <sa-command-input placeholder="Try “new york”..." />
+        <sa-command-list>
+            <sa-command-empty>No flights found.</sa-command-empty>
+            <sa-command-group title="Flights">
+                <sa-command-item value="VY101" label="London to New York">
+                    <span class="flex-1 font-mono">LHR → JFK</span>
+                    <span class="text-muted-foreground">08:15</span>
+                </sa-command-item>
+                <sa-command-item value="VY214" label="Lisbon to Cape Town">
+                    <span class="flex-1 font-mono">LIS → CPT</span>
+                    <span class="text-muted-foreground">11:40</span>
+                </sa-command-item>
+                <sa-command-item value="VY380" label="Los Angeles to Tokyo">
+                    <span class="flex-1 font-mono">LAX → HND</span>
+                    <span class="text-muted-foreground">22:05</span>
+                </sa-command-item>
+            </sa-command-group>
+        </sa-command-list>
+    </sa-command>
+    <!-- code end -->
+</div>

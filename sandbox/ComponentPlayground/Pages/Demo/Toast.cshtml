@@ -87,7 +87,7 @@
         });
 
         document.getElementById("client-copy").addEventListener("click", () =>
-            window.stellarAdmin.toast.success("Copied to clipboard", "Booking reference VY-2041"));
+            window.stellarAdmin.toast.success("Copied to clipboard", { description: "Booking reference VY-2041" }));
 
         const upload = (succeed) => new Promise((resolve, reject) =>
             setTimeout(() => succeed ? resolve("passport.pdf") : reject(new Error("the file is too large")), 1500));
@@ -98,7 +98,7 @@
                     loading: "Uploading passport…",
                     success: (file) => `Uploaded ${file}`,
                     error: (err) => `Upload failed: ${err.message}`,
-                }).catch(() => {}));
+                }));
         }
     </script>
 }

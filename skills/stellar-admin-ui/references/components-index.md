@@ -4,7 +4,7 @@
 |-----------|------|---------|
 | [Accordion](components/accordion.md) | `<sa-accordion>`, `<sa-accordion-item>`, `<sa-accordion-item-content>`, … | Renders a vertical stack of items that each expand to show their content. |
 | [Alert](components/alert.md) | `<sa-alert>`, `<sa-alert-action>`, `<sa-alert-description>`, … | Renders a callout that shows a short, important message. |
-| [AlertDialog](components/alert-dialog.md) | `<sa-alert-dialog>`, `<sa-alert-dialog-action>`, `<sa-alert-dialog-cancel>`, … | Renders a modal dialog that asks the user to confirm an important action. |
+| [AlertDialog](components/alert-dialog.md) | `<sa-alert-dialog>`, `<sa-alert-dialog-close>`, `<sa-alert-dialog-content>`, … | Renders a modal dialog that asks the user to confirm an important action. |
 | [AppHeader](components/app-header.md) | `<sa-app-header>`, `<sa-app-header-actions>`, `<sa-app-header-separator>` | Renders the bar at the top of the application, as a `<header>` element. |
 | [Attachment](components/attachment.md) | `<sa-attachment>`, `<sa-attachment-action>`, `<sa-attachment-actions>`, … | Renders a file with its media, details, upload state and actions. |
 | [Avatar](components/avatar.md) | `<sa-avatar>`, `<sa-avatar-badge>`, `<sa-avatar-group>`, … | Renders a user's image, or their initials when there's no image. |
@@ -14,17 +14,16 @@
 | [Button](components/button.md) | `<sa-button>`, `<sa-link-button>` | Renders a button that triggers an action. |
 | [ButtonGroup](components/button-group.md) | `<sa-button-group>`, `<sa-button-group-separator>`, `<sa-button-group-text>` | Renders related buttons as a single unit. |
 | [Card](components/card.md) | `<sa-card>`, `<sa-card-action>`, `<sa-card-content>`, … | Renders a container that groups related content. |
-| [Carousel](components/carousel.md) | `<sa-carousel>`, `<sa-carousel-content>`, `<sa-carousel-indicators>`, … | Renders a scrollable set of slides with optional navigation controls. |
+| [Carousel](components/carousel.md) | `<sa-carousel>`, `<sa-carousel-content>`, `<sa-carousel-indicator>`, … | Renders a carousel that pages through slides with native scrolling, keyboard controls and optional rotation. |
 | [CheckboxGroup](components/checkbox-group.md) | `<sa-checkbox-group>`, `<sa-checkbox-group-item>`, `<sa-checkbox-group-item-media>` | Renders a group of checkboxes that posts a set of values. |
 | [Checklist](components/checklist.md) | `<sa-checklist>`, `<sa-checklist-item>`, `<sa-checklist-item-actions>`, … | Renders a list of steps or tasks, each with a status. |
 | [Chip](components/chip.md) | `<sa-chip>`, `<sa-chip-group>`, `<sa-chip-remove>` | Renders a compact token for a selected or entered value. |
-| [Collapsible](components/collapsible.md) | `<sa-collapsible>` | Renders a container whose content can be expanded or collapsed. |
+| [Collapsible](components/collapsible.md) | `<sa-collapsible>`, `<sa-collapsible-panel>`, `<sa-collapsible-trigger>` | Renders a container whose panel can be expanded or collapsed. |
 | [Command](components/command.md) | `<sa-command>`, `<sa-command-dialog>`, `<sa-command-empty>`, … | Renders a searchable menu of commands or options that the keyboard navigates from one search input. |
 | [DataGrid](components/data-grid.md) | `<sa-data-grid>`, `<sa-data-grid-add-row>`, `<sa-data-grid-column>`, … | Renders a table of items, with columns declared by `sa-data-grid-column` children. |
 | [Details](components/details.md) | `<sa-details>`, `<sa-display-field>` | Lays out `sa-display-field` elements in a description list. |
-| [Dialog](components/dialog.md) | `<sa-dialog>`, `<sa-dialog-description>`, `<sa-dialog-footer>`, … | Renders a modal window over the page. |
+| [Dialog](components/dialog.md) | `<sa-dialog>`, `<sa-dialog-close>`, `<sa-dialog-content>`, … | Renders a modal window over the page. |
 | [DictionaryEditor](components/dictionary-editor.md) | `<sa-dictionary-editor>` | Renders an editor for a dictionary of keys and values, with a row per entry. |
-| [DropdownMenu](components/dropdown-menu.md) | `<sa-dropdown-menu>`, `<sa-dropdown-menu-checkbox-item>`, `<sa-dropdown-menu-content>`, … | Renders a dropdown menu, which pairs a trigger with its content. |
 | [Empty](components/empty.md) | `<sa-empty>`, `<sa-empty-content>`, `<sa-empty-description>`, … | Renders an empty state, which tells the user there is no content to show. |
 | [EnvironmentIndicator](components/environment-indicator.md) | `<sa-environment-frame>`, `<sa-environment-banner>`, `<sa-environment-stripe>` | Renders a border around the window, with a tab on the top edge that names the environment the application runs in. |
 | [Field](components/field.md) | `<sa-field>`, `<sa-field-content>`, `<sa-field-description>`, … | Renders a field that groups a form control with its label, description and error message. |
@@ -42,6 +41,8 @@
 | [Layout](components/layout.md) | `<sa-group>`, `<sa-page-container>`, `<sa-stack>` | Renders a layout that arranges its children in a row. |
 | [ListEditor](components/list-editor.md) | `<sa-list-editor>` | Renders an editor for a list of text or number values, with a row per item. |
 | [Marker](components/marker.md) | `<sa-marker>`, `<sa-marker-button>`, `<sa-marker-content>`, … | Renders a note in a conversation, such as a status update, a system message or a labeled divider. |
+| [Menu](components/menu.md) | `<sa-menu>`, `<sa-menu-checkbox-item>`, `<sa-menu-content>`, … | Renders a menu, which pairs a trigger with its content. |
+| [Menubar](components/menubar.md) | `<sa-menubar>` | Renders a menubar, which joins the `sa-menu` elements inside it into one bar with a single tab stop. |
 | [Message](components/message.md) | `<sa-message>`, `<sa-message-avatar>`, `<sa-message-content>`, … | Renders a message in a conversation, with its avatar, content, header and footer. |
 | [MessageScroller](components/message-scroller.md) | `<sa-message-scroller>`, `<sa-message-scroller-button>`, `<sa-message-scroller-content>`, … | Renders a scrolling frame for a conversation, with its transcript and scroll buttons. |
 | [PageHeader](components/page-header.md) | `<sa-page-header>`, `<sa-page-header-actions>`, `<sa-page-header-description>`, … | Renders a header at the top of a page's content. |
@@ -54,14 +55,15 @@
 | [SegmentedControl](components/segmented-control.md) | `<sa-segmented-control>`, `<sa-segmented-control-item>` | Renders a group of radio buttons as a segmented control. |
 | [Select](components/select.md) | `<sa-select>` | Renders a styled native `<select>` for choosing an option. |
 | [Separator](components/separator.md) | `<sa-separator>` | Renders a thin line between sections of content. |
-| [Sheet](components/sheet.md) | `<sa-sheet>`, `<sa-sheet-description>`, `<sa-sheet-footer>`, … | Renders a panel that slides in from an edge of the screen. |
+| [Sheet](components/sheet.md) | `<sa-sheet>`, `<sa-sheet-close>`, `<sa-sheet-content>`, … | Renders a panel that slides in from an edge of the screen. |
 | [Sidebar](components/sidebar.md) | `<sa-sidebar>`, `<sa-sidebar-content>`, `<sa-sidebar-footer>`, … | Renders a sidebar that holds a header, content and footer. |
 | [Skeleton](components/skeleton.md) | `<sa-skeleton>` | Renders a pulsing placeholder shape to show while content loads. |
 | [Slider](components/slider.md) | `<sa-slider>`, `<sa-slider-mark>`, `<sa-slider-marks>`, … | Renders an input that selects a number, or a range of numbers, by dragging thumbs along a track. |
 | [Spinner](components/spinner.md) | `<sa-spinner>` | Renders a spinning icon that shows that something is loading. |
 | [Switch](components/switch.md) | `<sa-switch>` | Renders a control that switches between on and off. |
+| [TabNav](components/tab-nav.md) | `<sa-tab-nav>`, `<sa-tab-nav-link>` | Renders navigation links that look like tabs. |
 | [Table](components/table.md) | `<sa-table>`, `<sa-table-body>`, `<sa-table-caption>`, … | Renders a table in a container that scrolls sideways when the table is too wide. |
-| [Tabs](components/tabs.md) | `<sa-tab>`, `<sa-tab-link>`, `<sa-tab-list>`, … | Renders a tab that shows its panel when selected. |
+| [Tabs](components/tabs.md) | `<sa-tab>`, `<sa-tab-list>`, `<sa-tab-panel>`, … | Renders a tab that shows its panel when selected. |
 | [Textarea](components/textarea.md) | `<sa-textarea>` | Renders a multi-line text input that grows with its content. |
 | [Timeline](components/timeline.md) | `<sa-timeline>`, `<sa-timeline-item>`, `<sa-timeline-item-actions>`, … | Renders an ordered list of events, each with a marker joined to the next by a rail. |
 | [Toaster](components/toaster.md) | `<sa-toaster>` | Renders the region that shows toast notifications. |

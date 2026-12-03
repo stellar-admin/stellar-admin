@@ -1,5 +1,5 @@
-/* Dialog: a modal window over a native <dialog>, with a header, title, description and footer.
-   Replaces: .sa-dialog-content, .sa-dialog-overlay, .sa-dialog-close, .sa-dialog-header,
+/* Dialog: a modal window in ui-sdk's ui-dialog, with a header, title, description and footer.
+   Replaces: .sa-dialog-content, .sa-dialog-close, .sa-dialog-header,
    .sa-dialog-footer, .sa-dialog-title, .sa-dialog-description */
 
 @layer sa.tokens {
@@ -28,16 +28,35 @@
     font-size: var(--sa-text-body);
     line-height: calc(1.25 / 0.875);
     outline: none;
-    &[open] {
+    /* In the top layer, as a manual popover, so the scrim is its ::backdrop. ui-sdk keeps it on
+       the page until the exit transition ends, so the layout holds until it's hidden */
+    transition-property: opacity, scale;
+    transition-duration: var(--sa-motion-fast);
+    transition-timing-function: var(--sa-motion-ease);
+    &:not([hidden]) {
+      z-index: 50;
       display: grid;
       gap: var(--sa-space-container);
-      animation: sa-dialog-in var(--sa-motion-fast) var(--sa-motion-ease);
     }
-    &::backdrop {
-      background: var(--sa-color-scrim);
+    &:is([data-starting-style], [data-closed]) {
+      opacity: 0;
+      scale: 0.95;
     }
-    &[open]::backdrop {
-      animation: sa-dialog-backdrop-in var(--sa-motion-fast) var(--sa-motion-ease);
+  }
+  /* Also the alert dialog's, the sheet's, the command dialog's and the image lightbox's scrim */
+  :is(.sa-dialog-content, .sa-alert-dialog-content, .sa-sheet-content)::backdrop {
+    background: var(--sa-color-scrim);
+    transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+  }
+  :is(.sa-dialog-content, .sa-alert-dialog-content, .sa-sheet-content):is([data-starting-style], [data-closed])::backdrop {
+    opacity: 0;
+  }
+  /* ui-sdk's scroll lock keeps an empty gutter where the scrollbar was, which nothing in the top layer covers, so the
+     page drops the gutter and pads the body to the same width instead */
+  html[style*="--scrollbar-width"] {
+    scrollbar-gutter: auto !important;
+    & body {
+      padding-inline-end: var(--scrollbar-width);
     }
   }
   .sa-dialog-close {
@@ -51,12 +70,14 @@
     gap: calc(2 * var(--sa-unit));
   }
   .sa-dialog-title {
+    display: block;
     font-family: var(--sa-font-heading);
     font-size: var(--sa-text-base);
     font-weight: var(--sa-weight-heading);
     line-height: 1;
   }
   .sa-dialog-description {
+    display: block;
     color: var(--sa-color-ink-muted);
     font-size: var(--sa-text-body);
     & a {
@@ -81,16 +102,10 @@
     }
   }
 
-  @keyframes sa-dialog-in {
-    from { opacity: 0; scale: 0.95; }
-  }
-  @keyframes sa-dialog-backdrop-in {
-    from { opacity: 0; }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .sa-dialog-content[open],
-    .sa-dialog-content[open]::backdrop {
-      animation: none;
+    .sa-dialog-content,
+    :is(.sa-dialog-content, .sa-alert-dialog-content, .sa-sheet-content)::backdrop {
+      transition: none;
     }
   }
 }

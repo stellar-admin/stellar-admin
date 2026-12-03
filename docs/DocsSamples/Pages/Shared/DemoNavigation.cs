@@ -111,7 +111,8 @@ internal static class DemoNavigation
             [
                 new DemoItem("Alert Dialog", "/AlertDialog/Index"),
                 new DemoItem("Dialog", "/Dialog/Index"),
-                new DemoItem("Dropdown Menu", "/DropdownMenu/Index"),
+                new DemoItem("Menu", "/Menu/Index"),
+                new DemoItem("Menubar", "/Menubar/Index"),
                 new DemoItem("Popover", "/Popover/Index"),
                 new DemoItem("Sheet", "/Sheet/Index"),
                 new DemoItem("Toast", "/Toast/Index"),
@@ -129,6 +130,7 @@ internal static class DemoNavigation
                 new DemoItem("Page Header", "/PageHeader/Index"),
                 new DemoItem("Pagination", "/Pagination/Index"),
                 new DemoItem("Sidebar", "/Sidebar/Index"),
+                new DemoItem("Tabbed Navigation", "/TabNav/Index"),
                 new DemoItem("Tabs", "/Tabs/Index"),
             ]
         ),
@@ -136,7 +138,6 @@ internal static class DemoNavigation
             "JavaScript Helpers",
             [
                 new DemoItem("Js/AlertDialog", "/Js/AlertDialog/Index"),
-                new DemoItem("Js/Dialog", "/Js/Dialog/Index"),
             ]
         ),
         new DemoGroup(

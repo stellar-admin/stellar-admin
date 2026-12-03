@@ -3,20 +3,30 @@
 <div class="flex w-full max-w-md flex-col gap-8">
     <!-- code begin -->
     <sa-field>
-        <div class="flex items-center justify-between gap-2">
-            <sa-field-label asp-for="PricePerNight"/>
-            <sa-slider-value/>
-        </div>
-        <sa-slider asp-for="PricePerNight" max="1000" step="50" value-format="${0}"
-                   thumb-labels="Minimum price,Maximum price"/>
+        <sa-slider id="--price-slider" asp-for="PricePerNight" max="1000" step="50"
+                   thumb-labels="Minimum price,Maximum price" aria-labelledby="--price-label">
+            <div class="flex items-center justify-between gap-2">
+                <sa-field-label id="--price-label" asp-for="PricePerNight"/>
+                <sa-slider-value/>
+            </div>
+        </sa-slider>
         <sa-field-description asp-for="PricePerNight"/>
     </sa-field>
     <sa-field>
-        <sa-field-label asp-for="MaximumDistanceFromCenter"/>
-        <sa-slider asp-for="MaximumDistanceFromCenter" max="50" value-format="{0} km"/>
-        <sa-field-description>
-            Stays within <sa-slider-value/> of the city center.
-        </sa-field-description>
+        <sa-slider id="--distance-slider" asp-for="MaximumDistanceFromCenter" max="50"
+                   aria-labelledby="--distance-label">
+            <div class="flex items-center justify-between gap-2">
+                <sa-field-label id="--distance-label" asp-for="MaximumDistanceFromCenter"/>
+                <sa-slider-value/>
+            </div>
+        </sa-slider>
     </sa-field>
+    <script>
+        // format takes Intl.NumberFormat options, or a function of the value
+        customElements.whenDefined('ui-slider').then(() => {
+            document.getElementById('--price-slider').format = { style: 'currency', currency: 'USD', maximumFractionDigits: 0 };
+            document.getElementById('--distance-slider').format = { style: 'unit', unit: 'kilometer' };
+        });
+    </script>
     <!-- code end -->
 </div>

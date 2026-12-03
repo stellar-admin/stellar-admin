@@ -1,0 +1,49 @@
+﻿<div class="min-h-[450px]">
+    <!-- code begin -->
+    <div class="flex justify-center">
+        <sa-dialog>
+            <sa-dialog-trigger>
+                <sa-button variant="ButtonVariant.Outline">
+                    Edit Traveller
+                </sa-button>
+            </sa-dialog-trigger>
+            <sa-dialog-content class="sm:max-w-2xl">
+                <sa-dialog-header>
+                    <sa-dialog-title>Edit traveller</sa-dialog-title>
+                    <sa-dialog-description>Update the traveller's details as they appear on their passport.</sa-dialog-description>
+                </sa-dialog-header>
+                <sa-grid columns-sm="2">
+                    <sa-field>
+                        <sa-label for="--dialog-size-first-name">First name</sa-label>
+                        <sa-input id="--dialog-size-first-name" name="firstName" value="Ibn"/>
+                    </sa-field>
+                    <sa-field>
+                        <sa-label for="--dialog-size-last-name">Last name</sa-label>
+                        <sa-input id="--dialog-size-last-name" name="lastName" value="Battuta"/>
+                    </sa-field>
+                    <sa-field>
+                        <sa-label for="--dialog-size-passport">Passport number</sa-label>
+                        <sa-input id="--dialog-size-passport" name="passport" value="MA1304255"/>
+                    </sa-field>
+                    <sa-field>
+                        <sa-label for="--dialog-size-nationality">Nationality</sa-label>
+                        <sa-input id="--dialog-size-nationality" name="nationality" value="Moroccan"/>
+                    </sa-field>
+                </sa-grid>
+                <sa-dialog-footer>
+                    <sa-dialog-close>
+                        <sa-button variant="ButtonVariant.Outline">
+                            Cancel
+                        </sa-button>
+                    </sa-dialog-close>
+                    <sa-dialog-close>
+                        <sa-button>
+                            Save Changes
+                        </sa-button>
+                    </sa-dialog-close>
+                </sa-dialog-footer>
+            </sa-dialog-content>
+        </sa-dialog>
+    </div>
+    <!-- code end -->
+</div>

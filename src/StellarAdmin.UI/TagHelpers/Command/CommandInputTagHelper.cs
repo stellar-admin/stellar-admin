@@ -46,7 +46,6 @@ public sealed class CommandInputTagHelper : StellarAdminTagHelperBase
                 output.Attributes.SetAttribute("id", commandContext.InputId);
             }
 
-            output.Attributes.SetAttribute("aria-controls", commandContext.ListId);
             if (
                 commandContext.LabelId is not null
                 && !output.Attributes.ContainsName("aria-labelledby")
@@ -56,9 +55,6 @@ public sealed class CommandInputTagHelper : StellarAdminTagHelperBase
             }
         }
 
-        output.Attributes.SetAttribute("role", "combobox");
-        output.Attributes.SetAttribute("aria-autocomplete", "list");
-        output.Attributes.SetAttribute("aria-expanded", "true");
         output.Attributes.SetAttribute("autocomplete", "off");
         output.Attributes.SetAttribute("autocorrect", "off");
         output.Attributes.SetAttribute("spellcheck", "false");
@@ -88,6 +84,8 @@ public sealed class CommandInputTagHelper : StellarAdminTagHelperBase
 
         output.PreElement.AppendHtml(wrapper.RenderStartTag());
         output.PreElement.AppendHtml(inputGroup.RenderStartTag());
+        output.PreElement.AppendHtml("<ui-command-input>");
+        output.PostElement.AppendHtml("</ui-command-input>");
         output.PostElement.AppendHtml(addon);
         output.PostElement.AppendHtml(inputGroup.RenderEndTag());
         output.PostElement.AppendHtml(wrapper.RenderEndTag());

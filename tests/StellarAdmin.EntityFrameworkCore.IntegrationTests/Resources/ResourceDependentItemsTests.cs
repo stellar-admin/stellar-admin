@@ -94,7 +94,7 @@ public class ResourceDependentItemsTests
             .That(
                 document
                     .QuerySelectorAll("[data-lookup='item']")
-                    .Select(item => item.GetAttribute("data-value"))
+                    .Select(item => item.GetAttribute("value"))
             )
             .IsEquivalentTo(["3"]);
     }

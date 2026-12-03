@@ -1,9 +1,11 @@
 <div class="min-h-[450px]">
     <!-- code begin -->
     <div class="flex justify-center">
-        <sa-button variant="ButtonVariant.Outline" commandfor="--command-dialog" command="show-modal">
-            Open command palette
-        </sa-button>
+        <sa-dialog-trigger for="--command-dialog">
+            <sa-button variant="ButtonVariant.Outline">
+                Open command palette
+            </sa-button>
+        </sa-dialog-trigger>
     </div>
     <sa-command-dialog id="--command-dialog">
         <sa-command>

@@ -24,9 +24,9 @@ Renders a one-time code input with a slot for each character.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `maxlength` | `int` | — | — |
-| `pattern` | `string` | `^\d*$` | — |
+| `pattern` | `string` | `digits` | — |
 | `groups` | `string` | — | — |
-| `inputmode` | `string` | `numeric` | — |
+| `inputmode` | `string` | — | — |
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `readonly` | `bool` | `false` | `true`, `false` |
 | `aria-invalid` | `bool` | — | `true`, `false` |

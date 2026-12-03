@@ -1,6 +1,6 @@
 namespace StellarAdmin.UI;
 
-// The anchored-* class that places a popover, tooltip or dropdown menu panel against its trigger.
+// The anchored-* class that places a popover, tooltip or menu panel against its trigger.
 // The classes are in Client/css/structure.css.
 internal static class AnchorPlacement
 {

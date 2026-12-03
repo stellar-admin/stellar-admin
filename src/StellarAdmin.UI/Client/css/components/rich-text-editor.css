@@ -78,7 +78,7 @@
       min-width: 5.5rem;
       text-align: start;
     }
-    & [data-slot="rich-text-editor-block-menu"] {
+    & ui-menu-radio-group {
       min-width: 12rem;
     }
   }
@@ -416,7 +416,7 @@
     }
   }
 
-  /* The slash menu and the table handle menus, drawn as dropdown menus with their item rows. */
+  /* The slash menu and the table handle menus, drawn as menus with their item rows. */
   .sa-rich-text-editor-menu {
     --_highlight-bg: var(--sa-color-highlight);
     --_highlight-fg: var(--sa-color-on-highlight);
@@ -436,7 +436,7 @@
     & [hidden] {
       display: none;
     }
-    & .sa-dropdown-menu-item {
+    & .sa-menu-item {
       cursor: pointer;
     }
   }

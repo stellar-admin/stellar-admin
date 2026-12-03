@@ -1,0 +1,29 @@
+<div class="min-h-[450px]">
+    <!-- code begin -->
+    <div class="flex justify-center">
+        <sa-alert-dialog-trigger for="--alert-dialog-trigger-outside">
+            <sa-button variant="ButtonVariant.Outline">
+                Cancel Booking
+            </sa-button>
+        </sa-alert-dialog-trigger>
+    </div>
+    <sa-alert-dialog id="--alert-dialog-trigger-outside">
+        <sa-alert-dialog-content>
+            <sa-alert-dialog-header>
+                <sa-alert-dialog-title>Cancel this booking?</sa-alert-dialog-title>
+                <sa-alert-dialog-description>
+                    Booking VT-48213 will be cancelled and the reserved seats released. This action cannot be undone.
+                </sa-alert-dialog-description>
+            </sa-alert-dialog-header>
+            <sa-alert-dialog-footer>
+                <sa-alert-dialog-close>
+                    <sa-button variant="ButtonVariant.Outline">Keep booking</sa-button>
+                </sa-alert-dialog-close>
+                <sa-alert-dialog-close value="confirm">
+                    <sa-button variant="ButtonVariant.Destructive">Cancel booking</sa-button>
+                </sa-alert-dialog-close>
+            </sa-alert-dialog-footer>
+        </sa-alert-dialog-content>
+    </sa-alert-dialog>
+    <!-- code end -->
+</div>

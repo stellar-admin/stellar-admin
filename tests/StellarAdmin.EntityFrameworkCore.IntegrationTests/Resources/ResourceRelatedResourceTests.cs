@@ -606,7 +606,7 @@ public class ResourceRelatedResourceTests
     private static string?[] ItemValues(IDocument document) =>
         document
             .QuerySelectorAll("[data-lookup='item']")
-            .Select(item => item.GetAttribute("data-value"))
+            .Select(item => item.GetAttribute("value"))
             .ToArray();
 
     private static string?[] OptionValues(IDocument document, string name) =>

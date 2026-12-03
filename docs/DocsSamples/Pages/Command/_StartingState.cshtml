@@ -1,0 +1,17 @@
+<div class="flex min-h-[300px] w-full flex-col items-center gap-4">
+    <!-- code begin -->
+    <sa-command label="Destinations" default-query="japan" default-value="osaka" class="h-auto w-full max-w-sm border shadow-md">
+        <sa-command-input placeholder="Search destinations..." />
+        <sa-command-list>
+            <sa-command-empty>No destinations found.</sa-command-empty>
+            <sa-command-group title="Destinations">
+                <sa-command-item value="tokyo" keywords="japan">Tokyo</sa-command-item>
+                <sa-command-item value="osaka" keywords="japan">Osaka</sa-command-item>
+                <sa-command-item value="kyoto" keywords="japan">Kyoto</sa-command-item>
+                <sa-command-item value="seoul" keywords="korea">Seoul</sa-command-item>
+                <sa-command-item value="bangkok" keywords="thailand">Bangkok</sa-command-item>
+            </sa-command-group>
+        </sa-command-list>
+    </sa-command>
+    <!-- code end -->
+</div>

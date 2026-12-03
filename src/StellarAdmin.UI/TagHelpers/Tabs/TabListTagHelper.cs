@@ -1,8 +1,4 @@
-﻿using Microsoft.AspNetCore.Html;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.AspNetCore.Razor.TagHelpers;
-using Microsoft.Extensions.Options;
-using StellarAdmin.UI.Icons;
+﻿using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
@@ -10,34 +6,13 @@ namespace StellarAdmin.UI;
 ///     Renders a list of tabs.
 /// </summary>
 /// <remarks>
-///     The list holds <c>&lt;sa-tab-link&gt;</c> elements that link to other pages. Inside a
-///     <c>&lt;sa-tabs&gt;</c>, it holds <c>&lt;sa-tab&gt;</c> elements that switch between
-///     panels. A horizontal list moves the tabs that don't fit into a More menu at its end,
-///     unless <see cref="Overflow" /> is <see cref="TabListOverflow.None" />.
+///     Place the list inside a <c>&lt;sa-tabs&gt;</c>, with a <c>&lt;sa-tab&gt;</c> for each
+///     panel. Name the list with <c>aria-label</c> or <c>aria-labelledby</c>. A horizontal list
+///     that doesn't fit its container scrolls sideways.
 /// </remarks>
 [HtmlTargetElement("sa-tab-list")]
 public sealed class TabListTagHelper : StellarAdminTagHelperBase
 {
-    private readonly IconOptions _iconOptions;
-
-    /// <summary>
-    ///     Initializes a new instance of the <see cref="TabListTagHelper" /> class.
-    /// </summary>
-    /// <param name="iconOptions">The icon options that supply the More menu's icon.</param>
-    public TabListTagHelper(IOptions<IconOptions> iconOptions)
-    {
-        _iconOptions = iconOptions.Value;
-    }
-
-    /// <summary>
-    ///     Gets or sets the text of the button that opens the menu of the tabs that don't fit.
-    /// </summary>
-    /// <value>
-    ///     The button's text. The default is "More".
-    /// </value>
-    [HtmlAttributeName("more-label")]
-    public string? MoreLabel { get; set; }
-
     /// <summary>
     ///     Gets or sets the direction in which the tabs are arranged.
     /// </summary>
@@ -47,16 +22,6 @@ public sealed class TabListTagHelper : StellarAdminTagHelperBase
     /// </value>
     [HtmlAttributeName("orientation")]
     public TabListOrientation? Orientation { get; set; }
-
-    /// <summary>
-    ///     Gets or sets what the list does with the tabs that don't fit on one line.
-    /// </summary>
-    /// <value>
-    ///     One of the enumeration values that specifies the behavior. The default is
-    ///     <see cref="TabListOverflow.Menu" />. A vertical list ignores it.
-    /// </value>
-    [HtmlAttributeName("overflow")]
-    public TabListOverflow? Overflow { get; set; }
 
     /// <summary>
     ///     Gets or sets the visual style of the tab list.
@@ -69,100 +34,43 @@ public sealed class TabListTagHelper : StellarAdminTagHelperBase
     public TabListVariant? Variant { get; set; }
 
     /// <inheritdoc />
+    /// <exception cref="InvalidOperationException">
+    ///     The list isn't inside a <c>&lt;sa-tabs&gt;</c>.
+    /// </exception>
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var effectiveOrientation = Orientation ?? TabListOrientation.Horizontal;
         var effectiveVariant = Variant ?? TabListVariant.Default;
-        var hasMenu =
-            effectiveOrientation == TabListOrientation.Horizontal
-            && (Overflow ?? TabListOverflow.Menu) == TabListOverflow.Menu;
+        var isVertical = effectiveOrientation == TabListOrientation.Vertical;
 
-        // sel-tab-list fits the tabs to the list's width
-        output.TagName = hasMenu ? "sel-tab-list" : "div";
+        var tabs =
+            GetContext<TabsContext>(context)
+            ?? throw new InvalidOperationException(
+                "<sa-tab-list> must be inside <sa-tabs>. For links, use <sa-tab-nav>."
+            );
+        tabs.IsVertical = isVertical;
+
+        output.TagName = "ui-tabs-list";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("data-slot", "tabs");
+        // ui-sdk writes data-slot and data-orientation once it upgrades; the server writes the first
+        output.Attributes.SetAttribute("data-slot", "tabs-list");
         output.Attributes.SetAttribute(
             "data-orientation",
             effectiveOrientation.GetDataAttributeText()
         );
-
-        // The author's class belongs to the host only; the inner list carries its own classes.
+        output.Attributes.SetAttribute("data-variant", effectiveVariant.GetDataAttributeText());
         output.Attributes.SetAttribute(
-            "class",
-            JoinCssClasses("sa-tabs", output.GetUserSuppliedClass())
-        );
-
-        var tabListTagBuilder = new TagBuilder("div");
-        tabListTagBuilder.Attributes.Add("data-slot", "tabs-list");
-        tabListTagBuilder.Attributes.Add("data-variant", effectiveVariant.GetDataAttributeText());
-        // Only tabs that switch panels form a tab list; link tabs keep link semantics.
-        if (GetContext<TabsContext>(context) is not null)
-        {
-            tabListTagBuilder.Attributes.Add("role", "tablist");
-            tabListTagBuilder.Attributes.Add(
-                "aria-orientation",
-                effectiveOrientation.GetDataAttributeText()
-            );
-        }
-        tabListTagBuilder.Attributes.Add(
             "class",
             JoinCssClasses(
                 "sa-tabs-list",
                 effectiveVariant == TabListVariant.Default
                     ? "sa-tabs-list-variant-default"
-                    : "sa-tabs-list-variant-line"
+                    : "sa-tabs-list-variant-line",
+                output.GetUserSuppliedClass()
             )
         );
-        tabListTagBuilder.InnerHtml.AppendHtml(await output.GetChildContentAsync());
 
-        if (!hasMenu)
-        {
-            output.Content.AppendHtml(tabListTagBuilder);
-            return;
-        }
-
-        var menuId = $"--sa-tab-list-{GetUniqueId(context)}-more";
-        tabListTagBuilder.InnerHtml.AppendHtml(RenderMoreTrigger(menuId));
-        output.Content.AppendHtml(tabListTagBuilder);
-
-        // sel-tab-list fills the menu with the tabs it hides
-        var menuTagBuilder = new TagBuilder("sel-dropdown-menu");
-        menuTagBuilder.Attributes.Add("id", menuId);
-        menuTagBuilder.Attributes.Add("popover", "");
-        menuTagBuilder.Attributes.Add("role", "menu");
-        menuTagBuilder.Attributes.Add("data-slot", "dropdown-menu-content");
-        menuTagBuilder.Attributes.Add("data-anchor-side", "bottom");
-        menuTagBuilder.Attributes.Add("data-side", "bottom");
-        menuTagBuilder.Attributes.Add(
-            "class",
-            JoinCssClasses(
-                "sa-dropdown-menu-content",
-                "sa-dropdown-menu-content-logical",
-                AnchorPlacement.GetClassName("bottom", "start")
-            )
-        );
-        output.Content.AppendHtml(menuTagBuilder);
-    }
-
-    // Hidden until sel-tab-list hides a tab
-    private IHtmlContent RenderMoreTrigger(string menuId)
-    {
-        var triggerTagBuilder = new TagBuilder("button");
-        triggerTagBuilder.Attributes.Add("type", "button");
-        triggerTagBuilder.Attributes.Add("popovertarget", menuId);
-        triggerTagBuilder.Attributes.Add("aria-haspopup", "menu");
-        triggerTagBuilder.Attributes.Add("data-slot", "tabs-more");
-        triggerTagBuilder.Attributes.Add("class", "sa-tabs-trigger sa-tabs-more");
-        triggerTagBuilder.Attributes.Add("hidden", "");
-        triggerTagBuilder.InnerHtml.Append(MoreLabel ?? "More");
-
-        var iconOutput = _iconOptions.RenderIcon(
-            SemanticIconRole.DropdownIndicator,
-            ("data-icon", "inline-end")
-        );
-        triggerTagBuilder.InnerHtml.AppendHtml(iconOutput);
-
-        return triggerTagBuilder;
+        output.Content.SetHtmlContent(await output.GetChildContentAsync());
     }
 }

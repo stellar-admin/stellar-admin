@@ -1,7 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.AspNetCore.Razor.TagHelpers;
-using Microsoft.Extensions.Options;
-using StellarAdmin.UI.Icons;
+﻿using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
@@ -9,108 +6,51 @@ namespace StellarAdmin.UI;
 ///     Renders a panel that slides in from an edge of the screen.
 /// </summary>
 /// <remarks>
-///     The sheet is a native <c>&lt;dialog&gt;</c> element. Open it with a button that has
-///     <c>commandfor</c> set to the sheet's <c>id</c> and <c>command="show-modal"</c>. Close it
-///     with <c>command="close"</c>.
+///     Put an <c>&lt;sa-sheet-content&gt;</c> inside it with the sheet's content, and an
+///     <c>&lt;sa-sheet-trigger&gt;</c> to open it. A trigger elsewhere on the page opens it with
+///     <c>for</c> set to the sheet's <c>id</c>. Script can open it with the sheet element's
+///     <c>open</c> property or <c>api.open()</c>. A sheet opened from inside another sheet or
+///     dialog stacks above it. Requires <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-sheet")]
 public sealed class SheetTagHelper : StellarAdminTagHelperBase
 {
-    private readonly IconOptions _iconOptions;
-
     /// <summary>
-    ///     Initializes a new instance of the <see cref="SheetTagHelper" /> class.
-    /// </summary>
-    /// <param name="iconOptions">The icon options that supply the close button's icon.</param>
-    public SheetTagHelper(IOptions<IconOptions> iconOptions)
-    {
-        _iconOptions = iconOptions.Value;
-    }
-
-    /// <summary>
-    ///     Gets or sets a value that indicates whether the sheet shows a close button in its corner.
+    ///     Gets or sets a value that indicates whether clicking outside the sheet closes it.
     /// </summary>
     /// <value>
-    ///     <see langword="true" /> if the sheet shows a close button; otherwise,
-    ///     <see langword="false" />. The default is <see langword="true" />.
+    ///     <see langword="true" /> if clicking outside closes the sheet; otherwise,
+    ///     <see langword="false" />. The default is <see langword="false" />.
     /// </value>
-    [HtmlAttributeName("show-close-button")]
-    public bool? ShowCloseButton { get; set; }
+    [HtmlAttributeName("close-on-outside-press")]
+    public bool? CloseOnOutsidePress { get; set; }
 
     /// <summary>
-    ///     Gets or sets the edge of the screen that the sheet slides in from.
+    ///     Gets or sets a value that indicates whether pressing Esc or clicking outside can close
+    ///     the sheet.
     /// </summary>
     /// <value>
-    ///     One of the enumeration values that specifies the edge. The default is
-    ///     <see cref="SheetSide.Right" />.
+    ///     <see langword="true" /> if the sheet can be dismissed; otherwise,
+    ///     <see langword="false" />, and only its close buttons close it. The default is
+    ///     <see langword="true" />.
     /// </value>
-    [HtmlAttributeName("side")]
-    public SheetSide? Side { get; set; }
+    [HtmlAttributeName("dismissible")]
+    public bool? Dismissible { get; set; }
 
     /// <inheritdoc />
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        var effectiveShowCloseButton = ShowCloseButton ?? true;
-        var effectiveSide = Side ?? SheetSide.Right;
+        DialogInternals.RenderDialogRoot(output, "dialog");
 
-        output.TagName = "dialog";
-        output.TagMode = TagMode.StartTagAndEndTag;
-
-        output.Attributes.SetAttribute("data-slot", "sheet-content");
-        output.Attributes.SetAttribute("data-side", effectiveSide.GetDataAttributeText());
-        // Structural styling (including the per-side placement, keyed off data-side) lives in
-        // Client/css/components/sheet.css.
         output.Attributes.SetAttribute(
-            "class",
-            JoinCssClasses("sa-sheet-content", output.GetUserSuppliedClass())
+            "close-on-outside-press",
+            CloseOnOutsidePress == true ? "true" : "false"
         );
-
-        // Wrap inside web component
-        output.PreElement.AppendHtml("<sel-dialog>");
-        output.PostElement.AppendHtml("</sel-dialog>");
-
-        // Add the close button
-        if (effectiveShowCloseButton)
+        if (Dismissible == false)
         {
-            var id = output.Attributes.TryGetAttribute("id", out var idAttribute)
-                ? idAttribute.Value.ToString()
-                : null;
-
-            if (id == null)
-            {
-                id = $"--sa-sheet-{GetUniqueId(context)}";
-                output.Attributes.SetAttribute("id", id);
-            }
-
-            // Render the icon
-            var iconOutput = _iconOptions.RenderIcon(SemanticIconRole.Close, ("class", "size-4"));
-
-            // Render the button. Icon-only, so it carries a visually hidden accessible name.
-            var closeButtonOutput = new TagHelperOutput(
-                "button",
-                [
-                    new TagHelperAttribute("type", "button"),
-                    new TagHelperAttribute("class", "sa-sheet-close"),
-                    new TagHelperAttribute("commandfor", id),
-                    new TagHelperAttribute("command", "close"),
-                ],
-                (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
-            );
-            ButtonRenderingHelper.RenderAttributes(
-                closeButtonOutput,
-                ButtonVariant.Ghost,
-                ButtonSize.IconSmall
-            );
-            closeButtonOutput.Content.AppendHtml(iconOutput);
-            closeButtonOutput.Content.AppendHtml("<span class=\"sr-only\">Close</span>");
-
-            output.Content.AppendHtml(closeButtonOutput);
+            output.Attributes.SetAttribute("dismissible", "false");
         }
 
-        // Add content wrapper
-        var contentTagBuilder = new TagBuilder("div");
-        contentTagBuilder.Attributes.Add("class", "sa-sheet-body");
-        contentTagBuilder.InnerHtml.AppendHtml(await output.GetChildContentAsync());
-        output.Content.AppendHtml(contentTagBuilder);
+        return Task.CompletedTask;
     }
 }

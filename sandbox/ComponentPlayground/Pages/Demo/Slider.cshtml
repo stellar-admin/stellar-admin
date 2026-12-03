@@ -10,7 +10,7 @@
             </div>
             <div class="flex flex-col gap-3">
                 <h2 class="bg-gray-100 text-base font-bold">Range slider</h2>
-                <sa-slider asp-for="Model.PriceRange" min="0" max="1000" step="50" min-distance="50"/>
+                <sa-slider asp-for="Model.PriceRange" min="0" max="1000" step="50" min-steps-between-thumbs="1"/>
             </div>
             <sa-button type="submit">Submit</sa-button>
         </form>

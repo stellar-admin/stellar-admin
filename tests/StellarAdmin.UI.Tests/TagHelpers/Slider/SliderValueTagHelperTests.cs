@@ -5,36 +5,35 @@ namespace StellarAdmin.UI.Tests.TagHelpers.Slider;
 public class SliderValueTagHelperTests
 {
     [Test]
-    public async Task Process_WithoutAttributes_RendersEmptyQuietOutput()
+    public async Task Process_InsideSlider_RendersEmptyUiSdkValue()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var slider = new SliderTagHelper(context.Generator) { ViewContext = context.ViewContext };
+        var sut = new SliderValueTagHelper();
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(
+            slider,
+            parent => TagHelperRenderer.RenderChildAsync(sut, parent)
+        );
+
+        // Assert
+        var value = html.QuerySelector("ui-slider-value");
+        await Assert.That(value?.ClassList).Contains("sa-slider-value");
+        await Assert.That(value?.TextContent).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task Process_OutsideSlider_ThrowsInvalidOperationException()
     {
         // Arrange
         var sut = new SliderValueTagHelper();
 
         // Act
-        using var html = await TagHelperRenderer.RenderAsync(sut);
+        var render = async () => await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var output = html.QuerySelector("output");
-        await Assert.That(output?.GetAttribute("data-slot")).IsEqualTo("slider-value");
-        await Assert.That(output?.GetAttribute("aria-live")).IsEqualTo("off");
-        await Assert.That(output?.HasAttribute("for")).IsFalse();
-        await Assert.That(output?.HasAttribute("data-index")).IsFalse();
-        await Assert.That(output?.ClassList).Contains("sa-slider-value");
-        await Assert.That(output?.TextContent).IsEqualTo(string.Empty);
-    }
-
-    [Test]
-    public async Task Process_WithForAndIndex_RendersTargetAndThumbIndex()
-    {
-        // Arrange
-        var sut = new SliderValueTagHelper { For = "rating", Index = 1 };
-
-        // Act
-        using var html = await TagHelperRenderer.RenderAsync(sut);
-
-        // Assert
-        var output = html.QuerySelector("output");
-        await Assert.That(output?.GetAttribute("for")).IsEqualTo("rating");
-        await Assert.That(output?.GetAttribute("data-index")).IsEqualTo("1");
+        await Assert.That(render).Throws<InvalidOperationException>();
     }
 }

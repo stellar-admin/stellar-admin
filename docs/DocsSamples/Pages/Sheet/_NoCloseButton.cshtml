@@ -1,15 +1,19 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
     <div class="flex justify-center">
-        <sa-button variant="ButtonVariant.Outline" commandfor="--sheet-no-close-button" command="show-modal">
-            Open
-        </sa-button>
+        <sa-sheet>
+            <sa-sheet-trigger>
+                <sa-button variant="ButtonVariant.Outline">
+                    Open
+                </sa-button>
+            </sa-sheet-trigger>
+            <sa-sheet-content show-close-button="false">
+                <sa-sheet-header>
+                    <sa-sheet-title>No Close Button</sa-sheet-title>
+                    <sa-sheet-description>This sheet doesn't have a close button in the top-right corner. Press Esc to close.</sa-sheet-description>
+                </sa-sheet-header>
+            </sa-sheet-content>
+        </sa-sheet>
     </div>
-    <sa-sheet id="--sheet-no-close-button" show-close-button="false">
-        <sa-sheet-header>
-            <sa-sheet-title>No Close Button</sa-sheet-title>
-            <sa-sheet-description>This sheet doesn't have a close button in the top-right corner. Press Esc to close.</sa-sheet-description>
-        </sa-sheet-header>
-    </sa-sheet>
     <!-- code end -->
 </div>

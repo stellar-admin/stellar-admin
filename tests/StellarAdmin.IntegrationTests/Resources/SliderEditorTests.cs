@@ -25,11 +25,11 @@ public class SliderEditorTests
         var document = await client.GetDocumentAsync("/stellaradmin/products/create");
 
         // Assert
-        var field = document.RequiredElement("[data-slot='field']:has([data-slot='slider'])");
+        var field = document.RequiredElement("[data-slot='field']:has(ui-slider)");
         var label = field.RequiredElement("[data-slot='field-label']");
-        await Assert.That(field.QuerySelector("output[data-slot='slider-value']")).IsNotNull();
+        await Assert.That(field.QuerySelector("ui-slider-value")).IsNotNull();
         await Assert
-            .That(field.RequiredElement("[role='slider']").GetAttribute("aria-labelledby"))
+            .That(field.RequiredElement("ui-slider-thumb").GetAttribute("aria-labelledby"))
             .IsEqualTo(label.Id);
         await Assert.That(MarkLabels(field)).IsEqualTo("1 9");
         await Assert
@@ -52,31 +52,8 @@ public class SliderEditorTests
         var document = await client.GetDocumentAsync("/stellaradmin/products/create");
 
         // Assert
-        await Assert.That(document.QuerySelector("[data-slot='slider-value']")).IsNull();
+        await Assert.That(document.QuerySelector("ui-slider-value")).IsNull();
         await Assert.That(document.QuerySelector("[data-slot='field-label']")).IsNotNull();
-    }
-
-    [Test]
-    public async Task UseEditor_WithValueFormat_FormatsValueTextAndMarkLabels()
-    {
-        // Arrange
-        await using var sut = await CreateSliderFieldsHost(fields =>
-            fields
-                .Add(model => model.Passengers)
-                .UseSliderEditor(slider => slider.ValueFormat = "{0} seats")
-        );
-        using var client = sut.CreateClient();
-
-        // Act
-        var document = await client.GetDocumentAsync("/stellaradmin/products/create");
-
-        // Assert
-        var slider = document.RequiredElement("[data-slot='slider']");
-        await Assert.That(slider.GetAttribute("data-value-format")).IsEqualTo("{0} seats");
-        await Assert
-            .That(slider.RequiredElement("[role='slider']").GetAttribute("aria-valuetext"))
-            .IsEqualTo("2 seats");
-        await Assert.That(MarkLabels(slider)).IsEqualTo("1 seats 9 seats");
     }
 
     [Test]
@@ -174,7 +151,7 @@ public class SliderEditorTests
 
         // Assert
         await Assert
-            .That(document.RequiredElement("[role='slider']").GetAttribute("aria-describedby"))
+            .That(document.RequiredElement("ui-slider-thumb").GetAttribute("aria-describedby"))
             .IsEqualTo("Entity_Passengers-description Entity_Passengers-error");
         await Assert
             .That(document.RequiredElement("#Entity_Passengers-description").TextContent.Trim())
@@ -195,7 +172,7 @@ public class SliderEditorTests
 
         // Assert
         await Assert
-            .That(document.RequiredElement("[role='slider']").GetAttribute("aria-describedby"))
+            .That(document.RequiredElement("ui-slider-thumb").GetAttribute("aria-describedby"))
             .IsEqualTo("Entity_Passengers-error");
         await Assert.That(document.QuerySelector("#Entity_Passengers-error")).IsNotNull();
     }
@@ -218,7 +195,7 @@ public class SliderEditorTests
 
         // Assert
         await Assert
-            .That(document.RequiredElement("[role='slider']").GetAttribute("aria-invalid"))
+            .That(document.RequiredElement("ui-slider-thumb").GetAttribute("aria-invalid"))
             .IsEqualTo("true");
         await Assert
             .That(document.RequiredElement("#Entity_Passengers-error").TextContent.Trim())
@@ -253,10 +230,8 @@ public class SliderEditorTests
         await Assert
             .That(document.QuerySelector("[data-slot='field-label'].label-class"))
             .IsNotNull();
-        await Assert.That(document.QuerySelector("[data-slot='slider'].control-class")).IsNotNull();
-        await Assert
-            .That(document.QuerySelector("[data-slot='slider-value'].value-class"))
-            .IsNotNull();
+        await Assert.That(document.QuerySelector("ui-slider.control-class")).IsNotNull();
+        await Assert.That(document.QuerySelector("ui-slider-value.value-class")).IsNotNull();
         await Assert
             .That(document.QuerySelector("[data-slot='slider-marks'].marks-class"))
             .IsNotNull();

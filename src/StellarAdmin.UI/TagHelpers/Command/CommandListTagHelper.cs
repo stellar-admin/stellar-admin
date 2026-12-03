@@ -16,7 +16,7 @@ public sealed class CommandListTagHelper : StellarAdminTagHelperBase
     {
         var commandContext = GetContext<CommandContext>(context);
 
-        output.TagName = "div";
+        output.TagName = "ui-command-list";
         output.TagMode = TagMode.StartTagAndEndTag;
 
         if (commandContext is not null && !output.Attributes.ContainsName("id"))
@@ -24,7 +24,6 @@ public sealed class CommandListTagHelper : StellarAdminTagHelperBase
             output.Attributes.SetAttribute("id", commandContext.ListId);
         }
 
-        output.Attributes.SetAttribute("role", "listbox");
         if (
             !output.Attributes.ContainsName("aria-label")
             && !output.Attributes.ContainsName("aria-labelledby")
@@ -33,8 +32,6 @@ public sealed class CommandListTagHelper : StellarAdminTagHelperBase
             output.Attributes.SetAttribute("aria-label", "Suggestions");
         }
 
-        output.Attributes.SetAttribute("tabindex", "-1");
-        output.Attributes.SetAttribute("data-slot", "command-list");
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-command-list", output.GetUserSuppliedClass())

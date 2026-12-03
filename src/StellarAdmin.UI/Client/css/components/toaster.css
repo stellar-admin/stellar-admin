@@ -1,9 +1,8 @@
-/* Toaster: the toast viewport, the stacked toasts and their contents. sel-toaster reproduces Base UI's
-   Toast state contract, so the stacking, swipe and enter/exit rules follow upstream: data-expanded,
-   data-behind, data-limited, data-starting-style, data-ending-style and data-swipe-direction on the
-   elements, and --toast-index, --toast-height, --toast-offset-y, --toast-swipe-movement-x/-y and (on
-   the viewport) --toast-frontmost-height as inputs. Upstream only anchors to the bottom; top positions
-   mirror the stack.
+/* Toaster: ui-sdk's toast region, its stacked toasts and their contents. The stack, swipe and
+   enter/exit rules read ui-sdk's state: data-side and data-align on the region, data-front,
+   data-expanded, data-starting-style, data-ending-style and data-swipe-direction on the toasts, and
+   --toast-index, --toast-height, --toast-offset, --toast-swipe-x/-y and (on the region)
+   --toast-front-height. Top positions mirror the stack.
    Replaces: .sa-toast-viewport, .sa-toast, .sa-toast-content, .sa-toast-icon, .sa-toast-text,
    .sa-toast-title, .sa-toast-description, .sa-toast-action, .sa-toast-close */
 
@@ -39,20 +38,25 @@
     color: inherit;
     outline: none;
     pointer-events: none;
-    &[data-position^="bottom"] { top: auto; bottom: var(--_inset); }
-    &[data-position^="top"] { top: var(--_inset); bottom: auto; }
+    translate: none;
+    /* The browser reads the region's align attribute as the old HTML alignment */
+    text-align: start;
+    &[data-side="bottom"] { top: auto; bottom: calc(var(--_inset) + var(--keyboard-inset, 0px)); }
+    &[data-side="top"] { top: var(--_inset); bottom: auto; }
     @media (width >= 40rem) {
       width: 100%;
-      &[data-position$="left"] { right: auto; left: var(--_inset); margin-inline: 0; }
-      &[data-position$="right"] { right: var(--_inset); left: auto; margin-inline: 0; }
+      &[data-align="start"] { inset-inline: var(--_inset) auto; margin-inline: 0; }
+      &[data-align="end"] { inset-inline: auto var(--_inset); margin-inline: 0; }
     }
   }
 
   .sa-toast {
     --_stack-gap: calc(3 * var(--sa-unit));
     --_peek: calc(3 * var(--sa-unit));
-    --_height: var(--toast-frontmost-height, var(--toast-height));
-    --_offset-y: calc(var(--toast-offset-y) * -1 - var(--toast-index) * var(--_stack-gap) + var(--toast-swipe-movement-y));
+    --_height: var(--toast-front-height, var(--toast-height));
+    --_swipe-x: var(--toast-swipe-x, 0px);
+    --_swipe-y: var(--toast-swipe-y, 0px);
+    --_offset-y: calc(var(--toast-offset) * -1 - var(--toast-index) * var(--_stack-gap) + var(--_swipe-y));
     --_scale: max(0, 1 - var(--toast-index) * 0.1);
     --_shrink: calc(1 - var(--_scale));
     position: absolute;
@@ -73,8 +77,8 @@
     user-select: none;
     transform-origin: bottom;
     will-change: transform;
-    transform: translateX(var(--toast-swipe-movement-x))
-      translateY(calc(var(--toast-swipe-movement-y) - var(--toast-index) * var(--_peek) - var(--_shrink) * var(--_height)))
+    transform: translateX(var(--_swipe-x))
+      translateY(calc(var(--_swipe-y) - var(--toast-index) * var(--_peek) - var(--_shrink) * var(--_height)))
       scale(var(--_scale));
     transition:
       transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -105,35 +109,32 @@
     }
     &[data-expanded] {
       height: var(--toast-height);
-      transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--_offset-y));
-    }
-    &[data-limited] {
-      opacity: 0;
+      transform: translateX(var(--_swipe-x)) translateY(var(--_offset-y));
     }
     &[data-starting-style],
-    &[data-ending-style]:not([data-limited]):not([data-swipe-direction]) {
+    &[data-ending-style]:not([data-swipe-direction]) {
       transform: translateY(150%);
     }
     &[data-ending-style][data-swipe-direction="down"] {
-      transform: translateY(calc(var(--toast-swipe-movement-y) + 150%));
+      transform: translateY(calc(var(--_swipe-y) + 150%));
     }
     &[data-ending-style][data-swipe-direction="up"] {
-      transform: translateY(calc(var(--toast-swipe-movement-y) - 150%));
+      transform: translateY(calc(var(--_swipe-y) - 150%));
     }
     &[data-ending-style][data-swipe-direction="left"] {
-      transform: translateX(calc(var(--toast-swipe-movement-x) - 150%)) translateY(var(--_offset-y));
+      transform: translateX(calc(var(--_swipe-x) - 150%)) translateY(var(--_offset-y));
     }
     &[data-ending-style][data-swipe-direction="right"] {
-      transform: translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--_offset-y));
+      transform: translateX(calc(var(--_swipe-x) + 150%)) translateY(var(--_offset-y));
     }
 
-    .sa-toast-viewport[data-position^="top"] & {
-      --_offset-y: calc(var(--toast-offset-y) + var(--toast-index) * var(--_stack-gap) + var(--toast-swipe-movement-y));
+    .sa-toast-viewport[data-side="top"] & {
+      --_offset-y: calc(var(--toast-offset) + var(--toast-index) * var(--_stack-gap) + var(--_swipe-y));
       top: 0;
       bottom: auto;
       transform-origin: top;
-      transform: translateX(var(--toast-swipe-movement-x))
-        translateY(calc(var(--toast-swipe-movement-y) + var(--toast-index) * var(--_peek) + var(--_shrink) * var(--_height)))
+      transform: translateX(var(--_swipe-x))
+        translateY(calc(var(--_swipe-y) + var(--toast-index) * var(--_peek) + var(--_shrink) * var(--_height)))
         scale(var(--_scale));
 
       &::after {
@@ -141,20 +142,20 @@
         bottom: 100%;
       }
       &[data-expanded] {
-        transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--_offset-y));
+        transform: translateX(var(--_swipe-x)) translateY(var(--_offset-y));
       }
       &[data-starting-style],
-      &[data-ending-style]:not([data-limited]):not([data-swipe-direction]) {
+      &[data-ending-style]:not([data-swipe-direction]) {
         transform: translateY(-150%);
       }
       &[data-ending-style][data-swipe-direction="up"] {
-        transform: translateY(calc(var(--toast-swipe-movement-y) - 150%));
+        transform: translateY(calc(var(--_swipe-y) - 150%));
       }
       &[data-ending-style][data-swipe-direction="left"] {
-        transform: translateX(calc(var(--toast-swipe-movement-x) - 150%)) translateY(var(--_offset-y));
+        transform: translateX(calc(var(--_swipe-x) - 150%)) translateY(var(--_offset-y));
       }
       &[data-ending-style][data-swipe-direction="right"] {
-        transform: translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--_offset-y));
+        transform: translateX(calc(var(--_swipe-x) + 150%)) translateY(var(--_offset-y));
       }
     }
 
@@ -171,12 +172,14 @@
     padding: calc(4 * var(--sa-unit));
     overflow: hidden;
     transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
-    &[data-behind] { opacity: 0; }
-    &[data-expanded] { opacity: 1; }
+    .sa-toast:not([data-front], [data-expanded]) > & { opacity: 0; }
   }
+  /* The template carries an icon for every type; only the toast's own shows, and a default toast has none. */
   .sa-toast-icon {
     display: flex;
     flex-shrink: 0;
+    .sa-toast[data-type="default"] & { display: none; }
+    & > [data-show] { display: none; }
     & svg {
       pointer-events: none;
     }
@@ -198,10 +201,17 @@
         height: 1.125rem;
       }
     }
-    & > [data-toast-icon="loading"] {
+    & > [data-show="loading"] {
       color: var(--sa-color-ink-muted);
       animation: sa-toast-spin 1s linear infinite;
     }
+  }
+  .sa-toast[data-type="success"] [data-show="success"],
+  .sa-toast[data-type="info"] [data-show="info"],
+  .sa-toast[data-type="warning"] [data-show="warning"],
+  .sa-toast[data-type="error"] [data-show="error"],
+  .sa-toast[data-type="loading"] [data-show="loading"] {
+    display: block;
   }
   .sa-toast-text {
     display: flex;
@@ -211,16 +221,19 @@
     min-width: 0;
   }
   .sa-toast-title {
+    display: block;
     font-size: var(--sa-text-body);
     font-weight: 500;
     line-height: var(--sa-leading-ui);
   }
   .sa-toast-description {
+    display: block;
     color: var(--sa-color-ink-muted);
     font-size: var(--sa-text-body);
     line-height: var(--sa-leading-ui);
   }
-  .sa-toast-action {
+  .sa-toast-action-part,
+  .sa-toast-close-part {
     flex-shrink: 0;
   }
   /* A ghost button: out-ranks the variant to set its private colours. */
@@ -241,7 +254,7 @@
     to { rotate: 360deg; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .sa-toast-icon > [data-toast-icon="loading"] {
+    .sa-toast-icon > [data-show="loading"] {
       animation-duration: 3s;
     }
   }

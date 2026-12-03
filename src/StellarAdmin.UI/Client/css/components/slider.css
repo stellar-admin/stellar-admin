@@ -1,17 +1,16 @@
-/* Slider: <sel-slider> with a track, a filled range, one or more thumbs, optional marks (ticks and
-   labels) and a value readout. The script positions the thumbs, range and marks inline and publishes
-   the measured thumb size as --_slider-thumb-measured on the host, which marks use to inset their ends.
+/* Slider: ui-sdk's ui-slider with a control around the track, a filled range (its indicator), one or
+   more thumbs, optional marks (ticks and labels) and a value readout. ui-sdk positions the thumbs and
+   range inline, centred on their values. Content such as a label and the value sits above the control.
    Replaces: .sa-slider, .sa-slider-mark, .sa-slider-mark-label, .sa-slider-mark-tick, .sa-slider-marks,
    .sa-slider-range, .sa-slider-thumb, .sa-slider-track, .sa-slider-value */
 
 @layer sa.tokens {
-  .sa-slider,
-  .sa-slider-value {
+  .sa-slider {
     --_slider-thumb-size: calc(3 * var(--sa-unit));
     --_slider-thumb-bg: var(--sa-color-surface);
   }
   @scope (.dark) to (.light) {
-    :scope :is(.sa-slider, .sa-slider-value) {
+    :scope .sa-slider {
       --_slider-thumb-bg: var(--sa-color-ink);
     }
   }
@@ -19,16 +18,17 @@
 
 @layer sa.components {
   .sa-slider {
-    --_slider-thumb: var(--_slider-thumb-measured, var(--_slider-thumb-size));
+    --_slider-thumb: var(--_slider-thumb-size);
     position: relative;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: calc(2 * var(--sa-unit));
     width: 100%;
     touch-action: none;
     user-select: none;
 
     &[data-orientation="vertical"] {
-      flex-direction: column;
+      align-items: center;
       width: auto;
       height: 100%;
       min-height: calc(40 * var(--sa-unit));
@@ -50,10 +50,25 @@
     }
   }
 
+  /* Where presses land: the track's line, with room around it for the thumbs. Marks are placed on it. */
+  .sa-slider-control {
+    position: relative;
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
+    min-height: var(--_slider-thumb-size);
+
+    [data-orientation="vertical"] > & {
+      flex-direction: column;
+      justify-content: center;
+      width: auto;
+      min-width: var(--_slider-thumb-size);
+    }
+  }
+
   .sa-slider-track {
     position: relative;
     flex-grow: 1;
-    overflow: hidden;
     border-radius: var(--sa-radius-round);
     background: var(--sa-color-surface-sunken);
     user-select: none;
@@ -70,6 +85,7 @@
 
   .sa-slider-range {
     position: absolute;
+    border-radius: inherit;
     background: var(--sa-color-accent-fill);
     user-select: none;
 
@@ -103,10 +119,11 @@
       position: absolute;
       inset: calc(-2 * var(--sa-unit));
     }
-    &:is(:hover, :focus-visible, :active) {
+    /* The thumb's visually hidden range input takes the focus. */
+    &:is(:hover, :has(:focus-visible), [data-dragging]) {
       box-shadow: var(--sa-shadow-control), var(--sa-focus-shadow);
     }
-    .sa-slider[data-readonly] > &:not(:focus-visible) {
+    .sa-slider[data-readonly] &:not(:has(:focus-visible)) {
       box-shadow: var(--sa-shadow-control);
     }
   }
@@ -139,9 +156,6 @@
       width: calc(2.5 * var(--sa-unit));
       height: 2px;
     }
-    [data-state="in-range"] > & {
-      background: color-mix(in oklab, var(--sa-color-on-accent) 70%, transparent);
-    }
   }
   /* Keyed to the mark, its parent: a field around the slider also carries data-orientation. */
   .sa-slider-mark-label {
@@ -160,8 +174,7 @@
       left: calc(var(--_slider-thumb) / 2 + 0.5rem);
       translate: 0 -50%;
     }
-    /* Labels at the bounds align to the track's ends; edge-aligned thumbs inset the end marks by half
-       a thumb. */
+    /* Labels at the bounds align to the track's ends. */
     [data-orientation="horizontal"][data-bound="min"] > & {
       translate: 0 0;
     }
@@ -174,31 +187,12 @@
     [data-orientation="vertical"][data-bound="max"] > & {
       translate: 0 0;
     }
-    [data-thumb-alignment="edge"] [data-orientation="horizontal"][data-bound="min"] > & {
-      margin-inline-start: calc(var(--_slider-thumb) / -2);
-    }
-    [data-thumb-alignment="edge"] [data-orientation="horizontal"][data-bound="max"] > & {
-      margin-inline-start: calc(var(--_slider-thumb) / 2);
-    }
-    [data-thumb-alignment="edge"] [data-orientation="vertical"][data-bound="min"] > & {
-      margin-top: calc(var(--_slider-thumb) / 2);
-    }
-    [data-thumb-alignment="edge"] [data-orientation="vertical"][data-bound="max"] > & {
-      margin-top: calc(var(--_slider-thumb) / -2);
-    }
   }
 
   .sa-slider-value {
     color: var(--sa-color-ink-muted);
     font-size: var(--sa-text-sm);
     font-variant-numeric: tabular-nums;
-  }
-  /* The value inside running text takes the text's font. */
-  :where(p, [data-slot="field-description"]) .sa-slider-value {
-    font-family: inherit;
-    font-size: inherit;
-    line-height: inherit;
-    letter-spacing: inherit;
   }
 
   @media (prefers-reduced-motion: reduce) {

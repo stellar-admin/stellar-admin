@@ -29,63 +29,75 @@
                         </sa-sidebar-menu-item>
 
                         <sa-sidebar-menu-item>
-                            <sa-sidebar-menu-button command="--toggle" commandfor="nav-bookings">
-                                <sa-icon name="ticket"/>
-                                <span>Bookings</span>
-                                <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
-                                <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
-                            </sa-sidebar-menu-button>
-                            <sa-collapsible id="nav-bookings" class="block">
-                                <sa-sidebar-menu-sub>
-                                    <sa-sidebar-menu-sub-item>
-                                        <sa-sidebar-menu-sub-link href="#"><span>Upcoming</span></sa-sidebar-menu-sub-link>
-                                    </sa-sidebar-menu-sub-item>
-                                    <sa-sidebar-menu-sub-item>
-                                        <sa-sidebar-menu-sub-link href="#"><span>Past</span></sa-sidebar-menu-sub-link>
-                                    </sa-sidebar-menu-sub-item>
-                                    <sa-sidebar-menu-sub-item>
-                                        <sa-sidebar-menu-sub-link href="#"><span>Cancelled</span></sa-sidebar-menu-sub-link>
-                                    </sa-sidebar-menu-sub-item>
-                                </sa-sidebar-menu-sub>
+                            <sa-collapsible open="true">
+                                <sa-collapsible-trigger>
+                                    <sa-sidebar-menu-button>
+                                        <sa-icon name="ticket"/>
+                                        <span>Bookings</span>
+                                        <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
+                                        <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
+                                    </sa-sidebar-menu-button>
+                                </sa-collapsible-trigger>
+                                <sa-collapsible-panel>
+                                    <sa-sidebar-menu-sub>
+                                        <sa-sidebar-menu-sub-item>
+                                            <sa-sidebar-menu-sub-link href="#"><span>Upcoming</span></sa-sidebar-menu-sub-link>
+                                        </sa-sidebar-menu-sub-item>
+                                        <sa-sidebar-menu-sub-item>
+                                            <sa-sidebar-menu-sub-link href="#"><span>Past</span></sa-sidebar-menu-sub-link>
+                                        </sa-sidebar-menu-sub-item>
+                                        <sa-sidebar-menu-sub-item>
+                                            <sa-sidebar-menu-sub-link href="#"><span>Cancelled</span></sa-sidebar-menu-sub-link>
+                                        </sa-sidebar-menu-sub-item>
+                                    </sa-sidebar-menu-sub>
+                                </sa-collapsible-panel>
                             </sa-collapsible>
                         </sa-sidebar-menu-item>
 
                         <sa-sidebar-menu-item>
-                            <sa-sidebar-menu-button command="--toggle" commandfor="nav-destinations">
-                                <sa-icon name="map-pinned"/>
-                                <span>Destinations</span>
-                                <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
-                                <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
-                            </sa-sidebar-menu-button>
-                            <sa-collapsible id="nav-destinations" hidden="" class="block">
-                                <sa-sidebar-menu-sub>
-                                    <sa-sidebar-menu-sub-item>
-                                        <sa-sidebar-menu-sub-button command="--toggle" commandfor="nav-europe">
-                                            <span>Europe</span>
-                                            <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
-                                            <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
-                                        </sa-sidebar-menu-sub-button>
-                                        <sa-collapsible id="nav-europe" hidden="" class="block">
-                                            <sa-sidebar-menu-sub>
-                                                <sa-sidebar-menu-sub-item>
-                                                    <sa-sidebar-menu-sub-link href="#"><span>France</span></sa-sidebar-menu-sub-link>
-                                                </sa-sidebar-menu-sub-item>
-                                                <sa-sidebar-menu-sub-item>
-                                                    <sa-sidebar-menu-sub-link href="#"><span>Italy</span></sa-sidebar-menu-sub-link>
-                                                </sa-sidebar-menu-sub-item>
-                                                <sa-sidebar-menu-sub-item>
-                                                    <sa-sidebar-menu-sub-link href="#"><span>Spain</span></sa-sidebar-menu-sub-link>
-                                                </sa-sidebar-menu-sub-item>
-                                            </sa-sidebar-menu-sub>
-                                        </sa-collapsible>
-                                    </sa-sidebar-menu-sub-item>
-                                    <sa-sidebar-menu-sub-item>
-                                        <sa-sidebar-menu-sub-link href="#"><span>Asia Pacific</span></sa-sidebar-menu-sub-link>
-                                    </sa-sidebar-menu-sub-item>
-                                    <sa-sidebar-menu-sub-item>
-                                        <sa-sidebar-menu-sub-link href="#"><span>The Americas</span></sa-sidebar-menu-sub-link>
-                                    </sa-sidebar-menu-sub-item>
-                                </sa-sidebar-menu-sub>
+                            <sa-collapsible>
+                                <sa-collapsible-trigger>
+                                    <sa-sidebar-menu-button>
+                                        <sa-icon name="map-pinned"/>
+                                        <span>Destinations</span>
+                                        <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
+                                        <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
+                                    </sa-sidebar-menu-button>
+                                </sa-collapsible-trigger>
+                                <sa-collapsible-panel>
+                                    <sa-sidebar-menu-sub>
+                                        <sa-sidebar-menu-sub-item>
+                                            <sa-collapsible>
+                                                <sa-collapsible-trigger>
+                                                    <sa-sidebar-menu-sub-button>
+                                                        <span>Europe</span>
+                                                        <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
+                                                        <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
+                                                    </sa-sidebar-menu-sub-button>
+                                                </sa-collapsible-trigger>
+                                                <sa-collapsible-panel>
+                                                    <sa-sidebar-menu-sub>
+                                                        <sa-sidebar-menu-sub-item>
+                                                            <sa-sidebar-menu-sub-link href="#"><span>France</span></sa-sidebar-menu-sub-link>
+                                                        </sa-sidebar-menu-sub-item>
+                                                        <sa-sidebar-menu-sub-item>
+                                                            <sa-sidebar-menu-sub-link href="#"><span>Italy</span></sa-sidebar-menu-sub-link>
+                                                        </sa-sidebar-menu-sub-item>
+                                                        <sa-sidebar-menu-sub-item>
+                                                            <sa-sidebar-menu-sub-link href="#"><span>Spain</span></sa-sidebar-menu-sub-link>
+                                                        </sa-sidebar-menu-sub-item>
+                                                    </sa-sidebar-menu-sub>
+                                                </sa-collapsible-panel>
+                                            </sa-collapsible>
+                                        </sa-sidebar-menu-sub-item>
+                                        <sa-sidebar-menu-sub-item>
+                                            <sa-sidebar-menu-sub-link href="#"><span>Asia Pacific</span></sa-sidebar-menu-sub-link>
+                                        </sa-sidebar-menu-sub-item>
+                                        <sa-sidebar-menu-sub-item>
+                                            <sa-sidebar-menu-sub-link href="#"><span>The Americas</span></sa-sidebar-menu-sub-link>
+                                        </sa-sidebar-menu-sub-item>
+                                    </sa-sidebar-menu-sub>
+                                </sa-collapsible-panel>
                             </sa-collapsible>
                         </sa-sidebar-menu-item>
                     </sa-sidebar-menu>
@@ -97,24 +109,28 @@
                 <sa-sidebar-group-content>
                     <sa-sidebar-menu>
                         <sa-sidebar-menu-item>
-                            <sa-sidebar-menu-button command="--toggle" commandfor="nav-logistics">
-                                <sa-icon name="route"/>
-                                <span>Logistics</span>
-                                <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
-                                <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
-                            </sa-sidebar-menu-button>
-                            <sa-collapsible id="nav-logistics" hidden="" class="block">
-                                <sa-sidebar-menu-sub>
-                                    <sa-sidebar-menu-sub-item>
-                                        <sa-sidebar-menu-sub-link href="#"><span>Flights</span></sa-sidebar-menu-sub-link>
-                                    </sa-sidebar-menu-sub-item>
-                                    <sa-sidebar-menu-sub-item>
-                                        <sa-sidebar-menu-sub-link href="#"><span>Hotels</span></sa-sidebar-menu-sub-link>
-                                    </sa-sidebar-menu-sub-item>
-                                    <sa-sidebar-menu-sub-item>
-                                        <sa-sidebar-menu-sub-link href="#"><span>Itineraries</span></sa-sidebar-menu-sub-link>
-                                    </sa-sidebar-menu-sub-item>
-                                </sa-sidebar-menu-sub>
+                            <sa-collapsible>
+                                <sa-collapsible-trigger>
+                                    <sa-sidebar-menu-button>
+                                        <sa-icon name="route"/>
+                                        <span>Logistics</span>
+                                        <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
+                                        <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
+                                    </sa-sidebar-menu-button>
+                                </sa-collapsible-trigger>
+                                <sa-collapsible-panel>
+                                    <sa-sidebar-menu-sub>
+                                        <sa-sidebar-menu-sub-item>
+                                            <sa-sidebar-menu-sub-link href="#"><span>Flights</span></sa-sidebar-menu-sub-link>
+                                        </sa-sidebar-menu-sub-item>
+                                        <sa-sidebar-menu-sub-item>
+                                            <sa-sidebar-menu-sub-link href="#"><span>Hotels</span></sa-sidebar-menu-sub-link>
+                                        </sa-sidebar-menu-sub-item>
+                                        <sa-sidebar-menu-sub-item>
+                                            <sa-sidebar-menu-sub-link href="#"><span>Itineraries</span></sa-sidebar-menu-sub-link>
+                                        </sa-sidebar-menu-sub-item>
+                                    </sa-sidebar-menu-sub>
+                                </sa-collapsible-panel>
                             </sa-collapsible>
                         </sa-sidebar-menu-item>
                     </sa-sidebar-menu>
@@ -125,19 +141,21 @@
         <sa-sidebar-footer>
             <sa-sidebar-menu>
                 <sa-sidebar-menu-item>
-                    <sa-dropdown-menu id="nav-user-menu">
-                        <sa-sidebar-menu-button size="SidebarMenuButtonSize.Large" popovertarget="nav-user-menu" aria-haspopup="menu">
-                            <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-foreground">
-                                <sa-icon name="user"/>
-                            </div>
-                            <div class="grid flex-1 text-left text-sm leading-tight">
-                                <span class="truncate font-semibold">Amelia Hart</span>
-                                <span class="truncate text-xs text-muted-foreground">amelia@@voyager.travel</span>
-                            </div>
-                            <sa-icon name="chevrons-up-down" class="ml-auto"/>
-                        </sa-sidebar-menu-button>
-                        <sa-dropdown-menu-content class="w-56" side="DropdownMenuSide.Right" align="DropdownMenuAlign.End">
-                            <sa-dropdown-menu-label class="p-0 font-normal">
+                    <sa-menu id="nav-user-menu">
+                        <ui-menu-trigger>
+                            <sa-sidebar-menu-button size="SidebarMenuButtonSize.Large">
+                                <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-foreground">
+                                    <sa-icon name="user"/>
+                                </div>
+                                <div class="grid flex-1 text-left text-sm leading-tight">
+                                    <span class="truncate font-semibold">Amelia Hart</span>
+                                    <span class="truncate text-xs text-muted-foreground">amelia@@voyager.travel</span>
+                                </div>
+                                <sa-icon name="chevrons-up-down" class="ml-auto"/>
+                            </sa-sidebar-menu-button>
+                        </ui-menu-trigger>
+                        <sa-menu-content class="w-56" side="MenuSide.Right" align="MenuAlign.End">
+                            <sa-menu-label class="p-0 font-normal">
                                 <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                     <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-foreground">
                                         <sa-icon name="user"/>
@@ -147,29 +165,29 @@
                                         <span class="truncate text-xs text-muted-foreground">amelia@@voyager.travel</span>
                                     </div>
                                 </div>
-                            </sa-dropdown-menu-label>
-                            <sa-dropdown-menu-separator/>
-                            <sa-dropdown-menu-group>
-                                <sa-dropdown-menu-item>
+                            </sa-menu-label>
+                            <sa-menu-separator/>
+                            <sa-menu-group>
+                                <sa-menu-item>
                                     <sa-icon name="badge-check"/>
                                     Account
-                                </sa-dropdown-menu-item>
-                                <sa-dropdown-menu-item>
+                                </sa-menu-item>
+                                <sa-menu-item>
                                     <sa-icon name="credit-card"/>
                                     Billing
-                                </sa-dropdown-menu-item>
-                                <sa-dropdown-menu-item>
+                                </sa-menu-item>
+                                <sa-menu-item>
                                     <sa-icon name="bell"/>
                                     Notifications
-                                </sa-dropdown-menu-item>
-                            </sa-dropdown-menu-group>
-                            <sa-dropdown-menu-separator/>
-                            <sa-dropdown-menu-item variant="DropdownMenuItemVariant.Destructive">
+                                </sa-menu-item>
+                            </sa-menu-group>
+                            <sa-menu-separator/>
+                            <sa-menu-item variant="MenuItemVariant.Destructive">
                                 <sa-icon name="log-out"/>
                                 Log out
-                            </sa-dropdown-menu-item>
-                        </sa-dropdown-menu-content>
-                    </sa-dropdown-menu>
+                            </sa-menu-item>
+                        </sa-menu-content>
+                    </sa-menu>
                 </sa-sidebar-menu-item>
             </sa-sidebar-menu>
         </sa-sidebar-footer>
@@ -187,8 +205,8 @@
                 <strong>Logistics</strong> menu items are collapsible items built with
                 <code class="font-mono">sa-sidebar-menu-button</code>, and
                 <strong>Destinations &rarr; Europe</strong> nests a second level with
-                <code class="font-mono">sa-sidebar-menu-sub-button</code>. Each button toggles a
-                <code class="font-mono">sa-collapsible</code> via the Invoker Commands API; the
+                <code class="font-mono">sa-sidebar-menu-sub-button</code>. Each button is the
+                <code class="font-mono">sa-collapsible-trigger</code> of an <code class="font-mono">sa-collapsible</code>; the
                 chevron flips with the button's <code class="font-mono">aria-expanded</code> state.
             </p>
         </div>

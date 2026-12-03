@@ -1,48 +1,20 @@
-/** @typedef {import("../web-components/sel-toaster.js").Toaster} Toaster */
-/** @typedef {import("../web-components/sel-toaster.js").ToastOptions} ToastOptions */
+import { createToaster } from "@ui-sdk/web";
+
+/** @typedef {ReturnType<typeof createToaster>} Toaster */
+/** @typedef {import("@ui-sdk/web").UiToastRegionElement} ToastRegion */
 
 /** The response header that carries toasts queued on the server during an AJAX request. */
 const HEADER_NAME = "SA-Toasts";
 
-/** @typedef {Omit<ToastOptions, "title" | "type">} ToastDetails */
 /**
- * @template T
- * @typedef {string | ((value: T) => string)} PromiseMessage
+ * A toast as the server sends it. A duration of 0 keeps it open until it's closed.
+ * @typedef {object} ServerToast
+ * @property {string} title
+ * @property {string} [description]
+ * @property {"default" | "success" | "info" | "warning" | "error"} [type]
+ * @property {number} [duration]
+ * @property {{ label: string; href: string }} [action]
  */
-
-/** @returns {Toaster} */
-function toaster() {
-  const el = /** @type {Toaster | null} */ (document.querySelector("sel-toaster"));
-  if (!el) throw new Error("Toaster not found: add <sa-toaster /> to the layout.");
-
-  return el;
-}
-
-// The typed shortcuts take a description, as the server's Success(title, description) does,
-// or the remaining options.
-/** @param {ToastOptions["type"]} type */
-function typed(type) {
-  /**
-   * @param {string} title
-   * @param {string | ToastDetails} [details]
-   */
-  const show = (title, details) =>
-    add({
-      ...(typeof details === "string" ? { description: details } : details),
-      title,
-      type,
-    });
-
-  return show;
-}
-
-/**
- * @param {ToastOptions} options
- * @returns {string}
- */
-function add(options) {
-  return toaster().addToast(options);
-}
 
 /** @typedef {Response | Headers | XMLHttpRequest | string | null | undefined} ResponseSource */
 
@@ -59,78 +31,63 @@ function readHeader(source) {
   return source.headers.get(HEADER_NAME);
 }
 
+/** @param {number | undefined} duration */
+const fromServerDuration = (duration) => (duration === 0 ? Infinity : duration);
+
 /**
- * Shows toasts in the page's `<sa-toaster>`.
+ * @param {Toaster} toaster
+ * @param {ServerToast} toast
+ */
+const showServerToast = (toaster, toast) =>
+  toaster({ ...toast, duration: fromServerDuration(toast.duration) });
+
+/**
+ * Creates the page's toaster, shown in its first `<sa-toaster>`, with that toaster's duration, and
+ * shows the toasts the server rendered into the page.
+ */
+function createPageToaster() {
+  const region = /** @type {ToastRegion | null} */ (
+    document.querySelector("ui-toast-region.sa-toast-viewport")
+  );
+  const duration = Number(region?.dataset.duration);
+  const toaster = createToaster({
+    duration: Number.isFinite(duration) ? fromServerDuration(duration) : undefined,
+  });
+
+  if (region) {
+    region.toaster = toaster;
+    region.renderToast = (item, el) => {
+      const link = el.querySelector("ui-toast-action > a");
+      if (item.action?.href) link?.setAttribute("href", item.action.href);
+      else link?.removeAttribute("href");
+    };
+  }
+
+  for (const seed of document.querySelectorAll(
+    'ui-toast-region.sa-toast-viewport > script[type="application/json"]',
+  )) {
+    for (const toast of /** @type {ServerToast[]} */ (JSON.parse(seed.textContent ?? "[]")))
+      showServerToast(toaster, toast);
+    seed.remove();
+  }
+
+  return toaster;
+}
+
+/**
+ * Shows toasts in the page's `<sa-toaster>`. It's ui-sdk's toaster, with `fromResponse()` added.
  *
  * ```ts
  * window.stellarAdmin.toast.success("Copied to clipboard");
  *
- * const id = window.stellarAdmin.toast.add({ title: "Uploading…", type: "loading" });
+ * const id = window.stellarAdmin.toast.loading("Uploading…");
  * window.stellarAdmin.toast.update(id, { title: "Uploaded", type: "success" });
  *
  * // After an AJAX request, show the toasts the server queued for it
  * window.stellarAdmin.toast.fromResponse(response);
  * ```
  */
-export const toast = {
-  /** Shows a toast and returns its id. */
-  add,
-
-  success: typed("success"),
-  info: typed("info"),
-  warning: typed("warning"),
-  error: typed("error"),
-
-  /**
-   * Changes an open toast. Options not given keep their current values.
-   * @param {string} id
-   * @param {Partial<ToastOptions>} options
-   */
-  update(id, options) {
-    toaster().updateToast(id, options);
-  },
-
-  /**
-   * Closes a toast, resolving once its exit animation has finished.
-   * @param {string} id
-   * @returns {Promise<void>}
-   */
-  close(id) {
-    return toaster().closeToast(id);
-  },
-
-  /**
-   * Shows a loading toast until the promise settles, then turns it into a success or error
-   * toast. Returns the promise, so it can still be awaited.
-   * @template T
-   * @param {Promise<T>} promise
-   * @param {{ loading: string; success: PromiseMessage<T>; error: PromiseMessage<any> }} messages
-   * @returns {Promise<T>}
-   */
-  promise(promise, messages) {
-    const id = add({ title: messages.loading, type: "loading" });
-    /**
-     * @template V
-     * @param {"success" | "error"} type
-     * @param {PromiseMessage<V>} message
-     * @param {V} value
-     */
-    const settle = (type, message, value) =>
-      // An undefined duration goes back to the toaster's default, which loading toasts skip.
-      toaster().updateToast(id, {
-        title: typeof message === "function" ? message(value) : message,
-        type,
-        duration: undefined,
-      });
-
-    promise.then(
-      (value) => settle("success", messages.success, value),
-      (error) => settle("error", messages.error, error),
-    );
-
-    return promise;
-  },
-
+export const toast = Object.assign(createPageToaster(), {
   /**
    * Shows the toasts the server sent in the `SA-Toasts` response header and returns their ids.
    * Takes a fetch `Response`, its `Headers`, an `XMLHttpRequest`, or the header's value.
@@ -141,7 +98,7 @@ export const toast = {
     const header = readHeader(source);
     if (!header) return [];
 
-    /** @type {ToastOptions[]} */
+    /** @type {ServerToast[]} */
     let toasts;
     try {
       toasts = JSON.parse(header);
@@ -150,6 +107,6 @@ export const toast = {
       return [];
     }
 
-    return Array.isArray(toasts) ? toasts.map(add) : [];
+    return Array.isArray(toasts) ? toasts.map((item) => showServerToast(toast, item)) : [];
   },
-};
+});

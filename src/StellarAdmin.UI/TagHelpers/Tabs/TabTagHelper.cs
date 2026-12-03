@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -49,30 +50,29 @@ public sealed class TabTagHelper : StellarAdminTagHelperBase
         var tabId = output.Attributes["id"]?.Value?.ToString() is { Length: > 0 } id
             ? id
             : $"{For}-tab";
-        tabs.TabIdsByPanelId[For] = tabId;
-        tabs.SelectedPanelId ??= For;
+        // Like ui-sdk, the first enabled tab is selected when no value picks one
+        if (!(Disabled ?? false))
+        {
+            tabs.SelectedPanelId ??= For;
+        }
         var isSelected = tabs.SelectedPanelId == For;
 
         output.TagName = "button";
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("type", "button");
         output.Attributes.SetAttribute("id", tabId);
-        output.Attributes.SetAttribute("role", "tab");
-        output.Attributes.SetAttribute("command", "--select-tab");
-        output.Attributes.SetAttribute("commandfor", tabs.TabsId);
-        output.Attributes.SetAttribute("aria-controls", For);
-        output.Attributes.SetAttribute("aria-selected", isSelected ? "true" : "false");
-        output.Attributes.SetAttribute("tabindex", isSelected ? "0" : "-1");
-        output.Attributes.SetAttribute("data-slot", "tabs-trigger");
-        if (isSelected)
-        {
-            output.Attributes.SetAttribute("data-active", "");
-        }
 
+        var tab = new TagBuilder("ui-tabs-tab");
+        tab.Attributes["value"] = For;
         if (Disabled ?? false)
         {
-            output.Attributes.SetAttribute("disabled", "disabled");
+            tab.Attributes["disabled"] = "";
         }
+
+        TabsInternals.WriteState(output, isSelected, Disabled ?? false);
+
+        output.PreElement.AppendHtml(tab.RenderStartTag());
+        output.PostElement.AppendHtml(tab.RenderEndTag());
 
         output.Attributes.SetAttribute(
             "class",

@@ -53,11 +53,11 @@ public class HomePageTests
 
         // Assert
         await Assert
-            .That(document.RequiredElement("#--setup-step-resource").HasAttribute("hidden"))
-            .IsTrue();
-        await Assert
-            .That(document.RequiredElement("#--setup-step-protect").HasAttribute("hidden"))
+            .That(document.RequiredElement("#--setup-step-resource").HasAttribute("open"))
             .IsFalse();
+        await Assert
+            .That(document.RequiredElement("#--setup-step-protect").HasAttribute("open"))
+            .IsTrue();
     }
 
     [Test]

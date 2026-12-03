@@ -1,5 +1,3 @@
-using System.Text.Encodings.Web;
-using Microsoft.AspNetCore.Razor.TagHelpers;
 using StellarAdmin.UI.Tests.Support;
 
 namespace StellarAdmin.UI.Tests.TagHelpers.Command;
@@ -7,7 +5,7 @@ namespace StellarAdmin.UI.Tests.TagHelpers.Command;
 public class CommandTagHelperTests
 {
     [Test]
-    public async Task ProcessAsync_WhenFilterIsNotSet_RendersClientFilter()
+    public async Task ProcessAsync_WhenFilterIsNotSet_LeavesUiSdkFilter()
     {
         // Arrange
         var sut = new CommandTagHelper();
@@ -16,24 +14,104 @@ public class CommandTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var command = html.QuerySelector("sel-command");
-        await Assert.That(command?.GetAttribute("data-filter")).IsEqualTo("client");
-        await Assert.That(command?.HasAttribute("data-loop")).IsFalse();
+        var command = html.QuerySelector("ui-command");
+        await Assert.That(command?.HasAttribute("filter")).IsFalse();
+        await Assert.That(command?.HasAttribute("loop")).IsFalse();
+        await Assert.That(command?.HasAttribute("auto-highlight")).IsFalse();
+        await Assert.That(command?.HasAttribute("default-pages")).IsFalse();
+        await Assert.That(command?.HasAttribute("default-query")).IsFalse();
+        await Assert.That(command?.HasAttribute("default-value")).IsFalse();
+        await Assert.That(command?.HasAttribute("pending-announcement")).IsFalse();
     }
 
     [Test]
-    public async Task ProcessAsync_WhenFilterIsNone_RendersNoneFilter()
+    [Arguments(CommandFilter.Contains, "contains")]
+    [Arguments(CommandFilter.StartsWith, "startsWith")]
+    public async Task ProcessAsync_WhenFilterIsSet_WritesUiSdkFilter(
+        CommandFilter filter,
+        string expected
+    )
     {
         // Arrange
-        var sut = new CommandTagHelper { Filter = CommandFilter.None, Loop = true };
+        var sut = new CommandTagHelper { Filter = filter };
 
         // Act
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var command = html.QuerySelector("sel-command");
-        await Assert.That(command?.GetAttribute("data-filter")).IsEqualTo("none");
-        await Assert.That(command?.GetAttribute("data-loop")).IsEqualTo("true");
+        await Assert
+            .That(html.QuerySelector("ui-command")?.GetAttribute("filter"))
+            .IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task ProcessAsync_WhenFilterIsFuzzy_LeavesUiSdkDefault()
+    {
+        // Arrange
+        var sut = new CommandTagHelper { Filter = CommandFilter.Fuzzy };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        await Assert.That(html.QuerySelector("ui-command")?.HasAttribute("filter")).IsFalse();
+    }
+
+    [Test]
+    public async Task ProcessAsync_WhenStartingStateIsSet_WritesUiSdkDefaults()
+    {
+        // Arrange
+        var sut = new CommandTagHelper
+        {
+            AutoHighlight = false,
+            DefaultPages = "bookings,flights",
+            DefaultQuery = "kyo",
+            DefaultValue = "kyoto",
+            PendingAnnouncement = "Still booking…",
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var command = html.QuerySelector("ui-command");
+        await Assert.That(command?.GetAttribute("auto-highlight")).IsEqualTo("false");
+        await Assert.That(command?.GetAttribute("default-pages")).IsEqualTo("bookings,flights");
+        await Assert.That(command?.GetAttribute("default-query")).IsEqualTo("kyo");
+        await Assert.That(command?.GetAttribute("default-value")).IsEqualTo("kyoto");
+        await Assert
+            .That(command?.GetAttribute("pending-announcement"))
+            .IsEqualTo("Still booking…");
+    }
+
+    [Test]
+    public async Task ProcessAsync_WhenAutoHighlightIsTrue_LeavesUiSdkDefault()
+    {
+        // Arrange
+        var sut = new CommandTagHelper { AutoHighlight = true };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        await Assert
+            .That(html.QuerySelector("ui-command")?.HasAttribute("auto-highlight"))
+            .IsFalse();
+    }
+
+    [Test]
+    public async Task ProcessAsync_WhenFilterIsNone_TurnsOffUiSdkFilter()
+    {
+        // Arrange
+        var sut = new CommandTagHelper { Filter = CommandFilter.None, Loop = false };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var command = html.QuerySelector("ui-command");
+        await Assert.That(command?.GetAttribute("filter")).IsEqualTo("false");
+        await Assert.That(command?.GetAttribute("loop")).IsEqualTo("false");
     }
 
     [Test]
@@ -54,58 +132,29 @@ public class CommandTagHelperTests
         );
 
         // Assert
-        var commandId = html.QuerySelector("sel-command")?.Id;
-        var input = html.QuerySelector("input[data-slot=command-input]");
-        var list = html.QuerySelector("[data-slot=command-list]");
+        var commandId = html.QuerySelector("ui-command")?.Id;
+        var input = html.QuerySelector("ui-command-input > input");
+        var list = html.QuerySelector("ui-command-list");
         var label = html.QuerySelector("label");
         await Assert.That(commandId).StartsWith("sa-command-");
         await Assert.That(input?.Id).IsEqualTo($"{commandId}-input");
         await Assert.That(list?.Id).IsEqualTo($"{commandId}-list");
-        await Assert.That(input?.GetAttribute("aria-controls")).IsEqualTo(list?.Id);
         await Assert.That(label?.Id).IsEqualTo($"{commandId}-label");
         await Assert.That(label?.TextContent).IsEqualTo("Search trips");
         await Assert.That(input?.GetAttribute("aria-labelledby")).IsEqualTo(label?.Id);
     }
 
     [Test]
-    public async Task ProcessAsync_WhenGroupsRenderFromOneSourceTag_GivesEachHeadingItsOwnId()
+    public async Task ProcessAsync_WhenGroupHasTitle_RendersUiSdkGroupLabel()
     {
         // Arrange
-        var sut = new CommandTagHelper();
+        var sut = new CommandGroupTagHelper { Title = "Flights" };
 
         // Act
-        using var html = await TagHelperRenderer.RenderAsync(
-            sut,
-            async parent =>
-                await RenderGroupAsync("Flights", parent) + await RenderGroupAsync("Hotels", parent)
-        );
+        using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var headings = html.QuerySelectorAll("[data-slot=command-group-heading]");
-        var groups = html.QuerySelectorAll("[role=group]");
-        await Assert.That(headings.Length).IsEqualTo(2);
-        await Assert.That(headings[0].Id).IsNotEqualTo(headings[1].Id);
-        await Assert.That(groups[0].GetAttribute("aria-labelledby")).IsEqualTo(headings[0].Id);
-        await Assert.That(groups[1].GetAttribute("aria-labelledby")).IsEqualTo(headings[1].Id);
-    }
-
-    // Razor gives every execution of a tag in a loop the same unique id.
-    private static async Task<string> RenderGroupAsync(string heading, TagHelperContext parent)
-    {
-        var context = new TagHelperContext(
-            new TagHelperAttributeList(),
-            new Dictionary<object, object>(parent.Items),
-            "group"
-        );
-        var output = new TagHelperOutput(
-            "sa-command-group",
-            new TagHelperAttributeList(),
-            (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
-        );
-        await new CommandGroupTagHelper { Title = heading }.ProcessAsync(context, output);
-        using var writer = new StringWriter();
-        output.WriteTo(writer, HtmlEncoder.Default);
-
-        return writer.ToString();
+        var label = html.QuerySelector("ui-command-group > ui-command-group-label");
+        await Assert.That(label?.TextContent).IsEqualTo("Flights");
     }
 }

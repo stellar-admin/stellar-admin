@@ -12,7 +12,7 @@ public class UserMenuTests
     private const string Footer = "[data-slot='sidebar-footer']";
 
     private const string MenuEntries =
-        "#sa-user-menu [data-slot='dropdown-menu-item'], #sa-user-menu [data-slot='dropdown-menu-separator']";
+        "#sa-user-menu ui-menu-item, #sa-user-menu ui-menu-separator";
 
     [Test]
     public async Task AnonymousRequest_ShowsNoUserMenu()
@@ -65,10 +65,8 @@ public class UserMenuTests
             .That(document.TextContents(MenuEntries))
             .IsEquivalentTo(["", "Log out"], CollectionOrdering.Matching);
 
-        var logout = footer.RequiredElement(
-            "form button[type='submit'][data-slot='dropdown-menu-item']"
-        );
-        await Assert.That(logout.GetAttribute("data-variant")).IsEqualTo("destructive");
+        var logout = footer.RequiredElement("form ui-menu-item[as-child] > button[type='submit']");
+        await Assert.That(logout.ParentElement!.HasAttribute("destructive")).IsTrue();
         await Assert
             .That(logout.Closest("form")!.GetAttribute("action"))
             .IsEqualTo("/stellaradmin/logout");
@@ -184,7 +182,7 @@ public class UserMenuTests
         await Assert
             .That(document.TextContents(MenuEntries))
             .IsEquivalentTo(["", "Help", "", "Status", "", "Log out"], CollectionOrdering.Matching);
-        var help = document.RequiredElement("#sa-user-menu a[data-slot='dropdown-menu-item']");
+        var help = document.RequiredElement("#sa-user-menu ui-menu-item[as-child] > a");
         await Assert.That(help.GetAttribute("href")).IsEqualTo("/help");
         await Assert.That(help.QuerySelector("svg")).IsNotNull();
     }
@@ -214,7 +212,7 @@ public class UserMenuTests
         await Assert
             .That(
                 document
-                    .RequiredElement("#sa-user-menu a[data-slot='dropdown-menu-item']")
+                    .RequiredElement("#sa-user-menu ui-menu-item[as-child] > a")
                     .GetAttribute("href")
             )
             .IsEqualTo("/stellaradmin");
@@ -255,7 +253,7 @@ public class UserMenuTests
         await Assert
             .That(
                 document.TextContents(
-                    "#sa-user-menu [data-slot='dropdown-menu-separator'], #sa-user-menu [data-link-problem] .truncate, #sa-user-menu button[type='submit']"
+                    "#sa-user-menu ui-menu-separator, #sa-user-menu [data-link-problem] .truncate, #sa-user-menu button[type='submit']"
                 )
             )
             .IsEquivalentTo(expectedEntries, CollectionOrdering.Matching);

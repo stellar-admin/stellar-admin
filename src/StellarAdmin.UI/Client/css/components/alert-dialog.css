@@ -1,4 +1,4 @@
-/* Alert dialog: a confirmation over a native <dialog>, drawn like the dialog (scrim, raised surface,
+/* Alert dialog: a confirmation in ui-sdk's ui-alert-dialog, drawn like the dialog (scrim, raised surface,
    footer switches), with optional media beside or above the title, and a small size.
    Replaces: .sa-alert-dialog-content, .sa-alert-dialog-overlay, .sa-alert-dialog-header,
    .sa-alert-dialog-media, .sa-alert-dialog-title, .sa-alert-dialog-description,
@@ -30,16 +30,19 @@
     font-size: var(--sa-text-body);
     line-height: calc(1.25 / 0.875);
     outline: none;
-    &[open] {
+    /* ui-sdk's ui-alert-dialog-content, in the top layer over its ::backdrop (dialog.css). ui-sdk
+       keeps it on the page until the exit transition ends, so the layout holds until it's hidden */
+    transition-property: opacity, scale;
+    transition-duration: var(--sa-motion-fast);
+    transition-timing-function: var(--sa-motion-ease);
+    &:not([hidden]) {
+      z-index: 50;
       display: grid;
       gap: var(--sa-space-container);
-      animation: sa-dialog-in var(--sa-motion-fast) var(--sa-motion-ease);   /* keyframes in dialog.css */
     }
-    &::backdrop {
-      background: var(--sa-color-scrim);
-    }
-    &[open]::backdrop {
-      animation: sa-dialog-backdrop-in var(--sa-motion-fast) var(--sa-motion-ease);
+    &:is([data-starting-style], [data-closed]) {
+      opacity: 0;
+      scale: 0.95;
     }
   }
 
@@ -72,12 +75,14 @@
     }
   }
   .sa-alert-dialog-title {
+    display: block;
     font-family: var(--sa-font-heading);
     font-size: var(--sa-text-base);
     font-weight: var(--sa-weight-heading);
     line-height: 1.5;
   }
   .sa-alert-dialog-description {
+    display: block;
     color: var(--sa-color-ink-muted);
     font-size: var(--sa-text-body);
     text-wrap: balance;
@@ -99,6 +104,21 @@
     border-top: var(--sa-border-width) solid color-mix(in oklab, var(--sa-color-line) calc(var(--_footer-rule) * 100%), transparent);
     border-radius: 0 0 var(--sa-radius-container) var(--sa-radius-container);
     background: color-mix(in oklab, var(--sa-color-surface-subtle) calc(var(--_footer-fill) * 100%), transparent);
+  }
+  /* A close part's button shows a spinner before its label while the part's action runs */
+  .sa-alert-dialog-footer > ui-alert-dialog-close > [data-pending] {
+    cursor: progress;
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      width: var(--sa-control-icon);
+      height: var(--sa-control-icon);
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: sa-spinner-spin 1s linear infinite;
+      @media (prefers-reduced-motion: reduce) { animation-duration: 3s; }
+    }
   }
   /* Small: two equal buttons side by side. */
   .sa-alert-dialog-content[data-size="sm"] .sa-alert-dialog-footer {
@@ -130,9 +150,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sa-alert-dialog-content[open],
-    .sa-alert-dialog-content[open]::backdrop {
-      animation: none;
+    .sa-alert-dialog-content {
+      transition: none;
     }
   }
 }

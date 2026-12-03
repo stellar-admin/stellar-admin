@@ -26,7 +26,7 @@ The detail lives in `references/`, loaded on demand — open only what the task 
 - **[components-index](references/components-index.md)** — one-line-per-component table (tags + summary). Scan this to find the right component.
 - **`references/components/<name>.md`** — per-component reference: exact tag names, every attribute with its type / default / allowed values, and working examples taken from the StellarAdmin docs samples. Open the specific component(s) you're using.
 - **[icons](references/icons.md)** — `<sa-icon>` names, and registering custom icons or an icon pack.
-- **[javascript](references/javascript.md)** — the `stellar-admin.js` bundle: which components need it, Invoker Commands, the promise-based `window.stellarAdmin.dialog()` / `alertDialog()` helpers, and `window.stellarAdmin.toast` (including showing server toasts after htmx or `fetch` requests).
+- **[javascript](references/javascript.md)** — the `stellar-admin.js` bundle: which components need it, Invoker Commands, driving a dialog with ui-sdk's `api.open()`, the promise-based `window.stellarAdmin.alertDialog()` helper, and `window.stellarAdmin.toast` (including showing server toasts after htmx or `fetch` requests).
 - **[templated-views](references/templated-views.md)** — writing your own tag helpers that render through a Razor view, and passing content into named slots with `<sa-slot-content>` / `<sa-slot-outlet>`.
 
 For focused tasks, read the relevant workflow guide:
@@ -40,9 +40,9 @@ For focused tasks, read the relevant workflow guide:
 1. **Enums are written fully-qualified in Razor**, not as bare strings: `variant="ButtonVariant.Outline"`, not `variant="outline"`.
 2. **Unlisted attributes pass straight through.** Anything not in a component's attribute table — `id`, `style`, `data-*`, `aria-*`, `hx-*`, and the native attributes of the element it renders — is forwarded to the rendered element verbatim.
 3. **`class` is appended, not replaced.** Your classes join the component's own. Whether an arbitrary utility like `bg-primary` *exists* depends on the app having its own Tailwind build with StellarAdmin's adapter — see conventions.md §4 before reaching for one.
-4. **Overlays open declaratively — never with `onclick`** — but by two different mechanisms. Modals (`<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>`) use the Invoker Commands API: a trigger **button** carries `commandfor="<id>"` and `command="show-modal"` / `close`. Popovers (`<sa-popover>`, dropdown menu content) use the Popover API instead: the trigger carries `popovertarget="<id>"`, with no `command`. Don't mix them.
+4. **Overlays open declaratively — never with `onclick`** — but by two different mechanisms. Modals (`<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>`) open from a trigger part wrapped around a button: `<sa-dialog-trigger>` inside the `<sa-dialog>` (next to its `<sa-dialog-content>`), or anywhere on the page with `for="<id>"`; `<sa-dialog-close>` closes it. `<sa-alert-dialog>` and `<sa-sheet>` work the same way, with their own trigger, content and close parts. Popovers (`<sa-popover>`) use the Popover API instead: the trigger carries `popovertarget="<id>"`. Don't mix them.
 5. **Kebab-case attributes.** A C# property `ShowCloseButton` binds to `show-close-button`.
-6. **Composite components have a required tag hierarchy** (sidebar, accordion, field, dropdown menu). Follow the nesting shown in the component's reference — children must sit inside their parent, in order.
+6. **Composite components have a required tag hierarchy** (sidebar, accordion, field, menu). Follow the nesting shown in the component's reference — children must sit inside their parent, in order.
 
 ## Never hand-author `<sel-*>` elements or runtime `data-*` state
 

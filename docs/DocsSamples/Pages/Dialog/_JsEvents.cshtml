@@ -1,64 +1,61 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
     <sa-stack gap="StackGap.Small" align="StackAlign.Start" class="min-w-md">
-        <sa-button variant="ButtonVariant.Outline" commandfor="--dialog-js-events-dialog" command="show-modal">
-            Open Dialog
-        </sa-button>
+        <sa-dialog-trigger for="--dialog-js-events-dialog">
+            <sa-button variant="ButtonVariant.Outline">
+                Open Dialog
+            </sa-button>
+        </sa-dialog-trigger>
         <sa-input type="checkbox"
-                   id="--dialog-js-events-prevent-toggle-checkbox"
-                   label="PreventDefault() in beforetoggle event"
+                   id="--dialog-js-events-prevent-open-checkbox"
+                   label="PreventDefault() in openchange event"
                    description="Will prevent the dialog from opening"/>
         <label class="text-sm font-bold">Events:</label>
         <div class="font-mono w-full h-40 overflow-y-auto rounded-lg border border-border bg-muted p-3 text-foreground" id="--dialog-js-events-output">
         </div>
     </sa-stack>
     <sa-dialog id="--dialog-js-events-dialog">
-        <sa-dialog-header>
-            <sa-dialog-title>Events</sa-dialog-title>
-        </sa-dialog-header>
-        <p>This dialog is used to demonstrates events.</p>
-        <sa-input type="checkbox"
-                   id="--dialog-js-events-prevent-cancel-checkbox"
-                   label="PreventDefault() in cancel event"
-                   description="Will prevent the Request Close button from closing the dialog"/>
-        <sa-dialog-footer>
-            <sa-button variant="ButtonVariant.Outline" commandfor="--dialog-js-events-dialog" command="close">
-                Close
-            </sa-button>
-            <sa-button variant="ButtonVariant.Outline" commandfor="--dialog-js-events-dialog" command="request-close">
-                Request Close
-            </sa-button>
-        </sa-dialog-footer>
+        <sa-dialog-content>
+            <sa-dialog-header>
+                <sa-dialog-title>Events</sa-dialog-title>
+            </sa-dialog-header>
+            <p>This dialog is used to demonstrate events.</p>
+            <sa-input type="checkbox"
+                       id="--dialog-js-events-prevent-escape-checkbox"
+                       label="PreventDefault() when Esc closes it"
+                       description="Will keep the dialog open when you press Esc"/>
+            <sa-dialog-footer>
+                <sa-dialog-close>
+                    <sa-button variant="ButtonVariant.Outline">
+                        Close
+                    </sa-button>
+                </sa-dialog-close>
+            </sa-dialog-footer>
+        </sa-dialog-content>
     </sa-dialog>
     <script>
         (function () {
             let counter = 0;
-            const dialog = document.getElementById('--dialog-js-events-dialog');
-            const output = document.getElementById('--dialog-js-events-output');
-            const preventToggleCheckbox = document.getElementById('--dialog-js-events-prevent-toggle-checkbox');
-            const preventCancelCheckbox = document.getElementById('--dialog-js-events-prevent-cancel-checkbox');
+            const dialog = document.getElementById("--dialog-js-events-dialog");
+            const output = document.getElementById("--dialog-js-events-output");
+            const preventOpenCheckbox = document.getElementById("--dialog-js-events-prevent-open-checkbox");
+            const preventEscapeCheckbox = document.getElementById("--dialog-js-events-prevent-escape-checkbox");
+            const log = (message) => (output.innerText = `${++counter}: ${message}\n` + output.innerText);
 
-            dialog.addEventListener("beforetoggle", (e) => {
-                if (preventToggleCheckbox.checked === true) {
-                    output.innerText = `${++counter}: beforetoggle event prevented!\n` + output.innerText;
+            dialog.addEventListener("openchange", (e) => {
+                const { value, reason } = e.detail;
+                const prevented =
+                    (value && preventOpenCheckbox.checked) ||
+                    (!value && reason === "escape-key" && preventEscapeCheckbox.checked);
+                if (prevented) {
                     e.preventDefault();
+                    log(`openchange prevented (${reason})`);
                     return;
                 }
-                output.innerText = `${++counter}: beforetoggle event: ${e.oldState} -> ${e.newState}\n` + output.innerText;
+                log(`openchange: ${value ? "opening" : "closing"} (${reason})`);
             });
-            dialog.addEventListener("toggle", (e) => {
-                output.innerText = `${++counter}: toggle event: ${e.oldState} -> ${e.newState}\n` + output.innerText;
-            });
-            dialog.addEventListener("cancel", (e) => {
-                if (preventCancelCheckbox.checked === true) {
-                    output.innerText = `${++counter}: cancel event prevented!\n` + output.innerText;
-                    e.preventDefault();
-                    return;
-                }
-                output.innerText = `${++counter}: cancel event\n` + output.innerText;
-            });
-            dialog.addEventListener("close", (e) => {
-                output.innerText = `${++counter}: close event\n` + output.innerText;
+            dialog.addEventListener("openchangecomplete", (e) => {
+                log(`openchangecomplete: ${e.detail.value ? "open" : "closed"}`);
             });
         })();
     </script>

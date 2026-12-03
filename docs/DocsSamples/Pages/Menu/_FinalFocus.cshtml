@@ -1,0 +1,19 @@
+<div class="w-full max-w-xs min-h-[240px]">
+    <!-- code begin -->
+    <sa-stack gap="StackGap.Small">
+        <sa-menu>
+            <sa-menu-trigger variant="ButtonVariant.Outline">
+                <sa-icon name="user-plus" class="text-muted-foreground"/>
+                Add Traveler
+            </sa-menu-trigger>
+            <!-- Closing the menu moves focus to the name field rather than back to the trigger -->
+            <sa-menu-content final-focus="#--traveler-name" class="w-44">
+                <sa-menu-item>Adult</sa-menu-item>
+                <sa-menu-item>Child</sa-menu-item>
+                <sa-menu-item>Infant</sa-menu-item>
+            </sa-menu-content>
+        </sa-menu>
+        <sa-input id="--traveler-name" aria-label="Traveler name" placeholder="Traveler name"/>
+    </sa-stack>
+    <!-- code end -->
+</div>

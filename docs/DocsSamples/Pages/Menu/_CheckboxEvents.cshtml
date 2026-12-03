@@ -1,0 +1,46 @@
+<div class="min-h-[300px]">
+    <!-- code begin -->
+    <sa-stack gap="StackGap.Small" align="StackAlign.Center">
+        <sa-menu>
+            <sa-menu-trigger variant="ButtonVariant.Outline">
+                <sa-icon name="sliders-horizontal" class="text-muted-foreground"/>
+                Trip Filters
+            </sa-menu-trigger>
+            <sa-menu-content class="w-56">
+                <sa-menu-label>Show Categories</sa-menu-label>
+                <sa-menu-separator/>
+                <!-- One "checkedchange" listener on the group catches every item -->
+                <sa-menu-group id="--trip-filters">
+                    <sa-menu-checkbox-item checked="true">Flights</sa-menu-checkbox-item>
+                    <sa-menu-checkbox-item checked="true">Accommodation</sa-menu-checkbox-item>
+                    <sa-menu-checkbox-item>Car Rental</sa-menu-checkbox-item>
+                </sa-menu-group>
+            </sa-menu-content>
+        </sa-menu>
+        <p class="text-muted-foreground text-sm" id="--trip-filters-output"></p>
+    </sa-stack>
+    <script>
+        (() => {
+            const group = document.getElementById('--trip-filters');
+            const output = document.getElementById('--trip-filters-output');
+
+            // ui-sdk's "checkedchange" fires on the toggled item and doesn't bubble, so the group
+            // listens in the capture phase; event.detail.value is the item's new checked state.
+            // Seed the active set from whatever is checked on load.
+            const active = new Set(
+                [...group.querySelectorAll('[default-checked]')].map((el) => el.textContent.trim()),
+            );
+            const render = () => {
+                output.textContent = active.size ? 'Showing: ' + [...active].join(', ') : 'No categories selected';
+            };
+            // The menu stays open while toggling; the event fires for mouse and keyboard alike.
+            group.addEventListener('checkedchange', (event) => {
+                const label = event.target.textContent.trim();
+                event.detail.value ? active.add(label) : active.delete(label);
+                render();
+            }, { capture: true });
+            render();
+        })();
+    </script>
+    <!-- code end -->
+</div>

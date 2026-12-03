@@ -235,7 +235,7 @@ public class DependentFieldTests
             .That(
                 document
                     .QuerySelectorAll("[data-lookup='item']")
-                    .Select(item => item.GetAttribute("data-value")!)
+                    .Select(item => item.GetAttribute("value")!)
             )
             .IsEquivalentTo(["1", "2"], CollectionOrdering.Matching);
     }

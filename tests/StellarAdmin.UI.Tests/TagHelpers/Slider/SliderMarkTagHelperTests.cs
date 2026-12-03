@@ -37,7 +37,6 @@ public class SliderMarkTagHelperTests
         // Assert
         var mark = html.QuerySelector("[data-slot=slider-mark]");
         await Assert.That(mark?.GetAttribute("data-value")).IsEqualTo("5");
-        await Assert.That(mark?.GetAttribute("data-state")).IsEqualTo("out-of-range");
         await Assert.That(mark?.QuerySelector("[data-slot=slider-mark-tick]")).IsNotNull();
         await Assert
             .That(mark?.QuerySelector("[data-slot=slider-mark-label]")?.TextContent)

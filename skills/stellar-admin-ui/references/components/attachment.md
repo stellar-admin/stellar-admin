@@ -319,8 +319,9 @@ Renders a file with its media, details, upload state and actions.
                 <sa-icon name="x"/>
             </sa-attachment-action>
         </sa-attachment-actions>
-        <sa-attachment-trigger-button commandfor="--attachment-preview" command="show-modal"
-                                      aria-label="Preview kyoto-itinerary.pdf"/>
+        <sa-dialog-trigger for="--attachment-preview">
+            <sa-attachment-trigger-button aria-label="Preview kyoto-itinerary.pdf"/>
+        </sa-dialog-trigger>
     </sa-attachment>
     <sa-attachment>
         <sa-attachment-media>
@@ -340,15 +341,19 @@ Renders a file with its media, details, upload state and actions.
     </sa-attachment>
 </div>
 <sa-dialog id="--attachment-preview">
-    <sa-dialog-header>
-        <sa-dialog-title>kyoto-itinerary.pdf</sa-dialog-title>
-        <sa-dialog-description>12 to 19 April · 2 travellers · PDF · 2.4 MB</sa-dialog-description>
-    </sa-dialog-header>
-    <img src="/gradients/gradient-1.jpg" alt="First page of the Kyoto itinerary" class="w-full rounded-md"/>
-    <sa-dialog-footer>
-        <sa-button variant="ButtonVariant.Outline" commandfor="--attachment-preview" command="close">
-            Close
-        </sa-button>
-    </sa-dialog-footer>
+    <sa-dialog-content>
+        <sa-dialog-header>
+            <sa-dialog-title>kyoto-itinerary.pdf</sa-dialog-title>
+            <sa-dialog-description>12 to 19 April · 2 travellers · PDF · 2.4 MB</sa-dialog-description>
+        </sa-dialog-header>
+        <img src="/gradients/gradient-1.jpg" alt="First page of the Kyoto itinerary" class="w-full rounded-md"/>
+        <sa-dialog-footer>
+            <sa-dialog-close>
+                <sa-button variant="ButtonVariant.Outline">
+                    Close
+                </sa-button>
+            </sa-dialog-close>
+        </sa-dialog-footer>
+    </sa-dialog-content>
 </sa-dialog>
 ```

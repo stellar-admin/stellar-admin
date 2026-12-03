@@ -8,18 +8,22 @@
         <div class="font-mono w-full rounded-md border border-border bg-muted p-3 text-foreground" id="--js-alert-dialog-intro-result">-</div>
     </sa-stack>
     <sa-alert-dialog id="--js-alert-dialog-intro-dialog">
-        <sa-alert-dialog-header>
-            <sa-alert-dialog-title>Cancel this booking?</sa-alert-dialog-title>
-            <sa-alert-dialog-description>
-                Your reservation for the Marrakech Desert Escape will be cancelled. Cancellation fees may apply.
-            </sa-alert-dialog-description>
-        </sa-alert-dialog-header>
-        <form method="dialog">
+        <sa-alert-dialog-content>
+            <sa-alert-dialog-header>
+                <sa-alert-dialog-title>Cancel this booking?</sa-alert-dialog-title>
+                <sa-alert-dialog-description>
+                    Your reservation for the Marrakech Desert Escape will be cancelled. Cancellation fees may apply.
+                </sa-alert-dialog-description>
+            </sa-alert-dialog-header>
             <sa-alert-dialog-footer>
-                <sa-alert-dialog-cancel>Keep Booking</sa-alert-dialog-cancel>
-                <sa-alert-dialog-action variant="ButtonVariant.Destructive">Cancel Booking</sa-alert-dialog-action>
+                <sa-alert-dialog-close>
+                    <sa-button variant="ButtonVariant.Outline">Keep Booking</sa-button>
+                </sa-alert-dialog-close>
+                <sa-alert-dialog-close value="confirm">
+                    <sa-button variant="ButtonVariant.Destructive">Cancel Booking</sa-button>
+                </sa-alert-dialog-close>
             </sa-alert-dialog-footer>
-        </form>
+        </sa-alert-dialog-content>
     </sa-alert-dialog>
     <script type="module">
         (function () {

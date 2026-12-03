@@ -11,10 +11,9 @@ public sealed class AlertDialogTitleTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "h2";
+        output.TagName = "ui-alert-dialog-title";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("data-slot", "alert-dialog-title");
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-alert-dialog-title", output.GetUserSuppliedClass())

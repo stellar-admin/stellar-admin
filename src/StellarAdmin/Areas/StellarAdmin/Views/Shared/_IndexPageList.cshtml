@@ -60,18 +60,20 @@ else
                 <div class="sa-resource-index-controls">
                     @if (Model.Scopes.Count > 0)
                     {
-                        <sa-tab-list id="index-page-scopes" variant="TabListVariant.Line" aria-label="Scopes" hx-boost:inherited="true">
-                            @foreach (var scope in Model.Scopes)
-                            {
-                                <sa-tab-link active="scope.IsActive" asp-action="Index" asp-route-id="@((string?)null)"
-                                             asp-route-layout="@Model.Query.Layout"
-                                             asp-route-scope="@scope.QueryValue" asp-route-search="@Model.Query.Search"
-                                             asp-route-sortBy="@Model.Query.SortBy" asp-route-sortDirection="@Model.Query.SortDirection"
-                                             asp-route-pageSize="@Model.Query.PageSize">
-                                    @scope.Title
-                                </sa-tab-link>
-                            }
-                        </sa-tab-list>
+                        <div class="sa-resource-index-scopes">
+                            <sa-tab-nav id="index-page-scopes" variant="TabNavVariant.Line" aria-label="Scopes" hx-boost:inherited="true">
+                                @foreach (var scope in Model.Scopes)
+                                {
+                                    <sa-tab-nav-link active="scope.IsActive" asp-action="Index" asp-route-id="@((string?)null)"
+                                                     asp-route-layout="@Model.Query.Layout"
+                                                     asp-route-scope="@scope.QueryValue" asp-route-search="@Model.Query.Search"
+                                                     asp-route-sortBy="@Model.Query.SortBy" asp-route-sortDirection="@Model.Query.SortDirection"
+                                                     asp-route-pageSize="@Model.Query.PageSize">
+                                        @scope.Title
+                                    </sa-tab-nav-link>
+                                }
+                            </sa-tab-nav>
+                        </div>
                     }
                     @if (Model.Search is { } search)
                     {

@@ -1,47 +1,42 @@
 ﻿<div class="min-h-[450px]">
     <!-- code begin -->
-    <div class="flex justify-center">
-        <sa-button variant="ButtonVariant.Outline" commandfor="--dialog-return-value" command="show-modal">
-            Open Alert Dialog
-        </sa-button>
-    </div>
-    <sa-dialog id="--dialog-return-value">
-        <sa-dialog-header>
-            <sa-dialog-title>Are you absolutely sure?</sa-dialog-title>
-            <sa-dialog-description>
-                This action cannot be undone. This will permanently cancel booking VT-48213 and release the reserved seats.
-            </sa-dialog-description>
-        </sa-dialog-header>
-        <form method="dialog">
-            <sa-dialog-footer>
-                <sa-button variant="ButtonVariant.Outline" type="submit" value="cancel">
-                    Cancel
+    <sa-stack align="StackAlign.Center" gap="StackGap.Default">
+        <sa-dialog id="--dialog-return-value">
+            <sa-dialog-trigger>
+                <sa-button variant="ButtonVariant.Outline">
+                    Choose Seat
                 </sa-button>
-                <sa-button type="submit" value="confirm" autofocus>
-                    Continue
-                </sa-button>
-            </sa-dialog-footer>
-        </form>
-    </sa-dialog>
+            </sa-dialog-trigger>
+            <sa-dialog-content>
+                <sa-dialog-header>
+                    <sa-dialog-title>Choose a seat</sa-dialog-title>
+                    <sa-dialog-description>
+                        Pick a seat for your flight to Lisbon on booking VT-48213.
+                    </sa-dialog-description>
+                </sa-dialog-header>
+                <sa-dialog-footer>
+                    <sa-dialog-close value="window">
+                        <sa-button variant="ButtonVariant.Outline">Window</sa-button>
+                    </sa-dialog-close>
+                    <sa-dialog-close value="aisle">
+                        <sa-button variant="ButtonVariant.Outline">Aisle</sa-button>
+                    </sa-dialog-close>
+                </sa-dialog-footer>
+            </sa-dialog-content>
+        </sa-dialog>
+        <p class="text-muted-foreground text-sm" id="--dialog-return-value-output">
+            Return value: none yet
+        </p>
+    </sa-stack>
     <script>
-        (function() {
+        (function () {
             const dialog = document.getElementById("--dialog-return-value");
+            const output = document.getElementById("--dialog-return-value-output");
 
-            dialog.addEventListener("close", () => {
-                const cancelled = dialog.returnValue === "" || dialog.returnValue === "cancel";
-                if (cancelled) {
-                    alert("The action has been cancelled");
-                    return;
-                }
-
-                alert("The action has been confirmed");
-            });
-            dialog.addEventListener("toggle", (e) => {
-                // Reset the return value every time the dialog opens to prevent a previous
-                // returnValue from being returned when pressing the Esc key
-                if (e.newState === "open") {
-                    dialog.returnValue = "";
-                }
+            dialog.addEventListener("openchange", (e) => {
+                const { value, returnValue } = e.detail;
+                if (value) return;
+                output.textContent = `Return value: ${returnValue || "none"}`;
             });
         })();
     </script>

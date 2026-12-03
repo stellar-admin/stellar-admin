@@ -11,10 +11,9 @@ public sealed class DialogTitleTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "h2";
+        output.TagName = "ui-dialog-title";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("data-slot", "dialog-title");
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-dialog-title", output.GetUserSuppliedClass())

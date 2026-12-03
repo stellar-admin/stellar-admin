@@ -5,11 +5,12 @@ using StellarAdmin.UI.Icons;
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     Renders a button that scrolls a carousel to the next position.
+///     Renders the control that shows the next page of an <c>&lt;sa-carousel&gt;</c>.
 /// </summary>
 /// <remarks>
-///     Must be placed inside an <c>sa-carousel</c> element. Shows an arrow icon when the element
-///     has no content.
+///     Put a single button inside it, or leave it empty for an outline button with an arrow icon.
+///     The button stays focusable when there's no page that way, with <c>aria-disabled</c> and
+///     <c>data-disabled</c>.
 /// </remarks>
 [HtmlTargetElement("sa-carousel-next")]
 public sealed class CarouselNextTagHelper : StellarAdminTagHelperBase
@@ -17,7 +18,18 @@ public sealed class CarouselNextTagHelper : StellarAdminTagHelperBase
     private readonly IconOptions _iconOptions;
 
     /// <summary>
-    ///     Gets or sets the size of the button.
+    ///     Gets or sets the <c>id</c> of the carousel this control pages when it isn't inside
+    ///     one.
+    /// </summary>
+    /// <value>
+    ///     The <c>id</c> of an <c>&lt;sa-carousel&gt;</c>, or <see langword="null" /> to page the
+    ///     carousel the control is in. The default is <see langword="null" />.
+    /// </value>
+    [HtmlAttributeName("for")]
+    public string? For { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the size of the button the control renders when it's empty.
     /// </summary>
     /// <value>
     ///     One of the enumeration values that specifies the size of the button. The default is
@@ -27,7 +39,7 @@ public sealed class CarouselNextTagHelper : StellarAdminTagHelperBase
     public ButtonSize? Size { get; set; }
 
     /// <summary>
-    ///     Gets or sets the visual style of the button.
+    ///     Gets or sets the visual style of the button the control renders when it's empty.
     /// </summary>
     /// <value>
     ///     One of the enumeration values that specifies the visual style of the button. The
@@ -46,58 +58,26 @@ public sealed class CarouselNextTagHelper : StellarAdminTagHelperBase
     }
 
     /// <inheritdoc />
-    /// <exception cref="InvalidOperationException">
-    ///     The element isn't inside an <c>sa-carousel</c> element.
-    /// </exception>
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        var carouselContext =
-            GetContext<CarouselContext>(context)
-            ?? throw new InvalidOperationException(
-                "<sa-carousel-next> must be inside <sa-carousel>."
-            );
-
-        var effectiveSize = Size ?? ButtonSize.IconSmall;
-        var effectiveVariant = Variant ?? ButtonVariant.Outline;
-
-        output.TagName = "button";
+        output.TagName = "ui-carousel-next";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        if (!output.Attributes.ContainsName("type"))
-        {
-            output.Attributes.SetAttribute("type", "button");
-        }
-
         output.Attributes.SetAttribute("data-slot", "carousel-next");
-        if (!output.Attributes.ContainsName("aria-label"))
-        {
-            output.Attributes.SetAttribute("aria-label", "Next slide");
-        }
-
-        output.Attributes.SetAttribute("command", "--carousel-next");
-        output.Attributes.SetAttribute("commandfor", carouselContext.CarouselId);
-        output.Attributes.SetAttribute("disabled", "disabled");
-        output.Attributes.SetAttribute(
-            "data-orientation",
-            carouselContext.Orientation.GetDataAttributeText()
-        );
+        CarouselPartRendering.RenderFor(output, For);
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-carousel-next", output.GetUserSuppliedClass())
         );
 
-        ButtonRenderingHelper.RenderAttributes(output, effectiveVariant, effectiveSize);
-
-        var content = await output.GetChildContentAsync();
-        if (content.IsEmptyOrWhiteSpace)
-        {
-            var icon = _iconOptions.RenderIcon(SemanticIconRole.CarouselNext, ("class", "size-4"));
-
-            output.Content.SetHtmlContent(icon);
-        }
-        else
-        {
-            output.Content.SetHtmlContent(content);
-        }
+        await CarouselPartRendering.RenderStepAsync(
+            output,
+            GetContext<CarouselContext>(context),
+            _iconOptions,
+            SemanticIconRole.CarouselNext,
+            "Next slide",
+            Variant ?? ButtonVariant.Outline,
+            Size ?? ButtonSize.IconSmall
+        );
     }
 }

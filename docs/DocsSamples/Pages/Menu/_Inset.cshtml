@@ -1,0 +1,37 @@
+<div class="min-h-[330px]">
+    <sa-group justify="GroupJustify.Center">
+        <!-- code begin -->
+        <sa-menu>
+            <sa-menu-trigger variant="ButtonVariant.Outline">
+                <sa-icon name="eye" class="text-muted-foreground"/>
+                Trip View
+            </sa-menu-trigger>
+            <sa-menu-content class="w-56">
+                <!-- These items have a leading icon, so their label starts past the icon column -->
+                <sa-menu-group>
+                    <sa-menu-item>
+                        <sa-icon name="map"/>
+                        Map
+                    </sa-menu-item>
+                    <sa-menu-item>
+                        <sa-icon name="list"/>
+                        List
+                    </sa-menu-item>
+                    <sa-menu-item>
+                        <sa-icon name="calendar"/>
+                        Calendar
+                    </sa-menu-item>
+                </sa-menu-group>
+                <sa-menu-separator/>
+                <!-- inset="true" indents the label and items so their text lines up with the icon'd items above -->
+                <sa-menu-label inset="true">Sort by</sa-menu-label>
+                <sa-menu-group>
+                    <sa-menu-item inset="true">Price</sa-menu-item>
+                    <sa-menu-item inset="true">Rating</sa-menu-item>
+                    <sa-menu-item inset="true">Duration</sa-menu-item>
+                </sa-menu-group>
+            </sa-menu-content>
+        </sa-menu>
+        <!-- code end -->
+    </sa-group>
+</div>

@@ -253,7 +253,7 @@ class SelRichTextEditor extends HTMLElement {
     const editor = /** @type {RichTextEditor} */ (this.#editor);
     this.addEventListener("mousedown", (event) => {
       const target = /** @type {Element} */ (event.target);
-      if (target.closest("[data-action], [data-slot=dropdown-menu-trigger]")) {
+      if (target.closest("[data-action], ui-menu-trigger")) {
         event.preventDefault();
       }
     });
@@ -267,16 +267,26 @@ class SelRichTextEditor extends HTMLElement {
       actions[name]?.run(editor, this);
       if (name !== "link" && name !== "image") editor.focus();
     });
-    this.addEventListener("valuechange", (event) => {
-      const value = /** @type {CustomEvent<{ value: string }>} */ (event).detail.value;
-      const block = blockTypes[value];
-      if (!block) return;
-      block.run(editor);
-      /** @type {HTMLElement | null} */ (
-        /** @type {Element} */ (event.target).closest("[popover]")
-      )?.hidePopover();
-      editor.focus();
-    });
+    // ui-sdk's change events don't bubble. The editor owns the menu's value, so the change is
+    // cancelled, which keeps the menu open, and the next sync checks the block the editor reports.
+    this.addEventListener(
+      "valuechange",
+      (event) => {
+        const target = /** @type {Element} */ (event.target);
+        if (target.localName !== "ui-menu-radio-group") return;
+        const value = /** @type {CustomEvent<{ value: string }>} */ (event).detail.value;
+        const block = blockTypes[value];
+        if (!block) return;
+        event.preventDefault();
+        block.run(editor);
+        const menu = /** @type {(Element & { open: boolean }) | null} */ (
+          target.closest("ui-menu")
+        );
+        if (menu) menu.open = false;
+        editor.focus();
+      },
+      { capture: true },
+    );
   }
 
   // The popover sits inside the page's form, so it can't hold a form of its own: Enter applies.
@@ -398,14 +408,12 @@ class SelRichTextEditor extends HTMLElement {
 
     const block = Object.keys(blockTypes).find((key) => blockTypes[key].active(editor));
     const label = this.querySelector("[data-slot=rich-text-editor-block-label]");
-    for (const item of /** @type {NodeListOf<HTMLElement>} */ (
-      this.querySelectorAll("[data-slot=rich-text-editor-block-menu] [role=menuitemradio]")
-    )) {
-      const checked = item.dataset.value === block;
-      item.setAttribute("aria-checked", String(checked));
-      item.dataset.state = checked ? "checked" : "unchecked";
-      if (checked && label) label.textContent = item.dataset.label ?? "";
-    }
+    const group = /** @type {(HTMLElement & { value: string | null }) | null} */ (
+      this.querySelector("ui-menu-radio-group")
+    );
+    if (group) group.value = block ?? null;
+    const checked = block && group?.querySelector(`[value="${block}"]`);
+    if (checked && label) label.textContent = checked.getAttribute("data-label") ?? "";
     if (!block && label) label.textContent = label.getAttribute("data-default") ?? "";
 
     // Images still uploading have temporary URLs; the form value gets the final ones once they're in

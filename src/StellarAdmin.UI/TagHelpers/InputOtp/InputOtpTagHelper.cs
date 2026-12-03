@@ -52,13 +52,14 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
     public int? MaxLength { get; set; }
 
     /// <summary>
-    ///     Gets or sets the regular expression that the code must match.
+    ///     Gets or sets the characters that the code accepts.
     /// </summary>
     /// <value>
-    ///     The default is <c>^\d*$</c>, which accepts digits only.
+    ///     <c>digits</c>, <c>letters</c>, <c>alphanumeric</c>, or a regular expression that each
+    ///     character must match, such as <c>[0-9A-Fa-f]</c>. The default is <c>digits</c>.
     /// </value>
     /// <remarks>
-    ///     Characters that would stop the code from matching are rejected as they're typed.
+    ///     Characters that don't match are ignored when they're typed or pasted.
     /// </remarks>
     [HtmlAttributeName("pattern")]
     public string? Pattern { get; set; }
@@ -79,7 +80,8 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
     ///     Gets or sets the kind of on-screen keyboard to show.
     /// </summary>
     /// <value>
-    ///     An HTML <c>inputmode</c> value. The default is <c>numeric</c>.
+    ///     <c>decimal</c>, <c>none</c>, <c>numeric</c>, <c>tel</c> or <c>text</c>. The default
+    ///     suits <see cref="Pattern" />: <c>numeric</c> for digits, otherwise <c>text</c>.
     /// </value>
     [HtmlAttributeName("inputmode")]
     public string? InputMode { get; set; }
@@ -148,28 +150,18 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
     )
     {
         var groupSizes = ResolveGroupSizes(out var maxLength);
-        var effectivePattern = string.IsNullOrEmpty(Pattern) ? @"^\d*$" : Pattern;
-        var effectiveInputMode = string.IsNullOrEmpty(InputMode) ? "numeric" : InputMode;
-        var effectiveDisabled = Disabled ?? false;
 
         var code = For?.Model?.ToString() ?? Value ?? string.Empty;
         var fieldName = ResolveName();
         var hasError = AriaInvalid ?? (!string.IsNullOrEmpty(Error) || HasModelError(fieldName));
         var userClass = output.GetUserSuppliedClass();
 
-        // The single real input: it holds the whole code and posts it as one value. We overlay it
-        // transparently over the slots so a click anywhere focuses it.
-        var inputOutput = RenderUnderlyingInput(
-            context,
-            fieldName,
-            maxLength,
-            effectiveInputMode,
-            hasError
-        );
+        // ui-sdk takes the input inside <ui-otp-input-control> as its own, so the input keeps the
+        // name, id, bound value and validation attributes rendered here.
+        var inputOutput = RenderUnderlyingInput(context, fieldName, maxLength, hasError);
 
-        // The host becomes <sel-input-otp>, the flex container. Drop the name the base copied onto
-        // the host: the value posts through the real input, not the host element. The id moves
-        // there too, so a label targeting it reaches the focusable control.
+        // The value posts through the input, not the host. The id moves there too, so a label
+        // targeting it reaches the focusable control.
         output.Attributes.RemoveAll("name");
         if (For == null && output.Attributes["id"]?.Value is { } hostId)
         {
@@ -177,7 +169,7 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
             output.Attributes.RemoveAll("id");
         }
 
-        // The real input is the control a screen reader reaches, so it carries the descriptions.
+        // The input is the control a screen reader reaches, so it carries the descriptions.
         if (output.Attributes["aria-describedby"] is { } describedBy)
         {
             inputOutput.Attributes.SetAttribute(describedBy);
@@ -190,49 +182,42 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
         }
 
         ApplyFieldAttributes(context, inputOutput.Attributes, FieldLayout.Stacked);
-        output.TagName = "sel-input-otp";
+        output.TagName = "ui-otp-input";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        // Mark the container with data-input-otp-container and put data-slot="input-otp" on the
-        // real input instead.
-        output.Attributes.SetAttribute("data-input-otp-container", "true");
-        output.Attributes.SetAttribute(
-            "maxlength",
-            maxLength.ToString(CultureInfo.InvariantCulture)
-        );
-        output.Attributes.SetAttribute("data-pattern", effectivePattern);
+        output.Attributes.SetAttribute("data-slot", "otp-input");
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-input-otp", ClassNames?.Control, userClass)
         );
-        // Inline container styles: the
-        // positioning context for the absolutely-overlaid input, the text-field affordances, and
-        // --root-height, which the input's font-size keys off so the transparent text lines up with
-        // the slots. The 32px fallback matches the universal size-8 slot; the sel-input-otp web
-        // component re-measures and overrides it on hydration for custom slot sizes.
         output.Attributes.SetAttribute(
-            "style",
-            "position: relative; cursor: text; user-select: none; pointer-events: none; "
-                + "--root-height: 32px;"
+            "max-length",
+            maxLength.ToString(CultureInfo.InvariantCulture)
         );
-
-        // Hand the fake-caret classes to the web component, which builds the caret element on
-        // hydration and can't compose classes itself.
-        output.Attributes.SetAttribute("data-caret-class", "sa-input-otp-caret");
-        output.Attributes.SetAttribute("data-caret-line-class", "sa-input-otp-caret-line");
+        // ui-sdk starts from default-value, not from the input's value
+        if (code.Length > 0)
+        {
+            output.Attributes.SetAttribute("default-value", code);
+        }
+        if (!string.IsNullOrEmpty(Pattern))
+        {
+            output.Attributes.SetAttribute("pattern", Pattern);
+        }
+        if (!string.IsNullOrEmpty(InputMode))
+        {
+            output.Attributes.SetAttribute("input-mode", InputMode);
+        }
+        if (Disabled == true)
+        {
+            output.Attributes.SetAttribute("disabled", "");
+        }
+        else if (ReadOnly == true)
+        {
+            output.Attributes.SetAttribute("read-only", "");
+        }
 
         // Publish the shared state before rendering children so authored slots can read it.
-        SetContext(
-            context,
-            new InputOtpContext
-            {
-                ClassNames = ClassNames,
-                Code = code,
-                MaxLength = maxLength,
-                Disabled = effectiveDisabled,
-                HasError = hasError,
-            }
-        );
+        SetContext(context, new InputOtpContext { ClassNames = ClassNames, Code = code });
 
         var childContent = await output.GetChildContentAsync();
         if (!childContent.IsEmptyOrWhiteSpace)
@@ -242,21 +227,12 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
         }
         else
         {
-            AppendAutoGeneratedGroups(output, groupSizes, code, hasError);
+            AppendAutoGeneratedGroups(output, groupSizes, code);
         }
 
-        // Render the field last, inside an absolute overlay wrapper (matching guilhermerodz), so it
-        // covers the slots and receives pointer events ahead of them. The wrapper itself is
-        // pointer-events:none; the input re-enables pointer-events:all in its own inline style.
-        // The input is 40px wider than the container, so the wrapper clips it, or a container
-        // stretched to the field width would widen the page.
-        var inputWrapper = new TagBuilder("div");
-        inputWrapper.Attributes.Add(
-            "style",
-            "position:absolute;inset:0;pointer-events:none;overflow:hidden"
-        );
-        inputWrapper.InnerHtml.AppendHtml(inputOutput);
-        output.Content.AppendHtml(inputWrapper);
+        var control = new TagBuilder("ui-otp-input-control");
+        control.InnerHtml.AppendHtml(inputOutput);
+        output.Content.AppendHtml(control);
 
         return FieldLayout.Stacked;
     }
@@ -265,7 +241,6 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
         TagHelperContext context,
         string? fieldName,
         int maxLength,
-        string inputMode,
         bool hasError
     )
     {
@@ -312,22 +287,17 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
             inputOutput.Attributes.SetAttribute("type", "text");
         }
 
-        inputOutput.Attributes.SetAttribute("data-slot", "input-otp");
+        // ui-sdk writes its own input attributes when it upgrades; these cover the first paint.
+        inputOutput.Attributes.SetAttribute("data-slot", "otp-input-control");
         inputOutput.Attributes.SetAttribute(
             "maxlength",
             maxLength.ToString(CultureInfo.InvariantCulture)
         );
-        inputOutput.Attributes.SetAttribute("inputmode", inputMode);
         inputOutput.Attributes.SetAttribute("autocomplete", "one-time-code");
-        inputOutput.Attributes.SetAttribute("autocorrect", "off");
-        inputOutput.Attributes.SetAttribute("spellcheck", "false");
-        // Carry the theme token (cn-input-otp-input) + the cross-theme disabled cursor, folding in
-        // any class the framework input helper added (e.g. .input-validation-error on error).
         inputOutput.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-input-otp-input", inputOutput.Attributes["class"]?.Value?.ToString())
         );
-        // Drive the group's has-aria-invalid styling from the server-rendered validation state.
         if (hasError)
         {
             inputOutput.Attributes.SetAttribute("aria-invalid", "true");
@@ -340,18 +310,6 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
         {
             inputOutput.Attributes.SetAttribute("readonly", "readonly");
         }
-        // Inline styles, so the overlay does not depend on any stylesheet. The text and caret are transparent because the slots draw
-        // the value and the fake caret; the field exists only to capture native input. The
-        // ::selection highlight (which inline styles can't reach) is hidden by the web component.
-        inputOutput.Attributes.SetAttribute(
-            "style",
-            "position: absolute; inset: 0px; width: calc(100% + 40px); height: 100%; display: flex; "
-                + "text-align: left; opacity: 1; color: transparent; pointer-events: all; "
-                + "background: transparent; caret-color: transparent; border: 0px solid transparent; "
-                + "outline: transparent solid 0px; box-shadow: none; line-height: 1; "
-                + "letter-spacing: -0.5em; font-size: var(--root-height); font-family: monospace; "
-                + "font-variant-numeric: tabular-nums; clip-path: inset(0px 40px 0px 0px);"
-        );
 
         return inputOutput;
     }
@@ -359,23 +317,18 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
     private void AppendAutoGeneratedGroups(
         TagHelperOutput output,
         IReadOnlyList<int> groupSizes,
-        string code,
-        bool hasError
+        string code
     )
     {
         var index = 0;
         for (var groupIndex = 0; groupIndex < groupSizes.Count; groupIndex++)
         {
-            var group = new TagBuilder("div");
-            group.Attributes.Add("data-slot", "input-otp-group");
-            group.Attributes.Add("class", InputOtpRenderer.GroupClass(ClassNames?.Group));
+            var group = InputOtpRenderer.BuildGroup(ClassNames?.Group);
 
             for (var slot = 0; slot < groupSizes[groupIndex]; slot++)
             {
                 var character = index < code.Length ? code[index].ToString() : null;
-                group.InnerHtml.AppendHtml(
-                    InputOtpRenderer.BuildSlot(index, character, hasError, ClassNames?.Slot)
-                );
+                group.InnerHtml.AppendHtml(InputOtpRenderer.BuildSlot(character, ClassNames?.Slot));
                 index++;
             }
 
@@ -384,15 +337,14 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
             if (groupIndex < groupSizes.Count - 1)
             {
                 var separator = new TagHelperOutput(
-                    "div",
+                    "ui-otp-input-separator",
                     [],
                     (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
                 )
                 {
                     TagMode = TagMode.StartTagAndEndTag,
                 };
-                separator.Attributes.SetAttribute("data-slot", "input-otp-separator");
-                separator.Attributes.SetAttribute("role", "separator");
+                separator.Attributes.SetAttribute("data-slot", "otp-input-separator");
                 separator.Attributes.SetAttribute(
                     "class",
                     InputOtpRenderer.SeparatorClass(ClassNames?.Separator)

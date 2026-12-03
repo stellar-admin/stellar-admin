@@ -255,20 +255,22 @@ sa-sidebar-wrapper
         <sa-sidebar-footer>
             <sa-sidebar-menu>
                 <sa-sidebar-menu-item>
-                    <sa-dropdown-menu id="nav-user-menu">
-                        <sa-sidebar-menu-button size="SidebarMenuButtonSize.Large" popovertarget="nav-user-menu" aria-haspopup="menu">
-                            <div
-                                class="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-foreground">
-                                <sa-icon name="user"/>
-                            </div>
-                            <div class="grid flex-1 text-left text-sm leading-tight">
-                                <span class="truncate font-semibold">Amelia Hart</span>
-                                <span class="truncate text-xs text-muted-foreground">amelia@voyager.travel</span>
-                            </div>
-                            <sa-icon name="chevrons-up-down" class="ml-auto"/>
-                        </sa-sidebar-menu-button>
-                        <sa-dropdown-menu-content class="w-56" side="DropdownMenuSide.Right" align="DropdownMenuAlign.End">
-                            <sa-dropdown-menu-label class="p-0 font-normal">
+                    <sa-menu id="nav-user-menu">
+                        <ui-menu-trigger>
+                            <sa-sidebar-menu-button size="SidebarMenuButtonSize.Large">
+                                <div
+                                    class="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-foreground">
+                                    <sa-icon name="user"/>
+                                </div>
+                                <div class="grid flex-1 text-left text-sm leading-tight">
+                                    <span class="truncate font-semibold">Amelia Hart</span>
+                                    <span class="truncate text-xs text-muted-foreground">amelia@voyager.travel</span>
+                                </div>
+                                <sa-icon name="chevrons-up-down" class="ml-auto"/>
+                            </sa-sidebar-menu-button>
+                        </ui-menu-trigger>
+                        <sa-menu-content class="w-56" side="MenuSide.Right" align="MenuAlign.End">
+                            <sa-menu-label class="p-0 font-normal">
                                 <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                     <div
                                         class="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-foreground">
@@ -279,29 +281,29 @@ sa-sidebar-wrapper
                                         <span class="truncate text-xs text-muted-foreground">amelia@voyager.travel</span>
                                     </div>
                                 </div>
-                            </sa-dropdown-menu-label>
-                            <sa-dropdown-menu-separator/>
-                            <sa-dropdown-menu-group>
-                                <sa-dropdown-menu-item>
+                            </sa-menu-label>
+                            <sa-menu-separator/>
+                            <sa-menu-group>
+                                <sa-menu-item>
                                     <sa-icon name="badge-check"/>
                                     Account
-                                </sa-dropdown-menu-item>
-                                <sa-dropdown-menu-item>
+                                </sa-menu-item>
+                                <sa-menu-item>
                                     <sa-icon name="credit-card"/>
                                     Billing
-                                </sa-dropdown-menu-item>
-                                <sa-dropdown-menu-item>
+                                </sa-menu-item>
+                                <sa-menu-item>
                                     <sa-icon name="bell"/>
                                     Notifications
-                                </sa-dropdown-menu-item>
-                            </sa-dropdown-menu-group>
-                            <sa-dropdown-menu-separator/>
-                            <sa-dropdown-menu-item variant="DropdownMenuItemVariant.Destructive">
+                                </sa-menu-item>
+                            </sa-menu-group>
+                            <sa-menu-separator/>
+                            <sa-menu-item variant="MenuItemVariant.Destructive">
                                 <sa-icon name="log-out"/>
                                 Log out
-                            </sa-dropdown-menu-item>
-                        </sa-dropdown-menu-content>
-                    </sa-dropdown-menu>
+                            </sa-menu-item>
+                        </sa-menu-content>
+                    </sa-menu>
                 </sa-sidebar-menu-item>
             </sa-sidebar-menu>
         </sa-sidebar-footer>

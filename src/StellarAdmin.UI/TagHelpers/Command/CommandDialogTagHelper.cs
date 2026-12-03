@@ -9,8 +9,8 @@ namespace StellarAdmin.UI;
 ///     Renders a modal dialog that holds a command menu, such as a command palette.
 /// </summary>
 /// <remarks>
-///     Open and close it like any other dialog, for example with an invoker button or
-///     <c>showModal()</c>. Requires <c>stellar-admin.js</c>.
+///     Open it with a <c>ui-dialog-trigger</c> whose <c>for</c> names the dialog's <c>id</c>, or by
+///     setting the dialog element's <c>open</c> property. Requires <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-command-dialog")]
 public sealed class CommandDialogTagHelper : StellarAdminTagHelperBase
@@ -62,41 +62,36 @@ public sealed class CommandDialogTagHelper : StellarAdminTagHelperBase
     {
         var effectiveTitle = Title ?? "Command Palette";
         var effectiveDescription = Description ?? "Search for a command to run...";
+
+        // The id names the ui-dialog, so a ui-dialog-trigger elsewhere opens it with for="id"
         var dialogId =
             output.Attributes["id"]?.Value?.ToString()
             ?? $"sa-command-dialog-{GetUniqueId(context)}";
-        var titleId = $"{dialogId}-title";
-        var descriptionId = $"{dialogId}-description";
+        output.Attributes.RemoveAll("id");
 
-        output.TagName = "dialog";
+        var dialog = new TagBuilder("ui-dialog");
+        dialog.Attributes["id"] = dialogId;
+        output.PreElement.AppendHtml(dialog.RenderStartTag());
+        output.PostElement.AppendHtml(dialog.RenderEndTag());
+
+        output.TagName = "ui-dialog-content";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("id", dialogId);
-        output.Attributes.SetAttribute("aria-labelledby", titleId);
-        output.Attributes.SetAttribute("aria-describedby", descriptionId);
-        output.Attributes.SetAttribute("data-slot", "dialog-content");
+        output.Attributes.SetAttribute("hidden", "");
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-dialog-content", "sa-command-dialog", output.GetUserSuppliedClass())
         );
 
-        // Wrap inside web component
-        output.PreElement.AppendHtml("<sel-dialog>");
-        output.PostElement.AppendHtml("</sel-dialog>");
-
         var header = new TagBuilder("div");
         header.Attributes["data-slot"] = "dialog-header";
         header.Attributes["class"] = JoinCssClasses("sa-dialog-header", "sr-only");
 
-        var title = new TagBuilder("h2");
-        title.Attributes["id"] = titleId;
-        title.Attributes["data-slot"] = "dialog-title";
-        title.Attributes["class"] = JoinCssClasses("sa-dialog-title");
+        var title = new TagBuilder("ui-dialog-title");
+        title.Attributes["class"] = "sa-dialog-title";
         title.InnerHtml.Append(effectiveTitle);
 
-        var description = new TagBuilder("p");
-        description.Attributes["id"] = descriptionId;
-        description.Attributes["data-slot"] = "dialog-description";
+        var description = new TagBuilder("ui-dialog-description");
         description.Attributes["class"] = "sa-dialog-description";
         description.InnerHtml.Append(effectiveDescription);
 
@@ -108,12 +103,7 @@ public sealed class CommandDialogTagHelper : StellarAdminTagHelperBase
         {
             var closeButtonOutput = new TagHelperOutput(
                 "button",
-                [
-                    new TagHelperAttribute("type", "button"),
-                    new TagHelperAttribute("class", "sa-dialog-close"),
-                    new TagHelperAttribute("commandfor", dialogId),
-                    new TagHelperAttribute("command", "close"),
-                ],
+                [new TagHelperAttribute("type", "button")],
                 (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
             );
             ButtonRenderingHelper.RenderAttributes(
@@ -126,7 +116,10 @@ public sealed class CommandDialogTagHelper : StellarAdminTagHelperBase
             );
             closeButtonOutput.Content.AppendHtml("<span class=\"sr-only\">Close</span>");
 
-            output.PostContent.AppendHtml(closeButtonOutput);
+            var close = new TagBuilder("ui-dialog-close");
+            close.Attributes["class"] = "sa-dialog-close";
+            close.InnerHtml.AppendHtml(closeButtonOutput);
+            output.PostContent.AppendHtml(close);
         }
 
         return Task.CompletedTask;

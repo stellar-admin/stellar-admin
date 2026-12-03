@@ -12,7 +12,7 @@ It contains three things:
 
 - the **`<sel-*>` web components** that some tag helpers render,
 - the **`interestfor` polyfill**, so hover-triggered tooltips and popovers work in browsers that don't implement it natively,
-- the **`window.stellarAdmin`** object with the `dialog()` and `alertDialog()` helpers and the `toast` API.
+- the **`window.stellarAdmin`** object with the `alertDialog()` helper and the `toast` API.
 
 ## Web components
 
@@ -20,21 +20,21 @@ A handful of tag helpers render a custom element around or in place of their mar
 
 | Tag Helper | Element | What the script adds |
 |------------|---------|----------------------|
-| `<sa-collapsible>` | `<sel-collapsible>` | Handles the `--toggle`, `--show` and `--hide` commands; keeps `aria-expanded` in sync on the trigger buttons. |
+| `<sa-collapsible>` and its parts | ui-sdk's `<ui-collapsible>` | Opening and closing the panel from the button in `<sa-collapsible-trigger>`, with its `aria-expanded` and `aria-controls`; focus back to the trigger when the panel closes around it; opening a `hidden-until-found` panel from find in page. The root raises `openchange` (cancelable) and `openchangecomplete`, with the state in `detail.value`; neither bubbles. Script opens and closes it with its `open` property or `api.toggle()`. |
 | `<sa-list-editor>`, `<sa-dictionary-editor>` | `<sel-collection-editor>` | Adds, removes and reorders rows; renumbers the indexed names they post; keyboard, paste and dragging; checks the rows, blocks the submit while one is invalid, and drops blank rows on submit. |
-| `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | `<sel-dialog>` | Locks page scrolling while a modal is open; mirrors open state in `data-open`. |
-| `<sa-dropdown-menu-content>`, `<sa-dropdown-menu-sub-content>` | `<sel-dropdown-menu>` | Menu semantics over a native popover: roving arrow-key focus, Home/End, type-ahead, Enter/Space activation, close-on-select, checkbox and radio items, sub-menu open/close. |
-| `<sa-input-otp>` | `<sel-input-otp>` | Keeps the visual slot cells in sync with the backing `<input>`, shows the active cell and caret, enforces the pattern. |
+| `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | ui-sdk's `<ui-dialog>`, `<ui-alert-dialog>` | Opening from triggers inside the dialog or anywhere on the page (`for`, `shortcut`), the backdrop, focus trapping and return, page scroll lock, Esc and outside-press dismissal, and return values from close parts and `<form method="dialog">`. The root raises `openchange` (with `returnValue` in `detail` when closing) and `openchangecomplete`; its `api.open()` resolves when it closes. |
+| `<sa-menu>` and its parts | ui-sdk's `<ui-menu>` | Opening and placing the panel or sheet, triggers outside the menu, context menus, trigger shortcuts, arrow-key focus, Home/End, type-ahead, close-on-select, checkbox and radio items, submenus, shortcut hints. Choosing an item raises `select` on the item and `action` (with the item's `value` in `detail.value`) on the menu; neither bubbles. Pass a promise to `event.detail.waitUntil()` in either listener to keep the item pending, with the menu open, until it settles. The menu raises `openchange` when it opens or closes, and `dismissattempt` when `dismissible="false"` refuses Escape or an outside press. A button bound with `as-child` runs through `select` on Enter or Space without being clicked, so a submit button's form only submits by pointer. |
+| `<sa-input-otp>` | ui-sdk's `<ui-otp-input>` | Shows the code of its one `<input>` in the slots, with the active slot and a caret; ignores characters the `pattern` doesn't accept; strips separators from a pasted code. The root raises `valuechange` on every change and `valuecommit` when the code fills every slot (the code in `detail.value`); neither bubbles. |
 | `<sa-rich-text-editor>` | `<sel-rich-text-editor>` | The editor itself: toolbar state, the selection bubble, the `/` menu, links, tables and image uploads, writing the HTML to the child textarea. It is in its own file, which the tag helper loads (see below). |
 | `<sa-questionnaire>` | `<sel-questionnaire>` | Shortcut keys for the choices; arrow keys that move between a question's answers and wrap at either end; a free-text answer and the choices standing in for each other, keeping only one of the two in the form. |
 | `<sa-sidebar-wrapper>` | `<sel-sidebar>` | Tracks expanded/collapsed on desktop and the drawer state on mobile; handles `--toggle-sidebar`, `--open-mobile`, `--close-mobile`. |
 | `<sa-slider>` | `<sel-slider>` | Pointer and keyboard interaction for the thumbs; keeps the range fill, `aria-valuenow` and hidden form inputs in sync. |
 | `<sa-table selection="true">`, `<sa-table row-details="true">`, `<sa-data-grid>` | `<sel-table>` | One element per table, rendered only when selection, row details or (in the grid) edit templates are used, with the behaviors switched on: select-all / indeterminate handling and the `data-state="selected"` row highlight (`data-selection`); expanding and collapsing row details (`data-row-details`); for rows in edit mode (`tr[data-editing]`), locking the column widths and putting the display row back when a `[data-row-cancel]` element is clicked, or removing a new row (`data-editing`). |
-| `<sa-toaster>` | `<sel-toaster>` | Shows, stacks, times and closes toasts; renders toasts queued on the server; exposes the element that `window.stellarAdmin.toast` drives. |
+| `<sa-toaster>` | ui-sdk's `<ui-toast-region>` | Shows, stacks, times and closes toasts, and announces them to screen readers; stays usable above an open modal dialog. `stellar-admin.js` shows the toasts the server queued for the page in it, and `window.stellarAdmin.toast` adds to it. |
 
 All of these render in the **light DOM** — there is no shadow root, so the server-rendered markup stays visible to CSS, to Tailwind utilities and to your own scripts, and the elements participate in layout like any other.
 
-Where a component can degrade gracefully it does: a `<sa-table selection="true">` table still posts its checked rows without the script, and a `<sa-dialog>` still opens from a plain `command="show-modal"` button.
+Where a component can degrade gracefully it does: a `<sa-table selection="true">` table still posts its checked rows without the script.
 
 Large components that few pages use keep their script out of the bundle. The rich text editor is one: `<sa-rich-text-editor>` renders a `<script type="module">` for `rich-text-editor.js` inside its element, so the file loads only on pages with an editor, once however many editors there are, and also when an htmx response swaps an editor in. There is nothing to add to the layout.
 
@@ -46,20 +46,16 @@ await customElements.whenDefined("sel-table");
 
 ## Invoker Commands
 
-Opening and closing overlays uses the native [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API), so no JavaScript is required:
+Custom commands of the native [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) (`--toggle-sidebar`, `--open-mobile`, `--close-mobile`) drive `<sa-sidebar-wrapper>`, so no JavaScript is required:
 
 ```razor
-<sa-button commandfor="booking-dialog" command="show-modal">Edit booking</sa-button>
-
-<sa-dialog id="booking-dialog">
-    ...
-    <sa-button commandfor="booking-dialog" command="close">Cancel</sa-button>
-</sa-dialog>
+<sa-sidebar-wrapper id="app-sidebar">...</sa-sidebar-wrapper>
+<sa-button commandfor="app-sidebar" command="--toggle-sidebar">Toggle sidebar</sa-button>
 ```
 
-Built-in commands drive `<sa-dialog>`, `<sa-alert-dialog>` and `<sa-sheet>`: use `command="show-modal"` to open and `command="close"` to close. Custom commands (`--toggle`, `--show`, `--hide`) drive `<sa-collapsible>`.
+Dialogs, alert dialogs, sheets and collapsibles don't use commands: they open from their trigger parts (conventions.md §7).
 
-**Popovers are a different mechanism.** `<sa-popover>` and the dropdown menu's content render a native popover, so their triggers use `popovertarget="<id>"` rather than `commandfor` / `command` — see conventions.md §7.
+**Popovers are a different mechanism.** `<sa-popover>` renders a native popover, so their triggers use `popovertarget="<id>"` rather than `commandfor` / `command` — see conventions.md §7.
 
 Two constraints:
 
@@ -70,45 +66,25 @@ Two constraints:
 
 Tooltips and hover-triggered popovers use [interest invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers): an `interestfor` attribute on the trigger shows the target popover on hover, focus and long-press. The `interestfor` polyfill **is** bundled, so this works regardless of native support. Browsers with native support honour `interestfor` only on buttons and links, so the bundle also handles it on other elements, such as inputs, selects and toggles; a control inside a label (a toggle's checkbox) takes its hover from the label, and the tooltip lines up with the label.
 
-## `window.stellarAdmin.dialog(selector, options?)`
+## Driving a dialog from JavaScript
 
-Wraps an existing `<dialog>` (such as the one `<sa-dialog>` or `<sa-sheet>` renders) so you can drive it in async/await style. Throws if the element can't be found or isn't an `HTMLDialogElement`.
+`<sa-dialog>` renders ui-sdk's `<ui-dialog>`, which carries the `id`. Set its `open` property to open or close it. To open it and wait until it closes, call `api.open()`: it resolves with `{ reason, returnValue }`, and never rejects. `returnValue` is the `value` of the close part or `<form method="dialog">` submit button that closed it, and is missing when it closed another way, such as with `Esc`. `reason` is `"close-press"`, `"escape-key"`, `"outside-press"` or `"imperative"`, among others.
+
+The dialog's content stays on the page when it closes, so read its form once `api.open()` resolves:
 
 ```js
-const result = await window.stellarAdmin.dialog("#booking-dialog").showAsync();
-if (result.confirmed) {
-    console.log(result.data);   // the dialog's form values
+const dialog = document.getElementById("booking-dialog");
+const { returnValue } = await dialog.api.open();
+if (returnValue === "confirm") {
+    const data = Object.fromEntries(new FormData(dialog.querySelector("form")));
 }
 ```
 
-**Arguments**
-
-| Argument | Type | Description |
-|----------|------|-------------|
-| `selector` | `string \| HTMLDialogElement` | A CSS selector or the element itself. |
-| `options` | `{ clearReturnValueOnOpen?: boolean }` | `clearReturnValueOnOpen` (default `true`) resets `returnValue` each time `showAsync()` opens the dialog. |
-
-**Wrapper methods**
-
-| Method | Description |
-|--------|-------------|
-| `showAsync(): Promise<Result>` | Opens the dialog as a modal; resolves when it closes. |
-| `confirm(data?): void` | Closes the open dialog and resolves with `confirmed: true`. With `data` omitted, the dialog's form data is serialized instead. Throws if no dialog is open. |
-| `cancel(): void` | Closes the open dialog and resolves with `confirmed: false`. Throws if no dialog is open. |
-
-**Result object**
-
-| Property | Type | Description |
-|----------|------|-------------|
-| `confirmed` | `boolean` | `false` when light-dismissed, dismissed with `Esc`, closed with no `returnValue` (e.g. a `command="close"` button or a sheet's close button), or when `returnValue` is `"cancel"`. `true` otherwise. |
-| `returnValue` | `string` | The dialog's `returnValue` when it closed. |
-| `data` | `object \| null` | The dialog's form values via `FormData` when confirmed; `null` when cancelled or when there is no form. |
-
-Set `returnValue` from markup with a `<form method="dialog">` whose submit buttons carry a `value` — a `command="close"` button does **not** set it.
+To close it from code, call `dialog.api.close({ returnValue })`; `returnValue` can be any value, such as an object, and is what `api.open()` resolves with.
 
 ## `window.stellarAdmin.alertDialog(selector)`
 
-A confirmation-focused wrapper over `dialog()`, for `<sa-alert-dialog>`. `selector` takes the same `string | HTMLDialogElement` as `dialog()`. Because an alert dialog exists to await a yes/no, it resolves to a plain boolean.
+A confirmation-focused wrapper over ui-sdk's `api.open()`, for `<sa-alert-dialog>`. `selector` is a CSS selector or the element itself (`string | HTMLElement`). Because an alert dialog exists to await a yes/no, it resolves to a plain boolean. Throws if the element can't be found or isn't an alert dialog.
 
 ```js
 const alertDialog = window.stellarAdmin.alertDialog("#delete-confirm");
@@ -119,20 +95,38 @@ if (await alertDialog.confirmAsync()) {
 
 | Method | Description |
 |--------|-------------|
-| `confirmAsync(): Promise<boolean>` | Opens as a modal; resolves `true` when confirmed, `false` when cancelled or dismissed with `Esc`. |
-| `confirm(data?): void` | Closes and resolves `true`. Throws if no dialog is open. |
+| `confirmAsync(): Promise<boolean>` | Opens as a modal; resolves `true` when the close part with `value="confirm"` closes it, `false` on any other close part or `Esc`. |
+| `confirm(): void` | Closes and resolves `true`. Throws if no dialog is open. |
 | `cancel(): void` | Closes and resolves `false`. Throws if no dialog is open. |
 
-`<sa-alert-dialog-action>` confirms; `<sa-alert-dialog-cancel>` and `Esc` cancel.
+A button in `<sa-alert-dialog-close value="confirm">` confirms; any other close part, and `Esc`, cancel.
+
+### Keeping the dialog open while the action runs
+
+To keep the alert dialog open until the confirmed work finishes, set `action="true"` on the confirming `<sa-alert-dialog-close>`, and `pending-announcement` on `<sa-alert-dialog>` for screen readers. Pressing the button raises a non-bubbling `action` event on the close part; pass the work's promise to `event.detail.waitUntil()`. While it's pending, the button has `data-pending` and `aria-busy` and shows a spinner, and nothing else closes the dialog. A resolved promise closes it; a rejected one keeps it open, so show the error yourself and let the user press the button again.
+
+```js
+async function deleteTrip() {
+    const response = await fetch("/trips/42", { method: "DELETE" });
+    if (!response.ok) {
+        throw new Error("The trip couldn't be deleted.");
+    }
+}
+
+const close = document.querySelector("#delete-trip [value='confirm']");
+close.addEventListener("action", (event) => {
+    event.detail.waitUntil(deleteTrip());
+});
+```
 
 ## `window.stellarAdmin.toast`
 
-Shows toasts in the page's `<sa-toaster>` (add one to the layout; every method throws without it). For toasts raised on the server with `IToastNotifier`, see components/toaster.md.
+Shows toasts in the page's first `<sa-toaster>`; add one to the layout, as nothing shows without it. It's ui-sdk's toaster, created with the `<sa-toaster>`'s `duration`, plus `fromResponse()`. For toasts raised on the server with `IToastNotifier`, see components/toaster.md.
 
 ```js
-window.stellarAdmin.toast.success("Booking confirmed", "Your trip to Lisbon departs 14 October.");
+window.stellarAdmin.toast.success("Booking confirmed", { description: "Your trip to Lisbon departs 14 October." });
 
-const id = window.stellarAdmin.toast.add({ title: "Uploading documents...", type: "loading" });
+const id = window.stellarAdmin.toast.loading("Uploading documents...");
 window.stellarAdmin.toast.update(id, { title: "Documents uploaded", type: "success", duration: 5000 });
 
 window.stellarAdmin.toast.promise(saveItinerary(), {
@@ -144,14 +138,14 @@ window.stellarAdmin.toast.promise(saveItinerary(), {
 
 | Method | Description |
 |--------|-------------|
-| `add(options): string` | Shows a toast and returns its id. |
-| `success` / `info` / `warning` / `error(title, details?): string` | Typed shortcuts. `details` is a description string or the remaining options. |
-| `update(id, options): void` | Changes an open toast; omitted options keep their values. |
-| `close(id): Promise<void>` | Closes a toast; resolves after its exit animation. |
-| `promise(promise, { loading, success, error }): Promise<T>` | Loading toast that becomes success or error. `success` and `error` can be functions of the result or error. Returns the original promise. |
+| `toast(title, options?)` or `toast(options): string` | Shows a toast and returns its id. |
+| `success` / `info` / `warning` / `error` / `loading(title, options?): string` | Set the type. |
+| `update(id, options): boolean` | Changes an open toast; omitted options keep their values. Returns whether it was still open. |
+| `dismiss(id?): void` | Closes a toast, or every toast without an id. |
+| `promise(promise, { loading, success, error }): string` | Loading toast that becomes success or error. `success` and `error` can be functions of the result or error. Returns the toast's id. |
 | `fromResponse(source): string[]` | Shows the toasts in the `SA-Toasts` response header. Takes a `Response`, `Headers`, an `XMLHttpRequest`, the header string, or `null`; a missing header does nothing. |
 
-Options: `title` (required), `description`, `type` (`"default"`, `"success"`, `"info"`, `"warning"`, `"error"`, `"loading"`), `duration` in milliseconds (`0` keeps it open; defaults to the toaster's duration, and loading toasts stay open), `action: { label, href }` (a link), and `id`.
+Options: `title`, `description`, `type` (`"default"`, `"success"`, `"info"`, `"warning"`, `"error"`, `"loading"`), `duration` in milliseconds (`Infinity` keeps it open; defaults to the toaster's duration, and loading toasts stay open), `action: { label, href }` (a link), `priority` (`"polite"` or `"assertive"`), `dismissible`, `onDismiss` and `id`. The toaster's action is always a link, so give it an `href`.
 
 ### Server toasts in AJAX responses
 
@@ -177,6 +171,6 @@ If the page already defines `window.stellarAdmin`, the bundle logs a console war
 
 ## Stability
 
-These are part of the public contract and change only as a breaking change: the `window.stellarAdmin` object with `dialog()`, `alertDialog()` and `toast`, the name of the `SA-Toasts` response header, and the CSS layer names and order ([setup](setup.md#optional-tailwind-utilities-in-your-own-markup)).
+These are part of the public contract and change only as a breaking change: the `window.stellarAdmin` object with `alertDialog()` and `toast`, the name of the `SA-Toasts` response header, and the CSS layer names and order ([setup](setup.md#optional-tailwind-utilities-in-your-own-markup)).
 
-These are internal and may change in any version: the `<sel-*>` element names, the runtime `data-*` attributes they set, and the JSON inside the `SA-Toasts` header. Read the header only through `toast.fromResponse(...)`.
+These are internal and may change in any version: the `<sel-*>` and `<ui-*>` element names, the runtime `data-*` attributes they set, and the JSON inside the `SA-Toasts` header. Read the header only through `toast.fromResponse(...)`.

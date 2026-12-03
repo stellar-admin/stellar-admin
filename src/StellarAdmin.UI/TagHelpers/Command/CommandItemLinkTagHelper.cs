@@ -48,11 +48,51 @@ public sealed class CommandItemLinkTagHelper : StellarAdminAnchorTagHelperBase
     public string? Keywords { get; set; }
 
     /// <summary>
+    ///     Gets or sets the text that the search matches, when the item's content isn't plain
+    ///     text.
+    /// </summary>
+    /// <value>
+    ///     The default is the item's text.
+    /// </value>
+    /// <remarks>
+    ///     It isn't the item's accessible name. Use <c>aria-label</c> for that.
+    /// </remarks>
+    [HtmlAttributeName("label")]
+    public string? Label { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the page that choosing the item opens.
+    /// </summary>
+    /// <value>
+    ///     The <c>value</c> of an <c>&lt;sa-command-page&gt;</c> in the same command. The default
+    ///     is no page.
+    /// </value>
+    [HtmlAttributeName("page")]
+    public string? CommandPage { get; set; }
+
+    /// <summary>
+    ///     Gets or sets a keyboard shortcut that runs the item, such as <c>mod+p</c>.
+    /// </summary>
+    /// <value>
+    ///     The keys, where <c>mod</c> is Command on Apple platforms and Control elsewhere. The
+    ///     default is no shortcut.
+    /// </value>
+    /// <remarks>
+    ///     The shortcut works while the command is on the page, even when the search hides the
+    ///     item. Add an <c>&lt;sa-command-shortcut&gt;</c> to the item to show the keys.
+    /// </remarks>
+    [HtmlAttributeName("shortcut")]
+    public string? Shortcut { get; set; }
+
+    /// <summary>
     ///     Gets or sets the value that the search matches and that the item reports when chosen.
     /// </summary>
     /// <value>
-    ///     The default is the item's text without its shortcut.
+    ///     The default is a generated value.
     /// </value>
+    /// <remarks>
+    ///     Without it, the search matches the item's text.
+    /// </remarks>
     [HtmlAttributeName("value")]
     public string? Value { get; set; }
 
@@ -77,6 +117,16 @@ public sealed class CommandItemLinkTagHelper : StellarAdminAnchorTagHelperBase
 
         await ApplyRouteAttributesAsync(_htmlGenerator, context, output);
 
-        CommandRenderingHelper.RenderItem(output, _iconOptions, Value, Keywords, Disabled, Checked);
+        CommandRenderingHelper.RenderItem(
+            output,
+            _iconOptions,
+            Value,
+            Keywords,
+            Label,
+            CommandPage,
+            Shortcut,
+            Disabled,
+            Checked
+        );
     }
 }

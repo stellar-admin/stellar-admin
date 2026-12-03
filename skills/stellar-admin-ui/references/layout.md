@@ -62,7 +62,7 @@ Patterns for page structure. For a component's attributes and values, open its f
         </sa-sidebar-content>
 
         <sa-sidebar-footer>
-            <!-- user menu, often a sa-dropdown-menu over a sa-sidebar-menu-button -->
+            <!-- user menu, often a sa-menu over a sa-sidebar-menu-button -->
         </sa-sidebar-footer>
     </sa-sidebar>
 
@@ -123,7 +123,7 @@ It works without a sidebar too — just place it at the top of the page.
         <sa-button><sa-icon name="plus"/>New reservation</sa-button>
     </sa-page-header-actions>
     <sa-page-header-nav>
-        <sa-tab-list>...</sa-tab-list>                      @* optional sub-navigation *@
+        <sa-tab-nav>...</sa-tab-nav>                        @* optional sub-navigation *@
     </sa-page-header-nav>
 </sa-page-header>
 ```
@@ -169,7 +169,7 @@ Slots in fixed order: header (title / description / optional action) → content
         <sa-card-title>Login to your account</sa-card-title>
         <sa-card-description>Enter your email below to sign in.</sa-card-description>
         <sa-card-action>
-            <!-- optional top-right slot, e.g. a sa-dropdown-menu trigger -->
+            <!-- optional top-right slot, e.g. a sa-menu trigger -->
         </sa-card-action>
     </sa-card-header>
     <sa-card-content>

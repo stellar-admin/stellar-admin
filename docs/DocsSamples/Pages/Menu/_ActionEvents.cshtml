@@ -1,0 +1,46 @@
+<div class="min-h-[330px]">
+    <!-- code begin -->
+    <sa-stack gap="StackGap.Small" align="StackAlign.Center">
+        <sa-menu id="--trip-actions">
+            <sa-menu-trigger variant="ButtonVariant.Outline">
+                <sa-icon name="ellipsis" class="text-muted-foreground"/>
+                Trip Actions
+            </sa-menu-trigger>
+            <sa-menu-content class="w-56">
+                <sa-menu-label>Trip #TRV-987</sa-menu-label>
+                <sa-menu-separator/>
+                <sa-menu-item value="copy-link">
+                    <sa-icon name="link"/>
+                    Copy Trip Link
+                </sa-menu-item>
+                <sa-menu-item value="duplicate">
+                    <sa-icon name="copy"/>
+                    Duplicate Trip
+                </sa-menu-item>
+                <sa-menu-item value="print">
+                    <sa-icon name="printer"/>
+                    Print Itinerary
+                </sa-menu-item>
+            </sa-menu-content>
+        </sa-menu>
+        <p class="text-muted-foreground text-sm" id="--trip-action-output">
+            Choose an action from the menu.
+        </p>
+    </sa-stack>
+    <script>
+        (() => {
+            const messages = {
+                'copy-link': 'Trip link copied to clipboard',
+                duplicate: 'Trip duplicated',
+                print: 'Sending itinerary to the printer...',
+            };
+
+            // The menu raises "action" with the chosen item's value, for the mouse and the
+            // keyboard alike, and closes once the listener has run.
+            document.getElementById('--trip-actions').addEventListener('action', (event) => {
+                document.getElementById('--trip-action-output').textContent = messages[event.detail.value];
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>

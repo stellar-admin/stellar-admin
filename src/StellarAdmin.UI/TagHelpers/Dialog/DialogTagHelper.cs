@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Razor.TagHelpers;
+using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
@@ -6,29 +6,49 @@ namespace StellarAdmin.UI;
 ///     Renders a modal window over the page.
 /// </summary>
 /// <remarks>
-///     The dialog renders as a native <c>&lt;dialog&gt;</c> element. Open it with a button that
-///     has <c>commandfor</c> and <c>command="show-modal"</c>, and close it with one that has
-///     <c>command="close"</c>. Requires <c>stellar-admin.js</c> to lock page scrolling while the
-///     dialog is open.
+///     Put an <c>&lt;sa-dialog-content&gt;</c> inside it with the dialog's content, and an
+///     <c>&lt;sa-dialog-trigger&gt;</c> to open it. A trigger elsewhere on the page opens it with
+///     <c>for</c> set to the dialog's <c>id</c>. Script can open it with the dialog element's
+///     <c>open</c> property or <c>api.open()</c>. Requires <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-dialog")]
 public sealed class DialogTagHelper : StellarAdminTagHelperBase
 {
+    /// <summary>
+    ///     Gets or sets a value that indicates whether clicking outside the dialog closes it.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if clicking outside closes the dialog; otherwise,
+    ///     <see langword="false" />. The default is <see langword="false" />.
+    /// </value>
+    [HtmlAttributeName("close-on-outside-press")]
+    public bool? CloseOnOutsidePress { get; set; }
+
+    /// <summary>
+    ///     Gets or sets a value that indicates whether pressing Esc or clicking outside can close
+    ///     the dialog.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if the dialog can be dismissed; otherwise,
+    ///     <see langword="false" />, and only its close buttons close it. The default is
+    ///     <see langword="true" />.
+    /// </value>
+    [HtmlAttributeName("dismissible")]
+    public bool? Dismissible { get; set; }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "dialog";
-        output.TagMode = TagMode.StartTagAndEndTag;
+        DialogInternals.RenderDialogRoot(output, "dialog");
 
-        output.Attributes.SetAttribute("data-slot", "dialog-content");
         output.Attributes.SetAttribute(
-            "class",
-            JoinCssClasses("sa-dialog-content", output.GetUserSuppliedClass())
+            "close-on-outside-press",
+            CloseOnOutsidePress == true ? "true" : "false"
         );
-
-        // Wrap inside web component
-        output.PreElement.AppendHtml("<sel-dialog>");
-        output.PostElement.AppendHtml("</sel-dialog>");
+        if (Dismissible == false)
+        {
+            output.Attributes.SetAttribute("dismissible", "false");
+        }
 
         return Task.CompletedTask;
     }

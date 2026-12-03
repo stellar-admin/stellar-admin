@@ -4,7 +4,7 @@
     var attributes = Editor.ResolveAttributes(ViewData.ModelMetadata);
     var classes = Editor.ClassNames;
 
-    // The value sits beside the label, so the field parts are composed here
+    // The value sits beside the label inside the slider, so the field parts are composed here
     var id = Html.IdForModel();
     var labelId = $"{id}-label";
     var descriptionId = string.IsNullOrEmpty(Description ?? ViewData.ModelMetadata.Description) ? null : $"{id}-description";
@@ -13,21 +13,22 @@
 }
 
 <sa-field class="@classes.Root">
-    @if (Editor.ShowValue)
-    {
-        <div class="flex items-center justify-between gap-2">
-            <sa-field-label class="@classes.Label" id="@labelId" asp-for="@Model">@Title</sa-field-label>
-            <sa-slider-value class="@classes.Value" />
-        </div>
-    }
-    else
+    @if (!Editor.ShowValue)
     {
         <sa-field-label class="@classes.Label" id="@labelId" asp-for="@Model">@Title</sa-field-label>
     }
 
     <sa-slider class-names="@EditorClassNamesMapper.ForSlider(Editor)" asp-for="@Model" min="@attributes.Min" max="@attributes.Max" step="@attributes.Step"
-               value-format="@Editor.ValueFormat" readonly="@IsReadOnly" disabled="@IsDisabled" aria-labelledby="@labelId"
+               readonly="@IsReadOnly" disabled="@IsDisabled" aria-labelledby="@labelId"
                aria-describedby="@(descriptionId is null ? errorId : $"{descriptionId} {errorId}")">
+        @* The value is part of the slider, so the label beside it is too *@
+        @if (Editor.ShowValue)
+        {
+            <div class="flex items-center justify-between gap-2">
+                <sa-field-label class="@classes.Label" id="@labelId" asp-for="@Model">@Title</sa-field-label>
+                <sa-slider-value class="@classes.Value" />
+            </div>
+        }
         @if (Editor.Marks.Count > 0)
         {
             <sa-slider-marks>

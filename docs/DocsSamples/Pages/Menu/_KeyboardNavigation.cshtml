@@ -1,0 +1,29 @@
+<div class="min-h-[280px]">
+    <!-- code begin -->
+    <!-- The arrow keys stop at the first and last items instead of wrapping -->
+    <sa-menu loop="false">
+        <sa-menu-trigger variant="ButtonVariant.Outline">Travel Status</sa-menu-trigger>
+        <sa-menu-content class="w-64">
+            <!-- Typing matches the label, not the description beside it -->
+            <sa-menu-item label="Available">
+                <span class="flex flex-col">
+                    <span>Available</span>
+                    <span class="text-muted-foreground text-xs">Bookings come straight to you</span>
+                </span>
+            </sa-menu-item>
+            <sa-menu-item label="On a trip">
+                <span class="flex flex-col">
+                    <span>On a trip</span>
+                    <span class="text-muted-foreground text-xs">Bookings go to your team</span>
+                </span>
+            </sa-menu-item>
+            <sa-menu-item label="Offline">
+                <span class="flex flex-col">
+                    <span>Offline</span>
+                    <span class="text-muted-foreground text-xs">Bookings wait until you return</span>
+                </span>
+            </sa-menu-item>
+        </sa-menu-content>
+    </sa-menu>
+    <!-- code end -->
+</div>

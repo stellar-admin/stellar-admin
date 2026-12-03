@@ -35,13 +35,11 @@ public class ResourceScopesTests
             .That(document.RequiredElement("[data-slot='data-grid-range']").TextContent.Trim())
             .IsEqualTo(range);
         await Assert
-            .That(document.QuerySelectorAll("#index-page-scopes [aria-selected='true']").Length)
+            .That(document.QuerySelectorAll("#index-page-scopes a[aria-current]").Length)
             .IsEqualTo(1);
         await Assert
             .That(
-                document
-                    .RequiredElement("#index-page-scopes [aria-selected='true']")
-                    .GetAttribute("href")
+                document.RequiredElement("#index-page-scopes a[aria-current]").GetAttribute("href")
             )
             .Contains(expectedScope == "all" ? "/stellaradmin/products" : "scope=" + expectedScope);
     }
@@ -62,10 +60,14 @@ public class ResourceScopesTests
             ".sa-resource-index-list > .sa-resource-index-controls"
         );
         await Assert
-            .That(controls.Children.Select(child => child.Id))
+            .That(
+                controls.Children.Select(child =>
+                    child.Id is { Length: > 0 } id ? id : child.FirstElementChild?.Id
+                )
+            )
             .IsEquivalentTo(["index-page-scopes", "index-page-search"]);
         await Assert
-            .That(controls.RequiredElement("[data-slot='tabs-list']").GetAttribute("data-variant"))
+            .That(controls.RequiredElement("[data-slot='tab-nav']").GetAttribute("data-variant"))
             .IsEqualTo("line");
         await Assert.That(controls.NextElementSibling?.Id).IsEqualTo("index-page-data-grid");
         await Assert.That(document.QuerySelector("[data-slot='page-header-nav']")).IsNull();
@@ -187,9 +189,7 @@ public class ResourceScopesTests
             var result = await response.ReadDocumentAsync();
             await Assert
                 .That(
-                    result
-                        .RequiredElement("#index-page-scopes [aria-selected='true']")
-                        .TextContent.Trim()
+                    result.RequiredElement("#index-page-scopes a[aria-current]").TextContent.Trim()
                 )
                 .IsEqualTo("Under 50");
             await Assert

@@ -59,7 +59,7 @@ public class ResourceScopesTests
             .That(document.QuerySelector("[data-slot='data-grid-range']")!.TextContent.Trim())
             .IsEqualTo(range);
         await Assert
-            .That(document.QuerySelectorAll("#index-page-scopes [aria-selected='true']").Length)
+            .That(document.QuerySelectorAll("#index-page-scopes a[aria-current]").Length)
             .IsEqualTo(1);
         if (key is not null)
         {

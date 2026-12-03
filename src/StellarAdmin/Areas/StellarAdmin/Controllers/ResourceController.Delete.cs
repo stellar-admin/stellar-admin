@@ -39,7 +39,7 @@ internal sealed partial class ResourceController<TResource>
         var result = await RunHandlerAsync(
             () => handler.DeleteAsync(id, cancellationToken),
             "delete",
-            "This record couldn't be deleted. Try again.",
+            ResourceIndexDeleteDialogViewModel.ErrorMessage,
             cancellationToken
         );
         if (result.IsNotFound)

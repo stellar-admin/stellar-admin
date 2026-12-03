@@ -1,0 +1,36 @@
+<div class="min-h-[260px]">
+    <!-- code begin -->
+    <sa-stack gap="StackGap.Small" align="StackAlign.Center">
+        <sa-menu id="--sync-menu">
+            <sa-menu-trigger variant="ButtonVariant.Outline">
+                <sa-icon name="calendar-sync" class="text-muted-foreground"/>
+                Calendar
+            </sa-menu-trigger>
+            <sa-menu-content class="w-56">
+                <sa-menu-item value="sync">Sync Trip to Calendar</sa-menu-item>
+                <sa-menu-item value="share">Share With Travel Agent</sa-menu-item>
+            </sa-menu-content>
+        </sa-menu>
+        <p class="text-muted-foreground text-sm" id="--sync-output">Choose an action.</p>
+    </sa-stack>
+    <script>
+        (() => {
+            const output = document.getElementById('--sync-output');
+            const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+            document.getElementById('--sync-menu').addEventListener('action', (event) => {
+                // The item stays pending, with the menu open, until the promise settles
+                if (event.detail.value === 'sync') {
+                    event.detail.waitUntil(wait(1500).then(() => { output.textContent = 'Trip synced.'; }));
+                } else {
+                    // A rejection keeps the menu open, so the action can be tried again
+                    event.detail.waitUntil(wait(1500).then(() => {
+                        output.textContent = 'The travel agent is offline. Try again.';
+                        throw new Error('Offline');
+                    }));
+                }
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>

@@ -5,21 +5,22 @@
 @* The signed-in user and their menu. Replace this partial at the same path to render your own user menu. *@
 <sa-sidebar-menu>
     <sa-sidebar-menu-item>
-        <sa-dropdown-menu id="sa-user-menu">
-            <sa-sidebar-menu-button size="SidebarMenuButtonSize.Large" popovertarget="sa-user-menu"
-                                     aria-haspopup="menu">
-                @{ await RenderUser(); }
-                <sa-icon name="chevrons-up-down" class="ml-auto"/>
-            </sa-sidebar-menu-button>
-            <sa-dropdown-menu-content class="w-56" side="DropdownMenuSide.Right" align="DropdownMenuAlign.End">
-                <sa-dropdown-menu-label class="p-0 font-normal">
+        <sa-menu id="sa-user-menu">
+            <ui-menu-trigger>
+                <sa-sidebar-menu-button size="SidebarMenuButtonSize.Large">
+                    @{ await RenderUser(); }
+                    <sa-icon name="chevrons-up-down" class="ml-auto"/>
+                </sa-sidebar-menu-button>
+            </ui-menu-trigger>
+            <sa-menu-content class="w-56" side="MenuSide.Right" align="MenuAlign.End">
+                <sa-menu-label class="p-0 font-normal">
                     <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                         @{ await RenderUser(); }
                     </div>
-                </sa-dropdown-menu-label>
+                </sa-menu-label>
                 @if (Model.Items.Count > 0 ? Model.Items[0] is not SeparatorUserMenuItem : Model.Logout is not null)
                 {
-                    <sa-dropdown-menu-separator/>
+                    <sa-menu-separator/>
                 }
                 @foreach (var item in Model.Items)
                 {
@@ -36,24 +37,30 @@
                     switch (item)
                     {
                         case SeparatorUserMenuItem:
-                            <sa-dropdown-menu-separator/>
+                            <sa-menu-separator/>
                             break;
                         case UrlUserMenuItem urlItem:
-                            <sa-dropdown-menu-item-link href="@Url.Content(urlItem.Href)">
-                                @{ await RenderText(urlItem.Icon, urlItem.Text); }
-                            </sa-dropdown-menu-item-link>
+                            <sa-menu-item as-child="true">
+                                <a href="@Url.Content(urlItem.Href)">
+                                    @{ await RenderText(urlItem.Icon, urlItem.Text); }
+                                </a>
+                            </sa-menu-item>
                             break;
                         case PageUserMenuItem pageItem:
-                            <sa-dropdown-menu-item-link asp-page="@pageItem.PageName" asp-area="@(pageItem.Area ?? "")">
-                                @{ await RenderText(pageItem.Icon, pageItem.Text); }
-                            </sa-dropdown-menu-item-link>
+                            <sa-menu-item as-child="true">
+                                <a asp-page="@pageItem.PageName" asp-area="@(pageItem.Area ?? "")">
+                                    @{ await RenderText(pageItem.Icon, pageItem.Text); }
+                                </a>
+                            </sa-menu-item>
                             break;
                         case ActionUserMenuItem actionItem:
-                            <sa-dropdown-menu-item-link asp-action="@actionItem.ActionName"
-                                                        asp-controller="@actionItem.ControllerName"
-                                                        asp-area="@(actionItem.Area ?? "")">
-                                @{ await RenderText(actionItem.Icon, actionItem.Text); }
-                            </sa-dropdown-menu-item-link>
+                            <sa-menu-item as-child="true">
+                                <a asp-action="@actionItem.ActionName"
+                                   asp-controller="@actionItem.ControllerName"
+                                   asp-area="@(actionItem.Area ?? "")">
+                                    @{ await RenderText(actionItem.Icon, actionItem.Text); }
+                                </a>
+                            </sa-menu-item>
                             break;
                     }
                 }
@@ -72,8 +79,8 @@
                         </form>
                     }
                 }
-            </sa-dropdown-menu-content>
-        </sa-dropdown-menu>
+            </sa-menu-content>
+        </sa-menu>
     </sa-sidebar-menu-item>
 </sa-sidebar-menu>
 
@@ -116,20 +123,22 @@
             ActionUserMenuItem actionItem => actionItem.Text,
             _ => "",
         };
-        <sa-dropdown-menu-item variant="DropdownMenuItemVariant.Destructive" disabled="true" title="@problem"
-                               data-link-problem="">
+        <sa-menu-item variant="MenuItemVariant.Destructive" disabled="true" title="@problem"
+                      data-link-problem="">
             <sa-icon name="circle-alert"/>
             <span class="grid flex-1 leading-tight">
                 <span class="truncate">@text</span>
                 <span class="truncate text-xs">@problem</span>
             </span>
-        </sa-dropdown-menu-item>
+        </sa-menu-item>
     }
 
     async Task RenderLogout(LogoutUserMenuItem logout)
     {
-        <sa-dropdown-menu-item type="submit" variant="DropdownMenuItemVariant.Destructive">
-            @{ await RenderText(logout.Icon, logout.Text); }
-        </sa-dropdown-menu-item>
+        <sa-menu-item as-child="true" variant="MenuItemVariant.Destructive">
+            <button type="submit">
+                @{ await RenderText(logout.Icon, logout.Text); }
+            </button>
+        </sa-menu-item>
     }
 }

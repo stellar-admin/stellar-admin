@@ -5,60 +5,104 @@ namespace StellarAdmin.UI.Tests.TagHelpers.InputOtp;
 public partial class InputOtpTagHelperTests
 {
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task ProcessAsync_WhenRendering_EmitsCaretClasses(bool composed)
+    public async Task ProcessAsync_WhenAttributesAreSet_RendersThemOnOtpInput()
     {
         // Arrange
         using var context = new RenderingContext();
         var sut = new InputOtpTagHelper(context.Generator, context.Icons)
         {
             ViewContext = context.ViewContext,
-            Groups = "2,2",
-            ClassNames = new InputOtpClassNames
-            {
-                Control = "otp-control",
-                Group = "otp-group",
-                Slot = "otp-slot",
-                Separator = "otp-separator",
-            },
+            Name = "code",
+            Value = "ab",
+            MaxLength = 4,
+            Pattern = "alphanumeric",
+            InputMode = "text",
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var root = html.QuerySelector("ui-otp-input");
+        await Assert.That(root?.GetAttribute("max-length")).IsEqualTo("4");
+        await Assert.That(root?.GetAttribute("default-value")).IsEqualTo("ab");
+        await Assert.That(root?.GetAttribute("pattern")).IsEqualTo("alphanumeric");
+        await Assert.That(root?.GetAttribute("input-mode")).IsEqualTo("text");
+    }
+
+    [Test]
+    public async Task ProcessAsync_WhenAttributesAreNotSet_LeavesDefaultsToOtpInput()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var sut = new InputOtpTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            Name = "code",
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var root = html.QuerySelector("ui-otp-input");
+        await Assert.That(root?.GetAttribute("max-length")).IsEqualTo("6");
+        await Assert.That(root?.HasAttribute("default-value")).IsFalse();
+        await Assert.That(root?.HasAttribute("pattern")).IsFalse();
+        await Assert.That(root?.HasAttribute("input-mode")).IsFalse();
+    }
+
+    [Test]
+    public async Task ProcessAsync_Always_RendersInputInsideControlPart()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var sut = new InputOtpTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            Name = "code",
+            Value = "12",
         };
 
         // Act
         using var html = await TagHelperRenderer.RenderAsync(
             sut,
-            composed
-                ? async parent =>
-                {
-                    var group = await TagHelperRenderer.RenderChildAsync(
-                        new InputOtpGroupTagHelper(),
-                        parent
-                    );
-                    var slot = await TagHelperRenderer.RenderChildAsync(
-                        new InputOtpSlotTagHelper(),
-                        parent
-                    );
-                    var separator = await TagHelperRenderer.RenderChildAsync(
-                        new InputOtpSeparatorTagHelper(context.Icons),
-                        parent
-                    );
-
-                    return group + slot + separator;
-                }
-                : null
+            outputAttributes: [new("id", "verification-code")]
         );
 
         // Assert
-        await Assert
-            .That(html.QuerySelector("sel-input-otp")?.GetAttribute("data-caret-class"))
-            .IsEqualTo("sa-input-otp-caret");
-        await Assert
-            .That(html.QuerySelector("sel-input-otp")?.GetAttribute("data-caret-line-class"))
-            .IsEqualTo("sa-input-otp-caret-line");
+        var input = html.QuerySelector("ui-otp-input > ui-otp-input-control > input");
+        await Assert.That(input?.GetAttribute("name")).IsEqualTo("code");
+        await Assert.That(input?.GetAttribute("value")).IsEqualTo("12");
+        await Assert.That(input?.Id).IsEqualTo("verification-code");
+        await Assert.That(html.QuerySelector("ui-otp-input")?.HasAttribute("id")).IsFalse();
     }
 
     [Test]
-    public async Task ProcessAsync_ReadOnly_MarksInputReadonly()
+    public async Task ProcessAsync_WhenCodeIsSet_SeedsSlotsWithItsCharacters()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var sut = new InputOtpTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            Name = "code",
+            Value = "12",
+            MaxLength = 4,
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var slots = html.QuerySelectorAll("ui-otp-input-slot")
+            .Select(slot => slot.TextContent)
+            .ToList();
+        await Assert.That(slots).IsEquivalentTo(new[] { "1", "2", "", "" });
+    }
+
+    [Test]
+    public async Task ProcessAsync_ReadOnly_MarksOtpInputAndInputReadOnly()
     {
         // Arrange
         using var context = new RenderingContext();
@@ -74,9 +118,62 @@ public partial class InputOtpTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var input = html.QuerySelector("input[data-slot=input-otp]");
+        var root = html.QuerySelector("ui-otp-input");
+        var input = html.QuerySelector("ui-otp-input-control > input");
+        await Assert.That(root?.HasAttribute("read-only")).IsTrue();
+        await Assert.That(root?.HasAttribute("disabled")).IsFalse();
         await Assert.That(input?.HasAttribute("readonly")).IsTrue();
         await Assert.That(input?.HasAttribute("disabled")).IsFalse();
-        await Assert.That(input?.GetAttribute("value")).IsEqualTo("123456");
+    }
+
+    [Test]
+    public async Task ProcessAsync_Disabled_MarksOtpInputAndInputDisabled()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var sut = new InputOtpTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            Name = "code",
+            Disabled = true,
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        await Assert.That(html.QuerySelector("ui-otp-input")?.HasAttribute("disabled")).IsTrue();
+        await Assert
+            .That(html.QuerySelector("ui-otp-input-control > input")?.HasAttribute("disabled"))
+            .IsTrue();
+    }
+
+    [Test]
+    public async Task ProcessAsync_WhenSlotHasIndex_RendersIndexAndItsCharacter()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var sut = new InputOtpTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            Name = "code",
+            Value = "123",
+            MaxLength = 3,
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(
+            sut,
+            async parent =>
+                await TagHelperRenderer.RenderChildAsync(
+                    new InputOtpSlotTagHelper { Index = 2 },
+                    parent
+                )
+        );
+
+        // Assert
+        var slot = html.QuerySelector("ui-otp-input-slot");
+        await Assert.That(slot?.GetAttribute("index")).IsEqualTo("2");
+        await Assert.That(slot?.TextContent).IsEqualTo("3");
     }
 }

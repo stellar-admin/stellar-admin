@@ -74,6 +74,9 @@
   .my-4 {
     margin-block: calc(var(--sa-unit) * 4);
   }
+  .ms-auto {
+    margin-inline-start: auto;
+  }
   .mt-4 {
     margin-top: calc(var(--sa-unit) * 4);
   }

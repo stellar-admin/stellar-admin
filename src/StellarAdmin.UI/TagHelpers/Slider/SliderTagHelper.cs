@@ -11,7 +11,8 @@ namespace StellarAdmin.UI;
 ///     track.
 /// </summary>
 /// <remarks>
-///     Each thumb posts its value in a hidden input. Requires <c>stellar-admin.js</c>.
+///     The slider posts one value under its name, and a range as <c>start/end</c>, which model
+///     binding splits into one value per thumb. Requires <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-slider")]
 public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
@@ -54,13 +55,22 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
     public double? Step { get; set; }
 
     /// <summary>
-    ///     Gets or sets the smallest distance allowed between neighboring thumbs of a range slider.
+    ///     Gets or sets how far Page Up, Page Down and Shift with an arrow key move a thumb.
     /// </summary>
     /// <value>
-    ///     The distance in slider values. The default is <c>0</c>.
+    ///     The distance, which must be positive. The default is ten steps.
     /// </value>
-    [HtmlAttributeName("min-distance")]
-    public double? MinDistance { get; set; }
+    [HtmlAttributeName("large-step")]
+    public double? LargeStep { get; set; }
+
+    /// <summary>
+    ///     Gets or sets how many steps apart neighboring thumbs of a range slider stay.
+    /// </summary>
+    /// <value>
+    ///     The number of steps. The default is <c>0</c>.
+    /// </value>
+    [HtmlAttributeName("min-steps-between-thumbs")]
+    public int? MinStepsBetweenThumbs { get; set; }
 
     /// <summary>
     ///     Gets or sets the direction of the slider's track.
@@ -71,16 +81,6 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
     /// </value>
     [HtmlAttributeName("orientation")]
     public SliderOrientation? Orientation { get; set; }
-
-    /// <summary>
-    ///     Gets or sets how each thumb is positioned relative to its value.
-    /// </summary>
-    /// <value>
-    ///     One of the enumeration values that specifies the thumb position. The default is
-    ///     <see cref="SliderThumbAlignment.Edge" />.
-    /// </value>
-    [HtmlAttributeName("thumb-alignment")]
-    public SliderThumbAlignment? ThumbAlignment { get; set; }
 
     /// <summary>
     ///     Gets or sets a value that indicates whether the slider is disabled.
@@ -113,7 +113,7 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
     ///     Gets or sets the value of each thumb.
     /// </summary>
     /// <value>
-    ///     A number, or a comma-separated list of numbers such as <c>20,80</c> for a range slider.
+    ///     A number, or numbers separated by slashes such as <c>20/80</c> for a range slider.
     ///     Each number must be between the minimum and maximum. The default is a single thumb at
     ///     the minimum.
     /// </value>
@@ -125,19 +125,17 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
     public string? Value { get; set; }
 
     /// <summary>
-    ///     Gets or sets the template that each displayed value is shown in.
+    ///     Gets or sets the locale that values are formatted in.
     /// </summary>
     /// <value>
-    ///     A template that contains a <c>{0}</c> placeholder for the value, such as <c>${0}</c> or
-    ///     <c>{0} km</c>. The default shows the number alone.
+    ///     A locale name, such as <c>de-DE</c>. The default is the current culture.
     /// </value>
     /// <remarks>
-    ///     The template applies to <c>&lt;sa-slider-value&gt;</c>, generated mark labels and the
-    ///     value that screen readers announce for each thumb. Numbers are formatted in the current
-    ///     culture, with up to as many decimals as the minimum and step have.
+    ///     The locale applies to <c>&lt;sa-slider-value&gt;</c>, generated mark labels and the
+    ///     value that screen readers announce for each thumb.
     /// </remarks>
-    [HtmlAttributeName("value-format")]
-    public string? ValueFormat { get; set; }
+    [HtmlAttributeName("locale")]
+    public string? Locale { get; set; }
 
     /// <summary>
     ///     Gets or sets the accessible names of the thumbs of a range slider.
@@ -162,10 +160,8 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
     /// <inheritdoc />
     /// <exception cref="ArgumentOutOfRangeException">
     ///     <see cref="Min" /> isn't less than <see cref="Max" />, <see cref="Step" /> isn't
-    ///     positive, or a value isn't between the minimum and maximum.
-    /// </exception>
-    /// <exception cref="ArgumentException">
-    ///     <see cref="ValueFormat" /> doesn't contain a <c>{0}</c> placeholder.
+    ///     positive, <see cref="LargeStep" /> isn't positive, or a value isn't between the minimum
+    ///     and maximum.
     /// </exception>
     protected override async Task<FieldLayout> RenderInput(
         TagHelperContext context,
@@ -176,9 +172,7 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
         var effectiveMin = Min ?? 0;
         var effectiveMax = Max ?? 100;
         var effectiveStep = Step ?? 1;
-        var effectiveMinDistance = MinDistance ?? 0;
         var effectiveOrientation = Orientation ?? SliderOrientation.Horizontal;
-        var effectiveThumbAlignment = ThumbAlignment ?? SliderThumbAlignment.Edge;
         var effectiveDisabled = Disabled ?? false;
         var effectiveReadOnly = !effectiveDisabled && (ReadOnly ?? false);
 
@@ -190,6 +184,11 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
         if (effectiveStep <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(Step), "Step must be positive");
+        }
+
+        if (LargeStep <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(LargeStep), "LargeStep must be positive");
         }
 
         var decimals = Math.Max(
@@ -210,16 +209,9 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
         }
 
         // Razor binds an empty attribute, including one set from null, as an empty string
-        var valueFormat = string.IsNullOrEmpty(ValueFormat) ? null : ValueFormat;
-        if (valueFormat != null && !valueFormat.Contains("{0}", StringComparison.Ordinal))
-        {
-            throw new ArgumentException(
-                "ValueFormat must contain a {0} placeholder for the value",
-                nameof(ValueFormat)
-            );
-        }
-
-        var culture = CultureInfo.CurrentCulture;
+        var culture = string.IsNullOrEmpty(Locale)
+            ? CultureInfo.CurrentCulture
+            : CultureInfo.GetCultureInfo(Locale);
         var thumbLabels = ThumbLabels?.Split(
             ',',
             StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
@@ -229,87 +221,103 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
         var inputName = ResolveName();
         var userClass = output.GetUserSuppliedClass();
 
-        // The host becomes <sel-slider>, which is itself the "slider" root. Drop the
-        // name attribute the base copied onto the host: the value posts through the hidden
-        // inputs we render per thumb, not through the host element.
+        // The host is ui-sdk's ui-slider, which is form-associated: it posts one value under the
+        // name, a range as "start/end", so the base's name stays on it and no hidden inputs render.
         output.Attributes.RemoveAll("name");
-        output.TagName = "sel-slider";
+        output.TagName = "ui-slider";
         output.TagMode = TagMode.StartTagAndEndTag;
-        output.Attributes.SetAttribute("data-slot", "slider");
-        output.Attributes.SetAttribute("data-orientation", orientationText);
+
+        if (inputName != null)
+        {
+            output.Attributes.SetAttribute("name", inputName);
+        }
+
+        output.Attributes.SetAttribute(
+            "default-value",
+            string.Join('/', values.Select(v => v.ToString(CultureInfo.InvariantCulture)))
+        );
         output.Attributes.SetAttribute("min", effectiveMin.ToString(CultureInfo.InvariantCulture));
         output.Attributes.SetAttribute("max", effectiveMax.ToString(CultureInfo.InvariantCulture));
         output.Attributes.SetAttribute(
             "step",
             effectiveStep.ToString(CultureInfo.InvariantCulture)
         );
-        output.Attributes.SetAttribute(
-            "data-min-distance",
-            effectiveMinDistance.ToString(CultureInfo.InvariantCulture)
-        );
-        output.Attributes.SetAttribute(
-            "data-thumb-alignment",
-            effectiveThumbAlignment.GetDataAttributeText()
-        );
-        // The client formats values the same way the server formats the marks and thumbs
+        if (LargeStep != null)
+        {
+            output.Attributes.SetAttribute(
+                "large-step",
+                LargeStep.Value.ToString(CultureInfo.InvariantCulture)
+            );
+        }
+
+        if (MinStepsBetweenThumbs > 0)
+        {
+            output.Attributes.SetAttribute(
+                "min-steps-between-thumbs",
+                MinStepsBetweenThumbs.Value.ToString(CultureInfo.InvariantCulture)
+            );
+        }
+
+        output.Attributes.SetAttribute("orientation", orientationText);
+        output.Attributes.SetAttribute("data-orientation", orientationText);
+
+        // ui-sdk formats the shown and announced values in the same locale as the marks
         if (culture.Name.Length > 0)
         {
-            output.Attributes.SetAttribute("data-value-locale", culture.Name);
+            output.Attributes.SetAttribute("locale", culture.Name);
         }
-        if (valueFormat != null)
+
+        if (FormName != null)
         {
-            output.Attributes.SetAttribute("data-value-format", valueFormat);
+            output.Attributes.SetAttribute("form", FormName);
         }
+
         if (effectiveDisabled)
         {
-            output.Attributes.SetAttribute("data-disabled", "true");
+            output.Attributes.SetAttribute("disabled", "");
         }
+
         if (effectiveReadOnly)
         {
+            output.Attributes.SetAttribute("read-only", "");
             output.Attributes.SetAttribute("data-readonly", "true");
         }
+
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-slider", ClassNames?.Control, userClass)
         );
 
-        // Track + filled range. For a single thumb the range fills from the start; for a range
-        // slider it spans between the lowest and highest thumb.
+        // The server places the indicator and thumbs for the first paint; ui-sdk takes over
         var lowPercent = values.Count > 1 ? Percent(values.Min(), effectiveMin, effectiveMax) : 0d;
         var highPercent = Percent(values.Max(), effectiveMin, effectiveMax);
 
-        var track = new TagBuilder("span");
-        track.Attributes.Add("data-slot", "slider-track");
+        var control = new TagBuilder("ui-slider-control");
+        control.Attributes.Add("class", "sa-slider-control");
+
+        var track = new TagBuilder("ui-slider-track");
         track.Attributes.Add("data-orientation", orientationText);
         track.Attributes.Add("class", JoinCssClasses("sa-slider-track", ClassNames?.Track));
 
-        var range = new TagBuilder("span");
-        range.Attributes.Add("data-slot", "slider-range");
+        var range = new TagBuilder("ui-slider-indicator");
         range.Attributes.Add("data-orientation", orientationText);
         range.Attributes.Add("class", JoinCssClasses("sa-slider-range", ClassNames?.Range));
         range.Attributes.Add("style", RangeStyle(effectiveOrientation, lowPercent, highPercent));
         track.InnerHtml.AppendHtml(range);
-        output.Content.AppendHtml(track);
 
         // Publish the resolved state before rendering children so marks can position themselves.
-        // The marks precede the thumbs, so the thumbs paint over them.
-        SetContext(
-            context,
-            new SliderContext
-            {
-                ClassNames = ClassNames,
-                Min = effectiveMin,
-                Max = effectiveMax,
-                Step = effectiveStep,
-                Decimals = decimals,
-                Values = values,
-                Orientation = effectiveOrientation,
-                ThumbAlignment = effectiveThumbAlignment,
-                ValueFormat = valueFormat,
-                Culture = culture,
-            }
-        );
-        output.Content.AppendHtml(await output.GetChildContentAsync());
+        var sliderContext = new SliderContext
+        {
+            ClassNames = ClassNames,
+            Min = effectiveMin,
+            Max = effectiveMax,
+            Step = effectiveStep,
+            Decimals = decimals,
+            Orientation = effectiveOrientation,
+            Culture = culture,
+        };
+        SetContext(context, sliderContext);
+        var childContent = await output.GetChildContentAsync();
 
         // The thumbs are what a screen reader reaches, so they carry the field's descriptions and
         // invalid state rather than the host.
@@ -326,7 +334,6 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
         ApplyFieldAttributes(context, thumbAttributes, FieldLayout.Stacked);
 
         // A label cannot target the host or a thumb, so a rendered field label is referenced by id
-        // instead. In an explicit field the client links the author's label on hydration.
         if (WillRenderFieldLabel())
         {
             LabelId = $"sa-{GetUniqueId(context)}-label";
@@ -336,51 +343,16 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
             }
         }
 
-        // One thumb (+ a hidden input so it posts) per value.
         for (var index = 0; index < values.Count; index++)
         {
-            var value = values[index];
-
-            var thumb = new TagBuilder("span");
-            thumb.Attributes.Add("data-slot", "slider-thumb");
+            var thumb = new TagBuilder("ui-slider-thumb");
+            thumb.Attributes.Add("index", index.ToString(CultureInfo.InvariantCulture));
             thumb.Attributes.Add("data-orientation", orientationText);
-            thumb.Attributes.Add("role", "slider");
-            thumb.Attributes.Add("tabindex", effectiveDisabled ? "-1" : "0");
-            thumb.Attributes.Add("aria-orientation", orientationText);
-            thumb.Attributes.Add(
-                "aria-valuemin",
-                effectiveMin.ToString(CultureInfo.InvariantCulture)
-            );
-            thumb.Attributes.Add(
-                "aria-valuemax",
-                effectiveMax.ToString(CultureInfo.InvariantCulture)
-            );
-            thumb.Attributes.Add("aria-valuenow", value.ToString(CultureInfo.InvariantCulture));
-            if (valueFormat != null)
-            {
-                thumb.Attributes.Add(
-                    "aria-valuetext",
-                    SliderContext.FormatValue(value, valueFormat, culture, decimals)
-                );
-            }
-            if (effectiveDisabled)
-            {
-                // Mark the thumb for assistive tech, but don't stamp data-disabled here: the
-                // host carries it and applies the single opacity-50 dim for the whole subtree.
-                // A second data-disabled:opacity-50 on the thumb would double-dim it (the white
-                // fill drops to ~25% and the track bleeds through), and data-disabled:pointer-
-                // events-none would kill the token's hover:ring-4. Disabled state is kept on the
-                // host wrapper only, so per-thumb disabled utilities are left inert here.
-                thumb.Attributes.Add("aria-disabled", "true");
-            }
-            if (effectiveReadOnly)
-            {
-                thumb.Attributes.Add("aria-readonly", "true");
-            }
             foreach (var attribute in thumbAttributes)
             {
                 thumb.Attributes.Add(attribute.Name, attribute.Value?.ToString());
             }
+
             if (thumbLabels != null && index < thumbLabels.Length)
             {
                 // Its own name tells a range thumb apart from the others
@@ -391,31 +363,41 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
             thumb.Attributes.Add("class", JoinCssClasses("sa-slider-thumb", ClassNames?.Thumb));
             thumb.Attributes.Add(
                 "style",
-                ThumbStyle(
-                    effectiveOrientation,
-                    effectiveThumbAlignment,
-                    Percent(value, effectiveMin, effectiveMax)
-                )
+                ThumbStyle(effectiveOrientation, Percent(values[index], effectiveMin, effectiveMax))
             );
-            output.Content.AppendHtml(thumb);
+            track.InnerHtml.AppendHtml(thumb);
+        }
 
-            if (inputName != null)
+        // The marks precede the track, so the thumbs paint over them
+        if (sliderContext.Marks != null)
+        {
+            control.InnerHtml.AppendHtml(sliderContext.Marks);
+        }
+
+        control.InnerHtml.AppendHtml(track);
+
+        // Other content, such as a label and <sa-slider-value>, sits above the control, as in ui-sdk
+        output.Content.SetHtmlContent(childContent);
+        output.Content.AppendHtml(control);
+
+        // A range posts "start/end"; the marker tells model binding to split it into values
+        if (inputName != null && values.Count > 1)
+        {
+            var marker = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
+            marker.Attributes.Add("type", "hidden");
+            marker.Attributes.Add("name", SliderRangeValueProviderFactory.MarkerPrefix + inputName);
+            marker.Attributes.Add("value", "true");
+            if (FormName != null)
             {
-                var hidden = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
-                hidden.Attributes.Add("type", "hidden");
-                hidden.Attributes.Add("data-slot", "slider-input");
-                hidden.Attributes.Add("name", inputName);
-                hidden.Attributes.Add("value", value.ToString(CultureInfo.InvariantCulture));
-                if (FormName != null)
-                {
-                    hidden.Attributes.Add("form", FormName);
-                }
-                if (effectiveDisabled)
-                {
-                    hidden.Attributes.Add("disabled", "disabled");
-                }
-                output.Content.AppendHtml(hidden);
+                marker.Attributes.Add("form", FormName);
             }
+
+            if (effectiveDisabled)
+            {
+                marker.Attributes.Add("disabled", "disabled");
+            }
+
+            output.PostElement.AppendHtml(marker);
         }
 
         return FieldLayout.Stacked;
@@ -423,7 +405,7 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
 
     /// <summary>
     ///     Resolves the current thumb values: from the bound model when <c>asp-for</c> is set
-    ///     (scalar or collection), otherwise from the comma-separated <see cref="Value" />,
+    ///     (scalar or collection), otherwise from the slash-separated <see cref="Value" />,
     ///     otherwise a single thumb at <paramref name="min" />. Bound values are clamped to the
     ///     bounds, because a model can hold any number, such as 0 before a range applies.
     /// </summary>
@@ -465,7 +447,7 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
         if (!string.IsNullOrWhiteSpace(Value))
         {
             return Value
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(v => double.Parse(v, CultureInfo.InvariantCulture))
                 .ToList();
         }
@@ -502,25 +484,17 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
     private static string FormatPercent(double percent) =>
         percent.ToString("0.####", CultureInfo.InvariantCulture);
 
+    // The first paint matches the inline styles ui-sdk writes once it upgrades, so nothing moves
     private static string RangeStyle(SliderOrientation orientation, double low, double high) =>
         orientation == SliderOrientation.Vertical
-            ? $"bottom: {FormatPercent(low)}%; top: {FormatPercent(100d - high)}%;"
-            : $"left: {FormatPercent(low)}%; right: {FormatPercent(100d - high)}%;";
+            ? $"position: absolute; inset-inline: 0; bottom: {FormatPercent(low)}%; height: {FormatPercent(high - low)}%;"
+            : $"position: absolute; inset-block: 0; inset-inline-start: {FormatPercent(low)}%; width: {FormatPercent(high - low)}%;";
 
-    private static string ThumbStyle(
-        SliderOrientation orientation,
-        SliderThumbAlignment alignment,
-        double percent
-    )
+    private static string ThumbStyle(SliderOrientation orientation, double percent)
     {
-        // Edge alignment shifts the thumb by its value percentage (relative to its own width),
-        // so its leading/trailing edge stays flush with the track ends instead of overhanging;
-        // center alignment shifts by a constant 50%. The percentage translate means we never
-        // need to know the thumb's pixel size.
         var position = FormatPercent(percent);
-        var shift = FormatPercent(alignment == SliderThumbAlignment.Edge ? percent : 50d);
         return orientation == SliderOrientation.Vertical
-            ? $"bottom: {position}%; transform: translateY({shift}%);"
-            : $"left: {position}%; transform: translateX(-{shift}%);";
+            ? $"position: absolute; bottom: {position}%; left: 50%; translate: -50% 50%; --slider-thumb-position: {position}%;"
+            : $"position: absolute; inset-inline: {FormatPercent(percent - 50)}% {FormatPercent(50 - percent)}%; margin-inline: auto; justify-self: center; top: 50%; translate: 0 -50%; --slider-thumb-position: {position}%;";
     }
 }
