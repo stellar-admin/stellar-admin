@@ -97,7 +97,8 @@ Patterns for page structure. For a component's attributes and values, open its f
 Rules:
 - Body order inside `<sa-sidebar>`: header → content (groups) → footer.
 - Follow the menu hierarchy exactly — `sa-sidebar-menu` › `sa-sidebar-menu-item` › `sa-sidebar-menu-link` (or `-menu-button`); optional `-menu-badge`; nested submenus are `-menu-sub` › `-menu-sub-item` › `-menu-sub-link`. Don't flatten it.
-- `<sa-sidebar-trigger>` is a real toggle — it issues the `--toggle-sidebar` command to the wrapper. Don't add `onclick`.
+- `<sa-sidebar-trigger>` is a real toggle — place it inside `<sa-sidebar-wrapper>`, or set `for="<wrapper-id>"` when placing it outside. Don't add `onclick`.
+- `<sa-sidebar-wrapper>` accepts `open="false"` to start collapsed on desktop and `cookie="<name>"` to persist the desktop state across requests (read on the server during SSR to prevent layout shift).
 - Variants on `<sa-sidebar>`: `variant="SidebarVariant.Inset"` (main content as a floating card) or `SidebarVariant.Floating`; `side="SidebarSide.Right"`; `collapsible="SidebarCollapsible.Icon"` or `SidebarCollapsible.None`.
 - `<sa-sidebar-menu-link>` supports `href` and the `asp-*` routing attributes, and marks itself active on the current route.
 

@@ -30,7 +30,7 @@ A handful of tag helpers render a custom element around or in place of their mar
 | `<sa-input-otp>` | ui-sdk's `<ui-otp-input>` | Shows the code of its one `<input>` in the slots, with the active slot and a caret; ignores characters the `pattern` doesn't accept; strips separators from a pasted code. The root raises `valuechange` on every change and `valuecommit` when the code fills every slot (the code in `detail.value`); neither bubbles. |
 | `<sa-rich-text-editor>` | `<sel-rich-text-editor>` | The editor itself: toolbar state, the selection bubble, the `/` menu, links, tables and image uploads, writing the HTML to the child textarea. It is in its own file, which the tag helper loads (see below). |
 | `<sa-questionnaire>` | `<sel-questionnaire>` | Shortcut keys for the choices; arrow keys that move between a question's answers and wrap at either end; a free-text answer and the choices standing in for each other, keeping only one of the two in the form. |
-| `<sa-sidebar-wrapper>` | `<sel-sidebar>` | Tracks expanded/collapsed on desktop and the drawer state on mobile; handles `--toggle-sidebar`, `--open-mobile`, `--close-mobile`. |
+| `<sa-sidebar-wrapper>` | `<ui-sa-sidebar>` (ui-sdk primitive) | Tracks desktop expanded/collapsed and mobile drawer states independently, syncs triggers (inside or elsewhere via `for`), optionally persists desktop state in a `cookie` read during SSR, and manages mobile drawer dialog ARIA, stacked <kbd>Esc</kbd> / outside-press dismissal, `inert` background and scroll lock. Exposes `open`, `openMobile`, `isMobile`, `api` (`isOpen()`, `setOpen()`, `open()`, `close()`, `isOpenMobile()`, `setOpenMobile()`, `openMobile()`, `closeMobile()`, `isMobile()`, `toggle()`), and cancelable `openchange` and `openmobilechange` events (neither bubbles). |
 | `<sa-slider>` | `<sel-slider>` | Pointer and keyboard interaction for the thumbs; keeps the range fill, `aria-valuenow` and hidden form inputs in sync. |
 | `<sa-table selection="true">`, `<sa-table row-details="true">`, `<sa-data-grid>` | `<sel-table>` | One element per table, rendered only when selection, row details or (in the grid) edit templates are used, with the behaviors switched on: select-all / indeterminate handling and the `data-state="selected"` row highlight (`data-selection`); expanding and collapsing row details (`data-row-details`); for rows in edit mode (`tr[data-editing]`), locking the column widths and putting the display row back when a `[data-row-cancel]` element is clicked, or removing a new row (`data-editing`). |
 | `<sa-toaster>` | ui-sdk's `<ui-toast-region>` | Shows, stacks, times and closes toasts, and announces them to screen readers; stays usable above an open modal dialog. `stellar-admin.js` shows the toasts the server queued for the page in it, and `window.stellarAdmin.toast` adds to it. |
@@ -49,21 +49,9 @@ await customElements.whenDefined("sel-table");
 
 ## Invoker Commands
 
-Custom commands of the native [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) (`--toggle-sidebar`, `--open-mobile`, `--close-mobile`) drive `<sa-sidebar-wrapper>`, so no JavaScript is required:
+Sidebars, dialogs, alert dialogs, sheets, collapsibles, menus and message scrollers don't use Invoker Commands: they open or toggle from their trigger parts (place the trigger inside the component, or set `for="<id>"` when placing it elsewhere; see conventions.md §7). Only `<sa-list-editor>` and `<sa-dictionary-editor>` still use internal Invoker Commands on their built-in add/remove buttons.
 
-```razor
-<sa-sidebar-wrapper id="app-sidebar">...</sa-sidebar-wrapper>
-<sa-button commandfor="app-sidebar" command="--toggle-sidebar">Toggle sidebar</sa-button>
-```
-
-Dialogs, alert dialogs, sheets and collapsibles don't use commands: they open from their trigger parts (conventions.md §7).
-
-**Popovers are a different mechanism.** `<sa-popover>` renders a native popover, so their triggers use `popovertarget="<id>"` rather than `commandfor` / `command` — see conventions.md §7.
-
-Two constraints:
-
-- **The invoking element must be a `<button>`** — `<sa-button>` renders one. `commandfor` and `command` on anything else do nothing.
-- Invoker Commands are a recent platform feature and **StellarAdmin does not bundle a polyfill for it**. Check browser support against the audience before relying on it.
+**Popovers are a different mechanism.** `<sa-popover>` renders a native popover, so their triggers use `popovertarget="<id>"` rather than `for` — see conventions.md §7.
 
 ## Interest invokers
 

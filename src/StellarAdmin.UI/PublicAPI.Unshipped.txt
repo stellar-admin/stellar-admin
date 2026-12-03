@@ -2142,13 +2142,21 @@ StellarAdmin.UI.SidebarTagHelper.SidebarTagHelper() -> void
 StellarAdmin.UI.SidebarTagHelper.Variant.get -> StellarAdmin.UI.SidebarVariant?
 StellarAdmin.UI.SidebarTagHelper.Variant.set -> void
 StellarAdmin.UI.SidebarTriggerTagHelper
+StellarAdmin.UI.SidebarTriggerTagHelper.For.get -> string?
+StellarAdmin.UI.SidebarTriggerTagHelper.For.set -> void
 StellarAdmin.UI.SidebarTriggerTagHelper.SidebarTriggerTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
 StellarAdmin.UI.SidebarVariant
 StellarAdmin.UI.SidebarVariant.Default = 0 -> StellarAdmin.UI.SidebarVariant
 StellarAdmin.UI.SidebarVariant.Floating = 1 -> StellarAdmin.UI.SidebarVariant
 StellarAdmin.UI.SidebarVariant.Inset = 2 -> StellarAdmin.UI.SidebarVariant
 StellarAdmin.UI.SidebarWrapperTagHelper
+StellarAdmin.UI.SidebarWrapperTagHelper.Cookie.get -> string?
+StellarAdmin.UI.SidebarWrapperTagHelper.Cookie.set -> void
+StellarAdmin.UI.SidebarWrapperTagHelper.Open.get -> bool?
+StellarAdmin.UI.SidebarWrapperTagHelper.Open.set -> void
 StellarAdmin.UI.SidebarWrapperTagHelper.SidebarWrapperTagHelper() -> void
+StellarAdmin.UI.SidebarWrapperTagHelper.ViewContext.get -> Microsoft.AspNetCore.Mvc.Rendering.ViewContext?
+StellarAdmin.UI.SidebarWrapperTagHelper.ViewContext.set -> void
 StellarAdmin.UI.SkeletonTagHelper
 StellarAdmin.UI.SkeletonTagHelper.SkeletonTagHelper() -> void
 StellarAdmin.UI.SliderClassNames

@@ -1,6 +1,6 @@
 # Remaining web components on ui-sdk
 
-Status: in progress (2026-12-03). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. This plan tracks the eight `sel-*` custom web components still in `StellarAdmin.UI`, recommends a migration path for each, and records progress stage by stage. Stage 1 (Message Scroller), Stage 2 (Icon Picker) and Stage 3 (Image Upload) are done, including their website docs and demos.
+Status: in progress (2026-12-03). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. This plan tracks the eight `sel-*` custom web components still in `StellarAdmin.UI`, recommends a migration path for each, and records progress stage by stage. Stages 1–4 (Message Scroller, Icon Picker, Image Upload and Sidebar) are done, including their website docs and demos.
 
 ## Open decision
 
@@ -17,7 +17,7 @@ Done (2026-12-03): ran `npm ci` in `src/StellarAdmin.UI/Client/` so the installe
 | 1 | Message Scroller | `sel-message-scroller.js` | Replace with `@ui-sdk/web/scroll-area` (`stick-to-end`) | Done (2026-12-03) |
 | 2 | Icon Picker | `ui-sa-icon-picker.js` | Standalone `@ui-sdk/core` primitive (`createPopup`/`popoverPreset` + `createRovingFocus`) | Done (2026-12-03) |
 | 3 | Image Upload | `ui-sa-image-upload.js` | `@ui-sdk/core` primitive wrapping `@ui-sdk/web/file-input` + XHR upload and staging layer | Done (2026-12-03) |
-| 4 | Sidebar | `sel-sidebar.js` | Rebuild as a small `@ui-sdk/core` primitive for mobile modal drawer a11y | Pending |
+| 4 | Sidebar | `ui-sa-sidebar.js` | `@ui-sdk/core` primitive (`bindLayer` + `createCookieStorage`) for mobile modal drawer a11y and SSR state persistence | Done (2026-12-03) |
 | 5 | Collection Editor | `sel-collection-editor.js` | Spike `@ui-sdk/core` `createReorder` and `announce`, keep MVC and validation logic | Pending |
 | 6 | Rich Text Editor | `rich-text-editor/rich-text-editor.js` | Keep ProseKit, adopt `@ui-sdk/web/toolbar` (and optionally `ui-popover` for link editing) | Pending |
 | — | Table | `sel-table.js` + `sel-table/*.js` | Keep custom (`createGridFocus`/`createSelection` only when adding grid keyboard navigation) | Keep custom |
@@ -168,3 +168,28 @@ Verified:
 - Website (`../website`): updated `image-upload.mdx` (`webComponent: true`, `<WebComponent tag="sa-image-upload" element="ui-sa-image-upload" uiSdkCore />`, rewritten prose, JavaScript API table and snippet, updated Accessibility and API Reference) and `javascript.mdx` (`<ui-sa-image-upload>` row), exported the 7 Image Upload demos and 2 new hashed assets (`stellar-admin.40tfl28nbo.css`, `stellar-admin.5xyf4tmk0r.js`), and restored unrelated regenerated demos to `HEAD`. `pnpm types:check` and `pnpm build` (client, SSR and full prerender) pass.
 
 Not checked: clipboard paste in a real browser gesture, touch device presentation, screen reader output, AdminPlayground live inline-table image editing, and live visual review of the built website page.
+
+### Stage 4: Sidebar (2026-12-03)
+
+`<sa-sidebar-wrapper>` now renders a `@ui-sdk/core` primitive (`<ui-sa-sidebar>`, `<ui-sa-sidebar-trigger>`, `<ui-sa-sidebar-backdrop>`) and `sel-sidebar.js` (113 LOC) is removed. Decisions approved by Jerrie (2026-12-03):
+
+- Build on `definePrimitive` + `createParts` + `bindLayer` rather than `createPopup` + `dialogPreset`, keeping desktop panel and mobile drawer in one DOM element while plugging the open mobile drawer into ui-sdk's shared Escape / outside-press dismissal stack and handling `inert`, focus move/return and scroll lock locally.
+- Replace native Invoker Commands (`command="--toggle-sidebar"`, `command="--close-mobile"`, `commandfor`) with `<ui-sa-sidebar-trigger>` and `<ui-sa-sidebar-backdrop>` parts, and add an optional `for` attribute on `<sa-sidebar-trigger>` for external triggers.
+- Add optional `open` (`bool?`, default `true`) and `cookie` (`string?`) attributes on `<sa-sidebar-wrapper>` to persist desktop open/collapsed state via `@ui-sdk/core`'s `createCookieStorage` and read it on the server during SSR for zero-flash navigation.
+
+Changes:
+
+- Client (`src/StellarAdmin.UI/Client/js/web-components/ui-sa-sidebar.js`, `stellar-admin.js`, `sidebar.css`): removed `sel-sidebar.js`, added `ui-sa-sidebar.js` exposing `sidebar` and `sidebarParts` with `open`, `openMobile`, read-only `isMobile`, `api` (`isOpen`, `setOpen`, `open`, `close`, `isOpenMobile`, `setOpenMobile`, `openMobile`, `closeMobile`, `isMobile`, `toggle`), cancelable `openchange` and `openmobilechange` events, `agent.actions`, `bindLayer` stacked mobile dismissal, `inert` on hidden off-canvas/mobile panels and background siblings while open on mobile, `role="dialog"` / `aria-modal="true"` on mobile, focus move and return, body scroll lock, and `createCookieStorage` desktop persistence. Updated `sidebar.css` with first-paint display rules for `ui-sa-sidebar`, `ui-sa-sidebar-trigger` and `ui-sa-sidebar-backdrop` and updated the backdrop selector to `.sa-sidebar[data-mobile="open"] > ui-sa-sidebar-backdrop > &`.
+- Tag helpers, API & tests (`SidebarWrapperTagHelper.cs`, `SidebarTagHelper.cs`, `SidebarTriggerTagHelper.cs`, `PublicAPI.Unshipped.txt`, `tests/StellarAdmin.UI.Tests/TagHelpers/Sidebar/`): added `Open`, `Cookie` and `ViewContext` on `SidebarWrapperTagHelper` and `For` on `SidebarTriggerTagHelper`; rendered `<ui-sa-sidebar>`, `<ui-sa-sidebar-trigger>` (moving user attributes to the inner `<button>` so `in-aria-expanded` / `not-in-aria-expanded` continue to work) and `<ui-sa-sidebar-backdrop>` with initial SSR state attributes and zero `command`/`commandfor` attributes. Added 13 TUnit tests across `SidebarWrapperTagHelperTests.cs`, `SidebarTagHelperTests.cs` and `SidebarTriggerTagHelperTests.cs`.
+- Consumer skills: updated `skills/stellar-admin-ui/references/javascript.md`, `conventions.md` and `layout.md`, and ran `skills generate` and `skills check`.
+- Bundle size: `stellar-admin.js` is 432,089 B minified (142,327 B gzipped), up from 425,183 B (140,200 B gzipped) after adding `bindLayer`, `createCookieStorage` and `ui-sa-sidebar`.
+
+Verified:
+
+- Client: `npm run check`, `npm run fmt:check` and `npm run build` in `src/StellarAdmin.UI/Client/` pass.
+- .NET: `StellarAdmin.UI` Release build (0 warnings, 0 errors), `StellarAdmin.UI.Tests` 937/937 and `StellarAdmin.UI.IntegrationTests` 19/19 pass. Touched C# files formatted with CSharpier.
+- Skills: `skills generate` and `skills check` (69/69 up to date) pass.
+- Headless Chromium on DocsSamples `/DocsStatic?name=Sidebar/_Intro`, `_CollapsibleIcon`, `_AlternateTriggerIcon` and `/Sidebar` (17/17 assertions plus desktop, mobile and icon-collapsed screenshots checked by eye): desktop expanded/collapsed off-canvas + `inert`, cancelable `openchange`, external `for` trigger sync, cookie write + hydration, mobile dialog ARIA + `inert` inset + scroll lock + focus move, stacked Escape (first Escape closes nested footer `<sa-menu>`, second Escape closes mobile drawer and returns focus), backdrop click close + focus return, mobile-to-desktop resize reset, icon rail staying interactive while collapsed, alternate trigger icon swap via `aria-expanded`, static `collapsible="none"` no-op in dialog, and zero console/runtime errors or failed requests.
+- Website (`../website`): updated `sidebar.mdx` (`webComponent: true`, intro paragraph, `<WebComponent tag="sa-sidebar-wrapper" element="ui-sa-sidebar" uiSdkCore />`, Remembering state, JavaScript API, updated Accessibility and API Reference for `open`, `cookie` and `for`) and `javascript.mdx` (`<ui-sa-sidebar>` row and Trigger parts section), exported the 9 Sidebar demos and 2 new hashed assets (`stellar-admin.3vcdbyapgr.css`, `stellar-admin.m0gts4g7np.js`) and restored unrelated demos and old assets to `HEAD`. `pnpm types:check` and `pnpm build` (client, SSR and full prerender) pass.
+
+Not checked: touch device presentation, screen reader output, AdminPlayground live sidebar layout, and live visual review of the built website page.

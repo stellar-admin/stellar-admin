@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.Extensions.Options;
 using StellarAdmin.UI.Icons;
@@ -8,13 +9,25 @@ namespace StellarAdmin.UI;
 ///     Renders a button that expands and collapses the sidebar.
 /// </summary>
 /// <remarks>
-///     Place the button in the same <c>&lt;sa-sidebar-wrapper&gt;</c> as the sidebar. The button
-///     shows a toggle icon unless you give it content. Requires <c>stellar-admin.js</c>.
+///     Place the button in the same <c>&lt;sa-sidebar-wrapper&gt;</c> as the sidebar, or set
+///     <c>for</c> to the wrapper's <c>id</c> when placing it outside. The button shows a toggle icon
+///     unless you give it content. Requires <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-sidebar-trigger")]
 public sealed class SidebarTriggerTagHelper : StellarAdminTagHelperBase
 {
     private readonly IconOptions _iconOptions;
+
+    /// <summary>
+    ///     Gets or sets the <c>id</c> of the sidebar wrapper this trigger toggles when it isn't
+    ///     inside one.
+    /// </summary>
+    /// <value>
+    ///     The <c>id</c> of an <c>&lt;sa-sidebar-wrapper&gt;</c>, or <see langword="null" /> to
+    ///     toggle the sidebar wrapper the trigger is in. The default is <see langword="null" />.
+    /// </value>
+    [HtmlAttributeName("for")]
+    public string? For { get; set; }
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="SidebarTriggerTagHelper" /> class.
@@ -28,40 +41,58 @@ public sealed class SidebarTriggerTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "button";
-        output.TagMode = TagMode.StartTagAndEndTag;
+        var userClass = output.GetUserSuppliedClass();
+        var button = new TagBuilder("button");
 
-        output.Attributes.SetAttribute("type", "button");
-        output.Attributes.SetAttribute("data-slot", "sidebar-trigger");
-        output.Attributes.SetAttribute("aria-label", "Toggle Sidebar");
-
-        // Target the parent `sel-sidebar` via the native command API. When clicked,
-        // the button dispatches a `command` event on that element, which toggles it.
-        var sidebarId = GetParentTagHelper<SidebarWrapperTagHelper>()?.SidebarId;
-        if (sidebarId != null)
+        foreach (var attribute in output.Attributes)
         {
-            output.Attributes.SetAttribute("command", "--toggle-sidebar");
-            output.Attributes.SetAttribute("commandfor", sidebarId);
+            if (string.Equals(attribute.Name, "class", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            button.Attributes[attribute.Name] = attribute.Value?.ToString() ?? string.Empty;
         }
 
+        output.Attributes.Clear();
+
+        output.TagName = "ui-sa-sidebar-trigger";
+        output.TagMode = TagMode.StartTagAndEndTag;
+
+        if (!string.IsNullOrWhiteSpace(For))
+        {
+            output.Attributes.SetAttribute("for", For);
+        }
+
+        var initialOpen = GetParentTagHelper<SidebarWrapperTagHelper>()?.InitialOpen ?? true;
+
+        button.Attributes["type"] = "button";
+        button.Attributes["data-slot"] = "sidebar-trigger";
+        if (!button.Attributes.ContainsKey("aria-label"))
+        {
+            button.Attributes["aria-label"] = "Toggle Sidebar";
+        }
+
+        button.Attributes["aria-expanded"] = initialOpen ? "true" : "false";
+        button.Attributes["data-state"] = initialOpen ? "open" : "closed";
+        button.Attributes["class"] = JoinCssClasses(
+            ButtonRenderingHelper.GetCssClasses(ButtonVariant.Ghost, ButtonSize.IconSmall),
+            userClass
+        );
+
         // Default icon, unless the user supplied their own content.
-        TagHelperContent iconContent;
         var childContent = await output.GetChildContentAsync();
         if (!childContent.IsEmptyOrWhiteSpace)
         {
-            iconContent = childContent;
+            button.InnerHtml.AppendHtml(childContent);
         }
         else
         {
-            var iconOutput = _iconOptions.RenderIcon(
-                SemanticIconRole.ToggleSidebar,
-                ("class", "size-4")
+            button.InnerHtml.AppendHtml(
+                _iconOptions.RenderIcon(SemanticIconRole.ToggleSidebar, ("class", "size-4"))
             );
-            iconContent = new DefaultTagHelperContent().AppendHtml(iconOutput);
         }
 
-        ButtonRenderingHelper.RenderAttributes(output, ButtonVariant.Ghost, ButtonSize.IconSmall);
-
-        output.Content.SetHtmlContent(iconContent);
+        output.Content.SetHtmlContent(button);
     }
 }

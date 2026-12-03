@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Razor.TagHelpers;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
@@ -16,18 +18,46 @@ public sealed class SidebarWrapperTagHelper : StellarAdminTagHelperBase
     private const string SidebarWidthIcon = "3rem";
     private const string SidebarWidthMobile = "18rem";
 
+    /// <summary>
+    ///     Gets or sets a value that indicates whether the sidebar starts expanded on desktop.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if the sidebar starts expanded; otherwise, <see langword="false" />.
+    ///     The default is <see langword="true" />.
+    /// </value>
+    [HtmlAttributeName("open")]
+    public bool? Open { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the cookie name used to remember the sidebar's desktop open state across
+    ///     requests.
+    /// </summary>
+    /// <value>
+    ///     A cookie name, or <see langword="null" /> to disable state persistence. The default is
+    ///     <see langword="null" />.
+    /// </value>
+    [HtmlAttributeName("cookie")]
+    public string? Cookie { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     internal string? SidebarId { get; private set; }
+
+    internal bool InitialOpen { get; private set; } = true;
 
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        // The wrapper renders the `sel-sidebar` web component, which acts as the
-        // state provider. Nested triggers toggle it via the native command API.
-        output.TagName = "sel-sidebar";
+        output.TagName = "ui-sa-sidebar";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        // Resolve the id before child content is processed so nested triggers can
-        // read it. Honour a user-supplied id; otherwise generate a stable one.
+        // Resolve the id before child content is processed. Honor a user-supplied id;
+        // otherwise generate a stable one.
         SidebarId = output.Attributes.TryGetAttribute("id", out var idAttribute)
             ? idAttribute.Value.ToString()
             : null;
@@ -37,7 +67,22 @@ public sealed class SidebarWrapperTagHelper : StellarAdminTagHelperBase
             output.Attributes.SetAttribute("id", SidebarId);
         }
 
-        output.Attributes.SetAttribute("data-slot", "sidebar-wrapper");
+        InitialOpen = ResolveInitialOpen();
+
+        output.Attributes.SetAttribute("data-slot", "sidebar");
+        output.Attributes.SetAttribute("data-state", InitialOpen ? "expanded" : "collapsed");
+        output.Attributes.SetAttribute("data-mobile", "closed");
+
+        if (!InitialOpen)
+        {
+            output.Attributes.SetAttribute("default-open", "false");
+        }
+
+        if (!string.IsNullOrWhiteSpace(Cookie))
+        {
+            output.Attributes.SetAttribute("cookie", Cookie);
+        }
+
         output.Attributes.SetAttribute(
             "style",
             $"--sidebar-width: {SidebarWidth}; --sidebar-width-icon: {SidebarWidthIcon}; --sidebar-width-mobile: {SidebarWidthMobile}"
@@ -48,5 +93,27 @@ public sealed class SidebarWrapperTagHelper : StellarAdminTagHelperBase
         );
 
         return Task.CompletedTask;
+    }
+
+    private bool ResolveInitialOpen()
+    {
+        var initialOpen = Open ?? true;
+        if (
+            !string.IsNullOrWhiteSpace(Cookie)
+            && ViewContext?.HttpContext?.Request.Cookies.TryGetValue(Cookie, out var saved) == true
+        )
+        {
+            if (string.Equals(saved, "collapsed", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            if (string.Equals(saved, "expanded", StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return initialOpen;
     }
 }

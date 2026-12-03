@@ -128,6 +128,21 @@ sa-sidebar-wrapper
 | `asp-route-*` | `IDictionary<string, string?>` | — | — |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
+### `<sa-sidebar-trigger>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `for` | `string` | `null` | — |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+### `<sa-sidebar-wrapper>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `open` | `bool` | `true` | `true`, `false` |
+| `cookie` | `string` | `null` | — |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
 ## Example
 
 *From `Pages/Sidebar/_Intro.cshtml`*

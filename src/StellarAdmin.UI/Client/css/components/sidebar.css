@@ -1,4 +1,4 @@
-/* Sidebar: the navigation region (sel-sidebar wrapper, the sidebar with its gap, container and inner panel,
+/* Sidebar: the navigation region (ui-sa-sidebar wrapper, the sidebar with its gap, container and inner panel,
    and the inset main area), with its groups, menus, sub menus and badges; collapsing off-canvas or to icons
    on desktop and an off-canvas drawer below 48rem.
    Replaces: .sa-sidebar, .sa-sidebar-backdrop, .sa-sidebar-container, .sa-sidebar-content,
@@ -9,6 +9,10 @@
    .sa-sidebar-wrapper */
 
 @layer sa.components {
+  ui-sa-sidebar { display: flex; }
+  ui-sa-sidebar-trigger,
+  ui-sa-sidebar-backdrop { display: contents; }
+
   .sa-sidebar-wrapper {
     display: flex;
     width: 100%;
@@ -30,7 +34,7 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
-    .sa-sidebar[data-mobile="open"] > & { opacity: 1; pointer-events: auto; }
+    .sa-sidebar[data-mobile="open"] > ui-sa-sidebar-backdrop > & { opacity: 1; pointer-events: auto; }
     @media (width >= 48rem) { display: none; }
   }
 

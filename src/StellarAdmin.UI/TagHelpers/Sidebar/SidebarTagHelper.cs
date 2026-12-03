@@ -85,32 +85,29 @@ public sealed class SidebarTagHelper : StellarAdminTagHelperBase
             return;
         }
 
-        // Initial state — the `sel-sidebar` provider keeps these in sync at runtime.
-        output.Attributes.SetAttribute("data-state", "expanded");
+        // Initial state — the `ui-sa-sidebar` primitive keeps these in sync at runtime.
+        var initialOpen = GetParentTagHelper<SidebarWrapperTagHelper>()?.InitialOpen ?? true;
+        var collapsibleMode = effectiveCollapsible.GetDataAttributeText();
+
+        output.Attributes.SetAttribute("data-state", initialOpen ? "expanded" : "collapsed");
         output.Attributes.SetAttribute("data-mobile", "closed");
         // data-collapsible is dynamic (set to the mode only while collapsed on desktop);
-        // the provider reads the static mode from data-collapsible-config.
-        output.Attributes.SetAttribute("data-collapsible", "");
-        output.Attributes.SetAttribute(
-            "data-collapsible-config",
-            effectiveCollapsible.GetDataAttributeText()
-        );
+        // the primitive reads the static mode from data-collapsible-config.
+        output.Attributes.SetAttribute("data-collapsible", initialOpen ? "" : collapsibleMode);
+        output.Attributes.SetAttribute("data-collapsible-config", collapsibleMode);
         output.Attributes.SetAttribute("class", "sa-sidebar");
 
-        /* Backdrop — mobile only. Fades in behind the drawer and closes it on click.
-           A <button> so the native command API fires; targets the parent sel-sidebar. */
-        var sidebarId = GetParentTagHelper<SidebarWrapperTagHelper>()?.SidebarId;
+        /* Backdrop — mobile only. Fades in behind the drawer and closes it on click. */
+        var backdropWrapperTagBuilder = new TagBuilder("ui-sa-sidebar-backdrop");
         var backdropTagBuilder = new TagBuilder("button");
         backdropTagBuilder.Attributes.Add("type", "button");
         backdropTagBuilder.Attributes.Add("data-slot", "sidebar-backdrop");
         backdropTagBuilder.Attributes.Add("aria-label", "Close sidebar");
-        if (sidebarId != null)
-        {
-            backdropTagBuilder.Attributes.Add("command", "--close-mobile");
-            backdropTagBuilder.Attributes.Add("commandfor", sidebarId);
-        }
+        backdropTagBuilder.Attributes.Add("tabindex", "-1");
+        backdropTagBuilder.Attributes.Add("aria-hidden", "true");
         backdropTagBuilder.Attributes.Add("class", "sa-sidebar-backdrop");
-        output.Content.AppendHtml(backdropTagBuilder);
+        backdropWrapperTagBuilder.InnerHtml.AppendHtml(backdropTagBuilder);
+        output.Content.AppendHtml(backdropWrapperTagBuilder);
 
         /* Gap — desktop-only spacer that pushes the inset content. */
         var gapTagBuilder = new TagBuilder("div");
