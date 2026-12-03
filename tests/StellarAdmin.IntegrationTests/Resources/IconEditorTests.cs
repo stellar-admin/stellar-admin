@@ -34,7 +34,7 @@ public class IconEditorTests
         var picker = Picker(document, "Icon");
         await Assert.That(picker.GetAttribute("data-layout")).IsEqualTo("picker");
         await Assert
-            .That(picker.GetAttribute("data-icons-url"))
+            .That(picker.GetAttribute("icons-url"))
             .Matches("^/stellaradmin/home/icons\\?v=[0-9a-f]{16}$");
         await Assert
             .That(picker.RequiredElement("[data-slot='icon-picker-text']").TextContent)
@@ -72,7 +72,7 @@ public class IconEditorTests
         // Assert
         var picker = Picker(document, "Icon");
         await Assert.That(picker.GetAttribute("data-layout")).IsEqualTo(expected);
-        await Assert.That(picker.HasAttribute("data-icons-url")).IsFalse();
+        await Assert.That(picker.HasAttribute("icons-url")).IsFalse();
         var names =
             expected == "inline"
                 ? picker
@@ -130,7 +130,7 @@ public class IconEditorTests
         var document = await client.GetDocumentAsync("/stellaradmin/products/editrow/7");
 
         // Assert
-        var picker = document.RequiredElement("sel-icon-picker");
+        var picker = document.RequiredElement("ui-sa-icon-picker");
         await Assert.That(picker.GetAttribute("data-layout")).IsEqualTo("picker");
         await Assert
             .That(
@@ -141,7 +141,7 @@ public class IconEditorTests
             .IsTrue();
         await Assert
             .That(
-                picker.RequiredElement("input[data-slot='icon-picker-value']").GetAttribute("name")
+                picker.RequiredElement("input[data-slot='icon-picker-input']").GetAttribute("name")
             )
             .IsEqualTo("rows[7].Name");
     }
@@ -291,7 +291,7 @@ public class IconEditorTests
         new StellarAdmin.UI.Icons.LucideIconPack().GetIcons().Keys.Take(count).ToArray();
 
     private static IElement Picker(IDocument document, string name) =>
-        document.QuerySelectorAll($"[name='Entity.{name}']").First().Closest("sel-icon-picker")!;
+        document.QuerySelectorAll($"[name='Entity.{name}']").First().Closest("ui-sa-icon-picker")!;
 
     private static Task<WebApplication> CreateAsync(
         Action<ResourceFieldsBuilder<AmenityIconModel>> fields,

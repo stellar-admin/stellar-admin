@@ -1,9 +1,9 @@
 ﻿import "./web-components/sel-collection-editor.js";
-import "./web-components/sel-icon-picker.js";
 import "./web-components/sel-image-upload.js";
 import "./web-components/sel-questionnaire.js";
 import "./web-components/sel-sidebar.js";
 import "./web-components/sel-table.js";
+import "./web-components/ui-sa-icon-picker.js";
 
 import "@ui-sdk/web/alert-dialog";
 import "@ui-sdk/web/carousel";

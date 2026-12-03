@@ -868,7 +868,7 @@
         gap: var(--sa-unit);
         padding-inline: calc(2 * var(--sa-unit)) calc(1.5 * var(--sa-unit));
 
-        & > [data-slot="icon-picker-text"] {
+        & [data-slot="icon-picker-text"] {
             position: absolute;
             width: 1px;
             height: 1px;

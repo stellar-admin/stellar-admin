@@ -1,6 +1,6 @@
 # Remaining web components on ui-sdk
 
-Status: in progress (2026-12-03). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. This plan tracks the eight `sel-*` custom web components still in `StellarAdmin.UI`, recommends a migration path for each, and records progress stage by stage. Stage 1 (Message Scroller) is done, including its website docs and demos.
+Status: in progress (2026-12-03). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. This plan tracks the eight `sel-*` custom web components still in `StellarAdmin.UI`, recommends a migration path for each, and records progress stage by stage. Stage 1 (Message Scroller) and Stage 2 (Icon Picker) are done, including their website docs and demos.
 
 ## Open decision
 
@@ -15,7 +15,7 @@ Done (2026-12-03): ran `npm ci` in `src/StellarAdmin.UI/Client/` so the installe
 | Stage | Component | Source | Approach | Status |
 |---|---|---|---|---|
 | 1 | Message Scroller | `sel-message-scroller.js` | Replace with `@ui-sdk/web/scroll-area` (`stick-to-end`) | Done (2026-12-03) |
-| 2 | Icon Picker | `sel-icon-picker.js` | Hybrid: `@ui-sdk/web/popover` + `@ui-sdk/core` `createRovingFocus` | Pending |
+| 2 | Icon Picker | `ui-sa-icon-picker.js` | Standalone `@ui-sdk/core` primitive (`createPopup`/`popoverPreset` + `createRovingFocus`) | Done (2026-12-03) |
 | 3 | Image Upload | `sel-image-upload.js` | Hybrid: `@ui-sdk/web/file-input` + custom XHR upload and staging layer | Pending |
 | 4 | Sidebar | `sel-sidebar.js` | Rebuild as a small `@ui-sdk/core` primitive for mobile modal drawer a11y | Pending |
 | 5 | Collection Editor | `sel-collection-editor.js` | Spike `@ui-sdk/core` `createReorder` and `announce`, keep MVC and validation logic | Pending |
@@ -118,3 +118,28 @@ Verified:
 - Website (`../website`, committed as `9a521332`): `message-scroller.mdx` rewritten to match `carousel.mdx` (two-sentence intro paragraph, `uiSdk: scroll-area` frontmatter, Composition tree, Built on ui-sdk section, Start at top, Controls outside the scroller, New messages, JavaScript API, Accessibility, API reference), and `javascript.mdx`'s Message Scroller row updated. `docs generate demos` exported the 4 Message Scroller demos and snippets plus the 3 new hashed assets they reference, and the unrelated regenerated demos were restored to `HEAD`. `oxlint` (0 warnings/errors), `pnpm types:check`, and `pnpm build` (including prerender) pass. `oxfmt --check` reported 3 pre-existing formatting issues in untouched files.
 
 Not checked: right-to-left layout, real touch/trackpad scrolling, keyboard-only focus move to viewport, screen reader output, and live visual review of the built website page.
+
+### Stage 2: Icon Picker (2026-12-03)
+
+`<sa-icon-picker>` now renders a standalone multi-part `@ui-sdk/core` primitive (`<ui-sa-icon-picker>` and its part tags) and `sel-icon-picker.js` (517 LOC) is removed. Decisions approved by Jerrie (2026-12-03):
+
+- Build Icon Picker as a standalone `@ui-sdk/core` primitive (`definePrimitive` + `createParts`) using the `ui-sa-*` prefix for StellarAdmin's own ui-sdk primitives (`<ui-sa-icon-picker>`, `<ui-sa-icon-picker-trigger>`, `<ui-sa-icon-picker-value>`, `<ui-sa-icon-picker-content>`, `<ui-sa-icon-picker-search>`, `<ui-sa-icon-picker-scroll>`, `<ui-sa-icon-picker-grid>`, `<ui-sa-icon-picker-name>`, `<ui-sa-icon-picker-count>`, `<ui-sa-icon-picker-clear>`).
+- Own the popup inside the primitive via `createPopup` (`popoverPreset`), `popupTrigger` and `popupContent` rather than nesting a separate `<ui-popover>`, with zero `.sa-*` CSS classes hardcoded in JS.
+- Keep `layout="inline"` on native radio tiles inside a toggle group for zero-JS progressive enhancement, wired into the primitive's `value`, `api` and `valuechange`.
+
+Changes:
+
+- Client (`src/StellarAdmin.UI/Client/js/web-components/ui-sa-icon-picker.js`, `stellar-admin.js`, `icon-picker.css`, `src/StellarAdmin/Client/css/client.css`): removed `sel-icon-picker.js`, added `ui-sa-icon-picker.js` exposing `sanitizeSvg`, `iconPicker` and `iconPickerParts`, with live `value`/`open` properties, `icons` property, `api` (`getValue`, `setValue`, `clear`, `isOpen`, `setOpen`, `open`, `close`, `toggle`, `focus`, `search`), cancelable `valuechange`/`openchange` events, `agent` metadata, `createRovingFocus` RTL-aware 2D grid navigation over `<div role="row" style="display: contents">` + `<button role="gridcell">`, 240-cell `IntersectionObserver` batching, and Escape-clears-search-before-closing. Updated `icon-picker.css` to style `<ui-sa-icon-picker-content>` via `data-starting-style`/`data-ending-style`, add first-paint `display: contents` on wrapper parts, and style `[data-slot="icon-picker-cell"]`, `[data-slot="icon-picker-empty"]` and `[data-slot="icon-picker-missing"]`. Updated `.sa-icon-picker-cell-trigger` in `client.css` and rebuilt `stellar-admin-panel.css`.
+- Tag helpers & tests: updated `IconPickerTagHelper.cs` (no public C# API changes) to render `<ui-sa-icon-picker>` and its part tags with primitive attributes (`default-value`, `placeholder`, `icons-url`, `layout`, `required`, `disabled`, `read-only`) and SSR `data-slot="icon-picker-input"` hidden input. Updated `IconPickerTagHelperTests.cs` and `IconEditorTests.cs`.
+- Consumer skills: added `<sa-icon-picker>` (`<ui-sa-icon-picker>`) to `skills/stellar-admin-ui/references/javascript.md` and ran `skills generate` and `skills check`.
+- Bundle size: `stellar-admin.js` is 406,807 B minified (134,128 B gzipped), up from 392,295 B (129,458 B gzipped) after adding `popoverPreset` and the multi-part `ui-sa-icon-picker` primitive.
+
+Verified:
+
+- Client: `npm run build`, `npm run check`, and `npm run fmt:check` in `src/StellarAdmin.UI/Client/`, plus `npm run build:css` in `src/StellarAdmin/Client/` pass.
+- .NET: `StellarAdmin.UI` Release build (0 warnings, 0 errors), `DocsSamples` build, `StellarAdmin.UI.Tests` 924/924, `StellarAdmin.IntegrationTests` (`IconEditorTests`) 16/16, and `StellarAdmin.UI.IntegrationTests` 19/19 pass. Touched C# files formatted with CSharpier.
+- Skills: `skills generate` and `skills check` (69/69 up to date) pass.
+- Headless Chromium on DocsSamples `/IconPicker` (27/27 assertions plus screenshots checked by eye): Intro opens on click with search focused and 16 cells in ARIA rows with `waves-ladder` selected first, keyword search (`"wire"` → `wifi`) works, first Escape clears search while keeping popup open, `ArrowDown` moves into grid, 2D arrows and `ArrowUp` from row 0 back to search work, RTL `ArrowLeft`/`ArrowRight` swap direction, clicking `coffee` fires `valuechange` (`item-press`) and native `change`, updates trigger and returns focus, Clear resets to placeholder, inline layout selects and second-click deselects optional tiles, Icons URL lazily loads 10,022 icons in 240-cell batches (`240` → `480` on scroll) and closes on Escape with empty search. Zero console/runtime errors and zero failed requests.
+- Website (`../website`): updated `icon-picker.mdx` (intro paragraph, JavaScript API section, updated Accessibility section) and `javascript.mdx` (`<ui-sa-icon-picker>` row), exported the 6 Icon Picker demos and the 2 new hashed assets (`stellar-admin.llxd2yn832.js`, `stellar-admin.wug78wjqa3.css`) and restored unrelated demos to `HEAD`. `oxlint` (0 warnings/errors), `pnpm types:check`, and `pnpm build` (including prerender) pass.
+
+Not checked: touch device presentation, screen reader output, AdminPlayground live inline-table icon editing, and live visual review of the built website page.

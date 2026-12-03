@@ -216,34 +216,46 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
         );
 
         output.Attributes.RemoveAll("name");
-        output.TagName = "sel-icon-picker";
+        output.TagName = "ui-sa-icon-picker";
         output.TagMode = TagMode.StartTagAndEndTag;
 
         output.Attributes.SetAttribute("data-slot", "icon-picker");
         output.Attributes.SetAttribute("data-layout", effectiveLayout.GetDataAttributeText());
-        if (effectiveLayout == IconPickerLayout.Picker)
+        if (effectiveLayout == IconPickerLayout.Inline)
         {
-            output.Attributes.SetAttribute("data-placeholder", Placeholder ?? DefaultPlaceholder);
+            output.Attributes.SetAttribute("layout", "inline");
+        }
+        else
+        {
+            output.Attributes.SetAttribute("placeholder", Placeholder ?? DefaultPlaceholder);
+        }
+
+        if (picker.Value != null)
+        {
+            output.Attributes.SetAttribute("default-value", picker.Value);
         }
 
         if (hasIconsUrl)
         {
-            output.Attributes.SetAttribute("data-icons-url", IconsUrl);
+            output.Attributes.SetAttribute("icons-url", IconsUrl);
         }
 
         if (effectiveRequired)
         {
-            output.Attributes.SetAttribute("data-required", "true");
+            output.Attributes.SetAttribute("required", string.Empty);
+            output.Attributes.SetAttribute("data-required", string.Empty);
         }
 
         if (effectiveDisabled)
         {
-            output.Attributes.SetAttribute("data-disabled", "true");
+            output.Attributes.SetAttribute("disabled", string.Empty);
+            output.Attributes.SetAttribute("data-disabled", string.Empty);
         }
 
         if (effectiveReadOnly)
         {
-            output.Attributes.SetAttribute("data-readonly", "true");
+            output.Attributes.SetAttribute("read-only", string.Empty);
+            output.Attributes.SetAttribute("data-readonly", string.Empty);
         }
 
         output.Attributes.SetAttribute(
@@ -378,7 +390,7 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
         );
         var fallback = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
         fallback.Attributes.Add("type", "hidden");
-        fallback.Attributes.Add("data-slot", "icon-picker-value");
+        fallback.Attributes.Add("data-slot", "icon-picker-input");
         if (picker.FieldName != null)
         {
             fallback.Attributes.Add("name", picker.FieldName);
@@ -401,7 +413,6 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
     private void RenderPicker(TagHelperContext context, TagHelperOutput output, Picker picker)
     {
         var uniqueId = GetUniqueId(context);
-        var popoverId = $"sa-{uniqueId}-popover";
         var gridId = $"sa-{uniqueId}-grid";
 
         // The field's label targets the trigger: the framework's id for a bound control, or the
@@ -421,7 +432,7 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
 
         var hidden = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
         hidden.Attributes.Add("type", "hidden");
-        hidden.Attributes.Add("data-slot", "icon-picker-value");
+        hidden.Attributes.Add("data-slot", "icon-picker-input");
         if (picker.FieldName != null)
         {
             hidden.Attributes.Add("name", picker.FieldName);
@@ -440,7 +451,7 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
 
         output.Content.AppendHtml(hidden);
 
-        var trigger = new TagHelperOutput(
+        var triggerButton = new TagHelperOutput(
             "button",
             [],
             (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
@@ -448,67 +459,73 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
         {
             TagMode = TagMode.StartTagAndEndTag,
         };
-        trigger.Attributes.SetAttribute("type", "button");
-        trigger.Attributes.SetAttribute("id", triggerId);
-        trigger.Attributes.SetAttribute("data-slot", "icon-picker-trigger");
-        if (!picker.ReadOnly)
-        {
-            trigger.Attributes.SetAttribute("popovertarget", popoverId);
-            trigger.Attributes.SetAttribute("aria-haspopup", "dialog");
-        }
+        triggerButton.Attributes.SetAttribute("type", "button");
+        triggerButton.Attributes.SetAttribute("id", triggerId);
+        triggerButton.Attributes.SetAttribute("data-slot", "icon-picker-trigger");
 
         foreach (var name in new[] { "aria-label", "aria-describedby" })
         {
             if (output.Attributes[name] is { } attribute)
             {
-                trigger.Attributes.SetAttribute(name, attribute.Value);
+                triggerButton.Attributes.SetAttribute(name, attribute.Value);
                 output.Attributes.RemoveAll(name);
             }
         }
 
         if (picker.Disabled)
         {
-            trigger.Attributes.SetAttribute("disabled", "disabled");
+            triggerButton.Attributes.SetAttribute("disabled", "disabled");
         }
 
-        ApplyFieldAttributes(context, trigger.Attributes, FieldLayout.Stacked);
-        trigger.Attributes.SetAttribute(
+        ApplyFieldAttributes(context, triggerButton.Attributes, FieldLayout.Stacked);
+        triggerButton.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-input", "sa-icon-picker-trigger", ClassNames?.Trigger)
         );
 
+        var valueDisplay = new TagBuilder("ui-sa-icon-picker-value");
+        valueDisplay.Attributes.Add("data-slot", "icon-picker-value");
         var text = new TagBuilder("span");
         text.Attributes.Add("data-slot", "icon-picker-text");
         if (picker.Value == null)
         {
-            text.Attributes.Add("data-placeholder", "true");
+            text.Attributes.Add("data-placeholder", string.Empty);
             text.InnerHtml.Append(Placeholder ?? DefaultPlaceholder);
         }
         else
         {
-            trigger.Content.AppendHtml(RenderValueIcon(picker.Value));
+            valueDisplay.InnerHtml.AppendHtml(RenderValueIcon(picker.Value));
             text.InnerHtml.Append(picker.Value);
         }
 
-        trigger.Content.AppendHtml(text);
+        valueDisplay.InnerHtml.AppendHtml(text);
+        triggerButton.Content.AppendHtml(valueDisplay);
 
-        // A read-only picker shows its icon, with no chevron or popover to choose another
+        // A read-only picker shows its icon, with no chevron or popup to choose another
         if (picker.ReadOnly)
         {
-            output.Content.AppendHtml(trigger);
+            output.Content.AppendHtml(triggerButton);
             return;
         }
 
-        trigger.Content.AppendHtml(
+        triggerButton.Content.AppendHtml(
             _iconOptions.RenderIcon(
                 SemanticIconRole.DropdownIndicator,
                 ("aria-hidden", "true"),
                 ("class", "sa-icon-picker-chevron")
             )
         );
+
+        var trigger = new TagBuilder("ui-sa-icon-picker-trigger");
+        if (picker.Disabled)
+        {
+            trigger.Attributes.Add("disabled", string.Empty);
+        }
+
+        trigger.InnerHtml.AppendHtml(triggerButton);
         output.Content.AppendHtml(trigger);
 
-        output.Content.AppendHtml(RenderPopover(picker, popoverId, gridId));
+        output.Content.AppendHtml(RenderContent(picker, gridId));
 
         if (picker.Icons.Count > 0)
         {
@@ -523,7 +540,7 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
         }
     }
 
-    private TagBuilder RenderPopover(Picker picker, string popoverId, string gridId)
+    private TagBuilder RenderContent(Picker picker, string gridId)
     {
         var input = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
         input.Attributes.Add("type", "search");
@@ -551,26 +568,26 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
         inputGroup.InnerHtml.AppendHtml(input);
         inputGroup.InnerHtml.AppendHtml(addon);
 
-        var search = new TagBuilder("div");
+        var search = new TagBuilder("ui-sa-icon-picker-search");
         search.Attributes.Add("data-slot", "icon-picker-search");
         search.Attributes.Add("class", "sa-icon-picker-search");
         search.InnerHtml.AppendHtml(inputGroup);
 
-        var grid = new TagBuilder("div");
+        var grid = new TagBuilder("ui-sa-icon-picker-grid");
         grid.Attributes.Add("id", gridId);
-        grid.Attributes.Add("role", "listbox");
+        grid.Attributes.Add("role", "grid");
         grid.Attributes.Add("aria-label", "Icons");
         grid.Attributes.Add("data-slot", "icon-picker-grid");
         grid.Attributes.Add("class", "sa-icon-picker-grid");
 
-        var scroll = new TagBuilder("div");
+        var scroll = new TagBuilder("ui-sa-icon-picker-scroll");
         scroll.Attributes.Add("data-slot", "icon-picker-scroll");
         scroll.Attributes.Add("class", "sa-icon-picker-scroll");
         scroll.InnerHtml.AppendHtml(grid);
 
-        var name = new TagBuilder("span");
+        var name = new TagBuilder("ui-sa-icon-picker-name");
         name.Attributes.Add("data-slot", "icon-picker-name");
-        var count = new TagBuilder("span");
+        var count = new TagBuilder("ui-sa-icon-picker-count");
         count.Attributes.Add("data-slot", "icon-picker-count");
         count.Attributes.Add("aria-live", "polite");
 
@@ -581,42 +598,40 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
         status.InnerHtml.AppendHtml(count);
         if (!picker.Required)
         {
-            var clear = new TagHelperOutput(
+            var clearButton = new TagHelperOutput(
                 "button",
                 [new TagHelperAttribute("type", "button")],
                 (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
             );
             ButtonRenderingHelper.RenderAttributes(
-                clear,
+                clearButton,
                 ButtonVariant.Ghost,
                 ButtonSize.ExtraSmall
             );
-            clear.Attributes.SetAttribute("data-action", "clear");
-            clear.Content.Append("Clear");
+            clearButton.Attributes.SetAttribute("data-action", "clear");
+            clearButton.Content.Append("Clear");
+
+            var clear = new TagBuilder("ui-sa-icon-picker-clear");
+            clear.InnerHtml.AppendHtml(clearButton);
             status.InnerHtml.AppendHtml(clear);
         }
 
-        var popover = new TagBuilder("div");
-        popover.Attributes.Add("id", popoverId);
-        popover.Attributes.Add("popover", string.Empty);
-        popover.Attributes.Add("data-slot", "icon-picker-popover");
-        popover.Attributes.Add("data-anchor-side", "bottom");
-        popover.Attributes.Add("role", "dialog");
-        popover.Attributes.Add("aria-label", "Choose an icon");
-        popover.Attributes.Add(
+        var content = new TagBuilder("ui-sa-icon-picker-content");
+        content.Attributes.Add("data-slot", "icon-picker-content");
+        content.Attributes.Add("side", "bottom");
+        content.Attributes.Add("align", "start");
+        content.Attributes.Add("side-offset", "4");
+        content.Attributes.Add("aria-label", "Choose an icon");
+        content.Attributes.Add("hidden", string.Empty);
+        content.Attributes.Add(
             "class",
-            JoinCssClasses(
-                "sa-popover-content",
-                AnchorPlacement.GetClassName("bottom", "start"),
-                "sa-icon-picker-popover",
-                ClassNames?.Popover
-            )
+            JoinCssClasses("sa-icon-picker-popover", ClassNames?.Popover)
         );
-        popover.InnerHtml.AppendHtml(search);
-        popover.InnerHtml.AppendHtml(scroll);
-        popover.InnerHtml.AppendHtml(status);
+        content.InnerHtml.AppendHtml(search);
+        content.InnerHtml.AppendHtml(scroll);
+        content.InnerHtml.AppendHtml(status);
 
-        return popover;
+        return content;
     }
 
     // A child icon's output can only be written once, so the trigger renders its own copy
@@ -628,6 +643,7 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
         }
 
         var missing = new TagBuilder("span");
+        missing.Attributes.Add("data-slot", "icon-picker-missing");
         missing.Attributes.Add("class", "sa-icon-missing");
         missing.Attributes.Add("aria-hidden", "true");
 

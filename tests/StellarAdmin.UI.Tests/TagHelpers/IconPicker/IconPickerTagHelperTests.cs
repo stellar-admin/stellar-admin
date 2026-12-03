@@ -26,19 +26,29 @@ public class IconPickerTagHelperTests
         );
 
         // Assert
-        var picker = html.QuerySelector("sel-icon-picker[data-slot=icon-picker]");
+        var picker = html.QuerySelector("ui-sa-icon-picker[data-slot=icon-picker]");
         await Assert.That(picker?.GetAttribute("data-layout")).IsEqualTo("picker");
-        await Assert.That(picker?.GetAttribute("data-placeholder")).IsEqualTo("Choose an icon");
+        await Assert.That(picker?.GetAttribute("placeholder")).IsEqualTo("Choose an icon");
+        await Assert.That(picker?.GetAttribute("default-value")).IsEqualTo("coffee");
         await Assert.That(picker?.HasAttribute("name")).IsFalse();
-        var hidden = picker?.QuerySelector("input[type=hidden][data-slot=icon-picker-value]");
+        var hidden = picker?.QuerySelector("input[type=hidden][data-slot=icon-picker-input]");
         await Assert.That(hidden?.GetAttribute("name")).IsEqualTo("AmenityIcon");
         await Assert.That(hidden?.GetAttribute("value")).IsEqualTo("coffee");
-        var trigger = picker?.QuerySelector("button[data-slot=icon-picker-trigger]");
-        var popover = picker?.QuerySelector("[data-slot=icon-picker-popover]");
-        await Assert.That(trigger?.GetAttribute("popovertarget")).IsEqualTo(popover?.Id);
-        await Assert.That(popover?.HasAttribute("popover")).IsTrue();
+        var trigger = picker?.QuerySelector(
+            "ui-sa-icon-picker-trigger > button[data-slot=icon-picker-trigger]"
+        );
+        var content = picker?.QuerySelector(
+            "ui-sa-icon-picker-content[data-slot=icon-picker-content]"
+        );
+        await Assert.That(content?.HasAttribute("hidden")).IsTrue();
+        await Assert.That(content?.GetAttribute("side")).IsEqualTo("bottom");
+        await Assert.That(content?.GetAttribute("align")).IsEqualTo("start");
         await Assert
-            .That(trigger?.QuerySelector("[data-slot=icon-picker-text]")?.TextContent)
+            .That(
+                trigger
+                    ?.QuerySelector("ui-sa-icon-picker-value [data-slot=icon-picker-text]")
+                    ?.TextContent
+            )
             .IsEqualTo("coffee");
         await Assert.That(trigger?.QuerySelectorAll("svg").Length).IsEqualTo(2);
         var template =
@@ -135,10 +145,10 @@ public class IconPickerTagHelperTests
         var trigger = html.QuerySelector("[data-slot=icon-picker-trigger]");
         var text = trigger?.QuerySelector("[data-slot=icon-picker-text]");
         await Assert.That(text?.TextContent).IsEqualTo("Pick an amenity icon");
-        await Assert.That(text?.GetAttribute("data-placeholder")).IsEqualTo("true");
+        await Assert.That(text?.HasAttribute("data-placeholder")).IsTrue();
         await Assert.That(trigger?.QuerySelectorAll("svg").Length).IsEqualTo(1);
         await Assert
-            .That(html.QuerySelector("sel-icon-picker")?.GetAttribute("data-placeholder"))
+            .That(html.QuerySelector("ui-sa-icon-picker")?.GetAttribute("placeholder"))
             .IsEqualTo("Pick an amenity icon");
     }
 
@@ -155,12 +165,14 @@ public class IconPickerTagHelperTests
 
         // Assert
         var trigger = html.QuerySelector("[data-slot=icon-picker-trigger]");
-        await Assert.That(trigger?.QuerySelector(".sa-icon-missing")).IsNotNull();
+        await Assert
+            .That(trigger?.QuerySelector("[data-slot=icon-picker-missing].sa-icon-missing"))
+            .IsNotNull();
         await Assert
             .That(trigger?.QuerySelector("[data-slot=icon-picker-text]")?.TextContent)
             .IsEqualTo("hot-tub");
         await Assert
-            .That(html.QuerySelector("[data-slot=icon-picker-value]")?.GetAttribute("value"))
+            .That(html.QuerySelector("[data-slot=icon-picker-input]")?.GetAttribute("value"))
             .IsEqualTo("hot-tub");
     }
 
@@ -177,7 +189,7 @@ public class IconPickerTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("sel-icon-picker")?.GetAttribute("data-icons-url"))
+            .That(html.QuerySelector("ui-sa-icon-picker")?.GetAttribute("icons-url"))
             .IsEqualTo("/admin/icons?v=3f2a");
         await Assert.That(html.QuerySelector("template")).IsNull();
     }
@@ -265,12 +277,17 @@ public class IconPickerTagHelperTests
             .That(html.QuerySelector("label[data-slot=field-label]")?.GetAttribute("for"))
             .IsEqualTo("Icon");
         await Assert
-            .That(html.QuerySelector("[data-slot=icon-picker-value]")?.GetAttribute("value"))
+            .That(html.QuerySelector("[data-slot=icon-picker-input]")?.GetAttribute("value"))
             .IsEqualTo("wifi");
         await Assert
-            .That(html.QuerySelector("sel-icon-picker")?.GetAttribute("data-required"))
-            .IsEqualTo("true");
-        await Assert.That(html.QuerySelector("[data-action=clear]")).IsNull();
+            .That(html.QuerySelector("ui-sa-icon-picker")?.HasAttribute("required"))
+            .IsTrue();
+        await Assert
+            .That(html.QuerySelector("ui-sa-icon-picker")?.HasAttribute("data-required"))
+            .IsTrue();
+        await Assert
+            .That(html.QuerySelector("ui-sa-icon-picker-clear, [data-action=clear]"))
+            .IsNull();
     }
 
     [Test]
@@ -285,10 +302,17 @@ public class IconPickerTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("[data-slot=icon-picker-status] [data-action=clear]"))
+            .That(
+                html.QuerySelector(
+                    "[data-slot=icon-picker-status] ui-sa-icon-picker-clear > [data-action=clear]"
+                )
+            )
             .IsNotNull();
         await Assert
-            .That(html.QuerySelector("sel-icon-picker")?.HasAttribute("data-required"))
+            .That(html.QuerySelector("ui-sa-icon-picker")?.HasAttribute("required"))
+            .IsFalse();
+        await Assert
+            .That(html.QuerySelector("ui-sa-icon-picker")?.HasAttribute("data-required"))
             .IsFalse();
     }
 
@@ -309,7 +333,7 @@ public class IconPickerTagHelperTests
         await Assert
             .That(html.QuerySelector("label[data-slot=field-label]")?.GetAttribute("for"))
             .IsEqualTo(trigger?.Id);
-        await Assert.That(html.QuerySelector("sel-icon-picker")?.HasAttribute("id")).IsFalse();
+        await Assert.That(html.QuerySelector("ui-sa-icon-picker")?.HasAttribute("id")).IsFalse();
     }
 
     [Test]
@@ -326,13 +350,19 @@ public class IconPickerTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("sel-icon-picker")?.GetAttribute("data-disabled"))
-            .IsEqualTo("true");
+            .That(html.QuerySelector("ui-sa-icon-picker")?.HasAttribute("disabled"))
+            .IsTrue();
+        await Assert
+            .That(html.QuerySelector("ui-sa-icon-picker")?.HasAttribute("data-disabled"))
+            .IsTrue();
+        await Assert
+            .That(html.QuerySelector("ui-sa-icon-picker-trigger")?.HasAttribute("disabled"))
+            .IsTrue();
         await Assert
             .That(html.QuerySelector("[data-slot=icon-picker-trigger]")?.HasAttribute("disabled"))
             .IsTrue();
         await Assert
-            .That(html.QuerySelector("[data-slot=icon-picker-value]")?.HasAttribute("disabled"))
+            .That(html.QuerySelector("[data-slot=icon-picker-input]")?.HasAttribute("disabled"))
             .IsTrue();
     }
 
@@ -354,7 +384,7 @@ public class IconPickerTagHelperTests
 
         // Assert
         var group = html.QuerySelector(
-            "sel-icon-picker[data-layout=inline] > [data-slot=toggle-group]"
+            "ui-sa-icon-picker[layout=inline][data-layout=inline] > [data-slot=toggle-group]"
         );
         await Assert.That(group?.GetAttribute("data-variant")).IsEqualTo("outline");
         var items = group?.QuerySelectorAll("label[data-slot=toggle-group-item]");
@@ -366,10 +396,10 @@ public class IconPickerTagHelperTests
         await Assert.That(radio?.GetAttribute("aria-label")).IsEqualTo("tent");
         await Assert.That(radio?.HasAttribute("checked")).IsTrue();
         await Assert.That(items?[1].QuerySelector("svg")).IsNotNull();
-        var fallback = html.QuerySelector("input[type=hidden][data-slot=icon-picker-value]");
+        var fallback = html.QuerySelector("input[type=hidden][data-slot=icon-picker-input]");
         await Assert.That(fallback?.GetAttribute("name")).IsEqualTo("TripStyleIcon");
         await Assert.That(fallback?.HasAttribute("disabled")).IsTrue();
-        await Assert.That(html.QuerySelector("[popover]")).IsNull();
+        await Assert.That(html.QuerySelector("ui-sa-icon-picker-content")).IsNull();
     }
 
     [Test]
@@ -390,7 +420,7 @@ public class IconPickerTagHelperTests
 
         // Assert
         await Assert.That(html.QuerySelector("input[type=radio][checked]")).IsNull();
-        var fallback = html.QuerySelector("input[type=hidden][data-slot=icon-picker-value]");
+        var fallback = html.QuerySelector("input[type=hidden][data-slot=icon-picker-input]");
         await Assert.That(fallback?.GetAttribute("value")).IsEqualTo("hot-tub");
         await Assert.That(fallback?.HasAttribute("disabled")).IsFalse();
     }
@@ -413,7 +443,7 @@ public class IconPickerTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("sel-icon-picker")?.ClassName)
+            .That(html.QuerySelector("ui-sa-icon-picker")?.ClassName)
             .IsEqualTo("sa-icon-picker max-w-sm existing-class");
         await Assert
             .That(
@@ -422,7 +452,7 @@ public class IconPickerTagHelperTests
             )
             .IsTrue();
         await Assert
-            .That(html.QuerySelector("[data-slot=icon-picker-popover]")?.ClassList.Contains("w-96"))
+            .That(html.QuerySelector("ui-sa-icon-picker-content")?.ClassList.Contains("w-96"))
             .IsTrue();
     }
 
@@ -461,20 +491,21 @@ public class IconPickerTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("sel-icon-picker")?.GetAttribute("data-readonly"))
-            .IsEqualTo("true");
+            .That(html.QuerySelector("ui-sa-icon-picker")?.HasAttribute("read-only"))
+            .IsTrue();
+        await Assert
+            .That(html.QuerySelector("ui-sa-icon-picker")?.HasAttribute("data-readonly"))
+            .IsTrue();
         var trigger = html.QuerySelector("[data-slot=icon-picker-trigger]");
-        await Assert.That(trigger?.HasAttribute("popovertarget")).IsFalse();
-        await Assert.That(trigger?.HasAttribute("aria-haspopup")).IsFalse();
         await Assert.That(trigger?.HasAttribute("disabled")).IsFalse();
         await Assert
             .That(
                 html.QuerySelector(
-                    "[data-slot=icon-picker-popover], .sa-icon-picker-chevron, template"
+                    "ui-sa-icon-picker-trigger, ui-sa-icon-picker-content, .sa-icon-picker-chevron, template"
                 )
             )
             .IsNull();
-        var value = html.QuerySelector("[data-slot=icon-picker-value]");
+        var value = html.QuerySelector("[data-slot=icon-picker-input]");
         await Assert.That(value?.GetAttribute("value")).IsEqualTo("wifi");
         await Assert.That(value?.HasAttribute("disabled")).IsFalse();
     }

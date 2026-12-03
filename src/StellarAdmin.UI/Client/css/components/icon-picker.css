@@ -6,6 +6,13 @@
    .sa-icon-picker-status, .sa-icon-picker-trigger, .sa-icon-missing */
 
 @layer sa.components {
+  /* First-paint display for wrapper parts before ui-sdk upgrades them. */
+  ui-sa-icon-picker-trigger,
+  ui-sa-icon-picker-value,
+  ui-sa-icon-picker-clear {
+    display: contents;
+  }
+
   .sa-icon-picker {
     display: block;
     min-width: 0;
@@ -15,7 +22,8 @@
     }
   }
 
-  .sa-icon-missing {
+  .sa-icon-missing,
+  [data-slot="icon-picker-missing"] {
     display: inline-block;
     flex: none;
     width: var(--sa-control-icon);
@@ -34,19 +42,19 @@
     font: inherit;
     font-size: var(--_input-text);
     cursor: pointer;
-    & > svg {
+    & svg {
       flex: none;
       width: var(--sa-control-icon);
       height: var(--sa-control-icon);
     }
-    & > [data-slot="icon-picker-text"] {
+    & [data-slot="icon-picker-text"] {
       flex: 1;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    & > [data-placeholder] {
+    & [data-placeholder] {
       color: var(--_input-placeholder-fg);
     }
   }
@@ -55,27 +63,50 @@
     color: var(--sa-color-ink-muted);
   }
   /* Read-only: the icon and its name, without the chevron, and nothing responds to the pointer */
-  .sa-icon-picker[data-readonly] > .sa-input.sa-icon-picker-trigger {
+  .sa-icon-picker[data-readonly] .sa-input.sa-icon-picker-trigger {
     cursor: default;
     &:hover:not(:focus-visible) {
       border-color: var(--sa-color-line-control);
     }
   }
 
-  .sa-popover-content.sa-icon-picker-popover {
+  .sa-icon-picker-popover {
     --_cell: calc(10 * var(--sa-unit));
-    flex-direction: column;
+    z-index: 50;
     width: min(24rem, calc(100vw - 4rem));
+    margin: 0;
     padding: 0;
-    &:popover-open {
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-overlay);
+    background: var(--sa-color-surface-raised);
+    box-shadow: var(--sa-shadow-overlay);
+    color: var(--sa-color-ink);
+    font-size: var(--sa-text-body);
+    line-height: var(--sa-leading-ui);
+    outline: none;
+    transform-origin: var(--transform-origin);
+    transition-property: opacity;
+    transition-duration: var(--sa-motion-fast);
+    transition-timing-function: var(--sa-motion-ease);
+
+    &:not([hidden]) {
       display: flex;
+      flex-direction: column;
+    }
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
   }
   .sa-icon-picker-search {
+    display: block;
     padding: calc(2 * var(--sa-unit));
     border-bottom: var(--sa-border-width) solid var(--sa-color-line);
   }
   .sa-icon-picker-scroll {
+    display: block;
     max-height: 17.5rem;
     padding: calc(1.5 * var(--sa-unit));
     overflow-y: auto;
@@ -86,7 +117,8 @@
     grid-template-columns: repeat(auto-fill, minmax(var(--_cell), 1fr));
     gap: 2px;
   }
-  .sa-icon-picker-cell {
+  .sa-icon-picker-cell,
+  .sa-icon-picker-grid [data-slot="icon-picker-cell"] {
     display: grid;
     place-items: center;
     height: var(--_cell);
@@ -110,12 +142,13 @@
       background: var(--sa-color-highlight);
       color: var(--sa-color-on-highlight);
     }
-    &[aria-selected="true"] {
+    &:is([data-selected], [aria-selected="true"]) {
       background: var(--sa-color-selected);
       box-shadow: inset 0 0 0 2px var(--sa-color-accent);
     }
   }
-  .sa-icon-picker-empty {
+  .sa-icon-picker-empty,
+  .sa-icon-picker-grid [data-slot="icon-picker-empty"] {
     grid-column: 1 / -1;
     padding: calc(8 * var(--sa-unit)) calc(4 * var(--sa-unit));
     color: var(--sa-color-ink-muted);
