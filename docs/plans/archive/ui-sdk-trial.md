@@ -1,6 +1,6 @@
 # ui-sdk trial
 
-Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated (2026-11-24, renamed from Dropdown Menu, see Menu pass), with its website docs committed (2026-11-25); Menubar is added on ui-sdk's Menubar (2026-11-28, see Menubar pass), with its website docs committed (`c2b24a71`); Command has dropped its compatibility layer (2026-11-28, see Command pass), with its website docs committed (`28de85e4`); Slider has dropped its compatibility layer (2026-11-30, see Slider pass, committed `846a67e`), with its website docs committed (`c437644c`); Dialog and Alert Dialog have dropped the native `<dialog>` path (2026-12-01, see Dialog pass); Sheet has the Dialog structure (2026-12-02, see Sheet pass); the index page's delete dialog waits for the delete (2026-12-02, see Delete dialog pass); Collapsible renders ui-sdk's Collapsible (2026-12-02, see Collapsible pass); Carousel maps ui-sdk's Carousel elements one to one (2026-12-03, see Carousel pass).
+Status: closed (2026-12-03). Jerrie decided to keep ui-sdk: the `ui-sdk-rework` branch is to be merged, and the components under Web components still to migrate continue on master, with no plan of their own yet. Migrated here: Menu (renamed from Dropdown Menu), Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel, each with its website docs. History: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated (2026-11-24, renamed from Dropdown Menu, see Menu pass), with its website docs committed (2026-11-25); Menubar is added on ui-sdk's Menubar (2026-11-28, see Menubar pass), with its website docs committed (`c2b24a71`); Command has dropped its compatibility layer (2026-11-28, see Command pass), with its website docs committed (`28de85e4`); Slider has dropped its compatibility layer (2026-11-30, see Slider pass, committed `846a67e`), with its website docs committed (`c437644c`); Dialog and Alert Dialog have dropped the native `<dialog>` path (2026-12-01, see Dialog pass); Sheet has the Dialog structure (2026-12-02, see Sheet pass); the index page's delete dialog waits for the delete (2026-12-02, see Delete dialog pass); Collapsible renders ui-sdk's Collapsible (2026-12-02, see Collapsible pass); Carousel maps ui-sdk's Carousel elements one to one (2026-12-03, see Carousel pass).
 
 The aim is to find out whether ui-sdk's web components (`@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.13, Apache-2.0) can replace the web components we wrote ourselves. The trial swaps four components and removes our versions, so the samples show the real result.
 
@@ -410,6 +410,11 @@ Verified: solution build; Carousel tests 25/25 (new); UI tests 911/911, UI integ
 
 Website: `carousel.mdx` rewritten (intro, Composition, Built on ui-sdk, examples for each option, JavaScript API, Accessibility, API reference for the nine tags), and the JavaScript page's row. `docs generate demos` rewrote 629 files; only the 9 carousel demos, their snippets and the three new assets they reference are kept, and the rest were restored to HEAD.
 
+### Closing checks (2026-12-03)
+
+- Website `2119e283`: `uiSdk:` and a Built on ui-sdk section on the Dialog, Alert Dialog, Sheet, Tabs, Menu, Menubar, Command and Slider pages, which predate them. Sheet links to ui-sdk's Dialog page, since `<sa-sheet>` renders `<ui-dialog>`.
+- Full solution suite (`dotnet test --solution StellarAdmin.slnx --configuration Release`): 2347 of 2353 passed at first. The six failures asserted markup from before the rework: five EF Core lookup tests read each result's `data-value`, which `<sa-command-item>` renders as `value`, and the `authz-sign-out` spec's user menu selector matched the name in the menu's content too and opened the menu with `popovertarget`. Fixed in `6dfdb94`; then 2353 of 2353 passed.
+
 ## Findings
 
 What each concern turned out like:
@@ -511,17 +516,17 @@ Stage 2 Sheet, done on 2026-11-22:
 
 Not checked yet:
 
-- The sidebar user menu (renders only when signed in).
+- Done 2026-12-03: the sidebar user menu, by the `authz-sign-out` scenario spec in Chromium.
 - Dark themes and phone widths.
 - Dialogs before the script loads (they can't open; not checked for layout shift).
 - CSS bundle size.
 
-## Remaining work if ui-sdk is kept
+## Remaining work (ui-sdk is kept)
 
 - Done 2026-12-02: menus that need the script are accepted, and Load more keeps the highlight on the first result it added.
 - Migrate the web components listed under Web components still to migrate.
 - Done 2026-12-02: ui-sdk (Apache-2.0, `@ui-sdk/core` and `@ui-sdk/web`) is in THIRD-PARTY-NOTICES, with its license text.
-- Website docs and consumer skills for the changed markup and events.
+- Done for every migrated component (2026-12-03): website docs and consumer skills for the changed markup and events. The components still to migrate need theirs as they are migrated.
 
 ## Web components still to migrate
 
