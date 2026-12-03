@@ -1,5 +1,4 @@
-﻿import "./web-components/sel-carousel.js";
-import "./web-components/sel-collection-editor.js";
+﻿import "./web-components/sel-collection-editor.js";
 import "./web-components/sel-icon-picker.js";
 import "./web-components/sel-image-upload.js";
 import "./web-components/sel-message-scroller.js";
@@ -8,6 +7,7 @@ import "./web-components/sel-sidebar.js";
 import "./web-components/sel-table.js";
 
 import "@ui-sdk/web/alert-dialog";
+import "@ui-sdk/web/carousel";
 import "@ui-sdk/web/collapsible";
 import "@ui-sdk/web/command";
 import "@ui-sdk/web/dialog";

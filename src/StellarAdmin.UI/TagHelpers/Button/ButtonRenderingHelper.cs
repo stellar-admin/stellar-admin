@@ -33,6 +33,15 @@ internal static class ButtonRenderingHelper
         [ButtonSize.IconLarge] = "sa-button-size-icon-lg",
     };
 
+    public static string GetCssClasses(ButtonVariant variant, ButtonSize size)
+    {
+        return StellarAdminTagHelperBase.JoinCssClasses(
+            "sa-button",
+            ButtonVariantClasses[variant],
+            ButtonSizeClasses[size]
+        );
+    }
+
     public static void RenderAttributes(
         TagHelperOutput output,
         ButtonVariant variant,

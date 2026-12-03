@@ -112,7 +112,6 @@ override StellarAdmin.UI.CardHeaderTagHelper.ProcessAsync(Microsoft.AspNetCore.R
 override StellarAdmin.UI.CardTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.CardTitleTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.CarouselContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.CarouselIndicatorsTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.CarouselItemTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.CarouselNextTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.CarouselPreviousTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
@@ -602,8 +601,6 @@ StellarAdmin.UI.CardTitleTagHelper
 StellarAdmin.UI.CardTitleTagHelper.CardTitleTagHelper() -> void
 StellarAdmin.UI.CarouselContentTagHelper
 StellarAdmin.UI.CarouselContentTagHelper.CarouselContentTagHelper() -> void
-StellarAdmin.UI.CarouselIndicatorsTagHelper
-StellarAdmin.UI.CarouselIndicatorsTagHelper.CarouselIndicatorsTagHelper() -> void
 StellarAdmin.UI.CarouselItemTagHelper
 StellarAdmin.UI.CarouselItemTagHelper.CarouselItemTagHelper() -> void
 StellarAdmin.UI.CarouselNextTagHelper
@@ -2990,3 +2987,47 @@ override StellarAdmin.UI.AlertDialogContentTagHelper.ProcessAsync(Microsoft.AspN
 StellarAdmin.UI.DialogContentTagHelper
 StellarAdmin.UI.DialogContentTagHelper.DialogContentTagHelper() -> void
 override StellarAdmin.UI.DialogContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.CarouselIndicatorGroupTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.CarouselIndicatorTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.CarouselPlayToggleTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.CarouselViewportTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+StellarAdmin.UI.CarouselAlign
+StellarAdmin.UI.CarouselAlign.Center = 1 -> StellarAdmin.UI.CarouselAlign
+StellarAdmin.UI.CarouselAlign.End = 2 -> StellarAdmin.UI.CarouselAlign
+StellarAdmin.UI.CarouselAlign.Start = 0 -> StellarAdmin.UI.CarouselAlign
+StellarAdmin.UI.CarouselIndicatorGroupTagHelper
+StellarAdmin.UI.CarouselIndicatorGroupTagHelper.CarouselIndicatorGroupTagHelper() -> void
+StellarAdmin.UI.CarouselIndicatorGroupTagHelper.For.get -> string?
+StellarAdmin.UI.CarouselIndicatorGroupTagHelper.For.set -> void
+StellarAdmin.UI.CarouselIndicatorTagHelper
+StellarAdmin.UI.CarouselIndicatorTagHelper.CarouselIndicatorTagHelper() -> void
+StellarAdmin.UI.CarouselIndicatorTagHelper.Page.get -> int?
+StellarAdmin.UI.CarouselIndicatorTagHelper.Page.set -> void
+StellarAdmin.UI.CarouselNextTagHelper.For.get -> string?
+StellarAdmin.UI.CarouselNextTagHelper.For.set -> void
+StellarAdmin.UI.CarouselPlayToggleTagHelper
+StellarAdmin.UI.CarouselPlayToggleTagHelper.CarouselPlayToggleTagHelper() -> void
+StellarAdmin.UI.CarouselPlayToggleTagHelper.For.get -> string?
+StellarAdmin.UI.CarouselPlayToggleTagHelper.For.set -> void
+StellarAdmin.UI.CarouselPreviousTagHelper.For.get -> string?
+StellarAdmin.UI.CarouselPreviousTagHelper.For.set -> void
+StellarAdmin.UI.CarouselTagHelper.Align.get -> StellarAdmin.UI.CarouselAlign?
+StellarAdmin.UI.CarouselTagHelper.Align.set -> void
+StellarAdmin.UI.CarouselTagHelper.DefaultPage.get -> int?
+StellarAdmin.UI.CarouselTagHelper.DefaultPage.set -> void
+StellarAdmin.UI.CarouselTagHelper.DefaultPlaying.get -> bool?
+StellarAdmin.UI.CarouselTagHelper.DefaultPlaying.set -> void
+StellarAdmin.UI.CarouselTagHelper.DragFree.get -> bool?
+StellarAdmin.UI.CarouselTagHelper.DragFree.set -> void
+StellarAdmin.UI.CarouselTagHelper.Drag.get -> bool?
+StellarAdmin.UI.CarouselTagHelper.Drag.set -> void
+StellarAdmin.UI.CarouselTagHelper.Interval.get -> int?
+StellarAdmin.UI.CarouselTagHelper.Interval.set -> void
+StellarAdmin.UI.CarouselTagHelper.Loop.get -> bool?
+StellarAdmin.UI.CarouselTagHelper.Loop.set -> void
+StellarAdmin.UI.CarouselTagHelper.SkipSnaps.get -> bool?
+StellarAdmin.UI.CarouselTagHelper.SkipSnaps.set -> void
+StellarAdmin.UI.CarouselTagHelper.SlidesPerPage.get -> string?
+StellarAdmin.UI.CarouselTagHelper.SlidesPerPage.set -> void
+StellarAdmin.UI.CarouselViewportTagHelper
+StellarAdmin.UI.CarouselViewportTagHelper.CarouselViewportTagHelper() -> void

@@ -14,7 +14,7 @@
 | [Button](components/button.md) | `<sa-button>`, `<sa-link-button>` | Renders a button that triggers an action. |
 | [ButtonGroup](components/button-group.md) | `<sa-button-group>`, `<sa-button-group-separator>`, `<sa-button-group-text>` | Renders related buttons as a single unit. |
 | [Card](components/card.md) | `<sa-card>`, `<sa-card-action>`, `<sa-card-content>`, … | Renders a container that groups related content. |
-| [Carousel](components/carousel.md) | `<sa-carousel>`, `<sa-carousel-content>`, `<sa-carousel-indicators>`, … | Renders a scrollable set of slides with optional navigation controls. |
+| [Carousel](components/carousel.md) | `<sa-carousel>`, `<sa-carousel-content>`, `<sa-carousel-indicator>`, … | Renders a carousel that pages through slides with native scrolling, keyboard controls and optional rotation. |
 | [CheckboxGroup](components/checkbox-group.md) | `<sa-checkbox-group>`, `<sa-checkbox-group-item>`, `<sa-checkbox-group-item-media>` | Renders a group of checkboxes that posts a set of values. |
 | [Checklist](components/checklist.md) | `<sa-checklist>`, `<sa-checklist-item>`, `<sa-checklist-item-actions>`, … | Renders a list of steps or tasks, each with a status. |
 | [Chip](components/chip.md) | `<sa-chip>`, `<sa-chip-group>`, `<sa-chip-remove>` | Renders a compact token for a selected or entered value. |

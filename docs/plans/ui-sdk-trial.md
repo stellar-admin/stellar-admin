@@ -1,6 +1,6 @@
 # ui-sdk trial
 
-Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated (2026-11-24, renamed from Dropdown Menu, see Menu pass), with its website docs committed (2026-11-25); Menubar is added on ui-sdk's Menubar (2026-11-28, see Menubar pass), with its website docs committed (`c2b24a71`); Command has dropped its compatibility layer (2026-11-28, see Command pass), with its website docs committed (`28de85e4`); Slider has dropped its compatibility layer (2026-11-30, see Slider pass, committed `846a67e`), with its website docs committed (`c437644c`); Dialog and Alert Dialog have dropped the native `<dialog>` path (2026-12-01, see Dialog pass); Sheet has the Dialog structure (2026-12-02, see Sheet pass); the index page's delete dialog waits for the delete (2026-12-02, see Delete dialog pass); Collapsible renders ui-sdk's Collapsible (2026-12-02, see Collapsible pass).
+Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated (2026-11-24, renamed from Dropdown Menu, see Menu pass), with its website docs committed (2026-11-25); Menubar is added on ui-sdk's Menubar (2026-11-28, see Menubar pass), with its website docs committed (`c2b24a71`); Command has dropped its compatibility layer (2026-11-28, see Command pass), with its website docs committed (`28de85e4`); Slider has dropped its compatibility layer (2026-11-30, see Slider pass, committed `846a67e`), with its website docs committed (`c437644c`); Dialog and Alert Dialog have dropped the native `<dialog>` path (2026-12-01, see Dialog pass); Sheet has the Dialog structure (2026-12-02, see Sheet pass); the index page's delete dialog waits for the delete (2026-12-02, see Delete dialog pass); Collapsible renders ui-sdk's Collapsible (2026-12-02, see Collapsible pass); Carousel maps ui-sdk's Carousel elements one to one (2026-12-03, see Carousel pass).
 
 The aim is to find out whether ui-sdk's web components (`@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.13, Apache-2.0) can replace the web components we wrote ourselves. The trial swaps four components and removes our versions, so the samples show the real result.
 
@@ -16,7 +16,7 @@ From the first review of ui-sdk's web components (2026-11-22, from their docs), 
 | `sel-tabs` | Tabs | Replaced; `sel-tab-list`'s More menu is dropped, and a list that doesn't fit scrolls. |
 | `sel-toaster` | Toast | Replaced (2026-12-02); `<sa-toaster>` renders ui-sdk's region and template, and `window.stellarAdmin.toast` is ui-sdk's toaster. |
 | `sel-input-otp` | OTP Input | Replaced (2026-12-02); `<sa-input-otp>` renders ui-sdk's `ui-otp-input`, and `pattern` takes ui-sdk's per-character presets or regular expression. |
-| `sel-carousel` | Carousel | Close match, not tried; both use native scroll-snap. |
+| `sel-carousel` | Carousel | Replaced (2026-12-03); one tag helper per `ui-carousel*` element, with loop, align, pages, autoplay and `for`. |
 | `sel-dialog` (Dialog, Alert Dialog) | Dialog, Alert Dialog | Stage 2. First review said little to gain, but Jerrie wants ui-sdk's triggers from anywhere (`for`, `payload`, `api.open()` returning the result). |
 | `sel-dialog` (Sheet) | Dialog, placed against an edge | Replaced in stage 2; the nested lookup sheets pass. `sel-dialog` is gone (no longer in `src`, checked 2026-12-02). |
 | `sel-collapsible` | Collapsible | Replaced (2026-12-02); `<sa-collapsible>` renders ui-sdk's `ui-collapsible`, with trigger and panel parts instead of invoker commands. |
@@ -396,6 +396,20 @@ Verified: solution build; UI tests 886/886 (7 new for the three parts), UI integ
 
 Website: the Collapsible page (Composition, the Expanded example's `open="true"`, JavaScript API and events, Accessibility, API reference for the three parts), the JavaScript page's row and its invoker commands section (now the sidebar), and the Checklist, Timeline and Sidebar sentences that described the old markup. `docs generate demos` rewrote 623 files; only the 7 demos with a collapsible, their snippets and the two new assets they reference are kept, and the rest were restored to HEAD.
 
+### Carousel pass (2026-12-03)
+
+`<sa-carousel>` renders ui-sdk's Carousel; `sel-carousel.js` is removed. Markup chosen by Jerrie (2026-12-03): one tag helper per `ui-carousel*` element, with all of the root's attributes.
+
+- Breaking: a new `<sa-carousel-viewport>` is the scrolling window, and `<sa-carousel-content>` is now only the row of slides inside it. `<sa-carousel-indicators>` (generated dots) is replaced by `<sa-carousel-indicator-group>` with one `<sa-carousel-indicator>` per slide.
+- New: `<sa-carousel-play-toggle>`; `for` on Previous, Next, the indicator group and the play toggle; `page` on the indicator; on the root `align` (new `CarouselAlign` enum), `slides-per-page` (a whole number or `auto`, checked on the server), `default-page`, `loop`, `skip-snaps`, `drag-free`, `drag`, `default-playing` and `interval`. `page`, `playing`, `controller` and `debug` aren't mapped: they're live properties or script-only.
+- Previous and Next render our outline icon button with the arrow when empty (an `aria-label` on the tag moves to the button), or wrap your button. An empty indicator renders a dot button named by its `aria-label`; the default page's dot is selected for the first paint. The play toggle always wraps your button.
+- CSS: ui-sdk makes the button parts `display: contents`, so the buttons themselves are placed outside the viewport when Previous and Next are direct children of the carousel. The viewport keeps overflow and snapping in CSS for the first paint; the controls are hidden until `ui-carousel` is defined.
+- Samples: Intro, Sizes, Indicators, Vertical and the gallery showcase's media card rewritten; new Loop, Align, Pages, Autoplay and Controls samples. Skills: the carousel reference's structure section rewritten and regenerated. `docs/repos/stellar-admin.md` no longer names `sel-carousel.js` as the JavaScript formatting reference.
+
+Verified: solution build; Carousel tests 25/25 (new); UI tests 911/911, UI integration tests 19/19; client `build`, `check` and `fmt:check`; `skills generate`, then `skills check` up to date; website `pnpm types:check`. Headless Chromium on DocsSamples, 15/15: page counts for all nine carousels; Next pages and scrolls; Previous has `aria-disabled` on page 1; the indicators are a tablist and pressing one shows its page; vertical Next and ArrowDown page; Loop's Previous on page 1 goes to the last; Align starts on page 2; Pages shows two indicators; Autoplay plays and its toggle stops it; Controls' outside Next pages with `for`; the buttons sit outside the viewport, centered, and above and below it when vertical. The gallery showcase's carousel on Masonry and Theme Showcase: 3 pages, an indicator shows page 2. The 9 exported demos page when served statically. Screenshots checked by eye. Not checked: dragging with a real mouse or touch, right-to-left, a screen reader, other browsers.
+
+Website: `carousel.mdx` rewritten (intro, Composition, Built on ui-sdk, examples for each option, JavaScript API, Accessibility, API reference for the nine tags), and the JavaScript page's row. `docs generate demos` rewrote 629 files; only the 9 carousel demos, their snippets and the three new assets they reference are kept, and the rest were restored to HEAD.
+
 ## Findings
 
 What each concern turned out like:
@@ -517,7 +531,6 @@ StellarAdmin.UI (`src/StellarAdmin.UI/Client/js/web-components/` unless noted):
 
 | Ours | ui-sdk counterpart |
 |---|---|
-| `sel-carousel` | Carousel |
 | `sel-image-upload` | File Input, perhaps Image Cropper (partial) |
 | `sel-message-scroller` | Scroll Area (partial) |
 | `sel-icon-picker` | Combobox or Listbox as a base (partial) |
