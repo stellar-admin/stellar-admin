@@ -26,7 +26,7 @@ This index lists the live plans: proposed, open, deferred or in progress. Comple
 - [quick-start-project](quick-start-project.md) (proposed): a downloadable starter project for the admin panel quick start.
 - [crud-screen-tag-helpers](crud-screen-tag-helpers.md) (proposed): screen-composition tag helpers for record pages, form actions and details.
 - [homepage-component-embeds](homepage-component-embeds.md) (proposed): live StellarAdmin components on the website homepage.
-- [ui-sdk-remaining-components](ui-sdk-remaining-components.md) (proposed): migration plan and progress tracker for the eight custom `sel-*` web components still in `StellarAdmin.UI`.
+- [ui-sdk-remaining-components](ui-sdk-remaining-components.md) (in progress): migration plan and progress tracker for the eight custom `sel-*` web components still in `StellarAdmin.UI`. Stage 1 (Message Scroller) is done.
 
 ## Maintaining these records
 

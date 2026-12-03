@@ -1,6 +1,6 @@
 # Remaining web components on ui-sdk
 
-Status: proposed (2026-12-03). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. This plan tracks the eight `sel-*` custom web components still in `StellarAdmin.UI`, recommends a migration path for each, and records progress stage by stage.
+Status: in progress (2026-12-03). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. This plan tracks the eight `sel-*` custom web components still in `StellarAdmin.UI`, recommends a migration path for each, and records progress stage by stage. Stage 1 (Message Scroller) is done, including its website docs and demos.
 
 ## Open decision
 
@@ -8,13 +8,13 @@ Confirm the target end state before starting stage 1. The recommended approach i
 
 ## Prerequisite
 
-Run `npm ci` in `src/StellarAdmin.UI/Client/` so the installed `node_modules/@ui-sdk/web` and `node_modules/@ui-sdk/core` (`0.1.0-beta.13`) match the lockfile after the `ui-sdk-rework` merge. Verify exact tags, attributes, events and behaviors against `node_modules/@ui-sdk/web/custom-elements.json` and the package `docs/` before starting each stage.
+Done (2026-12-03): ran `npm ci` in `src/StellarAdmin.UI/Client/` so the installed `node_modules/@ui-sdk/web` and `node_modules/@ui-sdk/core` (`0.1.0-beta.13`) match the lockfile after the `ui-sdk-rework` merge. Verify exact tags, attributes, events and behaviors against `node_modules/@ui-sdk/web/custom-elements.json` and the package `docs/` before starting each stage.
 
 ## Progress tracker
 
 | Stage | Component | Source | Approach | Status |
 |---|---|---|---|---|
-| 1 | Message Scroller | `sel-message-scroller.js` | Replace with `@ui-sdk/web/scroll-area` (`stick-to-end`) | Pending |
+| 1 | Message Scroller | `sel-message-scroller.js` | Replace with `@ui-sdk/web/scroll-area` (`stick-to-end`) | Done (2026-12-03) |
 | 2 | Icon Picker | `sel-icon-picker.js` | Hybrid: `@ui-sdk/web/popover` + `@ui-sdk/core` `createRovingFocus` | Pending |
 | 3 | Image Upload | `sel-image-upload.js` | Hybrid: `@ui-sdk/web/file-input` + custom XHR upload and staging layer | Pending |
 | 4 | Sidebar | `sel-sidebar.js` | Rebuild as a small `@ui-sdk/core` primitive for mobile modal drawer a11y | Pending |
@@ -93,4 +93,28 @@ Follow the same pass discipline used in the trial:
 
 ## Progress log
 
-Not started yet.
+### Stage 1: Message Scroller (2026-12-03)
+
+`<sa-message-scroller>` now renders ui-sdk's Scroll Area (`@ui-sdk/web/scroll-area`) and `sel-message-scroller.js` (300 LOC) is removed. Decisions approved by Jerrie (2026-12-03):
+
+- Replace `auto-scroll` and `initial-position` (and `MessageScrollerPosition`) with `stick-to-end` (`bool?`, default `true`), emitting `stick-to-end` on `<ui-scroll-area>` with zero custom JS.
+- Build `<sa-message-scroller-button>` directly on `<ui-scroll-area-scroll-to-end>` wrapping a native button (same pattern as `<sa-carousel-next>`), adding `for` and dropping `direction` and `MessageScrollerDirection`. Empty renders the secondary icon button with `aria-label="Scroll to end"` (moving an author's `aria-label` onto the button). Non-empty wraps the author's button.
+- Keep native scrollbars by omitting `<ui-scroll-area-scrollbar>` and `<ui-scroll-area-thumb>`.
+
+Changes:
+
+- Tag helpers (`src/StellarAdmin.UI/TagHelpers/MessageScroller/`): `<sa-message-scroller>` renders `<ui-scroll-area>`, `<sa-message-scroller-viewport>` renders `<ui-scroll-area-viewport>` (dropping hardcoded `tabindex="0"` so ui-sdk manages focusability only when overflowing without focusable children), `<sa-message-scroller-content>` renders `<ui-scroll-area-content>`, and `<sa-message-scroller-button>` renders `<ui-scroll-area-scroll-to-end>`. `MessageScrollerPosition.cs` and `MessageScrollerDirection.cs` are deleted and `PublicAPI.Unshipped.txt` is updated.
+- Client: removed `sel-message-scroller.js`, imported `@ui-sdk/web/scroll-area` in `stellar-admin.js`, and updated `message-scroller.css` to set `display: block`/`display: contents` for first paint, style visibility from `ui-scroll-area-scroll-to-end`'s `data-visible` on the inner button, scope the floating position and surface styling to direct children of `.sa-message-scroller`, and drop `[data-pending-scroll]` and `[data-direction]`.
+- DocsSamples (`docs/DocsSamples/Pages/MessageScroller/`): replaced `_InitialPosition.cshtml` with `_StartAtTop.cshtml` (`stick-to-end="false"`) and `_Directions.cshtml` with `_Controls.cshtml` (external `<sa-message-scroller-button for>` and a Back to top button calling `api.scrollToStart()`). Updated `skills.examples.json`, `skills/stellar-admin-ui/references/javascript.md`, and regenerated `skills/stellar-admin-ui/references/components/message-scroller.md`.
+- Tests: added 13 TUnit tests under `tests/StellarAdmin.UI.Tests/TagHelpers/MessageScroller/`.
+- Bundle size: `stellar-admin.js` is 392,295 B minified (129,458 B gzipped) after replacing `sel-message-scroller.js` with `@ui-sdk/web/scroll-area`.
+
+Verified:
+
+- Client: `npm run build`, `npm run check`, and `npm run fmt:check` pass.
+- .NET: `StellarAdmin.UI` Release build (0 warnings, 0 errors), `DocsSamples` build, `StellarAdmin.UI.Tests` 924/924, and `StellarAdmin.UI.IntegrationTests` 19/19 pass. Touched C# files formatted with CSharpier.
+- Skills: `skills generate` and `skills check` pass.
+- Headless Chromium on DocsSamples `/MessageScroller` (5/5 checks plus screenshots checked by eye): Intro starts at bottom with button hidden and inert, scrolling up reveals the centered button and clicking returns to bottom with sticking resumed, Start at Top starts at `scrollTop = 0` with button visible, Controls' Back to top calls `api.scrollToStart()` and the external `for` button jumps back to end, and New Messages follows appended items while sticking and stays put when scrolled up. Overflowing viewports get `tabindex="0"` and the non-overflowing viewport gets none.
+- Website (`../website`, committed as `9a521332`): `message-scroller.mdx` rewritten to match `carousel.mdx` (two-sentence intro paragraph, `uiSdk: scroll-area` frontmatter, Composition tree, Built on ui-sdk section, Start at top, Controls outside the scroller, New messages, JavaScript API, Accessibility, API reference), and `javascript.mdx`'s Message Scroller row updated. `docs generate demos` exported the 4 Message Scroller demos and snippets plus the 3 new hashed assets they reference, and the unrelated regenerated demos were restored to `HEAD`. `oxlint` (0 warnings/errors), `pnpm types:check`, and `pnpm build` (including prerender) pass. `oxfmt --check` reported 3 pre-existing formatting issues in untouched files.
+
+Not checked: right-to-left layout, real touch/trackpad scrolling, keyboard-only focus move to viewport, screen reader output, and live visual review of the built website page.

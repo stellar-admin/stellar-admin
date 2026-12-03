@@ -1777,8 +1777,8 @@ StellarAdmin.UI.MessageGroupTagHelper.MessageGroupTagHelper() -> void
 StellarAdmin.UI.MessageHeaderTagHelper
 StellarAdmin.UI.MessageHeaderTagHelper.MessageHeaderTagHelper() -> void
 StellarAdmin.UI.MessageScrollerButtonTagHelper
-StellarAdmin.UI.MessageScrollerButtonTagHelper.Direction.get -> StellarAdmin.UI.MessageScrollerDirection?
-StellarAdmin.UI.MessageScrollerButtonTagHelper.Direction.set -> void
+StellarAdmin.UI.MessageScrollerButtonTagHelper.For.get -> string?
+StellarAdmin.UI.MessageScrollerButtonTagHelper.For.set -> void
 StellarAdmin.UI.MessageScrollerButtonTagHelper.MessageScrollerButtonTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
 StellarAdmin.UI.MessageScrollerButtonTagHelper.Size.get -> StellarAdmin.UI.ButtonSize?
 StellarAdmin.UI.MessageScrollerButtonTagHelper.Size.set -> void
@@ -1786,20 +1786,12 @@ StellarAdmin.UI.MessageScrollerButtonTagHelper.Variant.get -> StellarAdmin.UI.Bu
 StellarAdmin.UI.MessageScrollerButtonTagHelper.Variant.set -> void
 StellarAdmin.UI.MessageScrollerContentTagHelper
 StellarAdmin.UI.MessageScrollerContentTagHelper.MessageScrollerContentTagHelper() -> void
-StellarAdmin.UI.MessageScrollerDirection
-StellarAdmin.UI.MessageScrollerDirection.End = 1 -> StellarAdmin.UI.MessageScrollerDirection
-StellarAdmin.UI.MessageScrollerDirection.Start = 0 -> StellarAdmin.UI.MessageScrollerDirection
 StellarAdmin.UI.MessageScrollerItemTagHelper
 StellarAdmin.UI.MessageScrollerItemTagHelper.MessageScrollerItemTagHelper() -> void
-StellarAdmin.UI.MessageScrollerPosition
-StellarAdmin.UI.MessageScrollerPosition.End = 1 -> StellarAdmin.UI.MessageScrollerPosition
-StellarAdmin.UI.MessageScrollerPosition.Start = 0 -> StellarAdmin.UI.MessageScrollerPosition
 StellarAdmin.UI.MessageScrollerTagHelper
-StellarAdmin.UI.MessageScrollerTagHelper.AutoScroll.get -> bool?
-StellarAdmin.UI.MessageScrollerTagHelper.AutoScroll.set -> void
-StellarAdmin.UI.MessageScrollerTagHelper.InitialPosition.get -> StellarAdmin.UI.MessageScrollerPosition?
-StellarAdmin.UI.MessageScrollerTagHelper.InitialPosition.set -> void
 StellarAdmin.UI.MessageScrollerTagHelper.MessageScrollerTagHelper() -> void
+StellarAdmin.UI.MessageScrollerTagHelper.StickToEnd.get -> bool?
+StellarAdmin.UI.MessageScrollerTagHelper.StickToEnd.set -> void
 StellarAdmin.UI.MessageScrollerViewportTagHelper
 StellarAdmin.UI.MessageScrollerViewportTagHelper.MessageScrollerViewportTagHelper() -> void
 StellarAdmin.UI.MessageTagHelper

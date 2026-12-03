@@ -44,7 +44,7 @@
 | [Menu](components/menu.md) | `<sa-menu>`, `<sa-menu-checkbox-item>`, `<sa-menu-content>`, … | Renders a menu, which pairs a trigger with its content. |
 | [Menubar](components/menubar.md) | `<sa-menubar>` | Renders a menubar, which joins the `sa-menu` elements inside it into one bar with a single tab stop. |
 | [Message](components/message.md) | `<sa-message>`, `<sa-message-avatar>`, `<sa-message-content>`, … | Renders a message in a conversation, with its avatar, content, header and footer. |
-| [MessageScroller](components/message-scroller.md) | `<sa-message-scroller>`, `<sa-message-scroller-button>`, `<sa-message-scroller-content>`, … | Renders a scrolling frame for a conversation, with its transcript and scroll buttons. |
+| [MessageScroller](components/message-scroller.md) | `<sa-message-scroller>`, `<sa-message-scroller-button>`, `<sa-message-scroller-content>`, … | Renders a scrolling frame for a conversation, with its transcript and scroll-to-end button. |
 | [PageHeader](components/page-header.md) | `<sa-page-header>`, `<sa-page-header-actions>`, `<sa-page-header-description>`, … | Renders a header at the top of a page's content. |
 | [Pagination](components/pagination.md) | `<sa-pagination>`, `<sa-pagination-content>`, `<sa-pagination-ellipsis>`, … | Renders navigation for moving between pages of content. |
 | [Popover](components/popover.md) | `<sa-popover>`, `<sa-popover-description>`, `<sa-popover-header>`, … | Renders a floating panel of content that is anchored to the element that opens it. |

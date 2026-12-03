@@ -1,0 +1,115 @@
+<!-- code begin -->
+<div class="flex h-[24rem] w-full flex-col gap-3">
+    <div class="flex items-center justify-between gap-2">
+        <sa-button id="--message-scroller-top" variant="ButtonVariant.Outline" size="ButtonSize.Small">
+            <sa-icon name="arrow-up"/>
+            Back to top
+        </sa-button>
+        <sa-message-scroller-button for="--message-scroller-notes">
+            <sa-button variant="ButtonVariant.Outline" size="ButtonSize.Small">
+                <sa-icon name="arrow-down"/>
+                Jump to latest
+            </sa-button>
+        </sa-message-scroller-button>
+    </div>
+    <div class="min-h-0 flex-1">
+        <sa-message-scroller id="--message-scroller-notes">
+            <sa-message-scroller-viewport aria-label="Trip notes">
+                <sa-message-scroller-content class="px-1 py-2">
+                    <sa-message-scroller-item>
+                        <sa-marker variant="MarkerVariant.Separator">
+                            <sa-marker-content>Trip notes</sa-marker-content>
+                        </sa-marker>
+                    </sa-message-scroller-item>
+                    <sa-message-scroller-item>
+                        <sa-marker>
+                            <sa-marker-icon>
+                                <sa-icon name="hotel"/>
+                            </sa-marker-icon>
+                            <sa-marker-content>Two nights at the Kanra Kyoto, 12 to 14 April</sa-marker-content>
+                        </sa-marker>
+                    </sa-message-scroller-item>
+                    <sa-message-scroller-item>
+                        <sa-marker>
+                            <sa-marker-icon>
+                                <sa-icon name="map-pin"/>
+                            </sa-marker-icon>
+                            <sa-marker-content>Arashiyama bamboo grove, early morning on the 13th</sa-marker-content>
+                        </sa-marker>
+                    </sa-message-scroller-item>
+                    <sa-message-scroller-item>
+                        <sa-marker>
+                            <sa-marker-icon>
+                                <sa-icon name="ticket"/>
+                            </sa-marker-icon>
+                            <sa-marker-content>Sagano railway, 14:00 departure, carriage 3</sa-marker-content>
+                        </sa-marker>
+                    </sa-message-scroller-item>
+                    <sa-message-scroller-item>
+                        <sa-marker>
+                            <sa-marker-icon>
+                                <sa-icon name="credit-card"/>
+                            </sa-marker-icon>
+                            <sa-marker-content>Balance of EUR 1,240 due by 28 March</sa-marker-content>
+                        </sa-marker>
+                    </sa-message-scroller-item>
+                    <sa-message-scroller-item>
+                        <sa-marker>
+                            <sa-marker-icon>
+                                <sa-icon name="plane-takeoff"/>
+                            </sa-marker-icon>
+                            <sa-marker-content>Return NH211 departs Haneda 09:55 on the 19th</sa-marker-content>
+                        </sa-marker>
+                    </sa-message-scroller-item>
+                    <sa-message-scroller-item>
+                        <sa-marker>
+                            <sa-marker-icon>
+                                <sa-icon name="file-text"/>
+                            </sa-marker-icon>
+                            <sa-marker-content>Travel insurance certificate attached to the booking</sa-marker-content>
+                        </sa-marker>
+                    </sa-message-scroller-item>
+                    <sa-message-scroller-item>
+                        <sa-marker>
+                            <sa-marker-icon>
+                                <sa-icon name="map-pin"/>
+                            </sa-marker-icon>
+                            <sa-marker-content>Fushimi Inari at first light on the 15th, guide booked</sa-marker-content>
+                        </sa-marker>
+                    </sa-message-scroller-item>
+                    <sa-message-scroller-item>
+                        <sa-marker>
+                            <sa-marker-icon>
+                                <sa-icon name="user"/>
+                            </sa-marker-icon>
+                            <sa-marker-content>Vegetarian meals requested for both travellers</sa-marker-content>
+                        </sa-marker>
+                    </sa-message-scroller-item>
+                    <sa-message-scroller-item>
+                        <sa-marker>
+                            <sa-marker-icon>
+                                <sa-icon name="ticket"/>
+                            </sa-marker-icon>
+                            <sa-marker-content>Airport transfer at 09:15, driver details to follow</sa-marker-content>
+                        </sa-marker>
+                    </sa-message-scroller-item>
+                    <sa-message-scroller-item>
+                        <sa-marker variant="MarkerVariant.Separator">
+                            <sa-marker-content>End of notes</sa-marker-content>
+                        </sa-marker>
+                    </sa-message-scroller-item>
+                </sa-message-scroller-content>
+            </sa-message-scroller-viewport>
+        </sa-message-scroller>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const scroller = document.getElementById("--message-scroller-notes");
+        document.getElementById("--message-scroller-top").addEventListener("click", () => {
+            scroller.api?.scrollToStart({ behavior: "smooth" });
+        });
+    })();
+</script>
+<!-- code end -->

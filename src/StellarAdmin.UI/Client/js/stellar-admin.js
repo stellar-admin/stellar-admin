@@ -1,7 +1,6 @@
 ﻿import "./web-components/sel-collection-editor.js";
 import "./web-components/sel-icon-picker.js";
 import "./web-components/sel-image-upload.js";
-import "./web-components/sel-message-scroller.js";
 import "./web-components/sel-questionnaire.js";
 import "./web-components/sel-sidebar.js";
 import "./web-components/sel-table.js";
@@ -14,6 +13,7 @@ import "@ui-sdk/web/dialog";
 import "@ui-sdk/web/menu";
 import "@ui-sdk/web/menubar";
 import "@ui-sdk/web/otp-input";
+import "@ui-sdk/web/scroll-area";
 import "@ui-sdk/web/slider";
 import "@ui-sdk/web/tabs";
 import "@ui-sdk/web/toast";

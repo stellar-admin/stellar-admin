@@ -46,7 +46,7 @@
   "ListEditor": ["ListEditor/_Intro", "ListEditor/_Numbered", "ListEditor/_ItemChecks", "ListEditor/_Validation"],
   "Marker": ["Marker/_Intro", "Marker/_Variants", "Marker/_Icon", "Marker/_Status", "Marker/_Link"],
   "Message": ["Message/_Intro", "Message/_Group", "Message/_HeaderFooter", "Message/_Actions"],
-  "MessageScroller": ["MessageScroller/_Intro", "MessageScroller/_InitialPosition", "MessageScroller/_Directions", "MessageScroller/_NewMessages"],
+  "MessageScroller": ["MessageScroller/_Intro", "MessageScroller/_StartAtTop", "MessageScroller/_Controls", "MessageScroller/_NewMessages"],
   "PageHeader": ["PageHeader/_Intro", "PageHeader/_Breadcrumb", "PageHeader/_Nav"],
   "Pagination": ["Pagination/_Intro", "Pagination/_Url"],
   "Popover": ["Popover/_Intro", "Popover/_JsApi"],

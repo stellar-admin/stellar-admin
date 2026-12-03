@@ -6,8 +6,9 @@ namespace StellarAdmin.UI;
 ///     Renders the scrolling area of a message scroller, which holds the transcript.
 /// </summary>
 /// <remarks>
-///     The area can take keyboard focus, so it can be scrolled with the keyboard. Its accessible
-///     name is "Messages" unless the element sets <c>aria-label</c> or <c>aria-labelledby</c>.
+///     When the viewport overflows and holds nothing focusable, <c>ui-scroll-area-viewport</c>
+///     makes it a tab stop so keyboard users can scroll it. Its accessible name is "Messages"
+///     unless the element sets <c>aria-label</c> or <c>aria-labelledby</c>.
 /// </remarks>
 [HtmlTargetElement("sa-message-scroller-viewport")]
 public sealed class MessageScrollerViewportTagHelper : StellarAdminTagHelperBase
@@ -15,21 +16,14 @@ public sealed class MessageScrollerViewportTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "div";
+        output.TagName = "ui-scroll-area-viewport";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("data-slot", "message-scroller-viewport");
+        output.Attributes.SetAttribute("data-slot", "scroll-area-viewport");
 
         if (!output.Attributes.ContainsName("role"))
         {
             output.Attributes.SetAttribute("role", "region");
-        }
-
-        // The region is focusable so a keyboard user can scroll the transcript without a
-        // focusable message inside it.
-        if (!output.Attributes.ContainsName("tabindex"))
-        {
-            output.Attributes.SetAttribute("tabindex", "0");
         }
 
         if (

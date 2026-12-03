@@ -14,10 +14,10 @@ public sealed class MessageScrollerContentTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "div";
+        output.TagName = "ui-scroll-area-content";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("data-slot", "message-scroller-content");
+        output.Attributes.SetAttribute("data-slot", "scroll-area-content");
 
         // Announces messages as they arrive, without re-reading the transcript already on screen.
         if (!output.Attributes.ContainsName("role"))

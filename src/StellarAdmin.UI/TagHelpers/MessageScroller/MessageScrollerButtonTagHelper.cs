@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.Extensions.Options;
 using StellarAdmin.UI.Icons;
@@ -5,16 +6,48 @@ using StellarAdmin.UI.Icons;
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     Renders a button that scrolls a message scroller to the start or end of its transcript.
+///     Renders a control that scrolls a message scroller to the end of its transcript.
 /// </summary>
 /// <remarks>
-///     The button stays hidden until there is something to scroll to. With no content, it shows an
-///     arrow icon and a screen reader label. Requires <c>stellar-admin.js</c>.
+///     Put a single button inside it, or leave it empty for a secondary icon button with an arrow
+///     icon. The button stays hidden and inert while the transcript is at the end or heading
+///     there. Requires <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-message-scroller-button")]
 public sealed class MessageScrollerButtonTagHelper : StellarAdminTagHelperBase
 {
     private readonly IconOptions _iconOptions;
+
+    /// <summary>
+    ///     Gets or sets the <c>id</c> of the message scroller this control scrolls when it isn't
+    ///     inside one.
+    /// </summary>
+    /// <value>
+    ///     The <c>id</c> of an <c>&lt;sa-message-scroller&gt;</c>, or <see langword="null" /> to
+    ///     scroll the message scroller the control is in. The default is <see langword="null" />.
+    /// </value>
+    [HtmlAttributeName("for")]
+    public string? For { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the size of the button the control renders when it's empty.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the size of the button. The default is
+    ///     <see cref="ButtonSize.IconSmall" />.
+    /// </value>
+    [HtmlAttributeName("size")]
+    public ButtonSize? Size { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the visual style of the button the control renders when it's empty.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the visual style of the button. The
+    ///     default is <see cref="ButtonVariant.Secondary" />.
+    /// </value>
+    [HtmlAttributeName("variant")]
+    public ButtonVariant? Variant { get; set; }
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="MessageScrollerButtonTagHelper" /> class.
@@ -25,93 +58,27 @@ public sealed class MessageScrollerButtonTagHelper : StellarAdminTagHelperBase
         _iconOptions = iconOptions.Value;
     }
 
-    /// <summary>
-    ///     Gets or sets the end of the transcript that the button scrolls to.
-    /// </summary>
-    /// <value>
-    ///     One of the enumeration values that specifies the end of the transcript. The default is
-    ///     <see cref="MessageScrollerDirection.End" />.
-    /// </value>
-    [HtmlAttributeName("direction")]
-    public MessageScrollerDirection? Direction { get; set; }
-
-    /// <summary>
-    ///     Gets or sets the size of the button.
-    /// </summary>
-    /// <value>
-    ///     One of the enumeration values that specifies the size. The default is
-    ///     <see cref="ButtonSize.IconSmall" />.
-    /// </value>
-    [HtmlAttributeName("size")]
-    public ButtonSize? Size { get; set; }
-
-    /// <summary>
-    ///     Gets or sets the visual style of the button.
-    /// </summary>
-    /// <value>
-    ///     One of the enumeration values that specifies the visual style. The default is
-    ///     <see cref="ButtonVariant.Secondary" />.
-    /// </value>
-    [HtmlAttributeName("variant")]
-    public ButtonVariant? Variant { get; set; }
-
     /// <inheritdoc />
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        var effectiveDirection = Direction ?? MessageScrollerDirection.End;
-
-        output.TagName = "button";
+        output.TagName = "ui-scroll-area-scroll-to-end";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        if (!output.Attributes.ContainsName("type"))
+        output.Attributes.SetAttribute("data-slot", "scroll-area-scroll-to-end");
+        if (!string.IsNullOrWhiteSpace(For))
         {
-            output.Attributes.SetAttribute("type", "button");
+            output.Attributes.SetAttribute("for", For);
         }
 
-        output.Attributes.SetAttribute("data-slot", "message-scroller-button");
-        output.Attributes.SetAttribute("data-direction", effectiveDirection.GetDataAttributeText());
-
-        // Inert until the web component proves there is something to scroll to, so the button
-        // stays hidden and unclickable when no script runs.
-        if (!output.Attributes.ContainsName("data-active"))
-        {
-            output.Attributes.SetAttribute("data-active", "false");
-        }
-
-        // Target the parent `sel-message-scroller` via the native command API. When clicked,
-        // the button dispatches a `command` event on that element, which scrolls it.
-        var messageScrollerId = GetParentTagHelper<MessageScrollerTagHelper>()?.MessageScrollerId;
-        if (messageScrollerId != null)
-        {
-            output.Attributes.SetAttribute(
-                "command",
-                effectiveDirection == MessageScrollerDirection.End
-                    ? "--scroll-to-end"
-                    : "--scroll-to-start"
-            );
-            output.Attributes.SetAttribute("commandfor", messageScrollerId);
-        }
-
-        ButtonRenderingHelper.RenderAttributes(
-            output,
-            Variant ?? ButtonVariant.Secondary,
-            Size ?? ButtonSize.IconSmall
-        );
-
-        // RenderAttributes owns the class attribute, so the component's own class goes on in
-        // front of it afterwards - the author's classes stay last either way.
         output.Attributes.SetAttribute(
             "class",
-            JoinCssClasses(
-                "sa-message-scroller-button",
-                output.Attributes["class"]?.Value?.ToString()
-            )
+            JoinCssClasses("sa-message-scroller-button", output.GetUserSuppliedClass())
         );
 
         var childContent = await output.GetChildContentAsync();
         if (childContent.IsEmptyOrWhiteSpace)
         {
-            RenderDefaultContent(output, effectiveDirection);
+            RenderDefaultButton(output);
         }
         else
         {
@@ -119,13 +86,27 @@ public sealed class MessageScrollerButtonTagHelper : StellarAdminTagHelperBase
         }
     }
 
-    private void RenderDefaultContent(TagHelperOutput output, MessageScrollerDirection direction)
+    private void RenderDefaultButton(TagHelperOutput output)
     {
-        // One arrow for both directions; the stylesheet rotates it for data-direction="start".
-        var iconOutput = _iconOptions.RenderIcon(SemanticIconRole.ScrollToEnd);
-        output.Content.AppendHtml(iconOutput);
+        var button = new TagBuilder("button");
+        button.Attributes["type"] = "button";
+        button.Attributes["data-slot"] = "button";
+        button.AddCssClass(
+            ButtonRenderingHelper.GetCssClasses(
+                Variant ?? ButtonVariant.Secondary,
+                Size ?? ButtonSize.IconSmall
+            )
+        );
 
-        var label = direction == MessageScrollerDirection.End ? "Scroll to end" : "Scroll to start";
-        output.Content.AppendHtml($"<span class=\"sr-only\">{label}</span>");
+        var label = output.Attributes["aria-label"]?.Value?.ToString();
+        if (label is not null)
+        {
+            output.Attributes.RemoveAll("aria-label");
+        }
+
+        button.Attributes["aria-label"] = label ?? "Scroll to end";
+        button.InnerHtml.AppendHtml(_iconOptions.RenderIcon(SemanticIconRole.ScrollToEnd));
+
+        output.Content.SetHtmlContent(button);
     }
 }
