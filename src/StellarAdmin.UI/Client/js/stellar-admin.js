@@ -1,6 +1,6 @@
-﻿import "./web-components/sel-collection-editor.js";
-import "./web-components/sel-questionnaire.js";
+﻿import "./web-components/sel-questionnaire.js";
 import "./web-components/sel-table.js";
+import "./web-components/ui-sa-collection-editor.js";
 import "./web-components/ui-sa-icon-picker.js";
 import "./web-components/ui-sa-image-upload.js";
 import "./web-components/ui-sa-sidebar.js";

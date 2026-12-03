@@ -77,10 +77,10 @@ public class CollectionEditorTests
 
         // Assert
         var editor = Editor(document, "Entity.Highlights");
-        await Assert.That(editor.HasAttribute("data-numbered")).IsTrue();
-        await Assert.That(editor.HasAttribute("data-sortable")).IsTrue();
-        await Assert.That(editor.HasAttribute("data-unique")).IsTrue();
-        await Assert.That(editor.GetAttribute("data-max-items")).IsEqualTo("8");
+        await Assert.That(editor.HasAttribute("numbered")).IsTrue();
+        await Assert.That(editor.HasAttribute("sortable")).IsTrue();
+        await Assert.That(editor.HasAttribute("unique")).IsTrue();
+        await Assert.That(editor.GetAttribute("max-items")).IsEqualTo("8");
         await Assert
             .That(editor.RequiredElement(".sa-collection-editor-add").TextContent)
             .Contains("Add highlight");
@@ -130,7 +130,7 @@ public class CollectionEditorTests
         await Assert
             .That(options.Select(option => option.TextContent))
             .IsEquivalentTo(["", "Portuguese", "Spanish"]);
-        await Assert.That(editor.GetAttribute("data-max-items")).IsEqualTo("2");
+        await Assert.That(editor.GetAttribute("max-items")).IsEqualTo("2");
     }
 
     [Test]
@@ -445,7 +445,7 @@ public class CollectionEditorTests
         // Assert
         var editor = Editor(document, "Entity.Highlights");
         var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(
-            editor.GetAttribute("data-texts")!
+            editor.GetAttribute("texts")!
         )!;
         await Assert
             .That(editor.RequiredElement(".sa-collection-editor-add").TextContent)
@@ -562,7 +562,9 @@ public class CollectionEditorTests
         var document = await response.ReadRowsAsync();
 
         // Assert
-        await Assert.That(document.QuerySelector("sel-collection-editor")).IsNull();
+        await Assert
+            .That(document.QuerySelector("ui-sa-list-editor, ui-sa-dictionary-editor"))
+            .IsNull();
         await Assert
             .That(document.TextContents("td [data-slot='badge']"))
             .IsEquivalentTo(["Alfama"]);
@@ -663,7 +665,9 @@ public class CollectionEditorTests
         });
 
     private static IElement Editor(IParentNode document, string name) =>
-        document.RequiredElement($"sel-collection-editor[data-name='{name}']");
+        document.RequiredElement(
+            $"ui-sa-list-editor[name='{name}'], ui-sa-dictionary-editor[name='{name}']"
+        );
 
     // The editing row renders the token the row posts
     private static async Task<Dictionary<string, string>> PrepareRowForm(
@@ -686,7 +690,7 @@ public class CollectionEditorTests
     // Each row's error, or null for a row without one
     private static string?[] RowErrors(IParentNode document, string name) =>
         Editor(document, name)
-            .QuerySelectorAll(".sa-collection-editor-items > li")
+            .QuerySelectorAll(".sa-collection-editor-items > .sa-collection-editor-item")
             .Select(row =>
                 row.QuerySelector("[data-slot='collection-editor-item-error']")?.TextContent.Trim()
             )

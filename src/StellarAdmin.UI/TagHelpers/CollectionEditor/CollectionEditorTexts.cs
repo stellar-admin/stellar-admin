@@ -2,8 +2,8 @@ using System.Globalization;
 
 namespace StellarAdmin.UI;
 
-// The texts sel-collection-editor shows as rows change: {n} is a row's number, {count} the number
-// of items and {value} an item's text
+// The texts ui-sa-list-editor and ui-sa-dictionary-editor show as rows change: {n} is a row's
+// number, {count} the number of items and {value} an item's text
 internal static class CollectionEditorTexts
 {
     public static IReadOnlyDictionary<string, string> ForDictionary(

@@ -22,29 +22,37 @@ public class ListEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var editor = html.QuerySelector("sel-collection-editor[data-slot=list-editor]");
+        var editor = html.QuerySelector("ui-sa-list-editor[data-slot=list-editor]");
         await Assert.That(editor).IsNotNull();
         await Assert
             .That(
-                html.QuerySelectorAll("ol > li input[type=text]")
+                html.QuerySelectorAll(
+                        "ui-sa-list-editor-items > ui-sa-list-editor-item input[type=text]"
+                    )
                     .Select(input => $"{input.GetAttribute("name")}={input.GetAttribute("value")}")
             )
             .IsEquivalentTo(
                 new[] { "Highlights[0]=Fado in Alfama", "Highlights[1]=Pastéis de nata" }
             );
-        await Assert.That(editor!.GetAttribute("data-name")).IsEqualTo("Highlights");
+        await Assert.That(editor!.GetAttribute("name")).IsEqualTo("Highlights");
         await Assert.That(html.QuerySelector("template")).IsNotNull();
         await Assert
             .That(html.QuerySelector("input[type=hidden]")?.GetAttribute("name"))
             .IsEqualTo("__sa_checkbox_group.Highlights");
+        var addButton = html.QuerySelector("ui-sa-list-editor-add > .sa-collection-editor-add");
+        await Assert.That(addButton).IsNotNull();
+        await Assert.That(addButton!.HasAttribute("commandfor")).IsFalse();
         await Assert
-            .That(html.QuerySelector(".sa-collection-editor-add")?.GetAttribute("commandfor"))
-            .IsEqualTo(editor.Id);
+            .That(
+                html.QuerySelector("ui-sa-list-editor-remove > .sa-collection-editor-remove")
+                    ?.HasAttribute("commandfor")
+            )
+            .IsFalse();
         await Assert
             .That(editor.GetAttribute("aria-labelledby"))
             .IsEqualTo(html.QuerySelector("[data-slot=field-label]")?.Id);
         await Assert
-            .That(html.QuerySelector(".sa-collection-editor-empty")?.HasAttribute("hidden"))
+            .That(html.QuerySelector("ui-sa-list-editor-empty")?.HasAttribute("hidden"))
             .IsTrue();
     }
 
@@ -63,13 +71,13 @@ public class ListEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var editor = html.QuerySelector("sel-collection-editor")!;
-        await Assert.That(editor.GetAttribute("data-min-items")).IsEqualTo("1");
-        await Assert.That(editor.GetAttribute("data-max-items")).IsEqualTo("8");
+        var editor = html.QuerySelector("ui-sa-list-editor")!;
+        await Assert.That(editor.GetAttribute("min-items")).IsEqualTo("1");
+        await Assert.That(editor.GetAttribute("max-items")).IsEqualTo("8");
         await Assert
-            .That(html.QuerySelector(".sa-collection-editor-count")?.TextContent)
+            .That(html.QuerySelector("ui-sa-list-editor-count")?.TextContent)
             .IsEqualTo("2 of 8");
-        await Assert.That(editor.GetAttribute("data-texts")).Contains("Add at least one item.");
+        await Assert.That(editor.GetAttribute("texts")).Contains("Add at least one item.");
     }
 
     [Test]
@@ -94,7 +102,7 @@ public class ListEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var input = html.QuerySelector("ol > li input")!;
+        var input = html.QuerySelector("ui-sa-list-editor-items > ui-sa-list-editor-item input")!;
         await Assert.That(input.GetAttribute("pattern")).IsEqualTo("[A-Z]{3}");
         await Assert
             .That(input.GetAttribute("data-pattern-message"))
@@ -105,13 +113,11 @@ public class ListEditorTagHelperTests
         await Assert
             .That(
                 html.QuerySelector(
-                    "ol > li .sa-collection-editor-affix[data-side=start]"
+                    "ui-sa-list-editor-item .sa-collection-editor-affix[data-side=start]"
                 )?.TextContent
             )
             .IsEqualTo("✈");
-        await Assert
-            .That(html.QuerySelector("sel-collection-editor")?.HasAttribute("data-unique"))
-            .IsTrue();
+        await Assert.That(html.QuerySelector("ui-sa-list-editor")?.HasAttribute("unique")).IsTrue();
     }
 
     [Test]
@@ -196,11 +202,13 @@ public class ListEditorTagHelperTests
         // Assert
         await Assert
             .That(
-                html.QuerySelectorAll("ol > li input")
+                html.QuerySelectorAll("ui-sa-list-editor-items > ui-sa-list-editor-item input")
                     .Select(input => input.GetAttribute("value") ?? "")
             )
             .IsEquivalentTo(new[] { "Tram 28", "Tram 28" });
-        var invalid = html.QuerySelector("ol > li[data-invalid]")!;
+        var invalid = html.QuerySelector(
+            "ui-sa-list-editor-items > ui-sa-list-editor-item[data-invalid]"
+        )!;
         var error = invalid.QuerySelector(".sa-collection-editor-item-error")!;
         await Assert.That(error.TextContent).IsEqualTo("Tram 28 is already in the list.");
         await Assert
@@ -226,11 +234,13 @@ public class ListEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        await Assert.That(html.QuerySelectorAll("ol > li").Length).IsEqualTo(2);
+        await Assert
+            .That(html.QuerySelectorAll("ui-sa-list-editor-items > ui-sa-list-editor-item").Length)
+            .IsEqualTo(2);
         await Assert
             .That(
                 html.QuerySelector(
-                    "ol > li:nth-child(2) .sa-collection-editor-item-error"
+                    "ui-sa-list-editor-items > ui-sa-list-editor-item:nth-child(2) .sa-collection-editor-item-error"
                 )?.TextContent
             )
             .IsEqualTo("Too long.");
@@ -257,9 +267,13 @@ public class ListEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        await Assert.That(html.QuerySelectorAll("ol > li").Length).IsEqualTo(0);
-        await Assert.That(html.QuerySelector("ol")?.HasAttribute("hidden")).IsTrue();
-        var empty = html.QuerySelector(".sa-collection-editor-empty")!;
+        await Assert
+            .That(html.QuerySelectorAll("ui-sa-list-editor-items > ui-sa-list-editor-item").Length)
+            .IsEqualTo(0);
+        await Assert
+            .That(html.QuerySelector("ui-sa-list-editor-items")?.HasAttribute("hidden"))
+            .IsTrue();
+        var empty = html.QuerySelector("ui-sa-list-editor-empty")!;
         await Assert.That(empty.HasAttribute("hidden")).IsFalse();
         await Assert.That(empty.TextContent).IsEqualTo("No highlights yet");
     }
@@ -282,10 +296,13 @@ public class ListEditorTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("sel-collection-editor")?.HasAttribute("data-readonly"))
+            .That(html.QuerySelector("ui-sa-list-editor")?.HasAttribute("read-only"))
             .IsTrue();
         await Assert
-            .That(html.QuerySelector("sel-collection-editor")?.HasAttribute("data-sortable"))
+            .That(html.QuerySelector("ui-sa-list-editor")?.HasAttribute("data-readonly"))
+            .IsTrue();
+        await Assert
+            .That(html.QuerySelector("ui-sa-list-editor")?.HasAttribute("sortable"))
             .IsFalse();
         await Assert.That(html.QuerySelectorAll("button, template").Length).IsEqualTo(0);
         await Assert
@@ -319,7 +336,7 @@ public class ListEditorTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("sel-collection-editor")?.HasAttribute("disabled"))
+            .That(html.QuerySelector("ui-sa-list-editor")?.HasAttribute("disabled"))
             .IsTrue();
         await Assert
             .That(
@@ -348,7 +365,9 @@ public class ListEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var handle = html.QuerySelector("ol > li:nth-child(2) .sa-collection-editor-handle")!;
+        var handle = html.QuerySelector(
+            "ui-sa-list-editor-items > ui-sa-list-editor-item:nth-child(2) ui-sa-list-editor-handle > .sa-collection-editor-handle"
+        )!;
         await Assert.That(handle.GetAttribute("aria-label")).IsEqualTo("Move item 2");
         await Assert
             .That(handle.QuerySelector(".sa-collection-editor-number")?.TextContent)
@@ -376,7 +395,9 @@ public class ListEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var input = html.QuerySelector("ol > li input[data-part='value']")!;
+        var input = html.QuerySelector(
+            "ui-sa-list-editor-items > ui-sa-list-editor-item input[data-part='value']"
+        )!;
         await Assert.That(input.HasAttribute("pattern")).IsFalse();
         await Assert.That(input.HasAttribute("data-pattern-message")).IsFalse();
         await Assert.That(input.HasAttribute("placeholder")).IsFalse();
@@ -404,20 +425,20 @@ public class ListEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var editor = html.QuerySelector("sel-collection-editor")!;
+        var editor = html.QuerySelector("ui-sa-list-editor")!;
         await Assert
-            .That(html.QuerySelector(".sa-collection-editor-count")?.TextContent)
+            .That(html.QuerySelector("ui-sa-list-editor-count")?.TextContent)
             .IsEqualTo("2 de 8");
         await Assert
             .That(
-                html.QuerySelector("ol > li .sa-collection-editor-remove")
+                html.QuerySelector(
+                        "ui-sa-list-editor-items > ui-sa-list-editor-item ui-sa-list-editor-remove > .sa-collection-editor-remove"
+                    )
                     ?.GetAttribute("aria-label")
             )
             .IsEqualTo("Remover item 1");
-        await Assert
-            .That(editor.GetAttribute("data-texts"))
-            .Contains("Adicione pelo menos um item.");
-        await Assert.That(editor.GetAttribute("data-texts")).Contains("Item {n}");
+        await Assert.That(editor.GetAttribute("texts")).Contains("Adicione pelo menos um item.");
+        await Assert.That(editor.GetAttribute("texts")).Contains("Item {n}");
     }
 
     [Test]

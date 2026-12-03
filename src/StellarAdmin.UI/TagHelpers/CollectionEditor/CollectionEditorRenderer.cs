@@ -10,7 +10,7 @@ using StellarAdmin.UI.Icons;
 namespace StellarAdmin.UI;
 
 // Renders the box shared by the list and dictionary editors: a row per item, an empty message, Add
-// as the last row, and a template row that sel-collection-editor clones for Add
+// as the last row, and a template row that ui-sa-list-editor / ui-sa-dictionary-editor clones for Add
 internal sealed class CollectionEditorRenderer(
     TagHelperContext context,
     IHtmlGenerator generator,
@@ -19,26 +19,35 @@ internal sealed class CollectionEditorRenderer(
     CollectionEditorModel model
 )
 {
+    private string TagPrefix => model.Dictionary ? "ui-sa-dictionary-editor" : "ui-sa-list-editor";
+
+    private string SlotPrefix => model.Dictionary ? "dictionary-editor" : "list-editor";
+
     public async Task RenderAsync(TagHelperOutput output, string? classes)
     {
-        output.TagName = "sel-collection-editor";
+        output.TagName = TagPrefix;
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.RemoveAll("name");
         output.Attributes.SetAttribute("id", model.Id);
-        output.Attributes.SetAttribute(
-            "data-slot",
-            model.Dictionary ? "dictionary-editor" : "list-editor"
-        );
+        output.Attributes.SetAttribute("data-slot", SlotPrefix);
         output.Attributes.SetAttribute(
             "class",
             StellarAdminTagHelperBase.JoinCssClasses("sa-collection-editor", classes)
         );
         output.Attributes.SetAttribute("role", "group");
+        output.Attributes.SetAttribute("name", model.Name);
         output.Attributes.SetAttribute("data-kind", model.Dictionary ? "dictionary" : "list");
-        output.Attributes.SetAttribute("data-name", model.Name);
+        SetFlag(output, "numbered", model.Numbered);
         SetFlag(output, "data-numbered", model.Numbered);
-        SetFlag(output, "data-sortable", model.Sortable);
+        if (!model.Dictionary)
+        {
+            SetFlag(output, "sortable", model.Sortable);
+            SetFlag(output, "data-sortable", model.Sortable);
+            SetFlag(output, "unique", model.Unique);
+        }
+
         SetFlag(output, "data-unique", model.Unique);
+        SetFlag(output, "read-only", model.ReadOnly);
         SetFlag(output, "data-readonly", model.ReadOnly);
 
         // The element is form-associated, so it matches :disabled, and a disabled fieldset
@@ -47,17 +56,17 @@ internal sealed class CollectionEditorRenderer(
 
         if (model.MinItems is { } minItems)
         {
-            output.Attributes.SetAttribute("data-min-items", Number(minItems));
+            output.Attributes.SetAttribute("min-items", Number(minItems));
         }
 
         if (model.MaxItems is { } maxItems)
         {
-            output.Attributes.SetAttribute("data-max-items", Number(maxItems));
+            output.Attributes.SetAttribute("max-items", Number(maxItems));
         }
 
         if (!model.ReadOnly)
         {
-            output.Attributes.SetAttribute("data-texts", JsonSerializer.Serialize(model.Texts));
+            output.Attributes.SetAttribute("texts", JsonSerializer.Serialize(model.Texts));
         }
 
         var content = output.Content.Clear();
@@ -67,8 +76,9 @@ internal sealed class CollectionEditorRenderer(
             content.AppendHtml(Head(empty));
         }
 
-        var items = Element("ol", "sa-collection-editor-items");
-        items.Attributes["data-slot"] = "collection-editor-items";
+        var items = Element($"{TagPrefix}-items", "sa-collection-editor-items");
+        items.Attributes["role"] = "list";
+        items.Attributes["data-slot"] = $"{SlotPrefix}-items";
         if (empty)
         {
             items.Attributes["hidden"] = "hidden";
@@ -81,8 +91,8 @@ internal sealed class CollectionEditorRenderer(
 
         content.AppendHtml(items);
 
-        var emptyMessage = Element("div", "sa-collection-editor-empty");
-        emptyMessage.Attributes["data-slot"] = "collection-editor-empty";
+        var emptyMessage = Element($"{TagPrefix}-empty", "sa-collection-editor-empty");
+        emptyMessage.Attributes["data-slot"] = $"{SlotPrefix}-empty";
         if (!empty)
         {
             emptyMessage.Attributes["hidden"] = "hidden";
@@ -148,9 +158,7 @@ internal sealed class CollectionEditorRenderer(
             [
                 new TagHelperAttribute("type", "button"),
                 new TagHelperAttribute("class", "sa-collection-editor-add"),
-                new TagHelperAttribute("data-slot", "collection-editor-add"),
-                new TagHelperAttribute("command", "--add"),
-                new TagHelperAttribute("commandfor", model.Id),
+                new TagHelperAttribute("data-slot", $"{SlotPrefix}-add"),
             ],
             (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
         );
@@ -174,8 +182,8 @@ internal sealed class CollectionEditorRenderer(
         // The count shows only when there is a maximum
         if (model.MaxItems != null)
         {
-            var count = Element("span", "sa-collection-editor-count");
-            count.Attributes["data-slot"] = "collection-editor-count";
+            var count = Element($"{TagPrefix}-count", "sa-collection-editor-count");
+            count.Attributes["data-slot"] = $"{SlotPrefix}-count";
             if (model.Rows.Count == 0)
             {
                 count.Attributes["hidden"] = "hidden";
@@ -189,15 +197,17 @@ internal sealed class CollectionEditorRenderer(
             add.Content.AppendHtml(count);
         }
 
-        return add;
+        var wrapper = new TagBuilder($"{TagPrefix}-add");
+        wrapper.InnerHtml.AppendHtml(add);
+        return wrapper;
     }
 
     private IHtmlContent Button(
+        string partTag,
         string css,
         string label,
         IHtmlContent content,
         ButtonSize size,
-        string? command,
         bool disabled
     )
     {
@@ -208,11 +218,6 @@ internal sealed class CollectionEditorRenderer(
         );
         ButtonRenderingHelper.RenderAttributes(button, ButtonVariant.Ghost, size);
         button.Attributes.SetAttribute("aria-label", label);
-        if (command != null)
-        {
-            button.Attributes.SetAttribute("command", command);
-            button.Attributes.SetAttribute("commandfor", model.Id);
-        }
 
         if (disabled)
         {
@@ -220,7 +225,9 @@ internal sealed class CollectionEditorRenderer(
         }
 
         button.Content.SetHtmlContent(content);
-        return button;
+        var wrapper = new TagBuilder(partTag);
+        wrapper.InnerHtml.AppendHtml(button);
+        return wrapper;
     }
 
     // A text or number input, or a select of the part's items
@@ -398,9 +405,9 @@ internal sealed class CollectionEditorRenderer(
     // The column heads of a dictionary: the key's and the value's labels
     private TagBuilder Head(bool empty)
     {
-        var head = Element("div", "sa-collection-editor-head");
+        var head = Element($"{TagPrefix}-head", "sa-collection-editor-head");
         head.Attributes["aria-hidden"] = "true";
-        head.Attributes["data-slot"] = "collection-editor-head";
+        head.Attributes["data-slot"] = $"{SlotPrefix}-head";
         if (empty)
         {
             head.Attributes["hidden"] = "hidden";
@@ -441,8 +448,9 @@ internal sealed class CollectionEditorRenderer(
     private async Task<IHtmlContent> RowAsync(CollectionEditorRow row, int? index)
     {
         var number = (index ?? 0) + 1;
-        var item = Element("li", "sa-collection-editor-item");
-        item.Attributes["data-slot"] = "collection-editor-item";
+        var item = Element($"{TagPrefix}-item", "sa-collection-editor-item");
+        item.Attributes["role"] = "listitem";
+        item.Attributes["data-slot"] = $"{SlotPrefix}-item";
         var error = row.Errors.FirstOrDefault(message => message != null);
         var errorId = index == null ? null : $"{model.Id}-{Number(index.Value)}-error";
         if (error != null)
@@ -471,11 +479,11 @@ internal sealed class CollectionEditorRenderer(
                 );
                 gutter.InnerHtml.AppendHtml(
                     Button(
+                        $"{TagPrefix}-handle",
                         "sa-collection-editor-handle",
                         Format(model.Texts["move"], number),
                         content,
                         ButtonSize.Icon,
-                        null,
                         model.Disabled && index != null
                     )
                 );
@@ -506,6 +514,7 @@ internal sealed class CollectionEditorRenderer(
             var actions = Element("span", "sa-collection-editor-actions");
             actions.InnerHtml.AppendHtml(
                 Button(
+                    $"{TagPrefix}-remove",
                     "sa-collection-editor-remove",
                     Format(model.Texts["remove"], number),
                     icons.Value.RenderIcon(
@@ -513,7 +522,6 @@ internal sealed class CollectionEditorRenderer(
                         ("aria-hidden", "true")
                     ),
                     ButtonSize.IconSmall,
-                    "--remove",
                     model.Disabled && index != null
                 )
             );

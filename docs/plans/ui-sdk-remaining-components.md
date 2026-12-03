@@ -1,6 +1,6 @@
 # Remaining web components on ui-sdk
 
-Status: in progress (2026-12-03). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. This plan tracks the eight `sel-*` custom web components still in `StellarAdmin.UI`, recommends a migration path for each, and records progress stage by stage. Stages 1–4 (Message Scroller, Icon Picker, Image Upload and Sidebar) are done, including their website docs and demos.
+Status: in progress (2026-12-03). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. This plan tracks the eight `sel-*` custom web components still in `StellarAdmin.UI`, recommends a migration path for each, and records progress stage by stage. Stages 1–5 (Message Scroller, Icon Picker, Image Upload, Sidebar and Collection Editor) are done, including their website docs and demos.
 
 ## Open decision
 
@@ -18,7 +18,7 @@ Done (2026-12-03): ran `npm ci` in `src/StellarAdmin.UI/Client/` so the installe
 | 2 | Icon Picker | `ui-sa-icon-picker.js` | Standalone `@ui-sdk/core` primitive (`createPopup`/`popoverPreset` + `createRovingFocus`) | Done (2026-12-03) |
 | 3 | Image Upload | `ui-sa-image-upload.js` | `@ui-sdk/core` primitive wrapping `@ui-sdk/web/file-input` + XHR upload and staging layer | Done (2026-12-03) |
 | 4 | Sidebar | `ui-sa-sidebar.js` | `@ui-sdk/core` primitive (`bindLayer` + `createCookieStorage`) for mobile modal drawer a11y and SSR state persistence | Done (2026-12-03) |
-| 5 | Collection Editor | `sel-collection-editor.js` | Spike `@ui-sdk/core` `createReorder` and `announce`, keep MVC and validation logic | Pending |
+| 5 | Collection Editor | `ui-sa-collection-editor.js` | Two composable `@ui-sdk/core` primitives (`<ui-sa-list-editor>` and `<ui-sa-dictionary-editor>`) backed by one shared factory (`bindDrag` + `createAutoScroll` + `announce` + `keepFocus`) | Done (2026-12-03) |
 | 6 | Rich Text Editor | `rich-text-editor/rich-text-editor.js` | Keep ProseKit, adopt `@ui-sdk/web/toolbar` (and optionally `ui-popover` for link editing) | Pending |
 | — | Table | `sel-table.js` + `sel-table/*.js` | Keep custom (`createGridFocus`/`createSelection` only when adding grid keyboard navigation) | Keep custom |
 | — | Questionnaire | `sel-questionnaire.js` | Keep custom (progressive enhancement over native form controls) | Keep custom |
@@ -193,3 +193,29 @@ Verified:
 - Website (`../website`): updated `sidebar.mdx` (`webComponent: true`, intro paragraph, `<WebComponent tag="sa-sidebar-wrapper" element="ui-sa-sidebar" uiSdkCore />`, Remembering state, JavaScript API, updated Accessibility and API Reference for `open`, `cookie` and `for`) and `javascript.mdx` (`<ui-sa-sidebar>` row and Trigger parts section), exported the 9 Sidebar demos and 2 new hashed assets (`stellar-admin.3vcdbyapgr.css`, `stellar-admin.m0gts4g7np.js`) and restored unrelated demos and old assets to `HEAD`. `pnpm types:check` and `pnpm build` (client, SSR and full prerender) pass.
 
 Not checked: touch device presentation, screen reader output, AdminPlayground live sidebar layout, and live visual review of the built website page.
+
+### Stage 5: Collection Editor (2026-12-03)
+
+`<sa-list-editor>` and `<sa-dictionary-editor>` now render two composable `@ui-sdk/core` web component families (`<ui-sa-list-editor>` + parts and `<ui-sa-dictionary-editor>` + parts) backed by one shared JS factory in `ui-sa-collection-editor.js`, and `sel-collection-editor.js` (1,066 LOC) is removed. Decisions approved by Jerrie (2026-12-03):
+
+- Split the monolithic `<sel-collection-editor>` into two composable custom-element families (`<ui-sa-list-editor*>` and `<ui-sa-dictionary-editor*>`) sharing one internal factory in `ui-sa-collection-editor.js`, so each exposes an idiomatic `value` and `.api` shape (`string[]` + `move()` vs. `{ key, value }[]` + `toObject()`) and registers only its own parts (`handle` on list, `head` on dictionary).
+- Keep `<sa-list-editor />` and `<sa-dictionary-editor />` self-closing in Razor with zero breaking C# API changes, and keep the reorder announcement text internal in JS for now.
+- Use `@ui-sdk/core`'s lower-level drag and accessibility building blocks (`bindDrag`, `dragThreshold`, `createAutoScroll`, `announce`, `prepareAnnouncements`, `keepFocus`) rather than `createReorder` so live `<input>`/`<select>` values, validation state and FLIP slide animations stay intact while fixing container auto-scrolling and adding screen-reader announcements.
+- Keep `formAssociated: true` on `createParts` for native `:disabled` matching, observe ancestor `<fieldset disabled>` mutations (since browsers snapshot `formDisabledCallback` at `customElements.define()` time), and manage an unnamed visually hidden native `<input>` for `min-items` HTML5 constraint validation without relying on internal `@ui-sdk/core/renderer` exports.
+
+Changes:
+
+- Client (`src/StellarAdmin.UI/Client/js/web-components/ui-sa-collection-editor.js`, `stellar-admin.js`, `collection-editor.css`): removed `sel-collection-editor.js`, added `ui-sa-collection-editor.js` exporting `listEditor`/`listEditorParts` (`ui-sa-list-editor`, `-items`, `-item`, `-handle`, `-remove`, `-empty`, `-add`, `-count`) and `dictionaryEditor`/`dictionaryEditorParts` (`ui-sa-dictionary-editor`, `-head`, `-items`, `-item`, `-remove`, `-empty`, `-add`, `-count`), exposing `value`, `count`, `dropBlankRows()`, `.api` (`getValue`, `setValue`, `getCount`, `add`, `remove`, `clear`, `dropBlankRows`, `validate`, `focus`, plus `move` on list and `toObject` on dictionary), cancelable non-bubbling `valuechange`, bubbling native `change` on structural edits, `agent.actions`, external `for="id"` support on Add parts, and plain-DOM ghost cloning during drag. Updated `collection-editor.css` with first-paint display and `[hidden]` rules, `.sa-collection-editor-item + .sa-collection-editor-item` dividers, descendant `.sa-collection-editor-handle` selector and `.sa-collection-editor-validity` visually hidden styling.
+- Renderer & tests (`CollectionEditorRenderer.cs`, `CollectionEditorTexts.cs`, `ListEditorTagHelperTests.cs`, `DictionaryEditorTagHelperTests.cs`, `CollectionEditorTests.cs`): rendered the composable `<ui-sa-list-editor*>` and `<ui-sa-dictionary-editor*>` elements with `role="list"` / `role="listitem"` and clean primitive attributes (`name`, `min-items`, `max-items`, `numbered`, `sortable`, `unique`, `read-only`, `disabled`, `texts`), removing the last `command` / `commandfor` Invoker Commands usage in `StellarAdmin.UI`.
+- Consumer skills: updated `skills/stellar-admin-ui/references/javascript.md` with `<ui-sa-list-editor>` and `<ui-sa-dictionary-editor>` and replaced the Invoker Commands section with Trigger parts, and ran `skills generate` and `skills check`.
+- Bundle size: `stellar-admin.js` is 441,129 B minified (145,377 B gzipped), up from 432,089 B (142,327 B gzipped).
+
+Verified:
+
+- Client: `npm run check`, `npm run fmt:check` and `npm run build` in `src/StellarAdmin.UI/Client/` pass.
+- .NET: `StellarAdmin.UI` Release build (0 warnings, 0 errors), `StellarAdmin.UI.Tests` 937/937, `StellarAdmin.UI.IntegrationTests` 19/19 and `StellarAdmin.IntegrationTests` (`CollectionEditorTests`) 16/16 pass. Touched C# files formatted with CSharpier.
+- Skills: `skills generate` and `skills check` (69/69 up to date) pass.
+- Headless Chromium on DocsSamples `/ListEditor` and `/DictionaryEditor` (11/11 checks plus screenshots checked by eye): composable parts and ARIA roles, zero `sel-collection-editor` or `commandfor`, add / Enter / Escape discard / remove / renumber / `valuechange` + bubbling `change`, handle Arrow + Alt+Arrow + `api.move` reorder with live-region announcements, real pointer drag with ghost and clean settle, external `for="id"` add trigger, cancelable `valuechange`, multi-line and `key=value` / `key: value` paste, `dropBlankRows()`, `disabled` and dynamic `<fieldset disabled>` toggling, casing + duplicate + `min-items` HTML5 form validation (unnamed validity input), enum key-select deduplication, `toObject()`, and zero console/runtime errors or failed requests.
+- Website (`../website`): updated `list-editor.mdx` and `dictionary-editor.mdx` (`webComponent: true`, intro paragraph, `<WebComponent ... uiSdkCore />`, JavaScript API, updated Accessibility) and `javascript.mdx` (`<ui-sa-list-editor>` and `<ui-sa-dictionary-editor>` rows, removed Invoker Commands note), exported the 9 List Editor and 7 Dictionary Editor demos plus 2 new hashed assets (`stellar-admin.kardjlm6o8.css`, `stellar-admin.ub4s2bhsqe.js`), and restored unrelated demos and old assets to `HEAD`. `pnpm types:check` and `pnpm build` (client, SSR and full prerender) pass.
+
+Not checked: touch device drag, screen reader output, dragging inside a scrollable Sheet/Dialog container, and live visual review of the built website pages.

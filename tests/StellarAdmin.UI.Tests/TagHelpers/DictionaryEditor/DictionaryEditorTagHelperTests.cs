@@ -25,11 +25,13 @@ public class DictionaryEditorTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("sel-collection-editor")?.GetAttribute("data-slot"))
+            .That(html.QuerySelector("ui-sa-dictionary-editor")?.GetAttribute("data-slot"))
             .IsEqualTo("dictionary-editor");
         await Assert
             .That(
-                html.QuerySelectorAll("ol > li input")
+                html.QuerySelectorAll(
+                        "ui-sa-dictionary-editor-items > ui-sa-dictionary-editor-item input"
+                    )
                     .Select(input => $"{input.GetAttribute("name")}={input.GetAttribute("value")}")
             )
             .IsEquivalentTo(
@@ -43,16 +45,27 @@ public class DictionaryEditorTagHelperTests
             );
         await Assert
             .That(
-                html.QuerySelectorAll(".sa-collection-editor-head > span")
+                html.QuerySelectorAll("ui-sa-dictionary-editor-head > span")
                     .Select(span => span.TextContent)
             )
             .IsEquivalentTo(new[] { "Language", "Local name", "" });
         await Assert
-            .That(html.QuerySelector("ol > li [data-part=value]")?.GetAttribute("aria-label"))
+            .That(
+                html.QuerySelector(
+                        "ui-sa-dictionary-editor-items > ui-sa-dictionary-editor-item [data-part=value]"
+                    )
+                    ?.GetAttribute("aria-label")
+            )
             .IsEqualTo("Local name 1");
         await Assert
-            .That(html.QuerySelector("sel-collection-editor")?.HasAttribute("data-unique"))
+            .That(html.QuerySelector("ui-sa-dictionary-editor")?.HasAttribute("data-unique"))
             .IsTrue();
+        await Assert
+            .That(
+                html.QuerySelector("ui-sa-dictionary-editor-add > .sa-collection-editor-add")
+                    ?.HasAttribute("commandfor")
+            )
+            .IsFalse();
     }
 
     [Test]
@@ -71,7 +84,9 @@ public class DictionaryEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var select = html.QuerySelector("ol > li:first-child select[data-part=key]")!;
+        var select = html.QuerySelector(
+            "ui-sa-dictionary-editor-items > ui-sa-dictionary-editor-item:first-child select[data-part=key]"
+        )!;
         await Assert.That(select.GetAttribute("name")).IsEqualTo("SeasonalPrices[0].Key");
         await Assert
             .That(
@@ -93,15 +108,18 @@ public class DictionaryEditorTagHelperTests
             )
             .IsEquivalentTo(new[] { "High" });
         await Assert
-            .That(html.QuerySelector("ol > li input[data-part=value]")?.GetAttribute("value"))
+            .That(
+                html.QuerySelector("ui-sa-dictionary-editor-item input[data-part=value]")
+                    ?.GetAttribute("value")
+            )
             .IsEqualTo("49.5");
         await Assert
-            .That(html.QuerySelector("sel-collection-editor")?.GetAttribute("data-max-items"))
+            .That(html.QuerySelector("ui-sa-dictionary-editor")?.GetAttribute("max-items"))
             .IsEqualTo("3");
         await Assert
             .That(
                 html.QuerySelector(
-                    "ol > li .sa-collection-editor-affix[data-side=start]"
+                    "ui-sa-dictionary-editor-item .sa-collection-editor-affix[data-side=start]"
                 )?.TextContent
             )
             .IsEqualTo("€");
@@ -124,13 +142,13 @@ public class DictionaryEditorTagHelperTests
         // Assert
         await Assert
             .That(
-                html.QuerySelectorAll(".sa-collection-editor-head > span")
+                html.QuerySelectorAll("ui-sa-dictionary-editor-head > span")
                     .Select(span => span.GetAttribute("data-align") ?? "")
             )
             .IsEquivalentTo(new[] { "", "end", "" });
         await Assert
             .That(
-                html.QuerySelectorAll("ol > li .sa-collection-editor-cell")
+                html.QuerySelectorAll("ui-sa-dictionary-editor-item .sa-collection-editor-cell")
                     .Select(cell => cell.GetAttribute("data-align") ?? "")
             )
             .IsEquivalentTo(new[] { "", "end" });
@@ -173,7 +191,9 @@ public class DictionaryEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        await Assert.That(html.QuerySelectorAll("ol > li select").Length).IsEqualTo(4);
+        await Assert
+            .That(html.QuerySelectorAll("ui-sa-dictionary-editor-item select").Length)
+            .IsEqualTo(4);
         await Assert
             .That(
                 ((IHtmlTemplateElement)html.QuerySelector("template")!)
@@ -182,7 +202,7 @@ public class DictionaryEditorTagHelperTests
             )
             .IsEqualTo("Choose a guide");
         await Assert
-            .That(html.QuerySelector("sel-collection-editor")?.GetAttribute("data-max-items"))
+            .That(html.QuerySelector("ui-sa-dictionary-editor")?.GetAttribute("max-items"))
             .IsEqualTo("3");
     }
 
@@ -205,12 +225,24 @@ public class DictionaryEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        await Assert.That(html.QuerySelectorAll("ol > li").Length).IsEqualTo(1);
         await Assert
-            .That(html.QuerySelector("ol > li [data-part=value]")?.GetAttribute("aria-invalid"))
+            .That(
+                html.QuerySelectorAll(
+                    "ui-sa-dictionary-editor-items > ui-sa-dictionary-editor-item"
+                ).Length
+            )
+            .IsEqualTo(1);
+        await Assert
+            .That(
+                html.QuerySelector("ui-sa-dictionary-editor-item [data-part=value]")
+                    ?.GetAttribute("aria-invalid")
+            )
             .IsEqualTo("true");
         await Assert
-            .That(html.QuerySelector("ol > li [data-part=key]")?.HasAttribute("aria-invalid"))
+            .That(
+                html.QuerySelector("ui-sa-dictionary-editor-item [data-part=key]")
+                    ?.HasAttribute("aria-invalid")
+            )
             .IsFalse();
         await Assert
             .That(html.QuerySelector(".sa-collection-editor-item-error")?.TextContent)
@@ -265,7 +297,7 @@ public class DictionaryEditorTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("sel-collection-editor")?.HasAttribute("disabled"))
+            .That(html.QuerySelector("ui-sa-dictionary-editor")?.HasAttribute("disabled"))
             .IsTrue();
         await Assert.That(html.QuerySelectorAll("select:disabled").Length).IsEqualTo(2);
         await Assert
@@ -327,7 +359,9 @@ public class DictionaryEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var inputs = html.QuerySelectorAll("ol > li:first-child input[data-part]");
+        var inputs = html.QuerySelectorAll(
+            "ui-sa-dictionary-editor-items > ui-sa-dictionary-editor-item:first-child input[data-part]"
+        );
         await Assert.That(inputs.Length).IsEqualTo(2);
         await Assert.That(inputs.Any(input => input.HasAttribute("pattern"))).IsFalse();
         await Assert
@@ -358,15 +392,17 @@ public class DictionaryEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var editor = html.QuerySelector("sel-collection-editor")!;
+        var editor = html.QuerySelector("ui-sa-dictionary-editor")!;
         await Assert
             .That(
-                html.QuerySelector("ol > li .sa-collection-editor-remove")
+                html.QuerySelector(
+                        "ui-sa-dictionary-editor-item ui-sa-dictionary-editor-remove > .sa-collection-editor-remove"
+                    )
                     ?.GetAttribute("aria-label")
             )
             .IsEqualTo("Remover linha 1");
-        await Assert.That(editor.GetAttribute("data-texts")).Contains("Escolha um idioma.");
-        await Assert.That(editor.GetAttribute("data-texts")).Contains("Value is required.");
+        await Assert.That(editor.GetAttribute("texts")).Contains("Escolha um idioma.");
+        await Assert.That(editor.GetAttribute("texts")).Contains("Value is required.");
     }
 
     private static ModelExpression For(RenderingContext context, string property) =>
