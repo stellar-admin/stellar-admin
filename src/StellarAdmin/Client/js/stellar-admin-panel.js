@@ -605,7 +605,7 @@ document.addEventListener("htmx:before:swap", (event) => {
 document.addEventListener("htmx:config:request", (event) => {
   if (event.detail?.ctx?.request?.method?.toUpperCase() === "GET") return;
   const row = event.target instanceof Element ? event.target.closest("tr") : null;
-  const uploading = [...(row?.querySelectorAll("sel-image-upload") ?? [])].some(
+  const uploading = [...(row?.querySelectorAll("ui-sa-image-upload") ?? [])].some(
     (upload) => upload.uploading,
   );
   if (!uploading) return;

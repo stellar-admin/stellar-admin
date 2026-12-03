@@ -61,18 +61,18 @@ public class ImageEditorTests
         // Assert
         var photo = Upload(document, "Photo");
         await Assert.That(photo.GetAttribute("data-layout")).IsEqualTo("dropzone");
-        await Assert.That(photo.GetAttribute("data-upload-url")).IsEqualTo(UploadUrl);
-        await Assert.That(photo.GetAttribute("data-max-file-size")).IsEqualTo("5242880");
+        await Assert.That(photo.GetAttribute("upload-url")).IsEqualTo(UploadUrl);
+        await Assert.That(photo.GetAttribute("max-file-size")).IsEqualTo("5242880");
         await Assert
-            .That(photo.GetAttribute("data-accept"))
+            .That(photo.GetAttribute("accept"))
             .IsEqualTo("image/jpeg,image/png,image/webp,image/gif,image/avif");
         await Assert
             .That(photo.RequiredElement(".sa-image img").GetAttribute("src"))
             .IsEqualTo("https://cdn.voyager.example/notebook.jpg");
         var thumbnail = Upload(document, "Thumbnail");
         await Assert.That(thumbnail.GetAttribute("data-layout")).IsEqualTo("compact");
-        await Assert.That(thumbnail.GetAttribute("data-max-file-size")).IsEqualTo("1048576");
-        await Assert.That(thumbnail.GetAttribute("data-accept")).IsEqualTo("image/png,image/webp");
+        await Assert.That(thumbnail.GetAttribute("max-file-size")).IsEqualTo("1048576");
+        await Assert.That(thumbnail.GetAttribute("accept")).IsEqualTo("image/png,image/webp");
     }
 
     [Test]
@@ -336,10 +336,10 @@ public class ImageEditorTests
         var document = await client.GetDocumentAsync("/stellaradmin/products/editrow/7");
 
         // Assert
-        var upload = document.RequiredElement("sel-image-upload");
+        var upload = document.RequiredElement("ui-sa-image-upload");
         await Assert.That(upload.GetAttribute("data-layout")).IsEqualTo("cell");
         await Assert
-            .That(upload.GetAttribute("data-upload-url"))
+            .That(upload.GetAttribute("upload-url"))
             .IsEqualTo("/stellaradmin/products/uploadimage?form=edit&field=Name");
         await Assert
             .That(upload.RequiredElement("input[type='hidden']").GetAttribute("name"))
@@ -387,7 +387,7 @@ public class ImageEditorTests
     private static IElement Upload(IDocument document, string name) =>
         document
             .RequiredElement($"input[type='hidden'][name='Entity.{name}']")
-            .Closest("sel-image-upload")!;
+            .Closest("ui-sa-image-upload")!;
 
     private static async Task<string> PrepareTokenAsync(HttpClient client) =>
         (await PrepareForm(client, EditUrl))["__RequestVerificationToken"];

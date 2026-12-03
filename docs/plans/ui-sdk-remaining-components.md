@@ -1,6 +1,6 @@
 # Remaining web components on ui-sdk
 
-Status: in progress (2026-12-03). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. This plan tracks the eight `sel-*` custom web components still in `StellarAdmin.UI`, recommends a migration path for each, and records progress stage by stage. Stage 1 (Message Scroller) and Stage 2 (Icon Picker) are done, including their website docs and demos.
+Status: in progress (2026-12-03). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. This plan tracks the eight `sel-*` custom web components still in `StellarAdmin.UI`, recommends a migration path for each, and records progress stage by stage. Stage 1 (Message Scroller), Stage 2 (Icon Picker) and Stage 3 (Image Upload) are done, including their website docs and demos.
 
 ## Open decision
 
@@ -16,7 +16,7 @@ Done (2026-12-03): ran `npm ci` in `src/StellarAdmin.UI/Client/` so the installe
 |---|---|---|---|---|
 | 1 | Message Scroller | `sel-message-scroller.js` | Replace with `@ui-sdk/web/scroll-area` (`stick-to-end`) | Done (2026-12-03) |
 | 2 | Icon Picker | `ui-sa-icon-picker.js` | Standalone `@ui-sdk/core` primitive (`createPopup`/`popoverPreset` + `createRovingFocus`) | Done (2026-12-03) |
-| 3 | Image Upload | `sel-image-upload.js` | Hybrid: `@ui-sdk/web/file-input` + custom XHR upload and staging layer | Pending |
+| 3 | Image Upload | `ui-sa-image-upload.js` | `@ui-sdk/core` primitive wrapping `@ui-sdk/web/file-input` + XHR upload and staging layer | Done (2026-12-03) |
 | 4 | Sidebar | `sel-sidebar.js` | Rebuild as a small `@ui-sdk/core` primitive for mobile modal drawer a11y | Pending |
 | 5 | Collection Editor | `sel-collection-editor.js` | Spike `@ui-sdk/core` `createReorder` and `announce`, keep MVC and validation logic | Pending |
 | 6 | Rich Text Editor | `rich-text-editor/rich-text-editor.js` | Keep ProseKit, adopt `@ui-sdk/web/toolbar` (and optionally `ui-popover` for link editing) | Pending |
@@ -143,3 +143,28 @@ Verified:
 - Website (`../website`): updated `icon-picker.mdx` (intro paragraph, JavaScript API section, updated Accessibility section) and `javascript.mdx` (`<ui-sa-icon-picker>` row), exported the 6 Icon Picker demos and the 2 new hashed assets (`stellar-admin.llxd2yn832.js`, `stellar-admin.wug78wjqa3.css`) and restored unrelated demos to `HEAD`. `oxlint` (0 warnings/errors), `pnpm types:check`, and `pnpm build` (including prerender) pass.
 
 Not checked: touch device presentation, screen reader output, AdminPlayground live inline-table icon editing, and live visual review of the built website page.
+
+### Stage 3: Image Upload (2026-12-03)
+
+`<sa-image-upload>` now renders a `@ui-sdk/core` primitive (`<ui-sa-image-upload>` with `<ui-sa-image-upload-remove>`, `<ui-sa-image-upload-cancel>`, `<ui-sa-image-upload-undo>`) wrapping `@ui-sdk/web/file-input` (`<ui-file-input>`, `<ui-file-input-dropzone>`, `<ui-file-input-trigger>`), and `sel-image-upload.js` (475 LOC) is removed. Decisions approved by Jerrie (2026-12-03):
+
+- Build the outer upload and staging wrapper as a `@ui-sdk/core` primitive (`<ui-sa-image-upload>` via `definePrimitive` + `createParts`) rather than keeping a plain `HTMLElement` (`<sel-image-upload>`), matching `<ui-sa-icon-picker>` with `.api`, live `value`, read-only `uploading` getter, cancelable `valuechange` and `agent` metadata.
+- Compose an unnamed `<ui-file-input>` + `<ui-file-input-dropzone>` + `<ui-file-input-trigger>` inside `<ui-sa-image-upload>` for editable controls (and omit `<ui-file-input>` completely in `readonly` mode), replacing manual `<input type="file">`, drag/drop tracking, keyboard dropzone activation and type/size checks while gaining clipboard paste, `data-drag-accept`/`data-drag-reject` states and `<fieldset disabled>` inheritance.
+- Replace the empty dropzone's `<div role="button">` with a native `<button type="button">` inside `<ui-file-input-trigger>`.
+
+Changes:
+
+- Client (`src/StellarAdmin.UI/Client/js/web-components/ui-sa-image-upload.js`, `stellar-admin.js`, `image-upload.css`, `src/StellarAdmin/Client/js/stellar-admin-panel.js`): removed `sel-image-upload.js`, added `ui-sa-image-upload.js` exposing `imageUpload` and `imageUploadParts` with `value`, read-only `uploading`, `api` (`getValue`, `setValue`, `getState`, `isUploading`, `isChanged`, `open`, `upload`, `remove`, `cancel`, `undo`, `focus`), cancelable `valuechange`, `agent.actions`, silenced inner `file-input` live-region announcements so `image-upload-note` stays the single live region, document-capture form `submit`/`reset` guards, and restoration of `removed` state if an upload started from `removed` is canceled or fails. Updated `image-upload.css` with first-paint display rules, `ui-file-input-dropzone` layout grid/flex rules across all four layouts, `data-dragging` and `data-drag-reject` visual states, and native button sizing on `.sa-image-upload-drop`. Updated `stellar-admin-panel.js` (and rebuilt `wwwroot/stellar-admin-panel.js`) to query `ui-sa-image-upload`.
+- Tag helpers & tests: updated `ImageUploadTagHelper.cs` (no public C# API changes) to render `<ui-sa-image-upload>`, `<ui-file-input>` (without `name`, omitting `max-size` when `<= 0`, omitted in `readonly` mode), `<ui-file-input-dropzone>`, `<ui-file-input-trigger>`, and `<ui-sa-image-upload-remove>`/`cancel`/`undo` wrappers. Updated `ImageUploadTagHelperTests.cs` and `ImageEditorTests.cs`.
+- Consumer skills: added `<sa-image-upload>` (`<ui-sa-image-upload>`) to `skills/stellar-admin-ui/references/javascript.md` and ran `skills generate` and `skills check`.
+- Bundle size: `stellar-admin.js` is 425,183 B minified (140,200 B gzipped), up from 406,807 B (134,128 B gzipped) after adding `@ui-sdk/web/file-input` and `ui-sa-image-upload`.
+
+Verified:
+
+- Client: `npm run build`, `npm run check` and `npm run fmt:check` in `src/StellarAdmin.UI/Client/`, plus `npm run build:js` in `src/StellarAdmin/Client/` pass.
+- .NET: `StellarAdmin.UI` Release build (0 warnings, 0 errors), `StellarAdmin.UI.Tests` 924/924, `StellarAdmin.IntegrationTests` (`ImageEditorTests`) 15/15 and `StellarAdmin.UI.IntegrationTests` 19/19 pass. Touched C# files formatted with CSharpier.
+- Skills: `skills generate` and `skills check` (69/69 up to date) pass.
+- Headless Chromium on DocsSamples `/ImageUpload` (22/22 assertions plus full-page screenshot checked by eye): all 7 examples render cleanly (`dropzone`, `compact`, `attachment`, `limits`, `cell`, `disabled`, `readonly`), unnamed `ui-file-input` on editable layouts and omitted on `readonly`, native `<button>` dropzone trigger, drag-reject (`data-dragging` + `data-drag-reject`) and PDF drop error, real PNG upload through `uploading` (`aria-busy="true"`) to `filled` with hidden input sync and `valuechange("upload")`, cancelable `valuechange`, Compact staged remove + cancel-from-removed restoring `removed` + dynamic Undo restoring original, Attachment remove + static Undo, Limits oversized rejection, Cell immediate clear + `aria-label` flip, Disabled and ReadOnly mutation guards, and form submit blocking while uploading. Zero console/runtime errors and zero failed requests.
+- Website (`../website`): updated `image-upload.mdx` (`webComponent: true`, `<WebComponent tag="sa-image-upload" element="ui-sa-image-upload" uiSdkCore />`, rewritten prose, JavaScript API table and snippet, updated Accessibility and API Reference) and `javascript.mdx` (`<ui-sa-image-upload>` row), exported the 7 Image Upload demos and 2 new hashed assets (`stellar-admin.40tfl28nbo.css`, `stellar-admin.5xyf4tmk0r.js`), and restored unrelated regenerated demos to `HEAD`. `pnpm types:check` and `pnpm build` (client, SSR and full prerender) pass.
+
+Not checked: clipboard paste in a real browser gesture, touch device presentation, screen reader output, AdminPlayground live inline-table image editing, and live visual review of the built website page.

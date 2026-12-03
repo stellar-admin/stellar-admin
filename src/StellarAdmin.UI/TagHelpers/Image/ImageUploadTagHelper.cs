@@ -168,32 +168,36 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
         var acceptText = DescribeTypes(accept);
 
         output.Attributes.RemoveAll("name");
-        output.TagName = "sel-image-upload";
+        output.TagName = "ui-sa-image-upload";
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("data-slot", "image-upload");
+        output.Attributes.SetAttribute("layout", effectiveLayout.GetDataAttributeText());
         output.Attributes.SetAttribute("data-layout", effectiveLayout.GetDataAttributeText());
         output.Attributes.SetAttribute("data-state", state);
         output.Attributes.SetAttribute("role", "group");
-        output.Attributes.SetAttribute("data-upload-url", UploadUrl ?? string.Empty);
+        output.Attributes.SetAttribute("upload-url", UploadUrl ?? string.Empty);
         output.Attributes.SetAttribute(
-            "data-max-file-size",
+            "max-file-size",
             effectiveMaxFileSize.ToString(CultureInfo.InvariantCulture)
         );
-        output.Attributes.SetAttribute("data-accept", accept);
-        output.Attributes.SetAttribute("data-accept-text", acceptText);
+        output.Attributes.SetAttribute("accept", accept);
+        output.Attributes.SetAttribute("accept-text", acceptText);
         if (hasValue)
         {
-            output.Attributes.SetAttribute("data-file-name", FileName(value!));
+            output.Attributes.SetAttribute("default-value", value!);
+            output.Attributes.SetAttribute("file-name", FileName(value!));
         }
 
         if (effectiveDisabled)
         {
-            output.Attributes.SetAttribute("data-disabled", "true");
+            output.Attributes.SetAttribute("disabled", string.Empty);
+            output.Attributes.SetAttribute("data-disabled", string.Empty);
         }
 
         if (effectiveReadOnly)
         {
-            output.Attributes.SetAttribute("data-readonly", "true");
+            output.Attributes.SetAttribute("read-only", string.Empty);
+            output.Attributes.SetAttribute("data-readonly", string.Empty);
         }
 
         output.Attributes.SetAttribute(
@@ -210,20 +214,6 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
                 output.Attributes.SetAttribute("aria-labelledby", LabelId);
             }
         }
-
-        var file = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
-        file.Attributes.Add("type", "file");
-        file.Attributes.Add("data-slot", "image-upload-file");
-        file.Attributes.Add("class", "sa-image-upload-file");
-        file.Attributes.Add("accept", accept);
-        file.Attributes.Add("tabindex", "-1");
-        file.Attributes.Add("aria-hidden", "true");
-        if (effectiveDisabled || effectiveReadOnly)
-        {
-            file.Attributes.Add("disabled", "disabled");
-        }
-
-        output.Content.AppendHtml(file);
 
         var hidden = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
         hidden.Attributes.Add("type", "hidden");
@@ -253,19 +243,47 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
             effectiveReadOnly,
             ClassNames?.Image
         );
+        IHtmlContentBuilder bodyTarget;
+        TagBuilder? fileInput = null;
+        if (effectiveReadOnly)
+        {
+            bodyTarget = output.Content;
+        }
+        else
+        {
+            fileInput = new TagBuilder("ui-file-input");
+            fileInput.Attributes.Add("accept", accept);
+            if (effectiveMaxFileSize > 0)
+            {
+                fileInput.Attributes.Add(
+                    "max-size",
+                    effectiveMaxFileSize.ToString(CultureInfo.InvariantCulture)
+                );
+            }
+
+            if (effectiveDisabled)
+            {
+                fileInput.Attributes.Add("disabled", string.Empty);
+            }
+
+            var dropzone = new TagBuilder("ui-file-input-dropzone");
+            fileInput.InnerHtml.AppendHtml(dropzone);
+            bodyTarget = dropzone.InnerHtml;
+        }
+
         switch (effectiveLayout)
         {
             case ImageUploadLayout.Compact:
-                RenderCompact(parts, output.Content, source);
+                RenderCompact(parts, bodyTarget, source);
                 break;
             case ImageUploadLayout.Attachment:
-                RenderAttachment(parts, output.Content, source, value);
+                RenderAttachment(parts, bodyTarget, source, value);
                 break;
             case ImageUploadLayout.Cell:
-                RenderCell(parts, output.Content, source);
+                RenderCell(parts, bodyTarget, source);
                 break;
             default:
-                RenderDropzone(parts, output.Content, source);
+                RenderDropzone(parts, bodyTarget, source);
                 break;
         }
 
@@ -277,7 +295,7 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
             error.Attributes.Add("class", JoinCssClasses("sa-cell-error", ClassNames?.Note));
             error.Attributes.Add("role", "alert");
             error.Attributes.Add("hidden", "hidden");
-            output.Content.AppendHtml(error);
+            bodyTarget.AppendHtml(error);
         }
         else if (!effectiveReadOnly)
         {
@@ -295,7 +313,12 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
                 note.Attributes.Add("hidden", "hidden");
             }
 
-            output.Content.AppendHtml(note);
+            bodyTarget.AppendHtml(note);
+        }
+
+        if (fileInput is not null)
+        {
+            output.Content.AppendHtml(fileInput);
         }
 
         if (!effectiveDisabled && effectiveLayout != ImageUploadLayout.Cell)
@@ -308,7 +331,7 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
         return Task.FromResult(FieldLayout.Stacked);
     }
 
-    private static void RenderDropzone(Parts parts, TagHelperContent content, string? source)
+    private static void RenderDropzone(Parts parts, IHtmlContentBuilder content, string? source)
     {
         // Read-only shows the image, or the empty image, alone
         if (parts.ReadOnly)
@@ -384,7 +407,7 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
         content.AppendHtml(media);
     }
 
-    private static void RenderCompact(Parts parts, TagHelperContent content, string? source)
+    private static void RenderCompact(Parts parts, IHtmlContentBuilder content, string? source)
     {
         var media = parts.Media(null);
         media.InnerHtml.AppendHtml(parts.Image(source, ImageRendering.Thumbnail(ImageSize.Large)));
@@ -435,7 +458,7 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
 
     private static void RenderAttachment(
         Parts parts,
-        TagHelperContent content,
+        IHtmlContentBuilder content,
         string? source,
         string? value
     )
@@ -536,7 +559,7 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
         content.AppendHtml(attachment);
     }
 
-    private static void RenderCell(Parts parts, TagHelperContent content, string? source)
+    private static void RenderCell(Parts parts, IHtmlContentBuilder content, string? source)
     {
         if (parts.ReadOnly)
         {
@@ -544,10 +567,9 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
             return;
         }
 
+        var triggerWrapper = new TagBuilder("ui-file-input-trigger");
         var trigger = new TagBuilder("button");
         trigger.Attributes.Add("type", "button");
-        trigger.Attributes.Add("data-slot", "image-upload-trigger");
-        trigger.Attributes.Add("data-action", "pick");
         trigger.Attributes.Add("class", "sa-image-upload-trigger");
         trigger.Attributes.Add(
             "aria-label",
@@ -568,7 +590,8 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
         );
         trigger.InnerHtml.AppendHtml(hover);
         trigger.InnerHtml.AppendHtml(parts.Progress(bar: false));
-        content.AppendHtml(trigger);
+        triggerWrapper.InnerHtml.AppendHtml(trigger);
+        content.AppendHtml(triggerWrapper);
 
         var clear = parts.Button(
             "remove",
@@ -577,11 +600,8 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
             ButtonSize.IconExtraSmall,
             null,
             SemanticIconRole.Close,
-            "Remove image"
-        );
-        clear.Attributes.SetAttribute(
-            "class",
-            JoinCssClasses(clear.Attributes["class"].Value?.ToString(), "sa-image-upload-clear")
+            "Remove image",
+            "sa-image-upload-clear"
         );
         content.AppendHtml(clear);
     }
@@ -662,25 +682,39 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
 
         public bool ReadOnly { get; } = readOnly;
 
-        public TagHelperOutput Button(
+        public IHtmlContent Button(
             string action,
             string when,
             ButtonVariant variant,
             ButtonSize size,
             string? text,
             SemanticIconRole? icon,
-            string? ariaLabel = null
+            string? ariaLabel = null,
+            string? extraClass = null
         )
         {
+            var wrapperTag = action switch
+            {
+                "pick" => "ui-file-input-trigger",
+                "remove" => "ui-sa-image-upload-remove",
+                "cancel" => "ui-sa-image-upload-cancel",
+                "undo" => "ui-sa-image-upload-undo",
+                _ => throw new ArgumentOutOfRangeException(nameof(action), action, null),
+            };
             var button = new TagHelperOutput(
                 "button",
-                [
-                    new TagHelperAttribute("type", "button"),
-                    new TagHelperAttribute("data-action", action),
-                ],
+                [new TagHelperAttribute("type", "button")],
                 (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
             );
             ButtonRenderingHelper.RenderAttributes(button, variant, size);
+            if (extraClass is not null)
+            {
+                button.Attributes.SetAttribute(
+                    "class",
+                    JoinCssClasses(button.Attributes["class"]?.Value?.ToString(), extraClass)
+                );
+            }
+
             button.Attributes.SetAttribute("data-when", when);
             if (!when.Split(' ').Contains(state))
             {
@@ -713,19 +747,19 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
                 button.Content.Append(text);
             }
 
-            return button;
+            var wrapper = new TagBuilder(wrapperTag);
+            wrapper.InnerHtml.AppendHtml(button);
+            return wrapper;
         }
 
         public TagBuilder Drop(bool row)
         {
-            var drop = new TagBuilder("div");
-            drop.Attributes.Add("data-slot", "image-upload-drop");
-            drop.Attributes.Add("data-action", "pick");
-            drop.Attributes.Add("role", "button");
-            drop.Attributes.Add("tabindex", Disabled ? "-1" : "0");
+            var wrapper = new TagBuilder("ui-file-input-trigger");
+            var drop = new TagBuilder("button");
+            drop.Attributes.Add("type", "button");
             if (Disabled)
             {
-                drop.Attributes.Add("aria-disabled", "true");
+                drop.Attributes.Add("disabled", "disabled");
             }
 
             if (row)
@@ -750,7 +784,8 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
             text.InnerHtml.Append(" or drag and drop");
             drop.InnerHtml.AppendHtml(text);
 
-            return drop;
+            wrapper.InnerHtml.AppendHtml(drop);
+            return wrapper;
         }
 
         public TagBuilder Image(string? source, ImageAppearance appearance)

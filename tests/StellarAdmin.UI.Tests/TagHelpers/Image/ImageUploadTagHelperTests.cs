@@ -20,19 +20,20 @@ public class ImageUploadTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var upload = html.QuerySelector("sel-image-upload[data-slot=image-upload]");
+        var upload = html.QuerySelector("ui-sa-image-upload[data-slot=image-upload]");
         var hidden = upload?.QuerySelector("input[type=hidden][data-slot=image-upload-value]");
         await Assert.That(hidden?.GetAttribute("name")).IsEqualTo("Photo");
         await Assert.That(hidden?.GetAttribute("value")).IsEqualTo("photos/kyoto.jpg?v=2");
         await Assert.That(upload?.GetAttribute("data-state")).IsEqualTo("filled");
+        await Assert.That(upload?.GetAttribute("layout")).IsEqualTo("dropzone");
         await Assert.That(upload?.GetAttribute("data-layout")).IsEqualTo("dropzone");
-        await Assert.That(upload?.GetAttribute("data-file-name")).IsEqualTo("kyoto.jpg");
-        await Assert.That(upload?.GetAttribute("data-upload-url")).IsEqualTo("/upload");
+        await Assert.That(upload?.GetAttribute("file-name")).IsEqualTo("kyoto.jpg");
+        await Assert.That(upload?.GetAttribute("upload-url")).IsEqualTo("/upload");
         await Assert
             .That(upload?.QuerySelector(".sa-image img")?.GetAttribute("src"))
             .IsEqualTo("photos/kyoto.jpg?v=2");
         await Assert
-            .That(upload?.QuerySelector("[data-slot=image-upload-drop]")?.HasAttribute("hidden"))
+            .That(upload?.QuerySelector("button.sa-image-upload-drop")?.HasAttribute("hidden"))
             .IsTrue();
         await Assert
             .That(upload?.QuerySelector("[data-slot=image-upload-media]")?.HasAttribute("hidden"))
@@ -52,14 +53,15 @@ public class ImageUploadTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var upload = html.QuerySelector("sel-image-upload");
+        var upload = html.QuerySelector("ui-sa-image-upload");
+        var fileInput = upload?.QuerySelector("ui-file-input");
         await Assert.That(upload?.GetAttribute("data-state")).IsEqualTo("empty");
-        await Assert.That(upload?.GetAttribute("data-max-file-size")).IsEqualTo("102400");
+        await Assert.That(upload?.GetAttribute("max-file-size")).IsEqualTo("102400");
+        await Assert.That(fileInput?.GetAttribute("accept")).IsEqualTo("image/png,image/webp");
+        await Assert.That(fileInput?.GetAttribute("max-size")).IsEqualTo("102400");
+        await Assert.That(fileInput?.HasAttribute("name")).IsFalse();
         await Assert
-            .That(upload?.QuerySelector("input[type=file]")?.GetAttribute("accept"))
-            .IsEqualTo("image/png,image/webp");
-        await Assert
-            .That(upload?.QuerySelector("[data-slot=image-upload-drop]")?.HasAttribute("hidden"))
+            .That(upload?.QuerySelector("button.sa-image-upload-drop")?.HasAttribute("hidden"))
             .IsFalse();
         await Assert
             .That(upload?.QuerySelector("[data-slot=image-upload-note]")?.TextContent)
@@ -101,12 +103,11 @@ public class ImageUploadTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var trigger = html.QuerySelector("button[data-slot=image-upload-trigger]");
-        await Assert.That(trigger?.GetAttribute("data-action")).IsEqualTo("pick");
+        var trigger = html.QuerySelector("ui-file-input-trigger > button.sa-image-upload-trigger");
         await Assert.That(trigger?.GetAttribute("aria-label")).IsEqualTo("Replace image");
         await Assert
-            .That(html.QuerySelector("button.sa-image-upload-clear")?.GetAttribute("data-action"))
-            .IsEqualTo("remove");
+            .That(html.QuerySelector("ui-sa-image-upload-remove > button.sa-image-upload-clear"))
+            .IsNotNull();
         var error = html.QuerySelector("[data-slot=image-upload-note]");
         await Assert.That(error?.ClassList.Contains("sa-cell-error")).IsTrue();
         await Assert.That(error?.HasAttribute("hidden")).IsTrue();
@@ -143,15 +144,13 @@ public class ImageUploadTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
+        var upload = html.QuerySelector("ui-sa-image-upload");
+        await Assert.That(upload?.HasAttribute("disabled")).IsTrue();
+        await Assert.That(upload?.HasAttribute("data-disabled")).IsTrue();
         await Assert
-            .That(html.QuerySelector("sel-image-upload")?.GetAttribute("data-disabled"))
-            .IsEqualTo("true");
-        await Assert
-            .That(html.QuerySelectorAll("button[data-action]").All(b => b.HasAttribute("disabled")))
+            .That(html.QuerySelectorAll("button").All(b => b.HasAttribute("disabled")))
             .IsTrue();
-        await Assert
-            .That(html.QuerySelector("input[type=file]")?.HasAttribute("disabled"))
-            .IsTrue();
+        await Assert.That(html.QuerySelector("ui-file-input")?.HasAttribute("disabled")).IsTrue();
         await Assert
             .That(html.QuerySelector("[data-slot=image-upload-value]")?.HasAttribute("disabled"))
             .IsTrue();
@@ -178,7 +177,7 @@ public class ImageUploadTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var upload = html.QuerySelector("sel-image-upload");
+        var upload = html.QuerySelector("ui-sa-image-upload");
         await Assert.That(upload?.ClassList.Contains("max-w-md")).IsTrue();
         await Assert
             .That(upload?.QuerySelector(".sa-image")?.ClassList.Contains("shadow-lg"))
@@ -216,22 +215,19 @@ public class ImageUploadTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        await Assert
-            .That(html.QuerySelector("sel-image-upload")?.GetAttribute("data-readonly"))
-            .IsEqualTo("true");
+        var upload = html.QuerySelector("ui-sa-image-upload");
+        await Assert.That(upload?.HasAttribute("read-only")).IsTrue();
+        await Assert.That(upload?.HasAttribute("data-readonly")).IsTrue();
         await Assert
             .That(html.QuerySelector(".sa-image > img")?.GetAttribute("src"))
             .IsEqualTo("kyoto.jpg");
         await Assert
             .That(
                 html.QuerySelector(
-                    "button, [data-slot=image-upload-drop], [data-slot=image-upload-note]"
+                    "button, ui-file-input, .sa-image-upload-drop, [data-slot=image-upload-note]"
                 )
             )
             .IsNull();
-        await Assert
-            .That(html.QuerySelector("input[type=file]")?.HasAttribute("disabled"))
-            .IsTrue();
         var value = html.QuerySelector("[data-slot=image-upload-value]");
         await Assert.That(value?.GetAttribute("value")).IsEqualTo("kyoto.jpg");
         await Assert.That(value?.HasAttribute("disabled")).IsFalse();

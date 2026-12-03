@@ -2,7 +2,7 @@
    attachment row, and a thumbnail button for an editing table row), with drag and drop, upload
    progress over the image, and the note under it for the hint, errors and staged changes.
    Replaces: .sa-image-upload, .sa-image-upload-actions, .sa-image-upload-bar, .sa-image-upload-clear,
-   .sa-image-upload-drop, .sa-image-upload-drop-icon, .sa-image-upload-file, .sa-image-upload-media,
+   .sa-image-upload-drop, .sa-image-upload-drop-icon, .sa-image-upload-media,
    .sa-image-upload-note, .sa-image-upload-overlay, .sa-image-upload-progress,
    .sa-image-upload-trigger, .sa-image-upload-trigger-icon */
 
@@ -14,12 +14,16 @@
     min-width: 0;
     &[data-disabled] { opacity: 0.5; }
   }
-  .sa-image-upload-file {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
+  ui-sa-image-upload :is(ui-file-input, ui-file-input-trigger),
+  ui-sa-image-upload-remove,
+  ui-sa-image-upload-cancel,
+  ui-sa-image-upload-undo {
+    display: contents;
+  }
+  ui-sa-image-upload ui-file-input-dropzone {
+    display: grid;
+    gap: calc(2 * var(--sa-unit));
+    min-width: 0;
   }
 
   .sa-image-upload-note {
@@ -44,12 +48,14 @@
     display: grid;
     place-items: center;
     gap: calc(2 * var(--sa-unit));
+    width: 100%;
     min-height: calc(36 * var(--sa-unit));
     padding: calc(6 * var(--sa-unit));
     border: var(--sa-border-width) dashed var(--sa-color-line-control);
     border-radius: var(--sa-radius-box);
     background: var(--sa-color-surface-subtle);
     color: var(--sa-color-ink-muted);
+    font-family: inherit;
     font-size: var(--sa-text-body);
     text-align: center;
     cursor: pointer;
@@ -74,13 +80,18 @@
       padding: calc(3 * var(--sa-unit));
       text-align: start;
     }
-    .sa-image-upload[data-dragover] > & {
+    ui-file-input-dropzone[data-dragging] & {
       border-style: solid;
       border-color: var(--sa-color-accent);
       background: var(--sa-color-selected);
     }
-    .sa-image-upload[data-error] > & { border-color: var(--sa-color-danger); }
-    .sa-image-upload[data-disabled] > & { cursor: default; }
+    ui-file-input-dropzone[data-drag-reject] & {
+      border-style: solid;
+      border-color: var(--sa-color-danger);
+      background: color-mix(in oklab, var(--sa-color-danger) 8%, var(--sa-color-surface-subtle));
+    }
+    .sa-image-upload[data-error] & { border-color: var(--sa-color-danger); }
+    .sa-image-upload[data-disabled] & { cursor: default; }
   }
   .sa-image-upload-drop-icon {
     display: grid;
@@ -120,9 +131,17 @@
   }
 
   /* Dropzone, filled: the image in its own shape, as on a details page, with the actions over it. */
-  .sa-image-upload[data-layout="dropzone"] .sa-image-upload-media > .sa-image > img {
-    min-width: calc(48 * var(--sa-unit));
-    object-fit: cover;
+  .sa-image-upload[data-layout="dropzone"] {
+    & .sa-image-upload-media > .sa-image > img {
+      min-width: calc(48 * var(--sa-unit));
+      object-fit: cover;
+    }
+    & ui-file-input-dropzone[data-dragging] .sa-image-upload-media > .sa-image {
+      box-shadow: 0 0 0 2px var(--sa-color-accent);
+    }
+    & ui-file-input-dropzone[data-drag-reject] .sa-image-upload-media > .sa-image {
+      box-shadow: 0 0 0 2px var(--sa-color-danger);
+    }
   }
   .sa-image-upload-overlay {
     position: absolute;
@@ -172,12 +191,15 @@
 
   /* Compact: a 64px thumbnail beside the actions, the note under them. */
   .sa-image-upload[data-layout="compact"] {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    column-gap: calc(4 * var(--sa-unit));
-    & > .sa-image-upload-media { grid-row: span 2; }
-    & > .sa-image-upload-note { align-self: start; }
-    &[data-dragover] .sa-image { box-shadow: 0 0 0 2px var(--sa-color-accent); }
+    & ui-file-input-dropzone {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      column-gap: calc(4 * var(--sa-unit));
+    }
+    & .sa-image-upload-media { grid-row: span 2; }
+    & .sa-image-upload-note { align-self: start; }
+    & ui-file-input-dropzone[data-dragging] .sa-image { box-shadow: 0 0 0 2px var(--sa-color-accent); }
+    & ui-file-input-dropzone[data-drag-reject] .sa-image { box-shadow: 0 0 0 2px var(--sa-color-danger); }
   }
   .sa-image-upload-actions {
     display: flex;
@@ -195,7 +217,8 @@
       height: 100%;
       border-radius: inherit;
     }
-    &[data-dragover] .sa-attachment { border-color: var(--sa-color-accent); }
+    & ui-file-input-dropzone[data-dragging] .sa-attachment { border-color: var(--sa-color-accent); }
+    & ui-file-input-dropzone[data-drag-reject] .sa-attachment { border-color: var(--sa-color-danger); }
     &[data-state="removed"] .sa-attachment-title { text-decoration: line-through; }
   }
 
@@ -207,12 +230,20 @@
     align-items: start;
     gap: 0;
     margin-block: calc(-0.5 * var(--sa-unit));
+    & ui-file-input-dropzone {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: start;
+      gap: 0;
+    }
     &[data-changed] .sa-image {
       box-shadow:
         0 0 0 2px var(--sa-color-surface),
         0 0 0 4px var(--sa-color-accent);
     }
-    &[data-dragover] .sa-image { box-shadow: 0 0 0 2px var(--sa-color-accent); }
+    & ui-file-input-dropzone[data-dragging] .sa-image { box-shadow: 0 0 0 2px var(--sa-color-accent); }
+    & ui-file-input-dropzone[data-drag-reject] .sa-image { box-shadow: 0 0 0 2px var(--sa-color-danger); }
   }
   .sa-image-upload-trigger {
     position: relative;
