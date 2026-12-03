@@ -458,6 +458,6 @@ public class ResourceLookupTests
     private static string[] ResultValues(IDocument document) =>
         document
             .QuerySelectorAll("[data-lookup='item']")
-            .Select(element => element.GetAttribute("data-value") ?? "")
+            .Select(element => element.GetAttribute("value") ?? "")
             .ToArray();
 }
