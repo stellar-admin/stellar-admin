@@ -684,6 +684,13 @@ Say what the UI is for. The reader sees its layout and contents when they open i
 - Before: "Click the pill to open a panel that lists the lines of your code that configured each problem, with the problem below its line. Each problem says what you'll notice, why, what StellarAdmin does instead, and how to fix it."
 - After: "Click the notification to open a panel that lists the lines of your code that caused each problem, and how to fix it."
 
+### Standardize the Usage section on component pages
+
+Every StellarAdmin.UI component page opens with an intro paragraph, the intro `<Demo>`, a `## Usage` section, an optional `## Built on ui-sdk` or `## Web component` section, and then `## Examples`. Do not use `## Composition` as a separate heading; cover component structure under `## Usage` across the board so every component page shares the same table of contents.
+
+- **Multi-part components** (components with child Tag Helpers): open with a single lead-in line (`Use the following structure for \`<sa-...>\`:` or, for two-mode components, two bolded one-line lead-ins) followed by a `text` code fence containing a bare ASCII tree using `├──`, `└──` and `│   `. Write bare tag names without `< >`. Show repeatable child tags by repeating the tag twice (never `└── ...`). Include wrapped controls under wrapper parts (such as `sa-button` under a trigger or close part). Do not put parenthetical annotations such as `(optional)`, `(your content)` or attribute lists inside the tree. Follow the tree with one short paragraph (two to four sentences) stating only structural rules the diagram cannot show: which parts are optional, which parts wrap a single control, and structural prerequisites such as unique `value` attributes, external `for` triggers or container height. Keep runtime behavior, events and feature walkthroughs out of `## Usage`.
+- **Single-tag components** (self-closing or childless Tag Helpers): open with one short sentence introducing a minimal single-tag `razor` snippet (do not draw a one-node ASCII tree), followed by one short sentence covering essential binding or required attributes.
+
 ## Style
 
 Choices made on feel. Follow them, but they aren't rules to argue from.
