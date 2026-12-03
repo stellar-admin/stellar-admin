@@ -3,23 +3,65 @@
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     Renders a container whose content can be expanded or collapsed.
+///     Renders a container whose panel can be expanded or collapsed.
 /// </summary>
 /// <remarks>
-///     Toggle it with a button whose <c>commandfor</c> is the collapsible's <c>id</c> and whose
-///     <c>command</c> is <c>--toggle</c>, <c>--show</c> or <c>--hide</c>. Requires
+///     Put an <c>&lt;sa-collapsible-trigger&gt;</c> with a button inside it to open and close the
+///     panel, and an <c>&lt;sa-collapsible-panel&gt;</c> with the content. Script can open and
+///     close it with the element's <c>open</c> property or <c>api.toggle()</c>. Requires
 ///     <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-collapsible")]
 public sealed class CollapsibleTagHelper : StellarAdminTagHelperBase
 {
+    /// <summary>
+    ///     Gets or sets a value that indicates whether the panel is open at first.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if the panel starts open; otherwise, <see langword="false" />.
+    ///     The default is <see langword="false" />.
+    /// </value>
+    [HtmlAttributeName("open")]
+    public bool? Open { get; set; }
+
+    /// <summary>
+    ///     Gets or sets a value that indicates whether the trigger can open and close the panel.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if the trigger can't open or close the panel; otherwise,
+    ///     <see langword="false" />. The trigger stays focusable. The default is
+    ///     <see langword="false" />.
+    /// </value>
+    [HtmlAttributeName("disabled")]
+    public bool? Disabled { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnInit(TagHelperContext context)
+    {
+        SetContext(
+            context,
+            new CollapsibleContext { Open = Open == true, Disabled = Disabled == true }
+        );
+    }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "sel-collapsible";
+        output.TagName = "ui-collapsible";
         output.TagMode = TagMode.StartTagAndEndTag;
 
         output.Attributes.SetAttribute("data-slot", "collapsible");
+        if (Open == true)
+        {
+            output.Attributes.SetAttribute("open", "");
+        }
+
+        if (Disabled == true)
+        {
+            output.Attributes.SetAttribute("disabled", "");
+        }
+
+        CollapsibleContext.RenderState(output, Open == true, Disabled == true);
 
         return Task.CompletedTask;
     }

@@ -1,6 +1,6 @@
 # ui-sdk trial
 
-Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated (2026-11-24, renamed from Dropdown Menu, see Menu pass), with its website docs committed (2026-11-25); Menubar is added on ui-sdk's Menubar (2026-11-28, see Menubar pass), with its website docs committed (`c2b24a71`); Command has dropped its compatibility layer (2026-11-28, see Command pass), with its website docs committed (`28de85e4`); Slider has dropped its compatibility layer (2026-11-30, see Slider pass, committed `846a67e`), with its website docs committed (`c437644c`); Dialog and Alert Dialog have dropped the native `<dialog>` path (2026-12-01, see Dialog pass); Sheet has the Dialog structure (2026-12-02, see Sheet pass); the index page's delete dialog waits for the delete (2026-12-02, see Delete dialog pass).
+Status: in progress (2026-11-22). Stage 1 (four components) is built and committed in the `ui-sdk-rework` worktree. Stage 2: Dialog and Alert Dialog are built, checked and committed; Sheet is built, checked and committed. Now going through the components one by one to drop the compatibility layers (see Next step). Tabs is migrated (2026-11-24): `<sa-tabs>` on ui-sdk for panels, `<sa-tab-nav>` for links, with its docs; Menu is migrated (2026-11-24, renamed from Dropdown Menu, see Menu pass), with its website docs committed (2026-11-25); Menubar is added on ui-sdk's Menubar (2026-11-28, see Menubar pass), with its website docs committed (`c2b24a71`); Command has dropped its compatibility layer (2026-11-28, see Command pass), with its website docs committed (`28de85e4`); Slider has dropped its compatibility layer (2026-11-30, see Slider pass, committed `846a67e`), with its website docs committed (`c437644c`); Dialog and Alert Dialog have dropped the native `<dialog>` path (2026-12-01, see Dialog pass); Sheet has the Dialog structure (2026-12-02, see Sheet pass); the index page's delete dialog waits for the delete (2026-12-02, see Delete dialog pass); Collapsible renders ui-sdk's Collapsible (2026-12-02, see Collapsible pass).
 
 The aim is to find out whether ui-sdk's web components (`@ui-sdk/web` and `@ui-sdk/core` 0.1.0-beta.13, Apache-2.0) can replace the web components we wrote ourselves. The trial swaps four components and removes our versions, so the samples show the real result.
 
@@ -19,7 +19,7 @@ From the first review of ui-sdk's web components (2026-11-22, from their docs), 
 | `sel-carousel` | Carousel | Close match, not tried; both use native scroll-snap. |
 | `sel-dialog` (Dialog, Alert Dialog) | Dialog, Alert Dialog | Stage 2. First review said little to gain, but Jerrie wants ui-sdk's triggers from anywhere (`for`, `payload`, `api.open()` returning the result). |
 | `sel-dialog` (Sheet) | Dialog, placed against an edge | Replaced in stage 2; the nested lookup sheets pass. `sel-dialog` is gone (no longer in `src`, checked 2026-12-02). |
-| `sel-collapsible` | Collapsible | Little to gain: ours is a thin layer over native elements and invoker commands. |
+| `sel-collapsible` | Collapsible | Replaced (2026-12-02); `<sa-collapsible>` renders ui-sdk's `ui-collapsible`, with trigger and panel parts instead of invoker commands. |
 | `sel-message-scroller`, `sel-image-upload` | Scroll Area (`stick-to-end`), File Input | Partial match only; our preview and scrolling would stay custom. |
 
 No ui-sdk counterpart: `sel-sidebar`, `sel-table`, `sel-collection-editor`, `sel-questionnaire`, `sel-icon-picker`, the rich text editor.
@@ -382,6 +382,20 @@ Verified: solution build; UI tests 879/879, UI integration tests 19/19, Integrat
 
 Website: the Input OTP page (Size, Pattern, Validation, Accessibility and API reference) and the JavaScript page's row. Its layout follows the Dialog and Alert Dialog pages (Jerrie, 2026-12-02): a short intro before the demo, Usage (with its `asp-for`/`name` callout) removed, and a Composition section with the generated form (`maxlength`, `groups`) and the composed tree. The Composition example is renamed Composed, with Custom separator moved below it. `docs generate demos` rewrote 614 files; only the Input OTP demos and snippets, the Masonry and Theme Showcase demos and the three new assets they reference are kept, and the rest were restored to HEAD.
 
+### Collapsible pass (2026-12-02)
+
+`<sa-collapsible>` renders ui-sdk's Collapsible; `sel-collapsible.js` is removed. Markup chosen by Jerrie (2026-12-02): ui-sdk's parts, with the commands dropped.
+
+- Breaking: `<sa-collapsible>` is now the root, holding a new `<sa-collapsible-trigger>` (around one button) and a new `<sa-collapsible-panel>` (the content). The `--toggle`, `--show` and `--hide` commands are gone: ui-sdk's trigger has no `for`, so the trigger must be inside the root. `hidden` on the collapsible is replaced by `open="true"` on the root.
+- Root: `ui-collapsible` with `open` and `disabled`. Panel: `ui-collapsible-panel` with `keep-mounted` and `hidden-until-found`. The server writes `hidden` (or `hidden="until-found"`) on a closed panel and ui-sdk's `data-slot`, `data-open`/`data-closed` and `data-disabled` on all three parts, for the first paint.
+- Checklist and Timeline: an `<sa-collapsible>` directly in an item is `display: contents`, and its children are laid out as the item's own, so the actions stay in the trailing column and the panel goes under the text.
+- Rewritten: the Collapsible, Checklist, Timeline and both Sidebar collapsible samples, and the admin panel's setup checklist (`_SetupStep`, `_SetupChecklist`), which keep their `--setup-step-*` ids on the root. The home page tests check the root's `open` instead of `hidden`.
+- Skills: the JavaScript reference's row, and its Invoker Commands section and conventions §7 now use the sidebar's commands as the example. `docs/repos/stellar-admin.md` no longer names `sel-collapsible.js` as the command reference.
+
+Verified: solution build; UI tests 886/886 (7 new for the three parts), UI integration tests 19/19, IntegrationTests 805/805, StellarAdmin.Tests 404/404; client `build`, `check` and `fmt:check`; `skills generate`, then `skills check` up to date; website `pnpm types:check`. Headless Chromium on DocsSamples, 14/14: initial state, `aria-expanded` and `aria-controls`, and a click toggle on every collapsible on the Collapsible, Checklist, Timeline and Sidebar samples; focus returns to the trigger when the Settings panel closes around it; the Settings panel's subgrid lines up under the first row; Checklist and Timeline actions stay trailing with the panel under the text; the nested Europe item opens inside Destinations. The 7 exported demos toggle when served statically. AdminPlayground (copy of `app.db`): the first step still to do starts open, a step opens with its chevron turned and its panel under the text, and Turn off this checklist opens. Not checked: keyboard Enter/Space (ui-sdk's tests cover it), find in page, a screen reader, other browsers.
+
+Website: the Collapsible page (Composition, the Expanded example's `open="true"`, JavaScript API and events, Accessibility, API reference for the three parts), the JavaScript page's row and its invoker commands section (now the sidebar), and the Checklist, Timeline and Sidebar sentences that described the old markup. `docs generate demos` rewrote 623 files; only the 7 demos with a collapsible, their snippets and the two new assets they reference are kept, and the rest were restored to HEAD.
+
 ## Findings
 
 What each concern turned out like:
@@ -410,7 +424,7 @@ What each concern turned out like:
 
 Stage 2: Dialog and Alert Dialog added 1.4 KB (335,643 B, 109,182 B gzipped); Dialog was already in for the command palette. Sheet added nothing: it uses Dialog.
 
-2026-12-02, after the passes up to Admin panel sheets: 331,535 B (107,941 B gzipped). Bundle growth is accepted (Jerrie, 2026-12-02). The Toaster pass added 13.6 KB: 345,142 B (113,086 B gzipped).
+2026-12-02, after the passes up to Admin panel sheets: 331,535 B (107,941 B gzipped). Bundle growth is accepted (Jerrie, 2026-12-02). The Toaster pass added 13.6 KB: 345,142 B (113,086 B gzipped). The Collapsible pass added 4.0 KB: 357,472 B (117,211 B gzipped).
 
 The build had to turn off code splitting (`codeSplitting: false` in `rolldown.config.js`), because ui-sdk loads its parts with dynamic imports and we ship one file. CSS size wasn't compared.
 
@@ -504,7 +518,6 @@ StellarAdmin.UI (`src/StellarAdmin.UI/Client/js/web-components/` unless noted):
 | Ours | ui-sdk counterpart |
 |---|---|
 | `sel-carousel` | Carousel |
-| `sel-collapsible` | Collapsible |
 | `sel-image-upload` | File Input, perhaps Image Cropper (partial) |
 | `sel-message-scroller` | Scroll Area (partial) |
 | `sel-icon-picker` | Combobox or Listbox as a base (partial) |

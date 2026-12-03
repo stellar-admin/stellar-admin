@@ -54,11 +54,16 @@
     color: inherit;
     text-decoration: none;
 
-    & > * {
+    /* A collapsible's trigger and panel take their places in the row, as if they were its own */
+    & > :where([data-slot="collapsible"]) { display: contents; }
+
+    & > *,
+    & > :where([data-slot="collapsible"]) > * {
       grid-column: body / end;
       min-inline-size: 0;
     }
-    & > :not(.sa-checklist-item-status, .sa-checklist-item-title, .sa-checklist-item-description, .sa-checklist-item-actions) {
+    & > :not(.sa-checklist-item-status, .sa-checklist-item-title, .sa-checklist-item-description, .sa-checklist-item-actions),
+    & > :where([data-slot="collapsible"]) > :not(.sa-checklist-item-status, .sa-checklist-item-title, .sa-checklist-item-description, .sa-checklist-item-actions) {
       margin-block-start: calc(3 * var(--sa-unit));
     }
 

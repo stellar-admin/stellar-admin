@@ -1,15 +1,17 @@
 ﻿<div class="min-h-[300px]">
     <!-- code begin -->
-    <div class="flex w-[350px] flex-col gap-2 group/collapsible">
+    <sa-collapsible class="flex w-[350px] flex-col gap-2">
         <div class="flex items-center justify-between gap-4">
             <h4 class="text-sm font-semibold">
                 @@ibnbattuta has 3 bookings
             </h4>
-            <sa-button variant="ButtonVariant.Ghost" size="ButtonSize.Icon" commandfor="my-collapsible" command="--toggle" class="size-8">
-                <sa-icon name="chevrons-up-down" class="in-aria-expanded:hidden"/>
-                <sa-icon name="chevrons-down-up" class="not-in-aria-expanded:hidden"/>
-                <span class="sr-only">Toggle</span>
-            </sa-button>
+            <sa-collapsible-trigger>
+                <sa-button variant="ButtonVariant.Ghost" size="ButtonSize.Icon" class="size-8">
+                    <sa-icon name="chevrons-up-down" class="in-aria-expanded:hidden"/>
+                    <sa-icon name="chevrons-down-up" class="not-in-aria-expanded:hidden"/>
+                    <span class="sr-only">Toggle</span>
+                </sa-button>
+            </sa-collapsible-trigger>
         </div>
         <sa-item variant="ItemVariant.Outline" size="ItemSize.Small">
             <sa-item-media>
@@ -22,7 +24,7 @@
                 <sa-item-description>Departure 8AM - Dec 24, 2025</sa-item-description>
             </sa-item-content>
         </sa-item>
-        <sa-collapsible id="my-collapsible" hidden="" class="flex flex-col gap-2">
+        <sa-collapsible-panel class="flex flex-col gap-2">
             <sa-item variant="ItemVariant.Outline" size="ItemSize.Small">
                 <sa-item-media>
                     <img
@@ -45,7 +47,7 @@
                     <sa-item-description>Dec 26, 11:00 AM Slot | 2 Adult Tickets</sa-item-description>
                 </sa-item-content>
             </sa-item>
-        </sa-collapsible>
-    </div>
+        </sa-collapsible-panel>
+    </sa-collapsible>
     <!-- code end -->
 </div>

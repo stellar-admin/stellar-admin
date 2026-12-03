@@ -31,21 +31,25 @@
                 </sa-checklist>
             </sa-card-content>
             <sa-card-footer class="flex-col items-stretch gap-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-                    <span class="flex items-center gap-1.5">
-                        <sa-icon name="eye-off" class="size-4"/>
-                        Only shown in Development.
-                    </span>
-                    <sa-button variant="ButtonVariant.Ghost" size="ButtonSize.Small" commandfor="--setup-step-off" command="--toggle" class="sa-setup-toggle">
-                        Turn off this checklist
-                        <sa-icon name="chevron-down"/>
-                    </sa-button>
-                </div>
-                <sa-collapsible id="--setup-step-off" hidden class="grid grid-cols-[minmax(0,1fr)] gap-3">
-                    <partial name="_SetupTabs" model="SetupSteps.TurnOff" />
-                    <p class="text-sm text-muted-foreground">
-                        To replace the page entirely, add <code class="font-mono">Areas/StellarAdmin/Views/Home/Index.cshtml</code>.
-                    </p>
+                <sa-collapsible id="--setup-step-off" class="flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+                        <span class="flex items-center gap-1.5">
+                            <sa-icon name="eye-off" class="size-4"/>
+                            Only shown in Development.
+                        </span>
+                        <sa-collapsible-trigger>
+                            <sa-button variant="ButtonVariant.Ghost" size="ButtonSize.Small" class="sa-setup-toggle">
+                                Turn off this checklist
+                                <sa-icon name="chevron-down"/>
+                            </sa-button>
+                        </sa-collapsible-trigger>
+                    </div>
+                    <sa-collapsible-panel class="grid grid-cols-[minmax(0,1fr)] gap-3">
+                        <partial name="_SetupTabs" model="SetupSteps.TurnOff" />
+                        <p class="text-sm text-muted-foreground">
+                            To replace the page entirely, add <code class="font-mono">Areas/StellarAdmin/Views/Home/Index.cshtml</code>.
+                        </p>
+                    </sa-collapsible-panel>
                 </sa-collapsible>
             </sa-card-footer>
         </sa-card>

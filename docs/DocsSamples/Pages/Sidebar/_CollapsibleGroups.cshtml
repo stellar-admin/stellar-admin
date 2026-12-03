@@ -18,76 +18,84 @@
 
         <sa-sidebar-content>
             <sa-sidebar-group>
-                <button type="button" command="--toggle" commandfor="group-platform" class="block w-full">
-                    <sa-sidebar-group-label class="cursor-pointer hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
-                        <span>Platform</span>
-                        <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
-                        <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
-                    </sa-sidebar-group-label>
-                </button>
-                <sa-collapsible id="group-platform" class="block">
-                    <sa-sidebar-group-content>
-                        <sa-sidebar-menu>
-                            <sa-sidebar-menu-item>
-                                <sa-sidebar-menu-link href="#">
-                                    <sa-icon name="layout-dashboard"/>
-                                    <span>Dashboard</span>
-                                </sa-sidebar-menu-link>
-                            </sa-sidebar-menu-item>
-                            <sa-sidebar-menu-item>
-                                <sa-sidebar-menu-link href="#">
-                                    <sa-icon name="ticket"/>
-                                    <span>Bookings</span>
-                                </sa-sidebar-menu-link>
-                            </sa-sidebar-menu-item>
-                            <sa-sidebar-menu-item>
-                                <sa-sidebar-menu-link href="#">
-                                    <sa-icon name="map-pinned"/>
-                                    <span>Destinations</span>
-                                </sa-sidebar-menu-link>
-                            </sa-sidebar-menu-item>
-                            <sa-sidebar-menu-item>
-                                <sa-sidebar-menu-link href="#">
-                                    <sa-icon name="users"/>
-                                    <span>Customers</span>
-                                </sa-sidebar-menu-link>
-                            </sa-sidebar-menu-item>
-                        </sa-sidebar-menu>
-                    </sa-sidebar-group-content>
+                <sa-collapsible open="true">
+                    <sa-collapsible-trigger>
+                        <button type="button" class="block w-full">
+                            <sa-sidebar-group-label class="cursor-pointer hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                                <span>Platform</span>
+                                <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
+                                <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
+                            </sa-sidebar-group-label>
+                        </button>
+                    </sa-collapsible-trigger>
+                    <sa-collapsible-panel>
+                        <sa-sidebar-group-content>
+                            <sa-sidebar-menu>
+                                <sa-sidebar-menu-item>
+                                    <sa-sidebar-menu-link href="#">
+                                        <sa-icon name="layout-dashboard"/>
+                                        <span>Dashboard</span>
+                                    </sa-sidebar-menu-link>
+                                </sa-sidebar-menu-item>
+                                <sa-sidebar-menu-item>
+                                    <sa-sidebar-menu-link href="#">
+                                        <sa-icon name="ticket"/>
+                                        <span>Bookings</span>
+                                    </sa-sidebar-menu-link>
+                                </sa-sidebar-menu-item>
+                                <sa-sidebar-menu-item>
+                                    <sa-sidebar-menu-link href="#">
+                                        <sa-icon name="map-pinned"/>
+                                        <span>Destinations</span>
+                                    </sa-sidebar-menu-link>
+                                </sa-sidebar-menu-item>
+                                <sa-sidebar-menu-item>
+                                    <sa-sidebar-menu-link href="#">
+                                        <sa-icon name="users"/>
+                                        <span>Customers</span>
+                                    </sa-sidebar-menu-link>
+                                </sa-sidebar-menu-item>
+                            </sa-sidebar-menu>
+                        </sa-sidebar-group-content>
+                    </sa-collapsible-panel>
                 </sa-collapsible>
             </sa-sidebar-group>
 
             <sa-sidebar-group>
-                <button type="button" command="--toggle" commandfor="group-resources" class="block w-full">
-                    <sa-sidebar-group-label class="cursor-pointer hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
-                        <span>Resources</span>
-                        <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
-                        <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
-                    </sa-sidebar-group-label>
-                </button>
-                <sa-collapsible id="group-resources" hidden="" class="block">
-                    <sa-sidebar-group-content>
-                        <sa-sidebar-menu>
-                            <sa-sidebar-menu-item>
-                                <sa-sidebar-menu-link href="#">
-                                    <sa-icon name="book-open"/>
-                                    <span>Documentation</span>
-                                </sa-sidebar-menu-link>
-                            </sa-sidebar-menu-item>
-                            <sa-sidebar-menu-item>
-                                <sa-sidebar-menu-link href="#">
-                                    <sa-icon name="life-buoy"/>
-                                    <span>Support</span>
-                                </sa-sidebar-menu-link>
-                            </sa-sidebar-menu-item>
-                            <sa-sidebar-menu-item>
-                                <sa-sidebar-menu-link href="#">
-                                    <sa-icon name="sparkles"/>
-                                    <span>Changelog</span>
-                                </sa-sidebar-menu-link>
-                            </sa-sidebar-menu-item>
-                        </sa-sidebar-menu>
-                    </sa-sidebar-group-content>
+                <sa-collapsible>
+                    <sa-collapsible-trigger>
+                        <button type="button" class="block w-full">
+                            <sa-sidebar-group-label class="cursor-pointer hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                                <span>Resources</span>
+                                <sa-icon name="chevron-right" class="ml-auto in-aria-expanded:hidden"/>
+                                <sa-icon name="chevron-down" class="ml-auto not-in-aria-expanded:hidden"/>
+                            </sa-sidebar-group-label>
+                        </button>
+                    </sa-collapsible-trigger>
+                    <sa-collapsible-panel>
+                        <sa-sidebar-group-content>
+                            <sa-sidebar-menu>
+                                <sa-sidebar-menu-item>
+                                    <sa-sidebar-menu-link href="#">
+                                        <sa-icon name="book-open"/>
+                                        <span>Documentation</span>
+                                    </sa-sidebar-menu-link>
+                                </sa-sidebar-menu-item>
+                                <sa-sidebar-menu-item>
+                                    <sa-sidebar-menu-link href="#">
+                                        <sa-icon name="life-buoy"/>
+                                        <span>Support</span>
+                                    </sa-sidebar-menu-link>
+                                </sa-sidebar-menu-item>
+                                <sa-sidebar-menu-item>
+                                    <sa-sidebar-menu-link href="#">
+                                        <sa-icon name="sparkles"/>
+                                        <span>Changelog</span>
+                                    </sa-sidebar-menu-link>
+                                </sa-sidebar-menu-item>
+                            </sa-sidebar-menu>
+                        </sa-sidebar-group-content>
+                    </sa-collapsible-panel>
                 </sa-collapsible>
             </sa-sidebar-group>
         </sa-sidebar-content>
@@ -156,9 +164,10 @@
         <div class="p-4">
             <p class="text-sm text-muted-foreground">
                 Whole sidebar groups collapse here. Each <code class="font-mono">sa-sidebar-group-label</code>
-                is wrapped in a <code class="font-mono">&lt;button&gt;</code> that toggles a
-                <code class="font-mono">sa-collapsible</code> around the group's
-                <code class="font-mono">sa-sidebar-group-content</code> via the Invoker Commands API.
+                is wrapped in a <code class="font-mono">&lt;button&gt;</code> in an
+                <code class="font-mono">sa-collapsible-trigger</code>, which opens and closes the
+                <code class="font-mono">sa-collapsible-panel</code> around the group's
+                <code class="font-mono">sa-sidebar-group-content</code>.
                 <strong>Platform</strong> starts open and <strong>Resources</strong> starts collapsed;
                 the chevron flips with the group's <code class="font-mono">aria-expanded</code> state.
             </p>

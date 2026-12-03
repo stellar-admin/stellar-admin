@@ -135,7 +135,7 @@ Tooltips and hover-triggered popovers use `interestfor` on the trigger instead �
 
 ### Both mechanisms
 
-The trigger **must be a button** — a `<sa-button>` renders one; `commandfor` or `popovertarget` on any other element does nothing. The target attribute must reference a real element `id`. Some components also take custom commands (`--toggle`, `--show`, `--hide` on Collapsible). To drive a dialog from your own code instead, use its `api.open()` — see `javascript.md`.
+The trigger **must be a button** — a `<sa-button>` renders one; `commandfor` or `popovertarget` on any other element does nothing. The target attribute must reference a real element `id`. Some components also take custom commands (`--toggle-sidebar` on the sidebar). To drive a dialog from your own code instead, use its `api.open()` — see `javascript.md`.
 
 > Component examples often use ids that begin with a double hyphen (`id="--dialog-intro"`). That is a docs-site convention for keeping demo ids from colliding, **not** a requirement. Use ordinary ids in your own markup. (The double hyphen on a *`command`* value is different and IS required — it marks a custom command, as in `command="--toggle"`.)
 

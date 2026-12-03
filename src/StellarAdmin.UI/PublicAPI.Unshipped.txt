@@ -130,6 +130,8 @@ override StellarAdmin.UI.ChipGroupTagHelper.ProcessAsync(Microsoft.AspNetCore.Ra
 override StellarAdmin.UI.ChipRemoveTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.ChipTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.CollapsibleTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.CollapsiblePanelTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.CollapsibleTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.CommandDialogTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.CommandEmptyTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.CommandGroupTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
@@ -732,8 +734,20 @@ StellarAdmin.UI.ChoiceGroupTagHelper.Items.get -> System.Collections.Generic.IEn
 StellarAdmin.UI.ChoiceGroupTagHelper.Items.set -> void
 StellarAdmin.UI.ChoiceGroupTagHelper.ReadOnly.get -> bool?
 StellarAdmin.UI.ChoiceGroupTagHelper.ReadOnly.set -> void
+StellarAdmin.UI.CollapsiblePanelTagHelper
+StellarAdmin.UI.CollapsiblePanelTagHelper.CollapsiblePanelTagHelper() -> void
+StellarAdmin.UI.CollapsiblePanelTagHelper.HiddenUntilFound.get -> bool?
+StellarAdmin.UI.CollapsiblePanelTagHelper.HiddenUntilFound.set -> void
+StellarAdmin.UI.CollapsiblePanelTagHelper.KeepMounted.get -> bool?
+StellarAdmin.UI.CollapsiblePanelTagHelper.KeepMounted.set -> void
 StellarAdmin.UI.CollapsibleTagHelper
 StellarAdmin.UI.CollapsibleTagHelper.CollapsibleTagHelper() -> void
+StellarAdmin.UI.CollapsibleTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.CollapsibleTagHelper.Disabled.set -> void
+StellarAdmin.UI.CollapsibleTagHelper.Open.get -> bool?
+StellarAdmin.UI.CollapsibleTagHelper.Open.set -> void
+StellarAdmin.UI.CollapsibleTriggerTagHelper
+StellarAdmin.UI.CollapsibleTriggerTagHelper.CollapsibleTriggerTagHelper() -> void
 StellarAdmin.UI.CommandDialogTagHelper
 StellarAdmin.UI.CommandDialogTagHelper.CommandDialogTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
 StellarAdmin.UI.CommandDialogTagHelper.Description.get -> string?

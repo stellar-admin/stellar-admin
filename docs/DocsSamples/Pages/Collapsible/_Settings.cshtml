@@ -8,7 +8,7 @@
       </sa-card-description>
     </sa-card-header>
     <sa-card-content>
-      <div class="flex items-start gap-2 group/collapsible">
+      <sa-collapsible class="flex items-start gap-2">
         <sa-field-group class="grid w-full grid-cols-2 gap-2">
           <sa-field>
             <sa-field-label for="radius-x-1" class="sr-only">
@@ -22,7 +22,7 @@
             </sa-field-label>
             <sa-input id="radius-y-1" placeholder="0"/>
           </sa-field>
-          <sa-collapsible id="collapsible-settings" hidden="" class="col-span-full grid grid-cols-subgrid gap-2">
+          <sa-collapsible-panel class="col-span-full grid grid-cols-subgrid gap-2">
             <sa-field>
               <sa-field-label for="radius-x-2" class="sr-only">
                 Radius X
@@ -35,13 +35,15 @@
               </sa-field-label>
               <sa-input id="radius-y-2" placeholder="0"/>
             </sa-field>
-          </sa-collapsible>
+          </sa-collapsible-panel>
         </sa-field-group>
-        <sa-button variant="ButtonVariant.Outline" size="ButtonSize.Icon" commandfor="collapsible-settings" command="--toggle" aria-label="Toggle advanced settings">
-          <sa-icon name="minimize" class="not-in-aria-expanded:hidden"/>
-          <sa-icon name="maximize" class="in-aria-expanded:hidden"/>
-        </sa-button>
-      </div>
+        <sa-collapsible-trigger>
+          <sa-button variant="ButtonVariant.Outline" size="ButtonSize.Icon" aria-label="Toggle advanced settings">
+            <sa-icon name="minimize" class="not-in-aria-expanded:hidden"/>
+            <sa-icon name="maximize" class="in-aria-expanded:hidden"/>
+          </sa-button>
+        </sa-collapsible-trigger>
+      </sa-collapsible>
     </sa-card-content>
   </sa-card>
   <!-- code end -->

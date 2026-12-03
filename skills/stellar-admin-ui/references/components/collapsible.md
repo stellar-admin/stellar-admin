@@ -1,17 +1,37 @@
 ---
 component: Collapsible
-tags: [sa-collapsible]
+tags: [sa-collapsible, sa-collapsible-panel, sa-collapsible-trigger]
 generated: true
 ---
 
 # Collapsible
 
-Renders a container whose content can be expanded or collapsed.
+Renders a container whose panel can be expanded or collapsed.
+
+## Tags
+
+| Tag | Description |
+|-----|-------------|
+| `<sa-collapsible>` | Renders a container whose panel can be expanded or collapsed. |
+| `<sa-collapsible-panel>` | Renders the content that an `<sa-collapsible>` shows and hides. |
+| `<sa-collapsible-trigger>` | Wraps the button that opens and closes an `<sa-collapsible>`. |
 
 ## Attributes
 
+### `<sa-collapsible>`
+
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
+| `open` | `bool` | `false` | `true`, `false` |
+| `disabled` | `bool` | `false` | `true`, `false` |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+### `<sa-collapsible-panel>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `keep-mounted` | `bool` | `false` | `true`, `false` |
+| `hidden-until-found` | `bool` | `false` | `true`, `false` |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
@@ -19,16 +39,18 @@ Renders a container whose content can be expanded or collapsed.
 *From `Pages/Collapsible/_Intro.cshtml`*
 
 ```razor
-<div class="flex w-[350px] flex-col gap-2 group/collapsible">
+<sa-collapsible class="flex w-[350px] flex-col gap-2">
     <div class="flex items-center justify-between gap-4">
         <h4 class="text-sm font-semibold">
             @@ibnbattuta has 3 bookings
         </h4>
-        <sa-button variant="ButtonVariant.Ghost" size="ButtonSize.Icon" commandfor="my-collapsible" command="--toggle" class="size-8">
-            <sa-icon name="chevrons-up-down" class="in-aria-expanded:hidden"/>
-            <sa-icon name="chevrons-down-up" class="not-in-aria-expanded:hidden"/>
-            <span class="sr-only">Toggle</span>
-        </sa-button>
+        <sa-collapsible-trigger>
+            <sa-button variant="ButtonVariant.Ghost" size="ButtonSize.Icon" class="size-8">
+                <sa-icon name="chevrons-up-down" class="in-aria-expanded:hidden"/>
+                <sa-icon name="chevrons-down-up" class="not-in-aria-expanded:hidden"/>
+                <span class="sr-only">Toggle</span>
+            </sa-button>
+        </sa-collapsible-trigger>
     </div>
     <sa-item variant="ItemVariant.Outline" size="ItemSize.Small">
         <sa-item-media>
@@ -41,7 +63,7 @@ Renders a container whose content can be expanded or collapsed.
             <sa-item-description>Departure 8AM - Dec 24, 2025</sa-item-description>
         </sa-item-content>
     </sa-item>
-    <sa-collapsible id="my-collapsible" hidden="" class="flex flex-col gap-2">
+    <sa-collapsible-panel class="flex flex-col gap-2">
         <sa-item variant="ItemVariant.Outline" size="ItemSize.Small">
             <sa-item-media>
                 <img
@@ -64,8 +86,8 @@ Renders a container whose content can be expanded or collapsed.
                 <sa-item-description>Dec 26, 11:00 AM Slot | 2 Adult Tickets</sa-item-description>
             </sa-item-content>
         </sa-item>
-    </sa-collapsible>
-</div>
+    </sa-collapsible-panel>
+</sa-collapsible>
 ```
 
 *From `Pages/Collapsible/_Settings.cshtml`*
@@ -79,7 +101,7 @@ Renders a container whose content can be expanded or collapsed.
     </sa-card-description>
   </sa-card-header>
   <sa-card-content>
-    <div class="flex items-start gap-2 group/collapsible">
+    <sa-collapsible class="flex items-start gap-2">
       <sa-field-group class="grid w-full grid-cols-2 gap-2">
         <sa-field>
           <sa-field-label for="radius-x-1" class="sr-only">
@@ -93,7 +115,7 @@ Renders a container whose content can be expanded or collapsed.
           </sa-field-label>
           <sa-input id="radius-y-1" placeholder="0"/>
         </sa-field>
-        <sa-collapsible id="collapsible-settings" hidden="" class="col-span-full grid grid-cols-subgrid gap-2">
+        <sa-collapsible-panel class="col-span-full grid grid-cols-subgrid gap-2">
           <sa-field>
             <sa-field-label for="radius-x-2" class="sr-only">
               Radius X
@@ -106,13 +128,15 @@ Renders a container whose content can be expanded or collapsed.
             </sa-field-label>
             <sa-input id="radius-y-2" placeholder="0"/>
           </sa-field>
-        </sa-collapsible>
+        </sa-collapsible-panel>
       </sa-field-group>
-      <sa-button variant="ButtonVariant.Outline" size="ButtonSize.Icon" commandfor="collapsible-settings" command="--toggle" aria-label="Toggle advanced settings">
-        <sa-icon name="minimize" class="not-in-aria-expanded:hidden"/>
-        <sa-icon name="maximize" class="in-aria-expanded:hidden"/>
-      </sa-button>
-    </div>
+      <sa-collapsible-trigger>
+        <sa-button variant="ButtonVariant.Outline" size="ButtonSize.Icon" aria-label="Toggle advanced settings">
+          <sa-icon name="minimize" class="not-in-aria-expanded:hidden"/>
+          <sa-icon name="maximize" class="in-aria-expanded:hidden"/>
+        </sa-button>
+      </sa-collapsible-trigger>
+    </sa-collapsible>
   </sa-card-content>
 </sa-card>
 ```

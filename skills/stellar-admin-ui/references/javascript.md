@@ -20,7 +20,7 @@ A handful of tag helpers render a custom element around or in place of their mar
 
 | Tag Helper | Element | What the script adds |
 |------------|---------|----------------------|
-| `<sa-collapsible>` | `<sel-collapsible>` | Handles the `--toggle`, `--show` and `--hide` commands; keeps `aria-expanded` in sync on the trigger buttons. |
+| `<sa-collapsible>` and its parts | ui-sdk's `<ui-collapsible>` | Opening and closing the panel from the button in `<sa-collapsible-trigger>`, with its `aria-expanded` and `aria-controls`; focus back to the trigger when the panel closes around it; opening a `hidden-until-found` panel from find in page. The root raises `openchange` (cancelable) and `openchangecomplete`, with the state in `detail.value`; neither bubbles. Script opens and closes it with its `open` property or `api.toggle()`. |
 | `<sa-list-editor>`, `<sa-dictionary-editor>` | `<sel-collection-editor>` | Adds, removes and reorders rows; renumbers the indexed names they post; keyboard, paste and dragging; checks the rows, blocks the submit while one is invalid, and drops blank rows on submit. |
 | `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | ui-sdk's `<ui-dialog>`, `<ui-alert-dialog>` | Opening from triggers inside the dialog or anywhere on the page (`for`, `shortcut`), the backdrop, focus trapping and return, page scroll lock, Esc and outside-press dismissal, and return values from close parts and `<form method="dialog">`. The root raises `openchange` (with `returnValue` in `detail` when closing) and `openchangecomplete`; its `api.open()` resolves when it closes. |
 | `<sa-menu>` and its parts | ui-sdk's `<ui-menu>` | Opening and placing the panel or sheet, triggers outside the menu, context menus, trigger shortcuts, arrow-key focus, Home/End, type-ahead, close-on-select, checkbox and radio items, submenus, shortcut hints. Choosing an item raises `select` on the item and `action` (with the item's `value` in `detail.value`) on the menu; neither bubbles. Pass a promise to `event.detail.waitUntil()` in either listener to keep the item pending, with the menu open, until it settles. The menu raises `openchange` when it opens or closes, and `dismissattempt` when `dismissible="false"` refuses Escape or an outside press. A button bound with `as-child` runs through `select` on Enter or Space without being clicked, so a submit button's form only submits by pointer. |
@@ -46,14 +46,14 @@ await customElements.whenDefined("sel-table");
 
 ## Invoker Commands
 
-Custom commands of the native [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) (`--toggle`, `--show`, `--hide`) drive `<sa-collapsible>`, so no JavaScript is required:
+Custom commands of the native [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) (`--toggle-sidebar`, `--open-mobile`, `--close-mobile`) drive `<sa-sidebar-wrapper>`, so no JavaScript is required:
 
 ```razor
-<sa-button commandfor="booking-details" command="--toggle">Details</sa-button>
-<sa-collapsible id="booking-details">...</sa-collapsible>
+<sa-sidebar-wrapper id="app-sidebar">...</sa-sidebar-wrapper>
+<sa-button commandfor="app-sidebar" command="--toggle-sidebar">Toggle sidebar</sa-button>
 ```
 
-Dialogs, alert dialogs and sheets don't use commands: they open from their trigger parts (conventions.md §7).
+Dialogs, alert dialogs, sheets and collapsibles don't use commands: they open from their trigger parts (conventions.md §7).
 
 **Popovers are a different mechanism.** `<sa-popover>` renders a native popover, so their triggers use `popovertarget="<id>"` rather than `commandfor` / `command` — see conventions.md §7.
 
