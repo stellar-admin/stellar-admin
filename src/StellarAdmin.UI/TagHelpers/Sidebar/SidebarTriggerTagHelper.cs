@@ -11,7 +11,7 @@ namespace StellarAdmin.UI;
 /// <remarks>
 ///     Place the button in the same <c>&lt;sa-sidebar-wrapper&gt;</c> as the sidebar, or set
 ///     <c>for</c> to the wrapper's <c>id</c> when placing it outside. The button shows a toggle icon
-///     unless you give it content. Requires <c>stellar-admin.js</c>.
+///     unless you give it content.
 /// </remarks>
 [HtmlTargetElement("sa-sidebar-trigger")]
 public sealed class SidebarTriggerTagHelper : StellarAdminTagHelperBase

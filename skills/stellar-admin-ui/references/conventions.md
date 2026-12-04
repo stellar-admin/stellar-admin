@@ -132,7 +132,7 @@ Icons use `<sa-icon>` with a Lucide icon `name` (kebab-case), e.g. `<sa-icon nam
 
 ## 10. Don't hand-author `<sel-*>` or runtime `data-*` state
 
-The `<sel-*>` web components and the `data-state` / `data-side` / `data-open` / `data-mobile` attributes are emitted by the tag helpers and driven at runtime by `stellar-admin.js`. Author only the `<sa-*>` markup; never write `<sel-*>` yourself or set the runtime `data-*` attributes by hand.
+The `<ui-*>` and `<sel-*>` web components and the `data-state` / `data-side` / `data-open` / `data-mobile` attributes are emitted by the tag helpers and driven at runtime by their component ES modules. Author only the `<sa-*>` markup; never write `<ui-*>` or `<sel-*>` yourself or set the runtime `data-*` attributes by hand.
 
 ## 11. Theming, briefly
 

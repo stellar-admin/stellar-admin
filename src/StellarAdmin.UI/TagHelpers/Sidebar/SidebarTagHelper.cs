@@ -8,8 +8,7 @@ namespace StellarAdmin.UI;
 /// </summary>
 /// <remarks>
 ///     On wide screens the sidebar is a fixed panel that can collapse. On narrow screens it opens
-///     as a drawer over the page. Place it in a <c>&lt;sa-sidebar-wrapper&gt;</c>. Requires
-///     <c>stellar-admin.js</c>.
+///     as a drawer over the page. Place it in a <c>&lt;sa-sidebar-wrapper&gt;</c>.
 /// </remarks>
 [HtmlTargetElement("sa-sidebar")]
 public sealed class SidebarTagHelper : StellarAdminTagHelperBase

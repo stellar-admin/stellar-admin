@@ -1,4 +1,6 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -7,8 +9,8 @@ namespace StellarAdmin.UI;
 ///     Renders a menu, which pairs a trigger with its content.
 /// </summary>
 /// <remarks>
-///     Requires <c>stellar-admin.js</c>. Give the menu an <c>id</c> to open it from an
-///     <c>sa-menu-trigger</c> elsewhere on the page, with that trigger's <c>for</c>.
+///     Give the menu an <c>id</c> to open it from an <c>sa-menu-trigger</c> elsewhere on the page,
+///     with that trigger's <c>for</c>.
 /// </remarks>
 [HtmlTargetElement("sa-menu")]
 public sealed class MenuTagHelper : StellarAdminTagHelperBase
@@ -71,6 +73,13 @@ public sealed class MenuTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("presentation")]
     public MenuPresentation? Presentation { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -107,6 +116,8 @@ public sealed class MenuTagHelper : StellarAdminTagHelperBase
                 Delay.Value.ToString(CultureInfo.InvariantCulture)
             );
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "menu.js");
 
         return Task.CompletedTask;
     }

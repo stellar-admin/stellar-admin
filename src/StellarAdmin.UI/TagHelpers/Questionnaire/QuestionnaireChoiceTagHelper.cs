@@ -69,9 +69,6 @@ public sealed class QuestionnaireChoiceTagHelper : StellarAdminTagHelperBase
     ///     A single character, shown beside the choice. The default is the next key that the
     ///     choices container assigns.
     /// </value>
-    /// <remarks>
-    ///     Requires <c>stellar-admin.js</c>.
-    /// </remarks>
     [HtmlAttributeName("shortcut")]
     public string? Shortcut { get; set; }
 

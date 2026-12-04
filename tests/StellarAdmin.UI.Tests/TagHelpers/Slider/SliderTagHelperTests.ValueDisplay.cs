@@ -117,7 +117,7 @@ public partial class SliderTagHelperTests
         var host = html.QuerySelector("ui-slider")!;
         await Assert
             .That(string.Join(" ", host.Children.Select(child => child.LocalName)))
-            .IsEqualTo("ui-slider-value ui-slider-control");
+            .IsEqualTo("ui-slider-value ui-slider-control script");
         var control = host.QuerySelector("ui-slider-control")!;
         await Assert
             .That(

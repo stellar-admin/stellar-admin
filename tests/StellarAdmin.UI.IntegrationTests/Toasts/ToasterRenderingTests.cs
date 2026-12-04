@@ -79,7 +79,9 @@ public class ToasterRenderingTests
         using var page = await client.SendAsync(HttpMethod.Get, "/Toaster", "navigate");
 
         // Assert
-        await Assert.That(await page.Content.ReadAsStringAsync()).DoesNotContain("<script");
+        var html = await page.Content.ReadAsStringAsync();
+        await Assert.That(html).DoesNotContain("application/json");
+        await Assert.That(html).Contains("/_content/StellarAdmin.UI/js/toast.js");
     }
 
     [Test]

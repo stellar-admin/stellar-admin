@@ -17,8 +17,7 @@ namespace StellarAdmin.UI;
 ///         The editor posts its HTML in a <c>&lt;textarea&gt;</c>, which shows instead of the
 ///         editor until the editor's script has loaded. The editor renders the module script that
 ///         loads it, so the script loads only on pages with an editor, including editors in htmx
-///         responses. Requires <c>stellar-admin.js</c> for the toolbar, link popover, menus and
-///         tooltips.
+///         responses.
 ///     </para>
 ///     <para>
 ///         The posted HTML comes from the browser. Sanitize it on the server before you store or
@@ -295,7 +294,7 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             output.Content.AppendHtml(parts.Bubble());
         }
 
-        output.Content.AppendHtml(ModuleScript.Create(ViewContext, "rich-text-editor.js"));
+        ModuleScript.AppendOnce(output, ViewContext, "rich-text-editor.js");
 
         return Task.FromResult(FieldLayout.Stacked);
     }

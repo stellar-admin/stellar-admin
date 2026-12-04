@@ -1,4 +1,6 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -12,7 +14,6 @@ namespace StellarAdmin.UI;
 ///     <c>&lt;sa-carousel-content&gt;</c> with the <c>&lt;sa-carousel-item&gt;</c> slides, then add
 ///     the controls you need. Name the carousel with <c>aria-label</c>. Script can page it with the
 ///     element's <c>page</c> property or its <c>api</c>, and listen for <c>pagechange</c>.
-///     Requires <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-carousel")]
 public sealed class CarouselTagHelper : StellarAdminTagHelperBase
@@ -137,6 +138,13 @@ public sealed class CarouselTagHelper : StellarAdminTagHelperBase
     }
 
     /// <inheritdoc />
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <exception cref="InvalidOperationException">
     ///     <see cref="SlidesPerPage" /> is neither a whole number above zero nor <c>auto</c>.
     /// </exception>
@@ -195,6 +203,8 @@ public sealed class CarouselTagHelper : StellarAdminTagHelperBase
             "class",
             JoinCssClasses("sa-carousel", output.GetUserSuppliedClass())
         );
+
+        ModuleScript.AppendOnce(output, ViewContext, "carousel.js");
 
         return Task.CompletedTask;
     }

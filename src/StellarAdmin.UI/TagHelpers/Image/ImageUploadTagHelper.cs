@@ -19,8 +19,7 @@ namespace StellarAdmin.UI;
 ///         error status. The form posts the returned value.
 ///     </para>
 ///     <para>
-///         Replacing and removing the image take effect when the form is saved. Requires
-///         <c>stellar-admin.js</c>.
+///         Replacing and removing the image take effect when the form is saved.
 ///     </para>
 /// </remarks>
 [HtmlTargetElement("sa-image-upload", TagStructure = TagStructure.WithoutEndTag)]
@@ -327,6 +326,8 @@ public sealed class ImageUploadTagHelper : FieldInputBaseTagHelper<ImageUploadCl
                 ImageRendering.RenderLightboxTemplateOnce(_iconOptions, ViewContext.HttpContext)
             );
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "image-upload.js");
 
         return Task.FromResult(FieldLayout.Stacked);
     }

@@ -16,10 +16,6 @@ namespace StellarAdmin.UI;
 ///         The icons come from child <c>&lt;sa-icon&gt;</c> elements or, for the picker layout,
 ///         from <see cref="IconsUrl" />.
 ///     </para>
-///     <para>
-///         The picker layout requires <c>stellar-admin.js</c>. The inline layout works without
-///         it, but clearing the choice of an optional field needs it.
-///     </para>
 /// </remarks>
 [HtmlTargetElement("sa-icon-picker")]
 public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClassNames>
@@ -271,6 +267,8 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
         {
             RenderPicker(context, output, picker);
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "icon-picker.js");
 
         return FieldLayout.Stacked;
     }

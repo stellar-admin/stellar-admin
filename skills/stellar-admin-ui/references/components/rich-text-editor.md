@@ -16,7 +16,7 @@ Use it for long text that staff format: a guide's bio, a tour's itinerary, an em
 ## Value, scripts and sanitizing
 
 - The value is HTML in a child `<textarea>`, which the form posts under the field's name and which shows, as plain HTML text, until the editor's script has loaded. Lists post as `ul`/`ol`, and an empty editor posts an empty value. A value without tags opens as paragraphs.
-- The editor renders the `<script type="module">` that loads its own file, `rich-text-editor.js` (about 120 KB compressed), inside its element. Pages without an editor never load it, several editors load it once, and an editor in an htmx response loads it when swapped in. `stellar-admin.js` must still be on the page, for the toolbar's menus and tooltips.
+- The editor renders the `<script type="module">` that loads its own entry (`_content/StellarAdmin.UI/js/rich-text-editor.js`, about 139 KB compressed plus shared ui-sdk chunks), inside its element. Pages without an editor never load it, several editors load it once, and an editor in an htmx response loads it when swapped in. No script tag is needed in the layout.
 - **Sanitize the posted HTML on the server** before you store or show it: the browser can post anything. Allow only the markup the editor writes (`p`, `h1`–`h3`, `strong`, `em`, `u`, `s`, `code`, `pre`, `blockquote`, `ul`, `ol`, `li`, `a[href]`, `img[src width height]`, `table`, `tbody`, `tr`, `th`, `td[colspan rowspan data-colwidth]`, `hr`, `br`), for example with the HtmlSanitizer package. The admin panel does this for its `RichTextEditor`.
 - Show saved HTML in an element with the `sa-rich-text` class, which formats it as the editor does: `<div class="sa-rich-text">@Html.Raw(sanitizedHtml)</div>`.
 

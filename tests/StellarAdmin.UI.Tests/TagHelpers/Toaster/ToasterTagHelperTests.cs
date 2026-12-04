@@ -23,7 +23,10 @@ public class ToasterTagHelperTests
         await Assert.That(region?.GetAttribute("max-visible")).IsEqualTo("3");
         await Assert.That(region?.GetAttribute("side")).IsEqualTo("bottom");
         await Assert.That(region?.GetAttribute("align")).IsEqualTo("end");
-        await Assert.That(region?.QuerySelector("script")).IsNull();
+        await Assert.That(region?.QuerySelector("script[type=\"application/json\"]")).IsNull();
+        await Assert
+            .That(region?.QuerySelector("script[type=\"module\"]")?.GetAttribute("src"))
+            .IsEqualTo("/_content/StellarAdmin.UI/js/toast.js");
     }
 
     [Test]

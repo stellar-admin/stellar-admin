@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -7,9 +9,9 @@ namespace StellarAdmin.UI;
 ///     single tab stop.
 /// </summary>
 /// <remarks>
-///     Requires <c>stellar-admin.js</c>. The arrow keys move between the menus, and pointing at
-///     another trigger while a menu is open switches to its menu. Menus in a menubar always open
-///     as popovers. Name the bar with <c>aria-label</c> when the page has more than one.
+///     The arrow keys move between the menus, and pointing at another trigger while a menu is open
+///     switches to its menu. Menus in a menubar always open as popovers. Name the bar with
+///     <c>aria-label</c> when the page has more than one.
 /// </remarks>
 [HtmlTargetElement("sa-menubar")]
 public sealed class MenubarTagHelper : StellarAdminTagHelperBase
@@ -61,6 +63,13 @@ public sealed class MenubarTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("orientation")]
     public MenubarOrientation? Orientation { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -91,6 +100,8 @@ public sealed class MenubarTagHelper : StellarAdminTagHelperBase
             "class",
             JoinCssClasses("sa-menubar", output.GetUserSuppliedClass())
         );
+
+        ModuleScript.AppendOnce(output, ViewContext, "menubar.js");
 
         return Task.CompletedTask;
     }

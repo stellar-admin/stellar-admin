@@ -15,7 +15,7 @@ namespace StellarAdmin.UI;
 ///     Place one toaster in the layout, outside any region that AJAX requests replace. Toasts
 ///     added with <see cref="IToastNotifier" /> during a full page load, or before a redirect
 ///     to the page, appear when the page loads. Classes set on the element apply to the area
-///     that holds the toasts. Requires <c>stellar-admin.js</c>.
+///     that holds the toasts.
 /// </remarks>
 [HtmlTargetElement("sa-toaster", TagStructure = TagStructure.WithoutEndTag)]
 public sealed class ToasterTagHelper : StellarAdminTagHelperBase
@@ -112,7 +112,7 @@ public sealed class ToasterTagHelper : StellarAdminTagHelperBase
         output.Attributes.SetAttribute("side", side);
         output.Attributes.SetAttribute("align", align);
         output.Attributes.SetAttribute("max-visible", effectiveLimit.ToString());
-        // A toaster's default duration is set in script, when stellar-admin.js creates it
+        // A toaster's default duration is set in script, when the toast module creates it
         output.Attributes.SetAttribute(
             "data-duration",
             ((long)effectiveDuration.TotalMilliseconds).ToString()
@@ -130,6 +130,8 @@ public sealed class ToasterTagHelper : StellarAdminTagHelperBase
             script.InnerHtml.AppendHtml(queued);
             output.Content.AppendHtml(script);
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "toast.js");
 
         return Task.CompletedTask;
     }
@@ -171,7 +173,7 @@ public sealed class ToasterTagHelper : StellarAdminTagHelperBase
         text.InnerHtml.AppendHtml(title);
         text.InnerHtml.AppendHtml(description);
 
-        // A link: stellar-admin.js sets its href from the toast's action
+        // A link: the toast module sets its href from the toast's action
         var actionLink = new TagHelperOutput(
             "a",
             [new TagHelperAttribute("class", "sa-toast-action")],

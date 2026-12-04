@@ -82,7 +82,7 @@ public sealed class QuestionnaireInputTagHelper : StellarAdminTagHelperBase
     /// </value>
     /// <remarks>
     ///     Typing in the input clears the selected choice, and selecting a choice stops the input
-    ///     from posting. Requires <c>stellar-admin.js</c>.
+    ///     from posting.
     /// </remarks>
     [HtmlAttributeName("replaces-choices")]
     public bool? ReplacesChoices { get; set; }

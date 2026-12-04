@@ -10,9 +10,6 @@ namespace StellarAdmin.UI;
 /// <summary>
 ///     Renders an editor for a list of text or number values, with a row per item.
 /// </summary>
-/// <remarks>
-///     Adding, removing and reordering items requires <c>stellar-admin.js</c>.
-/// </remarks>
 [HtmlTargetElement("sa-list-editor", TagStructure = TagStructure.WithoutEndTag)]
 public sealed class ListEditorTagHelper : FieldInputBaseTagHelper<ListEditorClassNames>
 {
@@ -317,6 +314,7 @@ public sealed class ListEditorTagHelper : FieldInputBaseTagHelper<ListEditorClas
 
         ApplyFieldAttributes(context, output.Attributes, FieldLayout.Stacked);
         LabelGroup(output.Attributes, model.Id);
+        ModuleScript.AppendOnce(output, ViewContext, "collection-editor.js");
         return FieldLayout.Stacked;
     }
 

@@ -79,6 +79,7 @@ export async function openLightbox(src, label = "Image") {
   img.src = src;
   img.alt = label;
   lightbox.querySelector("ui-dialog-content")?.setAttribute("aria-label", label);
+  await import("@ui-sdk/web/dialog");
   await customElements.whenDefined("ui-dialog");
   lightbox.api.open();
 }

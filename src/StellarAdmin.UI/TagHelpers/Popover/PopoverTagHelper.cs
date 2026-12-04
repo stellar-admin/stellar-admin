@@ -1,4 +1,6 @@
 ﻿using System.Globalization;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -9,8 +11,7 @@ namespace StellarAdmin.UI;
 /// <remarks>
 ///     Put an <c>&lt;sa-popover-trigger&gt;</c> around the trigger button and an
 ///     <c>&lt;sa-popover-content&gt;</c> with the panel's content inside it. A trigger elsewhere on
-///     the page opens it with <c>for</c> set to the popover's <c>id</c>. Requires
-///     <c>stellar-admin.js</c>.
+///     the page opens it with <c>for</c> set to the popover's <c>id</c>.
 /// </remarks>
 [HtmlTargetElement("sa-popover")]
 public sealed class PopoverTagHelper : StellarAdminTagHelperBase
@@ -98,6 +99,13 @@ public sealed class PopoverTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("presentation")]
     public PopoverPresentation? Presentation { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -152,6 +160,8 @@ public sealed class PopoverTagHelper : StellarAdminTagHelperBase
         {
             output.Attributes.SetAttribute("container", Container);
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "popover.js");
 
         return Task.CompletedTask;
     }

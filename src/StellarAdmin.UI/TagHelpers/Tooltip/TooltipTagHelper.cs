@@ -1,4 +1,6 @@
 ﻿using System.Globalization;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -10,7 +12,7 @@ namespace StellarAdmin.UI;
 /// <remarks>
 ///     Put an <c>&lt;sa-tooltip-trigger&gt;</c> around the trigger element and an
 ///     <c>&lt;sa-tooltip-content&gt;</c> with the hint inside it. A trigger elsewhere on the page
-///     opens it with <c>for</c> set to the tooltip's <c>id</c>. Requires <c>stellar-admin.js</c>.
+///     opens it with <c>for</c> set to the tooltip's <c>id</c>.
 /// </remarks>
 [HtmlTargetElement("sa-tooltip")]
 public sealed class TooltipTagHelper : StellarAdminTagHelperBase
@@ -106,6 +108,13 @@ public sealed class TooltipTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("type")]
     public TooltipType? Type { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -162,6 +171,8 @@ public sealed class TooltipTagHelper : StellarAdminTagHelperBase
         {
             output.Attributes.SetAttribute("container", Container);
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "tooltip.js");
 
         return Task.CompletedTask;
     }

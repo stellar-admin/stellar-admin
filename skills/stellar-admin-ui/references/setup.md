@@ -45,19 +45,18 @@ Without `@addTagHelper *, StellarAdmin.UI`, Razor treats `<sa-*>` as unknown HTM
 
 Keep the framework's own line (`Microsoft.AspNetCore.Mvc.TagHelpers`) — the default project templates already include it. StellarAdmin builds on it: `asp-for`, `asp-page`, `asp-route-*`, `asp-items` and `asp-append-version` are resolved by the framework's tag helpers, so without that line they render as literal attributes and model binding silently does nothing.
 
-## 4. Reference the CSS and JS assets (your layout, e.g. `_Layout.cshtml`)
+## 4. Reference the CSS asset (your layout, e.g. `_Layout.cshtml`)
 
 The assets are served from the package as static web assets under `_content/StellarAdmin.UI/`. `stellar-admin.css` carries every component and the default theme:
 
 ```razor
 <link rel="stylesheet" href="/_content/StellarAdmin.UI/stellar-admin.css" asp-append-version="true"/>
-<script type="module" src="/_content/StellarAdmin.UI/stellar-admin.js" asp-append-version="true"></script>
 ```
 
 - The **CSS** carries all component styling and the default theme. Missing it → unstyled components. Another theme is an optional file of CSS variables linked after it; see [theming](theming.md).
-- The **JS** bundle carries the web components and the `window.stellarAdmin` helpers. Missing it → static components still render, but interactive overlays, menus, sliders, OTP inputs, sidebar toggles and table selection stop working. See `javascript.md`.
+- **No JavaScript `<script>` tag is needed in the layout.** Each interactive tag helper renders its own `<script type="module">` pointing at `_content/StellarAdmin.UI/js/<component>.js` (once per HTTP request), so pages download JavaScript only for the interactive components they actually render, including components swapped in by htmx. See `javascript.md`.
 
-Both are **static web assets**, so the app must serve them — the default templates already call `app.MapStaticAssets()` (or `app.UseStaticFiles()` on older templates). If those two URLs 404, that's the missing piece rather than anything StellarAdmin-specific.
+Both the stylesheet and component JS modules are **static web assets**, so the app must serve them — the default templates already call `app.MapStaticAssets()` (or `app.UseStaticFiles()` on older templates). If `/_content/StellarAdmin.UI/...` URLs 404, that's the missing piece rather than anything StellarAdmin-specific.
 
 The package targets **net10.0**, so the app must be on .NET 10 or later. The stylesheet needs Chrome and Edge 119, Safari 18 or Firefox 146 or later (it uses relative colour syntax, `color-mix()`, cascade layers, native nesting, `:has()` and `@scope` without fallbacks); in older browsers colours fail silently.
 

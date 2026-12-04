@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Razor.TagHelpers;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
@@ -8,8 +10,7 @@ namespace StellarAdmin.UI;
 /// <remarks>
 ///     Put an <c>&lt;sa-collapsible-trigger&gt;</c> with a button inside it to open and close the
 ///     panel, and an <c>&lt;sa-collapsible-panel&gt;</c> with the content. Script can open and
-///     close it with the element's <c>open</c> property or <c>api.toggle()</c>. Requires
-///     <c>stellar-admin.js</c>.
+///     close it with the element's <c>open</c> property or <c>api.toggle()</c>.
 /// </remarks>
 [HtmlTargetElement("sa-collapsible")]
 public sealed class CollapsibleTagHelper : StellarAdminTagHelperBase
@@ -44,6 +45,13 @@ public sealed class CollapsibleTagHelper : StellarAdminTagHelperBase
         );
     }
 
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -62,6 +70,8 @@ public sealed class CollapsibleTagHelper : StellarAdminTagHelperBase
         }
 
         CollapsibleContext.RenderState(output, Open == true, Disabled == true);
+
+        ModuleScript.AppendOnce(output, ViewContext, "collapsible.js");
 
         return Task.CompletedTask;
     }

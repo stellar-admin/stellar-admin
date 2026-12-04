@@ -205,6 +205,7 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
             }
             tableElementBuilder.InnerHtml.AppendHtml(containerBuilder);
             output.Content.AppendHtml(tableElementBuilder);
+            ModuleScript.AppendOnce(output, ViewContext, "table.js");
         }
         else
         {

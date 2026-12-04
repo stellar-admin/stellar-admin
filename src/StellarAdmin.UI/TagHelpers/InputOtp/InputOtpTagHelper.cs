@@ -17,9 +17,6 @@ namespace StellarAdmin.UI;
 ///         <c>groups</c>, or written by hand with <c>&lt;sa-input-otp-group&gt;</c>,
 ///         <c>&lt;sa-input-otp-slot&gt;</c> and <c>&lt;sa-input-otp-separator&gt;</c>.
 ///     </para>
-///     <para>
-///         Requires <c>stellar-admin.js</c>.
-///     </para>
 /// </remarks>
 [HtmlTargetElement("sa-input-otp")]
 public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNames>
@@ -233,6 +230,7 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
         var control = new TagBuilder("ui-otp-input-control");
         control.InnerHtml.AppendHtml(inputOutput);
         output.Content.AppendHtml(control);
+        ModuleScript.AppendOnce(output, ViewContext, "otp-input.js");
 
         return FieldLayout.Stacked;
     }

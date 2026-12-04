@@ -18,7 +18,7 @@ public sealed class QuestionnaireChoicesTagHelper : StellarAdminTagHelperBase
     /// <remarks>
     ///     Keys go in order to the choices that don't set their own, skipping disabled choices.
     ///     Pressing a key selects its choice once focus is inside the question, which clicking
-    ///     anywhere in the question does. Requires <c>stellar-admin.js</c>.
+    ///     anywhere in the question does.
     /// </remarks>
     [HtmlAttributeName("shortcuts")]
     public QuestionnaireShortcuts? Shortcuts { get; set; }

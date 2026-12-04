@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -9,7 +11,7 @@ namespace StellarAdmin.UI;
 ///     Put an <c>&lt;sa-dialog-content&gt;</c> inside it with the dialog's content, and an
 ///     <c>&lt;sa-dialog-trigger&gt;</c> to open it. A trigger elsewhere on the page opens it with
 ///     <c>for</c> set to the dialog's <c>id</c>. Script can open it with the dialog element's
-///     <c>open</c> property or <c>api.open()</c>. Requires <c>stellar-admin.js</c>.
+///     <c>open</c> property or <c>api.open()</c>.
 /// </remarks>
 [HtmlTargetElement("sa-dialog")]
 public sealed class DialogTagHelper : StellarAdminTagHelperBase
@@ -36,6 +38,13 @@ public sealed class DialogTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("dismissible")]
     public bool? Dismissible { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -49,6 +58,8 @@ public sealed class DialogTagHelper : StellarAdminTagHelperBase
         {
             output.Attributes.SetAttribute("dismissible", "false");
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "dialog.js");
 
         return Task.CompletedTask;
     }

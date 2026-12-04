@@ -13,8 +13,7 @@ namespace StellarAdmin.UI;
 ///     <para>
 ///         The grid wraps its table in a <c>sel-table</c> element, which gets the <c>id</c> and
 ///         <c>class</c> set here. Read the selection from the element's <c>selectedValues</c>
-///         property, or listen for its <c>rowselectionchange</c> event. Requires
-///         <c>stellar-admin.js</c>.
+///         property, or listen for its <c>rowselectionchange</c> event.
 ///     </para>
 /// </remarks>
 [HtmlTargetElement(

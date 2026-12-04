@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -10,8 +12,7 @@ namespace StellarAdmin.UI;
 ///     <c>&lt;sa-message-scroller-content&gt;</c> with the <c>&lt;sa-message-scroller-item&gt;</c>
 ///     rows, and an optional <c>&lt;sa-message-scroller-button&gt;</c>. Script can scroll it with
 ///     the element's <c>api</c> (<c>scrollToEnd()</c>, <c>scrollToStart()</c>, <c>isAtEnd()</c>,
-///     <c>isAtStart()</c>, <c>isSticking()</c>). Requires <c>stellar-admin.js</c> for sticking to
-///     the end and the scroll button; without it, the transcript still scrolls.
+///     <c>isAtStart()</c>, <c>isSticking()</c>).
 /// </remarks>
 [HtmlTargetElement("sa-message-scroller")]
 public sealed class MessageScrollerTagHelper : StellarAdminTagHelperBase
@@ -27,6 +28,13 @@ public sealed class MessageScrollerTagHelper : StellarAdminTagHelperBase
     /// </value>
     [HtmlAttributeName("stick-to-end")]
     public bool? StickToEnd { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
 
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
@@ -46,6 +54,8 @@ public sealed class MessageScrollerTagHelper : StellarAdminTagHelperBase
             "class",
             JoinCssClasses("sa-message-scroller", output.GetUserSuppliedClass())
         );
+
+        ModuleScript.AppendOnce(output, ViewContext, "message-scroller.js");
 
         return Task.CompletedTask;
     }

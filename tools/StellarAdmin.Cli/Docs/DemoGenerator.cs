@@ -270,13 +270,18 @@ internal sealed partial class DemoGenerator
                 continue;
             }
 
-            var assetResponse = await client.GetAsync(match.Groups["url"].Value);
+            var url = match.Groups["url"].Value;
+            var assetResponse = await client.GetAsync(url);
             assetResponse.EnsureSuccessStatusCode();
 
-            await File.WriteAllBytesAsync(
-                Path.Combine(DownloadedAssetsOutputFolder, filename),
-                await assetResponse.Content.ReadAsByteArrayAsync()
-            );
+            var bytes = await assetResponse.Content.ReadAsByteArrayAsync();
+            var destination = Path.Combine(DownloadedAssetsOutputFolder, filename);
+            await File.WriteAllBytesAsync(destination, bytes);
+
+            if (filename.EndsWith(".js", StringComparison.OrdinalIgnoreCase))
+            {
+                await DownloadRelativeModuleImportsAsync(client, url, destination, bytes);
+            }
         }
     }
 
@@ -491,20 +496,54 @@ internal sealed partial class DemoGenerator
         );
     }
 
-    // A component that loads its own bundle, such as the rich text editor, renders its module script
-    // in the demo; the index page that the other assets come from doesn't reference it
+    // A component that loads its own module script renders it inside its element; download the
+    // entry and any relative chunks it imports (statically or dynamically) into the assets folder.
     private static async Task DownloadModuleScriptsAsync(HttpClient client, string content)
     {
         foreach (Match match in ModuleScriptRegex().Matches(content))
         {
+            var url = match.Groups["url"].Value;
             var path = Path.Combine(DownloadedAssetsOutputFolder, match.Groups["filename"].Value);
             if (File.Exists(path))
                 continue;
 
-            var response = await client.GetAsync(match.Groups["url"].Value);
+            var response = await client.GetAsync(url);
             response.EnsureSuccessStatusCode();
 
-            await File.WriteAllBytesAsync(path, await response.Content.ReadAsByteArrayAsync());
+            var bytes = await response.Content.ReadAsByteArrayAsync();
+            await File.WriteAllBytesAsync(path, bytes);
+            await DownloadRelativeModuleImportsAsync(client, url, path, bytes);
+        }
+    }
+
+    private static async Task DownloadRelativeModuleImportsAsync(
+        HttpClient client,
+        string sourceUrl,
+        string localFilePath,
+        byte[] sourceBytes
+    )
+    {
+        var sourceText = System.Text.Encoding.UTF8.GetString(sourceBytes);
+        var sourceUri = new Uri(new Uri("http://localhost"), sourceUrl);
+        var localDir = Path.GetDirectoryName(localFilePath)!;
+
+        foreach (Match importMatch in RelativeModuleImportRegex().Matches(sourceText))
+        {
+            var relative = importMatch.Groups["path"].Value;
+            var childUrl = new Uri(sourceUri, relative).AbsolutePath;
+            var childPath = Path.GetFullPath(
+                Path.Combine(localDir, relative.Replace('/', Path.DirectorySeparatorChar))
+            );
+            if (File.Exists(childPath))
+                continue;
+
+            Directory.CreateDirectory(Path.GetDirectoryName(childPath)!);
+            var response = await client.GetAsync(childUrl);
+            response.EnsureSuccessStatusCode();
+
+            var childBytes = await response.Content.ReadAsByteArrayAsync();
+            await File.WriteAllBytesAsync(childPath, childBytes);
+            await DownloadRelativeModuleImportsAsync(client, childUrl, childPath, childBytes);
         }
     }
 
@@ -552,7 +591,7 @@ internal sealed partial class DemoGenerator
     }
 
     [GeneratedRegex(
-        @"(?<tag><(link|script).*(href|src)="")(?<url>.*\/(?<filename>.*\.(css|js)))",
+        @"(?<tag><(?:link|script)[^>]*?\b(?:href|src)="")(?<url>[^""]*\/(?<filename>[^""\/]+\.(?:css|js)))",
         RegexOptions.IgnoreCase,
         "en-US"
     )]
@@ -563,6 +602,12 @@ internal sealed partial class DemoGenerator
         RegexOptions.IgnoreCase
     )]
     private static partial Regex ModuleScriptRegex();
+
+    [GeneratedRegex(
+        @"(?:\bfrom|\bimport)\s*\(?\s*[""'](?<path>\./[^""']+\.js)[""']",
+        RegexOptions.CultureInvariant
+    )]
+    private static partial Regex RelativeModuleImportRegex();
 
     [GeneratedRegex(
         @"[ \t]*<script[^>]*src=""/js/appearance(?:\.[a-z0-9]+)?\.js[^""]*""[^>]*></script>\r?\n?",

@@ -79,7 +79,7 @@ public class RichTextEditorTests
             .IsEqualTo("<p>Bound in <strong>Kyoto</strong>.</p>");
         await Assert
             .That(editor.RequiredElement("script").GetAttribute("src"))
-            .StartsWith("/_content/StellarAdmin.UI/rich-text-editor.");
+            .StartsWith("/_content/StellarAdmin.UI/js/rich-text-editor.");
     }
 
     [Test]

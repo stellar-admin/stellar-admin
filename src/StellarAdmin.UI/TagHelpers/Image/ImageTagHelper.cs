@@ -11,7 +11,7 @@ namespace StellarAdmin.UI;
 /// </summary>
 /// <remarks>
 ///     A placeholder is shown when there's no image, and a broken-image tile when it can't be
-///     loaded. The broken-image tile, lightbox and preview require <c>stellar-admin.js</c>.
+///     loaded.
 /// </remarks>
 [HtmlTargetElement("sa-image", TagStructure = TagStructure.WithoutEndTag)]
 public sealed class ImageTagHelper : StellarAdminTagHelperBase
@@ -138,5 +138,7 @@ public sealed class ImageTagHelper : StellarAdminTagHelperBase
                 ImageRendering.RenderLightboxTemplateOnce(_iconOptions, ViewContext?.HttpContext)
             );
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "image.js");
     }
 }

@@ -1,17 +1,20 @@
 # JavaScript and interactivity
 
-StellarAdmin leans on the web platform wherever it can, so most components are pure server-rendered HTML and CSS. Where that isn't enough, a single bundled script adds behavior.
+StellarAdmin leans on the web platform wherever it can, so most components are pure server-rendered HTML and CSS. Where that isn't enough, each interactive tag helper loads its own ES module automatically.
 
-## The `stellar-admin.js` bundle
+## Automatic per-component ES modules
 
-```razor
-<script type="module" src="/_content/StellarAdmin.UI/stellar-admin.js" asp-append-version="true"></script>
-```
+There is no monolithic `stellar-admin.js` bundle to add to `_Layout.cshtml`. Each interactive tag helper appends a `<script type="module">` for its own entry under `_content/StellarAdmin.UI/js/<component>.js` once per HTTP request, sharing content-hashed chunks under `_content/StellarAdmin.UI/js/chunks/`.
 
-It contains two things:
+- Pages using only static components (buttons, badges, cards, plain tables, form inputs) download **0 KB** of JavaScript.
+- Repeated components on the same page (such as many tooltips in a table) emit one `<script type="module">` tag per HTTP request.
+- Partial responses swapped in by htmx emit the scripts for the components in that fragment; the browser's ES module map skips re-executing any module already loaded on the page.
+- Entry URLs resolve through `MapStaticAssets()` (`ResourceAssetCollection`) when available and fall back to `IFileVersionProvider` (`?v=...`) under `UseStaticFiles()`.
+
+The component modules provide:
 
 - the **web components** that interactive tag helpers render (built on ui-sdk and StellarAdmin's own primitives),
-- the **`window.stellarAdmin`** object with the `alertDialog()` helper and the `toast` API.
+- the **`window.stellarAdmin`** helpers attached by their owning components: `window.stellarAdmin.alertDialog()` when `<sa-alert-dialog>` is rendered, and `window.stellarAdmin.toast` when `<sa-toaster>` is rendered.
 
 ## Web components
 
@@ -29,21 +32,20 @@ A handful of tag helpers render a custom element around or in place of their mar
 | `<sa-message-scroller>` and its parts | ui-sdk's `<ui-scroll-area>` | Starting at the bottom and following new messages (`stick-to-end`), letting go when the reader scrolls up and re-sticking at the bottom, showing and hiding the `<sa-message-scroller-button>` (inside the scroller or elsewhere with `for`), making an overflowing viewport keyboard-focusable when it holds nothing focusable, and moving focus to the viewport on keyboard activation. Script can drive it through the root's `api` (`scrollToEnd()`, `scrollToStart()`, `isAtEnd()`, `isAtStart()`, `isSticking()`). |
 | `<sa-popover>` and its parts | ui-sdk's `<ui-popover>` | Opening and placing the floating panel (or bottom sheet with `presentation`), collision flipping and shifting, optional `<sa-popover-arrow>`, triggers inside or outside (`for`, `shortcut`), hover opening (`open-on-hover`, `delay`, `close-delay`), modality (`modal`), close parts, focus movement and return, and `dismissible="false"` guards. The root exposes `open` and `api` (`open()`, `close()`, `toggle()`, `setOpen()`, `isOpen()`, `getPayload()`, `focus()`) and raises non-bubbling `openchange` (cancelable), `openchangecomplete`, `payloadchange` and `dismissattempt` events. |
 | `<sa-input-otp>` | ui-sdk's `<ui-otp-input>` | Shows the code of its one `<input>` in the slots, with the active slot and a caret; ignores characters the `pattern` doesn't accept; strips separators from a pasted code. The root raises `valuechange` on every change and `valuecommit` when the code fills every slot (the code in `detail.value`); neither bubbles. |
-| `<sa-rich-text-editor>` | `<sel-rich-text-editor>` (with ui-sdk `<ui-toolbar>`, `<ui-toggle>`, `<ui-menu>`, `<ui-popover>`, `<ui-tooltip>`) | The editor itself: ProseKit editing surface, toolbar state, the selection bubble, the `/` menu, links, tables and image uploads, writing the HTML to the child textarea. The editing script is in its own lazy-loaded file (`rich-text-editor.js`), which the tag helper loads (see below), while the toolbar, formatting toggles, block-type menu, link popover and tooltips come from `stellar-admin.js`. |
+| `<sa-image>` | `.sa-image` script (`image.js`) | Settles loaded and broken-image states, opens hover previews, and lazily loads the dialog module on click when `interaction="lightbox"` is used. |
+| `<sa-rich-text-editor>` | `<sel-rich-text-editor>` (with ui-sdk `<ui-toolbar>`, `<ui-toggle>`, `<ui-menu>`, `<ui-popover>`, `<ui-tooltip>`) | The editor itself: ProseKit editing surface, toolbar state, formatting toggles, block-type menu, link popover, tooltips, selection bubble, `/` menu, tables and image uploads, writing the HTML to the child textarea. Loaded only on pages with an editor while sharing ui-sdk chunks with any other components on the page. |
 | `<sa-questionnaire>` | `<sel-questionnaire>` | Shortcut keys for the choices; arrow keys that move between a question's answers and wrap at either end; a free-text answer and the choices standing in for each other, keeping only one of the two in the form. |
 | `<sa-sidebar-wrapper>` | `<ui-sa-sidebar>` (ui-sdk primitive) | Tracks desktop expanded/collapsed and mobile drawer states independently, syncs triggers (inside or elsewhere via `for`), optionally persists desktop state in a `cookie` read during SSR, and manages mobile drawer dialog ARIA, stacked <kbd>Esc</kbd> / outside-press dismissal, `inert` background and scroll lock. Exposes `open`, `openMobile`, `isMobile`, `api` (`isOpen()`, `setOpen()`, `open()`, `close()`, `isOpenMobile()`, `setOpenMobile()`, `openMobile()`, `closeMobile()`, `isMobile()`, `toggle()`), and cancelable `openchange` and `openmobilechange` events (neither bubbles). |
 | `<sa-slider>` | ui-sdk's `<ui-slider>` | Pointer and keyboard interaction for single or range thumbs; keeps the range fill, `aria-valuenow` and hidden form inputs in sync. |
 | `<sa-table selection="true">`, `<sa-table row-details="true">`, `<sa-data-grid>` | `<sel-table>` | One element per table, rendered only when selection, row details or (in the grid) edit templates are used, with the behaviors switched on: select-all / indeterminate handling and the `data-state="selected"` row highlight (`data-selection`); expanding and collapsing row details (`data-row-details`); for rows in edit mode (`tr[data-editing]`), locking the column widths and putting the display row back when a `[data-row-cancel]` element is clicked, or removing a new row (`data-editing`). |
-| `<sa-toaster>` | ui-sdk's `<ui-toast-region>` | Shows, stacks, times and closes toasts, and announces them to screen readers; stays usable above an open modal dialog. `stellar-admin.js` shows the toasts the server queued for the page in it, and `window.stellarAdmin.toast` adds to it. |
+| `<sa-toaster>` | ui-sdk's `<ui-toast-region>` | Shows, stacks, times and closes toasts, and announces them to screen readers; stays usable above an open modal dialog. Shows the toasts the server queued for the page in it, and registers `window.stellarAdmin.toast`. |
 | `<sa-tooltip>` and its parts | ui-sdk's `<ui-tooltip>` | Opening on hover and keyboard focus, delay grouping across tooltips without a provider, top-layer collision flipping and shifting, optional `<sa-tooltip-arrow>` and `<sa-tooltip-shortcut>`, triggers inside or outside (`for`), touch-friendly `toggleable`, `close-on-press="false"`, and `aria-labelledby` / `aria-describedby` wiring. The root exposes `open` and `api` (`open()`, `close()`, `toggle()`, `setOpen()`, `isOpen()`, `getPayload()`, `focus()`) and raises non-bubbling `openchange` (cancelable), `openchangecomplete` and `payloadchange` events. |
 
 All of these render in the **light DOM** — there is no shadow root, so the server-rendered markup stays visible to CSS, to Tailwind utilities and to your own scripts, and the elements participate in layout like any other.
 
 Where a component can degrade gracefully it does: a `<sa-table selection="true">` table still posts its checked rows without the script.
 
-Large components that few pages use keep their script out of the bundle. The rich text editor is one: `<sa-rich-text-editor>` renders a `<script type="module">` for `rich-text-editor.js` inside its element, so the file loads only on pages with an editor, once however many editors there are, and also when an htmx response swaps an editor in. There is nothing to add to the layout.
-
-Custom elements are upgraded when the script runs, which for a module script is after the document is parsed. If your own code needs to touch one — reading `selectedValues` off a `<sel-table>`, say — wait for it first:
+Custom elements are upgraded when the module script runs, which for `<script type="module">` is after the document is parsed. If your own code needs to touch one — reading `selectedValues` off a `<sel-table>`, say — wait for it first:
 
 ```js
 await customElements.whenDefined("sel-table");
@@ -154,7 +156,7 @@ window.stellarAdmin.toast.fromResponse(response);
 
 `fetch` follows redirects, so a toast added before a redirect arrives in the redirected response's header.
 
-If the page already defines `window.stellarAdmin`, the bundle logs a console warning and replaces it.
+Each wrapper (`toast` and `alertDialog`) attaches its property to `window.stellarAdmin` when its component's module loads.
 
 ## Stability
 

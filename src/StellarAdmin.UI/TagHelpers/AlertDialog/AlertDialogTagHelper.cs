@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -10,7 +12,7 @@ namespace StellarAdmin.UI;
 ///     <c>&lt;sa-alert-dialog-trigger&gt;</c> to open it. A trigger elsewhere on the page opens it
 ///     with <c>for</c> set to the dialog's <c>id</c>. Script can open it with the dialog element's
 ///     <c>open</c> property or <c>api.open()</c>. Pressing Esc closes it, but clicking outside it
-///     doesn't. Requires <c>stellar-admin.js</c>.
+///     doesn't.
 /// </remarks>
 [HtmlTargetElement("sa-alert-dialog")]
 public sealed class AlertDialogTagHelper : StellarAdminTagHelperBase
@@ -36,6 +38,13 @@ public sealed class AlertDialogTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("pending-announcement")]
     public string? PendingAnnouncement { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -50,6 +59,8 @@ public sealed class AlertDialogTagHelper : StellarAdminTagHelperBase
         {
             output.Attributes.SetAttribute("pending-announcement", PendingAnnouncement);
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "alert-dialog.js");
 
         return Task.CompletedTask;
     }

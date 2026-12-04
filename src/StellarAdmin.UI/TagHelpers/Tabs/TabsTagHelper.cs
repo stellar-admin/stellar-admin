@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Razor.TagHelpers;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
@@ -11,7 +13,7 @@ namespace StellarAdmin.UI;
 ///     selected, listen for the <c>valuechange</c> event, which doesn't bubble: add htmx
 ///     attributes with <c>hx-trigger='valuechange[detail.value=="panel-id"] from:#tabs-id once'</c>
 ///     to the <c>&lt;sa-tab-panel&gt;</c>, where <c>tabs-id</c> is the <c>id</c> of the
-///     <c>&lt;sa-tabs&gt;</c>. Requires <c>stellar-admin.js</c>.
+///     <c>&lt;sa-tabs&gt;</c>.
 /// </remarks>
 [HtmlTargetElement("sa-tabs")]
 public sealed class TabsTagHelper : StellarAdminTagHelperBase
@@ -34,6 +36,13 @@ public sealed class TabsTagHelper : StellarAdminTagHelperBase
     /// </value>
     [HtmlAttributeName("value")]
     public string? Value { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
 
     /// <inheritdoc />
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
@@ -76,5 +85,7 @@ public sealed class TabsTagHelper : StellarAdminTagHelperBase
         {
             output.Attributes.SetAttribute("orientation", "vertical");
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "tabs.js");
     }
 }

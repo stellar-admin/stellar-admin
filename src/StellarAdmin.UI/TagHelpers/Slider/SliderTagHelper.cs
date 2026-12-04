@@ -12,7 +12,7 @@ namespace StellarAdmin.UI;
 /// </summary>
 /// <remarks>
 ///     The slider posts one value under its name, and a range as <c>start/end</c>, which model
-///     binding splits into one value per thumb. Requires <c>stellar-admin.js</c>.
+///     binding splits into one value per thumb.
 /// </remarks>
 [HtmlTargetElement("sa-slider")]
 public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
@@ -399,6 +399,8 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
 
             output.PostElement.AppendHtml(marker);
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "slider.js");
 
         return FieldLayout.Stacked;
     }

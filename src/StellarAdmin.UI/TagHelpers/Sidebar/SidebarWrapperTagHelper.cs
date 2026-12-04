@@ -9,7 +9,6 @@ namespace StellarAdmin.UI;
 /// </summary>
 /// <remarks>
 ///     Place the sidebar, its triggers and the <c>&lt;sa-sidebar-inset&gt;</c> inside the wrapper.
-///     Requires <c>stellar-admin.js</c>.
 /// </remarks>
 [HtmlTargetElement("sa-sidebar-wrapper")]
 public sealed class SidebarWrapperTagHelper : StellarAdminTagHelperBase
@@ -91,6 +90,8 @@ public sealed class SidebarWrapperTagHelper : StellarAdminTagHelperBase
             "class",
             JoinCssClasses("sa-sidebar-wrapper", output.GetUserSuppliedClass())
         );
+
+        ModuleScript.AppendOnce(output, ViewContext, "sidebar.js");
 
         return Task.CompletedTask;
     }

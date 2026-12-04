@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -7,9 +8,6 @@ namespace StellarAdmin.UI;
 ///     Renders a searchable menu of commands or options that the keyboard navigates from one
 ///     search input.
 /// </summary>
-/// <remarks>
-///     Requires <c>stellar-admin.js</c>.
-/// </remarks>
 [HtmlTargetElement("sa-command")]
 public sealed class CommandTagHelper : StellarAdminTagHelperBase
 {
@@ -90,6 +88,13 @@ public sealed class CommandTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("pending-announcement")]
     public string? PendingAnnouncement { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -160,6 +165,8 @@ public sealed class CommandTagHelper : StellarAdminTagHelperBase
             label.InnerHtml.Append(Label!);
             output.PreContent.AppendHtml(label);
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "command.js");
 
         return Task.CompletedTask;
     }

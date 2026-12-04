@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Razor.TagHelpers;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
@@ -10,7 +12,7 @@ namespace StellarAdmin.UI;
 ///     <c>&lt;sa-sheet-trigger&gt;</c> to open it. A trigger elsewhere on the page opens it with
 ///     <c>for</c> set to the sheet's <c>id</c>. Script can open it with the sheet element's
 ///     <c>open</c> property or <c>api.open()</c>. A sheet opened from inside another sheet or
-///     dialog stacks above it. Requires <c>stellar-admin.js</c>.
+///     dialog stacks above it.
 /// </remarks>
 [HtmlTargetElement("sa-sheet")]
 public sealed class SheetTagHelper : StellarAdminTagHelperBase
@@ -37,6 +39,13 @@ public sealed class SheetTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("dismissible")]
     public bool? Dismissible { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -50,6 +59,8 @@ public sealed class SheetTagHelper : StellarAdminTagHelperBase
         {
             output.Attributes.SetAttribute("dismissible", "false");
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "dialog.js");
 
         return Task.CompletedTask;
     }

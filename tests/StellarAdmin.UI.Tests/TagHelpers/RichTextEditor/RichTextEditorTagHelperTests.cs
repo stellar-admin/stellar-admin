@@ -76,7 +76,7 @@ public class RichTextEditorTagHelperTests
         await Assert.That(script?.GetAttribute("type")).IsEqualTo("module");
         await Assert
             .That(script?.GetAttribute("src"))
-            .IsEqualTo("/admin/_content/StellarAdmin.UI/rich-text-editor.js");
+            .IsEqualTo("/admin/_content/StellarAdmin.UI/js/rich-text-editor.js");
     }
 
     [Test]
@@ -84,10 +84,10 @@ public class RichTextEditorTagHelperTests
     {
         // Arrange
         using var context = new RenderingContext();
-        const string label = "_content/StellarAdmin.UI/rich-text-editor.js";
+        const string label = "_content/StellarAdmin.UI/js/rich-text-editor.js";
         var assets = new ResourceAssetCollection([
             new ResourceAsset(
-                "_content/StellarAdmin.UI/rich-text-editor.abc123.js",
+                "_content/StellarAdmin.UI/js/rich-text-editor.abc123.js",
                 [new ResourceAssetProperty("label", label)]
             ),
         ]);
@@ -102,7 +102,7 @@ public class RichTextEditorTagHelperTests
         // Assert
         await Assert
             .That(html.QuerySelector("sel-rich-text-editor > script")?.GetAttribute("src"))
-            .IsEqualTo("/_content/StellarAdmin.UI/rich-text-editor.abc123.js");
+            .IsEqualTo("/_content/StellarAdmin.UI/js/rich-text-editor.abc123.js");
     }
 
     [Test]

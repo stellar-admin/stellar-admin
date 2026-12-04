@@ -274,7 +274,7 @@ public class ResourceDeleteTests
             .That(form.QuerySelector("button")!.GetAttribute("aria-label"))
             .IsEqualTo(button);
         await Assert
-            .That(document.RequiredElement("[id='--resource-delete-7']").TextContent.Trim())
+            .That(form.RequiredElement("ui-tooltip-content").TextContent.Trim())
             .IsEqualTo(button);
         await Assert
             .That(document.RequiredElement("ui-alert-dialog-title").TextContent.Trim())

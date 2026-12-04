@@ -7,7 +7,7 @@ namespace StellarAdmin.UI;
 /// </summary>
 /// <remarks>
 ///     Place it inside a <c>&lt;sa-slider&gt;</c>. A range shows its values joined with a dash.
-///     Values are formatted in the slider's <c>locale</c>. Requires <c>stellar-admin.js</c>.
+///     Values are formatted in the slider's <c>locale</c>.
 /// </remarks>
 [HtmlTargetElement("sa-slider-value", TagStructure = TagStructure.WithoutEndTag)]
 public sealed class SliderValueTagHelper : StellarAdminTagHelperBase

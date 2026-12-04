@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
@@ -9,8 +10,7 @@ namespace StellarAdmin.UI;
 /// <remarks>
 ///     Build the table from the header, body, footer, row, head, cell and caption tag helpers.
 ///     The <c>class</c> attribute applies to the <c>&lt;table&gt;</c> element, and other
-///     attributes, such as <c>id</c>, apply to the element around it. Row selection and row
-///     details require <c>stellar-admin.js</c>.
+///     attributes, such as <c>id</c>, apply to the element around it.
 /// </remarks>
 [HtmlTargetElement("sa-table")]
 public sealed class TableTagHelper : StellarAdminTagHelperBase
@@ -130,6 +130,13 @@ public sealed class TableTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("selection")]
     public bool? Selection { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <inheritdoc />
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -182,5 +189,6 @@ public sealed class TableTagHelper : StellarAdminTagHelperBase
         }
 
         output.Content.AppendHtml(containerTagBuilder);
+        ModuleScript.AppendOnce(output, ViewContext, "table.js");
     }
 }

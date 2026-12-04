@@ -15,8 +15,7 @@ namespace StellarAdmin.UI;
 /// </summary>
 /// <remarks>
 ///     A key or value is a select when it is an enum or has items, and otherwise a text or number
-///     input. Each key can be used once. Adding and removing entries requires
-///     <c>stellar-admin.js</c>.
+///     input. Each key can be used once.
 /// </remarks>
 [HtmlTargetElement("sa-dictionary-editor", TagStructure = TagStructure.WithoutEndTag)]
 public sealed class DictionaryEditorTagHelper : FieldInputBaseTagHelper<DictionaryEditorClassNames>
@@ -416,6 +415,7 @@ public sealed class DictionaryEditorTagHelper : FieldInputBaseTagHelper<Dictiona
 
         ApplyFieldAttributes(context, output.Attributes, FieldLayout.Stacked);
         LabelGroup(output.Attributes, model.Id);
+        ModuleScript.AppendOnce(output, ViewContext, "collection-editor.js");
         return FieldLayout.Stacked;
     }
 

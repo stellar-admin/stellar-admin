@@ -15,8 +15,7 @@ namespace StellarAdmin.UI;
 ///     </para>
 ///     <para>
 ///         The details row raises <c>rowdetailexpand</c> and <c>rowdetailcollapse</c> events, so
-///         htmx can load a row's details when it first expands. Requires
-///         <c>stellar-admin.js</c>.
+///         htmx can load a row's details when it first expands.
 ///     </para>
 /// </remarks>
 [HtmlTargetElement("sa-data-grid-row-detail", ParentTag = "sa-data-grid")]

@@ -28,8 +28,10 @@
          inputs — without this the target never goes up-to-date and re-runs on every build. -->
     <Touch Files="@(ClientOutput)" />
 
-    <!-- Re-glob what we just generated; the evaluation-time Content glob predates it. -->
+    <!-- Re-glob what we just generated; the evaluation-time Content glob predates it and may hold
+         deleted hashed chunks from an earlier build. -->
     <ItemGroup>
+      <Content Remove="wwwroot/js/**/*" />
       <Content Include="wwwroot/**/*" Exclude="@(Content)" />
     </ItemGroup>
   </Target>

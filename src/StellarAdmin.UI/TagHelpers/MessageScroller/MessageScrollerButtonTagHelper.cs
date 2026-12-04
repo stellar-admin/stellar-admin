@@ -10,8 +10,7 @@ namespace StellarAdmin.UI;
 /// </summary>
 /// <remarks>
 ///     Put a single button inside it, or leave it empty for a secondary icon button with an arrow
-///     icon. The button stays hidden and inert while the transcript is at the end or heading
-///     there. Requires <c>stellar-admin.js</c>.
+///     icon. The button stays hidden and inert while the transcript is at the end or heading there.
 /// </remarks>
 [HtmlTargetElement("sa-message-scroller-button")]
 public sealed class MessageScrollerButtonTagHelper : StellarAdminTagHelperBase

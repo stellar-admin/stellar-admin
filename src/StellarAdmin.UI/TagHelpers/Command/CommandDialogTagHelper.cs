@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.Extensions.Options;
 using StellarAdmin.UI.Icons;
@@ -10,7 +11,7 @@ namespace StellarAdmin.UI;
 /// </summary>
 /// <remarks>
 ///     Open it with a <c>ui-dialog-trigger</c> whose <c>for</c> names the dialog's <c>id</c>, or by
-///     setting the dialog element's <c>open</c> property. Requires <c>stellar-admin.js</c>.
+///     setting the dialog element's <c>open</c> property.
 /// </remarks>
 [HtmlTargetElement("sa-command-dialog")]
 public sealed class CommandDialogTagHelper : StellarAdminTagHelperBase
@@ -56,6 +57,13 @@ public sealed class CommandDialogTagHelper : StellarAdminTagHelperBase
     {
         _iconOptions = iconOptions.Value;
     }
+
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
 
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
@@ -121,6 +129,8 @@ public sealed class CommandDialogTagHelper : StellarAdminTagHelperBase
             close.InnerHtml.AppendHtml(closeButtonOutput);
             output.PostContent.AppendHtml(close);
         }
+
+        ModuleScript.AppendOnce(output, ViewContext, "dialog.js");
 
         return Task.CompletedTask;
     }
