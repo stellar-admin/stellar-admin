@@ -1,7 +1,8 @@
+import { animateIn, animateOut } from "@ui-sdk/core";
+
 const DETAIL_ROW = 'tr[data-slot="table-row-detail"]';
 const TOGGLE = '[data-slot="table-row-detail-toggle"]';
 
-// Clicks on these keep their own behavior instead of toggling the row.
 const INTERACTIVE =
   'a, button, input, select, textarea, label, summary, [role="button"], [contenteditable], [data-no-row-toggle]';
 
@@ -16,43 +17,9 @@ function setAttributeIfChanged(element, name, value) {
   if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 }
 
-/**
- * Row details for a `sel-table` with `data-row-details`. In the table, an expandable
- * row is followed by a `tr[data-slot="table-row-detail"]`, and a toggle button
- * (`[data-slot="table-row-detail-toggle"]`) sits in a cell of the row. A toggle
- * with `aria-controls` controls that detail row instead; a toggle with
- * `data-all` expands or collapses every row.
- *
- * All state lives in the DOM — `hidden` and `data-state="open|closed"` on the
- * detail row, `aria-expanded` on the toggles — and the behavior listens on
- * the table element only. Rows that htmx (or any script) adds, replaces or removes need
- * no re-initialization, and server-rendered expanded rows are respected.
- *
- * Settings are read from the table element's data attributes on every interaction:
- *   - data-expand-mode="single|multiple"
- *   - data-row-click="true|false"
- *   - data-inset="aligned|bleed"  (aligned starts the content at the column after
- *     the toggle's column; bleed at the row's first cell)
- *
- * Expanding or collapsing a row raises a bubbling `rowdetailexpand` or
- * `rowdetailcollapse` event on the detail row (detail: `{ row, detailRow }`),
- * after the change, so the expanded content is visible when the event fires.
- * Server-rendered state raises no events. Because the event fires on the detail
- * row, htmx attributes on that row need no `from:` modifier:
- * `hx-get="…" hx-trigger="rowdetailexpand once" hx-target="find [data-slot=table-row-detail-content]"`.
- *
- * Rows with a `data-key` are remembered by key: when a script or htmx replaces a detail
- * row, the detail row that takes its place under a row with the same key is expanded or
- * collapsed as before, without animating, whatever the new markup says, and raises the
- * matching event so its content can load again. Rows with a key not seen before keep their
- * rendered state.
- */
 export class TableRowDetails {
   /** @type {HTMLElement} */
   #host;
-  // Re-syncs when rows are added or removed, or when a script shows or hides a detail row.
-  // Attribute changes elsewhere (including the component's own writes) are ignored, so a
-  // sync never triggers another.
   #mutationObserver = new MutationObserver((records) => {
     if (
       records.some(
@@ -65,9 +32,10 @@ export class TableRowDetails {
     }
   });
   #resizeObserver = new ResizeObserver(() => this.#measure());
-  // The detail rows of keyed rows present at the last sync, and whether each was open.
   /** @type {Map<string, { detailRow: HTMLTableRowElement; open: boolean }>} */
   #remembered = new Map();
+  /** @type {Map<HTMLTableRowElement, () => void>} */
+  #stopAnimation = new Map();
   #syncScheduled = false;
 
   /** @param {HTMLElement} host */
@@ -91,12 +59,11 @@ export class TableRowDetails {
     this.#host.removeEventListener("click", this.#onClick);
     this.#mutationObserver.disconnect();
     this.#resizeObserver.disconnect();
+    for (const stop of this.#stopAnimation.values()) stop();
+    this.#stopAnimation.clear();
   }
 
-  /**
-   * The detail rows this element controls (excluding those of nested tables).
-   * @returns {HTMLTableRowElement[]}
-   */
+  /** @returns {HTMLTableRowElement[]} */
   get detailRows() {
     return Array.from(
       /** @type {NodeListOf<HTMLTableRowElement>} */ (this.#host.querySelectorAll(DETAIL_ROW)),
@@ -104,40 +71,57 @@ export class TableRowDetails {
   }
 
   /**
-   * Expands a detail row.
-   * @param {HTMLTableRowElement} detailRow
+   * Resolves a detail row element, its parent row, its element id, or its parent row's `data-key`.
+   * @param {HTMLTableRowElement | string | null | undefined} target
+   * @returns {HTMLTableRowElement | null}
    */
-  expand(detailRow) {
-    this.#setExpanded(detailRow, true);
+  resolveDetailRow(target) {
+    if (!target) return null;
+    if (target instanceof HTMLTableRowElement) {
+      if (target.matches(DETAIL_ROW) && this.#owns(target)) return target;
+      const next = target.nextElementSibling;
+      if (next instanceof HTMLTableRowElement && next.matches(DETAIL_ROW) && this.#owns(next)) {
+        return next;
+      }
+      return null;
+    }
+    if (typeof target === "string") {
+      for (const detailRow of this.detailRows) {
+        if (detailRow.id === target || this.#rowFor(detailRow)?.dataset.key === target) {
+          return detailRow;
+        }
+      }
+    }
+    return null;
   }
 
-  /**
-   * Collapses a detail row.
-   * @param {HTMLTableRowElement} detailRow
-   */
-  collapse(detailRow) {
-    this.#setExpanded(detailRow, false);
+  /** @param {HTMLTableRowElement | string} target */
+  expand(target) {
+    const detailRow = this.resolveDetailRow(target);
+    if (detailRow) this.#setExpanded(detailRow, true);
   }
 
-  /**
-   * Expands a collapsed detail row, or collapses an expanded one.
-   * @param {HTMLTableRowElement} detailRow
-   */
-  toggle(detailRow) {
-    this.#setExpanded(detailRow, !this.#isOpen(detailRow));
+  /** @param {HTMLTableRowElement | string} target */
+  collapse(target) {
+    const detailRow = this.resolveDetailRow(target);
+    if (detailRow) this.#setExpanded(detailRow, false);
   }
 
-  /** Expands every detail row. In single mode only the first row is expanded. */
+  /** @param {HTMLTableRowElement | string} target */
+  toggle(target) {
+    const detailRow = this.resolveDetailRow(target);
+    if (detailRow) this.#setExpanded(detailRow, !this.#isOpen(detailRow));
+  }
+
   expandAll() {
     const rows = this.detailRows;
     if (this.#single) {
-      if (rows[0]) this.expand(rows[0]);
+      if (rows[0]) this.#setExpanded(rows[0], true);
       return;
     }
     for (const row of rows) this.#setExpanded(row, true);
   }
 
-  /** Collapses every detail row. */
   collapseAll() {
     for (const row of this.detailRows) this.#setExpanded(row, false);
   }
@@ -148,7 +132,7 @@ export class TableRowDetails {
 
   /** @param {Element} element */
   #owns(element) {
-    return element.closest("sel-table") === this.#host;
+    return element.closest("ui-sa-table") === this.#host;
   }
 
   /** @param {HTMLTableRowElement} detailRow */
@@ -157,7 +141,6 @@ export class TableRowDetails {
   }
 
   /**
-   * The detail row a toggle controls: its aria-controls target, else the row after its own.
    * @param {Element} toggle
    * @returns {HTMLTableRowElement | null}
    */
@@ -172,7 +155,6 @@ export class TableRowDetails {
   }
 
   /**
-   * The expandable row a detail row belongs to: the row before it.
    * @param {HTMLTableRowElement} detailRow
    * @returns {HTMLTableRowElement | null}
    */
@@ -181,6 +163,28 @@ export class TableRowDetails {
     return previous instanceof HTMLTableRowElement && !previous.matches(DETAIL_ROW)
       ? previous
       : null;
+  }
+
+  /**
+   * @param {HTMLTableRowElement} detailRow
+   * @returns {HTMLElement | null}
+   */
+  #toggleFor(detailRow) {
+    for (const toggle of /** @type {NodeListOf<HTMLElement>} */ (
+      this.#host.querySelectorAll(TOGGLE)
+    )) {
+      if (!this.#owns(toggle) || toggle.hasAttribute("data-all")) continue;
+      if (this.#detailRowFor(toggle) === detailRow) return toggle;
+    }
+    return null;
+  }
+
+  /** @param {HTMLTableRowElement} detailRow */
+  #cancelAnimation(detailRow) {
+    const stop = this.#stopAnimation.get(detailRow);
+    if (!stop) return;
+    this.#stopAnimation.delete(detailRow);
+    stop();
   }
 
   /** @param {MouseEvent} event */
@@ -196,7 +200,7 @@ export class TableRowDetails {
         return;
       }
       const detailRow = this.#detailRowFor(toggle);
-      if (detailRow) this.toggle(detailRow);
+      if (detailRow) this.#setExpanded(detailRow, !this.#isOpen(detailRow));
       return;
     }
 
@@ -207,7 +211,9 @@ export class TableRowDetails {
     const row = target.closest("tr");
     if (!row || !this.#owns(row) || row.matches(DETAIL_ROW) || row.closest("thead, tfoot")) return;
     const next = row.nextElementSibling;
-    if (next instanceof HTMLTableRowElement && next.matches(DETAIL_ROW)) this.toggle(next);
+    if (next instanceof HTMLTableRowElement && next.matches(DETAIL_ROW)) {
+      this.#setExpanded(next, !this.#isOpen(next));
+    }
   };
 
   /**
@@ -223,23 +229,55 @@ export class TableRowDetails {
       }
     }
 
+    this.#cancelAnimation(detailRow);
+    const reveal = detailRow.querySelector(".sa-table-row-detail-reveal");
+    const shouldAnimate = this.#host.dataset.animate !== "false" && reveal instanceof HTMLElement;
+
     if (open) {
       detailRow.hidden = false;
       this.#measure();
-      // Commit the collapsed layout before opening, so the reveal transitions.
-      void detailRow.offsetHeight;
       detailRow.dataset.state = "open";
+      if (shouldAnimate) {
+        let finished = false;
+        /** @type {() => void} */
+        let stop = () => {};
+        stop = animateIn(reveal, () => {
+          finished = true;
+          if (this.#stopAnimation.get(detailRow) === stop) {
+            this.#stopAnimation.delete(detailRow);
+          }
+        });
+        if (!finished) this.#stopAnimation.set(detailRow, stop);
+      }
     } else {
+      if (document.activeElement instanceof Node && detailRow.contains(document.activeElement)) {
+        const toggle = this.#toggleFor(detailRow);
+        if (
+          toggle &&
+          toggle.isConnected &&
+          !toggle.hidden &&
+          !toggle.hasAttribute("disabled") &&
+          toggle.getAttribute("aria-disabled") !== "true"
+        ) {
+          toggle.focus({ preventScroll: true });
+        }
+      }
+
       detailRow.dataset.state = "closed";
-      // Hide once the collapse transition ends, or at once when there is none.
-      const reveal = detailRow.querySelector(".sa-table-row-detail-reveal");
-      const transitions = reveal?.getAnimations() ?? [];
-      if (transitions.length === 0) {
-        detailRow.hidden = true;
-      } else {
-        Promise.allSettled(transitions.map((animation) => animation.finished)).then(() => {
+      if (shouldAnimate) {
+        let finished = false;
+        /** @type {() => void} */
+        let stop = () => {};
+        stop = animateOut(reveal, () => {
+          finished = true;
+          if (this.#stopAnimation.get(detailRow) === stop) {
+            this.#stopAnimation.delete(detailRow);
+          }
           if (detailRow.dataset.state === "closed") detailRow.hidden = true;
         });
+        if (!finished) this.#stopAnimation.set(detailRow, stop);
+      } else {
+        detailRow.hidden = true;
       }
     }
 
@@ -254,10 +292,7 @@ export class TableRowDetails {
     if (key !== undefined) this.#remembered.set(key, { detailRow, open: this.#isOpen(detailRow) });
   }
 
-  /**
-   * Raises the event for the detail row's current state.
-   * @param {HTMLTableRowElement} detailRow
-   */
+  /** @param {HTMLTableRowElement} detailRow */
   #dispatch(detailRow) {
     detailRow.dispatchEvent(
       new CustomEvent(this.#isOpen(detailRow) ? "rowdetailexpand" : "rowdetailcollapse", {
@@ -276,7 +311,6 @@ export class TableRowDetails {
     });
   }
 
-  /** Reconciles server-rendered or script-inserted rows with the component's conventions. */
   #sync() {
     /** @type {Map<string, { detailRow: HTMLTableRowElement; open: boolean }>} */
     const remembered = new Map();
@@ -284,8 +318,6 @@ export class TableRowDetails {
     const restored = [];
     for (const detailRow of this.detailRows) {
       if (!detailRow.id) detailRow.id = `--sa-row-detail-${++idCounter}`;
-      // Rows inserted without a state take it from `hidden`; a hidden row is never open.
-      // (A closed row that is not yet hidden is still animating closed.)
       if (!detailRow.dataset.state || (detailRow.hidden && this.#isOpen(detailRow))) {
         detailRow.dataset.state = detailRow.hidden ? "closed" : "open";
       }
@@ -293,7 +325,6 @@ export class TableRowDetails {
       const row = this.#rowFor(detailRow);
       const key = row?.dataset.key;
       if (key !== undefined) {
-        // A detail row that replaced the remembered one takes its state.
         const previous = this.#remembered.get(key);
         if (
           previous &&
@@ -304,7 +335,6 @@ export class TableRowDetails {
           detailRow.dataset.state = previous.open ? "open" : "closed";
           restored.push(detailRow);
         }
-        // A row still animating closed counts as closed.
         remembered.set(key, { detailRow, open: this.#isOpen(detailRow) });
       }
 
@@ -356,13 +386,6 @@ export class TableRowDetails {
     }
   }
 
-  /**
-   * Publishes the table container's visible width, which the detail content stays pinned to
-   * when the table scrolls sideways, and the content's start and end padding: in line with
-   * the row's first cell, or with the first column after a leading toggle column for the
-   * aligned inset. Padding is measured rather than set in CSS so it follows each theme's
-   * cell padding and any edge padding the table's container adds.
-   */
   #measure() {
     const container =
       /** @type {HTMLElement | null} */ (
@@ -370,8 +393,6 @@ export class TableRowDetails {
       ) ?? this.#host;
     this.#host.style.setProperty("--sa-table-row-detail-width", `${container.clientWidth}px`);
 
-    // Measured from the first row that has a toggle: a row without one (a row a script
-    // replaced, say) has no toggle column to align with.
     const detailRows = this.detailRows;
     const detailRow =
       detailRows.find((candidate) => this.#rowFor(candidate)?.querySelector(TOGGLE)) ??
@@ -383,8 +404,6 @@ export class TableRowDetails {
     if (!detailCell || !firstCell || !lastCell) return;
 
     const detailStyle = getComputedStyle(detailCell);
-    // Aligned: the column after the toggle's column, when the toggle leads the row (it may
-    // follow a selection column); a trailing toggle has no column after it.
     const cells = Array.from(row.cells);
     const toggleIndex = cells.findIndex((cell) => cell.querySelector(TOGGLE));
     const alignedCell =

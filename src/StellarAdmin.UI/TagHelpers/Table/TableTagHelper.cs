@@ -123,7 +123,7 @@ public sealed class TableTagHelper : StellarAdminTagHelperBase
     ///     Place a <c>&lt;sa-table-selection-head&gt;</c> in the header row to select or clear
     ///     every row, and a <c>&lt;sa-table-selection-cell&gt;</c> in each body row. Selected rows
     ///     get <c>data-state="selected"</c>, and the selection posts as checkbox form data. In
-    ///     script, read the <c>selectedValues</c> property of the <c>sel-table</c> element, or
+    ///     script, read the <c>selectedValues</c> property of the <c>ui-sa-table</c> element, or
     ///     listen for its bubbling <c>rowselectionchange</c> event, whose
     ///     <c>event.detail.values</c> holds the selected values.
     /// </remarks>
@@ -175,7 +175,7 @@ public sealed class TableTagHelper : StellarAdminTagHelperBase
             )
             : null;
 
-        output.TagName = "sel-table";
+        output.TagName = "ui-sa-table";
         output.Attributes.RemoveAll("class");
         foreach (
             var (name, value) in TableElementRendering.GetAttributes(

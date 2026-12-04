@@ -26,7 +26,7 @@ public partial class DataGridTagHelperTests
         );
 
         // Assert
-        var table = html.QuerySelector("sel-table[data-slot=table-interactivity]");
+        var table = html.QuerySelector("ui-sa-table[data-slot=table-interactivity]");
         await Assert.That(table?.HasAttribute("data-selection")).IsTrue();
         await Assert.That(table?.HasAttribute("data-row-details")).IsFalse();
         await Assert.That(table?.Id).IsEqualTo("booking-selection");
@@ -53,7 +53,7 @@ public partial class DataGridTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        await Assert.That(html.QuerySelector("sel-table")).IsNull();
+        await Assert.That(html.QuerySelector("ui-sa-table")).IsNull();
         await Assert.That(html.QuerySelector("[data-slot=table-container]")).IsNotNull();
     }
 }

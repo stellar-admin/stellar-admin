@@ -1,7 +1,7 @@
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     The attributes of the <c>sel-table</c> element that <c>sa-table</c> and the data grid
+///     The attributes of the <c>ui-sa-table</c> element that <c>sa-table</c> and the data grid
 ///     wrap their table in, switching on the behaviors they use.
 /// </summary>
 internal static class TableElementRendering

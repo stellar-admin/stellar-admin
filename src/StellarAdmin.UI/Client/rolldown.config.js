@@ -28,7 +28,7 @@ export default defineConfig({
     "rich-text-editor": "js/entries/rich-text-editor.js",
     sidebar: "js/web-components/ui-sa-sidebar.js",
     slider: "@ui-sdk/web/slider",
-    table: "js/web-components/sel-table.js",
+    table: "js/web-components/ui-sa-table.js",
     tabs: "@ui-sdk/web/tabs",
     toast: "js/entries/toast.js",
     tooltip: "js/entries/tooltip.js",

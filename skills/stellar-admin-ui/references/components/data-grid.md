@@ -196,7 +196,7 @@ Renders a table of items, with columns declared by `sa-data-grid-column` childre
         const syncButton = () => deleteButton.hidden = selection.selectedValues.length === 0;
 
         selection.addEventListener("rowselectionchange", syncButton);
-        customElements.whenDefined("sel-table").then(syncButton);
+        customElements.whenDefined("ui-sa-table").then(syncButton);
 
         deleteButton.addEventListener("click", () =>
             alert(`Delete bookings:\n${selection.selectedValues.join("\n")}`));

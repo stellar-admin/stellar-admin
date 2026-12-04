@@ -44,7 +44,7 @@ public partial class DataGridTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut, EditingChildren(context));
 
         // Assert
-        var element = html.QuerySelector("sel-table");
+        var element = html.QuerySelector("ui-sa-table");
         await Assert.That(element?.HasAttribute("data-editing")).IsTrue();
         await Assert.That(element?.HasAttribute("data-selection")).IsFalse();
     }

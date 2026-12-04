@@ -120,7 +120,7 @@ public class ModuleScriptTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("sel-table > script")?.GetAttribute("src"))
+            .That(html.QuerySelector("ui-sa-table > script")?.GetAttribute("src"))
             .IsEqualTo("/_content/StellarAdmin.UI/js/table.js");
     }
 

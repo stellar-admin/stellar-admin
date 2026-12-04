@@ -184,7 +184,7 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         var editing = gridContext.Columns.Any(column => column.HasEditTemplate);
         if (selection is not null || rowDetail is not null || editing)
         {
-            var tableElementBuilder = new TagBuilder("sel-table");
+            var tableElementBuilder = new TagBuilder("ui-sa-table");
             foreach (
                 var (name, value) in TableElementRendering.GetAttributes(
                     selection is not null,

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     The row details settings rendered on the <c>sel-table</c> element.
+///     The row details settings rendered on the <c>ui-sa-table</c> element.
 /// </summary>
 internal sealed record TableRowDetailSettings(
     bool RowClick,

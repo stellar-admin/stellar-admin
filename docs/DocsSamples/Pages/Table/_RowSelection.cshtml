@@ -36,7 +36,7 @@
         // rowselectionchange fires on every user-driven change; the initial
         // server-rendered selection is read once the component is defined.
         selection.addEventListener("rowselectionchange", syncButton);
-        customElements.whenDefined("sel-table").then(syncButton);
+        customElements.whenDefined("ui-sa-table").then(syncButton);
 
         deleteButton.addEventListener("click", () =>
             alert(`Delete bookings:\n${selection.selectedValues.join("\n")}`));

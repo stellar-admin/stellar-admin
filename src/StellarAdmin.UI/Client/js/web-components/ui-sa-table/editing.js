@@ -6,38 +6,20 @@ const LOCKED = "data-columns-locked";
  * @typedef {object} Widths
  * @property {number} table
  * @property {number[]} heads
- * @property {boolean} fills Whether the table fills its container, so its columns lock as shares of its width.
+ * @property {boolean} fills
  */
 
-/**
- * Inline editing for a `sel-table` with `data-editing`. A row in edit mode is a
- * `tr[data-editing]` with the same `data-key` as the row it shows; htmx (or any script)
- * puts it in the place of that row, and puts a display row back after a save.
- *
- * The behavior:
- *   - locks the column widths while any row is in edit mode, so editors cannot move the
- *     columns, and releases them when no row is. Widths are tracked while no row is in edit
- *     mode, since an editing row is in the page before the behavior sees it.
- *   - keeps the display row an editing row replaced, and puts a copy of it back when a
- *     `[data-row-cancel]` element in the editing row is clicked, without the click's own
- *     action (an htmx request, say); htmx, when on the page, processes the copy. A new row (`data-key="new"`) is removed instead. Only
- *     a row that was rendered in edit mode lets the click through, so it can ask the server
- *     for its display row.
- */
 export class TableEditing {
   /** @type {HTMLElement} */
   #host;
-  // The display rows that editing rows replaced, by key.
   /** @type {Map<string, HTMLTableRowElement>} */
   #displayRows = new Map();
   #mutationObserver = new MutationObserver((records) => this.#onMutation(records));
   #resizeObserver = new ResizeObserver(() => this.#track());
   /** @type {Element[]} */
   #observed = [];
-  // The header widths and the table width while no row was in edit mode.
   /** @type {Widths | null} */
   #widths = null;
-  // The header cells' own style attributes, put back when the columns are released.
   /** @type {(string | null)[]} */
   #headStyles = [];
 
@@ -82,10 +64,9 @@ export class TableEditing {
 
   /** @param {Element} element */
   #owns(element) {
-    return element.closest("sel-table") === this.#host;
+    return element.closest("ui-sa-table") === this.#host;
   }
 
-  /** Observes the table and its header cells, again when they have been replaced. */
   #observeHeads() {
     const table = this.#table;
     const observed = table ? [table, ...this.#heads] : [];
@@ -100,7 +81,6 @@ export class TableEditing {
     this.#observed = observed;
   }
 
-  /** Records the column widths, unless they are locked. */
   #track() {
     const table = this.#table;
     if (!table || table.hasAttribute(LOCKED)) return;
@@ -122,7 +102,6 @@ export class TableEditing {
 
   /** @param {MutationRecord[]} records */
   #onMutation(records) {
-    // Display rows that editing rows took the place of, by key.
     /** @type {Map<string, HTMLTableRowElement>} */
     const removed = new Map();
     for (const record of records) {
@@ -146,7 +125,6 @@ export class TableEditing {
     this.#sync();
   }
 
-  /** Locks or releases the columns, and forgets display rows whose editing row has gone. */
   #sync() {
     const editingRows = this.#editingRows;
     const keys = new Set(editingRows.map((row) => row.dataset.key));
@@ -163,12 +141,9 @@ export class TableEditing {
     const heads = this.#heads;
     if (!table || heads.length === 0 || table.hasAttribute(LOCKED)) return;
 
-    // A table rendered with rows in edit mode has no earlier widths: it keeps its current ones.
     const widths =
       this.#widths?.heads.length === heads.length ? this.#widths : this.#measure(table);
     this.#headStyles = heads.map((head) => head.getAttribute("style"));
-    // A table that fills its container keeps doing so, its columns keeping their shares when the
-    // container resizes; a wider table keeps its width.
     for (const [index, head] of heads.entries()) {
       head.style.width = widths.fills
         ? `${(widths.heads[index] / widths.table) * 100}%`
@@ -207,13 +182,11 @@ export class TableEditing {
     const displayRow = this.#displayRows.get(key);
     if (!displayRow && key !== "new") return;
 
-    // Handled here: the cancel button's own action (a request for the display row) is not needed.
     event.preventDefault();
     event.stopPropagation();
     if (displayRow) {
       this.#displayRows.delete(key);
-      // A copy of the kept row: htmx removed its handlers from the row it swapped out but may still
-      // mark the row as set up, and a copy carries no such state, so htmx sets it up again.
+      // Clone drops stale htmx internal markers from the swapped-out row so htmx re-initializes it.
       const restored = /** @type {HTMLTableRowElement} */ (displayRow.cloneNode(true));
       row.replaceWith(restored);
       /** @type {{ htmx?: { process?: (element: Element) => void } }} */ (window).htmx?.process?.(

@@ -423,7 +423,7 @@ document.addEventListener(
       switchingRow = false;
     }
 
-    // Cancel ends the edit; sel-table restores the row, and stops the click
+    // Cancel ends the edit; ui-sa-table restores the row, and stops the click
     const cancelled = event.target
       .closest("#index-page-grid tr[data-editing] [data-row-cancel]")
       ?.closest("tr");

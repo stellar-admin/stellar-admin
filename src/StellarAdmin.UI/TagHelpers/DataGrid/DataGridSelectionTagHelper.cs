@@ -11,7 +11,7 @@ namespace StellarAdmin.UI;
 ///         header has a checkbox that selects all rows.
 ///     </para>
 ///     <para>
-///         The grid wraps its table in a <c>sel-table</c> element, which gets the <c>id</c> and
+///         The grid wraps its table in a <c>ui-sa-table</c> element, which gets the <c>id</c> and
 ///         <c>class</c> set here. Read the selection from the element's <c>selectedValues</c>
 ///         property, or listen for its <c>rowselectionchange</c> event.
 ///     </para>

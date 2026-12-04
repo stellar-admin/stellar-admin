@@ -18,7 +18,7 @@ public class TableTagHelperTests
         );
 
         // Assert
-        await Assert.That(html.QuerySelector("sel-table")).IsNull();
+        await Assert.That(html.QuerySelector("ui-sa-table")).IsNull();
         var container = html.QuerySelector("div[data-slot=table-container]");
         await Assert.That(container?.Id).IsEqualTo("bookings");
         await Assert
@@ -39,13 +39,15 @@ public class TableTagHelperTests
         );
 
         // Assert
-        var table = html.QuerySelector("sel-table[data-slot=table-interactivity]");
+        var table = html.QuerySelector("ui-sa-table[data-slot=table-interactivity]");
         await Assert.That(table?.Id).IsEqualTo("booking-selection");
         await Assert.That(table?.HasAttribute("data-selection")).IsTrue();
         await Assert.That(table?.HasAttribute("data-row-details")).IsFalse();
         await Assert.That(table?.HasAttribute("class")).IsFalse();
         await Assert
-            .That(html.QuerySelector("sel-table > [data-slot=table-container] > table")?.ClassName)
+            .That(
+                html.QuerySelector("ui-sa-table > [data-slot=table-container] > table")?.ClassName
+            )
             .IsEqualTo("sa-table existing-class");
     }
 
@@ -59,7 +61,7 @@ public class TableTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var table = html.QuerySelector("sel-table[data-row-details]");
+        var table = html.QuerySelector("ui-sa-table[data-row-details]");
         await Assert.That(table?.HasAttribute("data-selection")).IsFalse();
         await Assert.That(table?.GetAttribute("data-expand-mode")).IsEqualTo("multiple");
         await Assert.That(table?.GetAttribute("data-emphasis")).IsEqualTo("band");
@@ -89,7 +91,7 @@ public class TableTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var table = html.QuerySelector("sel-table[data-row-details]");
+        var table = html.QuerySelector("ui-sa-table[data-row-details]");
         await Assert.That(table?.GetAttribute("data-expand-mode")).IsEqualTo("single");
         await Assert.That(table?.GetAttribute("data-emphasis")).IsEqualTo("rail");
         await Assert.That(table?.GetAttribute("data-divider")).IsEqualTo("full-width");
@@ -113,7 +115,7 @@ public class TableTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var table = html.QuerySelector("sel-table[data-row-details]");
+        var table = html.QuerySelector("ui-sa-table[data-row-details]");
         await Assert.That(table?.GetAttribute("data-emphasis")).IsEqualTo("none");
         await Assert.That(table?.GetAttribute("data-divider")).IsEqualTo("none");
     }
@@ -128,9 +130,9 @@ public class TableTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        await Assert.That(html.QuerySelectorAll("sel-table").Length).IsEqualTo(1);
+        await Assert.That(html.QuerySelectorAll("ui-sa-table").Length).IsEqualTo(1);
         await Assert
-            .That(html.QuerySelector("sel-table[data-selection][data-row-details]"))
+            .That(html.QuerySelector("ui-sa-table[data-selection][data-row-details]"))
             .IsNotNull();
     }
 }
