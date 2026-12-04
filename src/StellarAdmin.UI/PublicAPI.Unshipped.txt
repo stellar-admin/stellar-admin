@@ -238,10 +238,15 @@ override StellarAdmin.UI.PaginationLinkTagHelper.ProcessAsync(Microsoft.AspNetCo
 override StellarAdmin.UI.PaginationNextTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.PaginationPreviousTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.PaginationTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.PopoverArrowTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.PopoverCloseTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.PopoverContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.PopoverDescriptionTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.PopoverHeaderTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.PopoverShortcutTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.PopoverTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.PopoverTitleTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.PopoverTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.ProgressLabelTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.ProgressTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.ProgressValueTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
@@ -1851,26 +1856,95 @@ StellarAdmin.UI.PaginationTagHelper
 StellarAdmin.UI.PaginationTagHelper.PaginationTagHelper() -> void
 StellarAdmin.UI.PopoverAlign
 StellarAdmin.UI.PopoverAlign.Center = 1 -> StellarAdmin.UI.PopoverAlign
-StellarAdmin.UI.PopoverAlign.CenterWithin = 3 -> StellarAdmin.UI.PopoverAlign
 StellarAdmin.UI.PopoverAlign.End = 2 -> StellarAdmin.UI.PopoverAlign
 StellarAdmin.UI.PopoverAlign.Start = 0 -> StellarAdmin.UI.PopoverAlign
+StellarAdmin.UI.PopoverArrowTagHelper
+StellarAdmin.UI.PopoverArrowTagHelper.PopoverArrowTagHelper() -> void
+StellarAdmin.UI.PopoverCloseTagHelper
+StellarAdmin.UI.PopoverCloseTagHelper.For.get -> string?
+StellarAdmin.UI.PopoverCloseTagHelper.For.set -> void
+StellarAdmin.UI.PopoverCloseTagHelper.PopoverCloseTagHelper() -> void
+StellarAdmin.UI.PopoverContentTagHelper
+StellarAdmin.UI.PopoverContentTagHelper.Align.get -> StellarAdmin.UI.PopoverAlign?
+StellarAdmin.UI.PopoverContentTagHelper.Align.set -> void
+StellarAdmin.UI.PopoverContentTagHelper.AlignOffset.get -> int?
+StellarAdmin.UI.PopoverContentTagHelper.AlignOffset.set -> void
+StellarAdmin.UI.PopoverContentTagHelper.Anchor.get -> string?
+StellarAdmin.UI.PopoverContentTagHelper.Anchor.set -> void
+StellarAdmin.UI.PopoverContentTagHelper.ArrowPadding.get -> int?
+StellarAdmin.UI.PopoverContentTagHelper.ArrowPadding.set -> void
+StellarAdmin.UI.PopoverContentTagHelper.CollisionPadding.get -> int?
+StellarAdmin.UI.PopoverContentTagHelper.CollisionPadding.set -> void
+StellarAdmin.UI.PopoverContentTagHelper.Container.get -> string?
+StellarAdmin.UI.PopoverContentTagHelper.Container.set -> void
+StellarAdmin.UI.PopoverContentTagHelper.FinalFocus.get -> string?
+StellarAdmin.UI.PopoverContentTagHelper.FinalFocus.set -> void
+StellarAdmin.UI.PopoverContentTagHelper.InitialFocus.get -> string?
+StellarAdmin.UI.PopoverContentTagHelper.InitialFocus.set -> void
+StellarAdmin.UI.PopoverContentTagHelper.Inline.get -> bool?
+StellarAdmin.UI.PopoverContentTagHelper.Inline.set -> void
+StellarAdmin.UI.PopoverContentTagHelper.KeepMounted.get -> bool?
+StellarAdmin.UI.PopoverContentTagHelper.KeepMounted.set -> void
+StellarAdmin.UI.PopoverContentTagHelper.PopoverContentTagHelper() -> void
+StellarAdmin.UI.PopoverContentTagHelper.Side.get -> StellarAdmin.UI.PopoverSide?
+StellarAdmin.UI.PopoverContentTagHelper.Side.set -> void
+StellarAdmin.UI.PopoverContentTagHelper.SideOffset.get -> int?
+StellarAdmin.UI.PopoverContentTagHelper.SideOffset.set -> void
 StellarAdmin.UI.PopoverDescriptionTagHelper
+StellarAdmin.UI.PopoverDescriptionTagHelper.AsChild.get -> bool?
+StellarAdmin.UI.PopoverDescriptionTagHelper.AsChild.set -> void
 StellarAdmin.UI.PopoverDescriptionTagHelper.PopoverDescriptionTagHelper() -> void
 StellarAdmin.UI.PopoverHeaderTagHelper
 StellarAdmin.UI.PopoverHeaderTagHelper.PopoverHeaderTagHelper() -> void
+StellarAdmin.UI.PopoverModal
+StellarAdmin.UI.PopoverModal.Modal = 2 -> StellarAdmin.UI.PopoverModal
+StellarAdmin.UI.PopoverModal.NonModal = 0 -> StellarAdmin.UI.PopoverModal
+StellarAdmin.UI.PopoverModal.TrapFocus = 1 -> StellarAdmin.UI.PopoverModal
+StellarAdmin.UI.PopoverPresentation
+StellarAdmin.UI.PopoverPresentation.Auto = 2 -> StellarAdmin.UI.PopoverPresentation
+StellarAdmin.UI.PopoverPresentation.Popover = 0 -> StellarAdmin.UI.PopoverPresentation
+StellarAdmin.UI.PopoverPresentation.Sheet = 1 -> StellarAdmin.UI.PopoverPresentation
+StellarAdmin.UI.PopoverShortcutTagHelper
+StellarAdmin.UI.PopoverShortcutTagHelper.PopoverShortcutTagHelper() -> void
+StellarAdmin.UI.PopoverShortcutTagHelper.Shortcut.get -> string?
+StellarAdmin.UI.PopoverShortcutTagHelper.Shortcut.set -> void
 StellarAdmin.UI.PopoverSide
 StellarAdmin.UI.PopoverSide.Bottom = 2 -> StellarAdmin.UI.PopoverSide
 StellarAdmin.UI.PopoverSide.Left = 3 -> StellarAdmin.UI.PopoverSide
 StellarAdmin.UI.PopoverSide.Right = 1 -> StellarAdmin.UI.PopoverSide
 StellarAdmin.UI.PopoverSide.Top = 0 -> StellarAdmin.UI.PopoverSide
 StellarAdmin.UI.PopoverTagHelper
-StellarAdmin.UI.PopoverTagHelper.Align.get -> StellarAdmin.UI.PopoverAlign?
-StellarAdmin.UI.PopoverTagHelper.Align.set -> void
+StellarAdmin.UI.PopoverTagHelper.CloseDelay.get -> int?
+StellarAdmin.UI.PopoverTagHelper.CloseDelay.set -> void
+StellarAdmin.UI.PopoverTagHelper.Container.get -> string?
+StellarAdmin.UI.PopoverTagHelper.Container.set -> void
+StellarAdmin.UI.PopoverTagHelper.Delay.get -> int?
+StellarAdmin.UI.PopoverTagHelper.Delay.set -> void
+StellarAdmin.UI.PopoverTagHelper.Dismissible.get -> bool?
+StellarAdmin.UI.PopoverTagHelper.Dismissible.set -> void
+StellarAdmin.UI.PopoverTagHelper.Modal.get -> StellarAdmin.UI.PopoverModal?
+StellarAdmin.UI.PopoverTagHelper.Modal.set -> void
+StellarAdmin.UI.PopoverTagHelper.Open.get -> bool?
+StellarAdmin.UI.PopoverTagHelper.Open.set -> void
+StellarAdmin.UI.PopoverTagHelper.OpenOnHover.get -> bool?
+StellarAdmin.UI.PopoverTagHelper.OpenOnHover.set -> void
 StellarAdmin.UI.PopoverTagHelper.PopoverTagHelper() -> void
-StellarAdmin.UI.PopoverTagHelper.Side.get -> StellarAdmin.UI.PopoverSide?
-StellarAdmin.UI.PopoverTagHelper.Side.set -> void
+StellarAdmin.UI.PopoverTagHelper.Presentation.get -> StellarAdmin.UI.PopoverPresentation?
+StellarAdmin.UI.PopoverTagHelper.Presentation.set -> void
 StellarAdmin.UI.PopoverTitleTagHelper
+StellarAdmin.UI.PopoverTitleTagHelper.AsChild.get -> bool?
+StellarAdmin.UI.PopoverTitleTagHelper.AsChild.set -> void
 StellarAdmin.UI.PopoverTitleTagHelper.PopoverTitleTagHelper() -> void
+StellarAdmin.UI.PopoverTriggerTagHelper
+StellarAdmin.UI.PopoverTriggerTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.PopoverTriggerTagHelper.Disabled.set -> void
+StellarAdmin.UI.PopoverTriggerTagHelper.FocusableWhenDisabled.get -> bool?
+StellarAdmin.UI.PopoverTriggerTagHelper.FocusableWhenDisabled.set -> void
+StellarAdmin.UI.PopoverTriggerTagHelper.For.get -> string?
+StellarAdmin.UI.PopoverTriggerTagHelper.For.set -> void
+StellarAdmin.UI.PopoverTriggerTagHelper.PopoverTriggerTagHelper() -> void
+StellarAdmin.UI.PopoverTriggerTagHelper.Shortcut.get -> string?
+StellarAdmin.UI.PopoverTriggerTagHelper.Shortcut.set -> void
 StellarAdmin.UI.ProgressLabelTagHelper
 StellarAdmin.UI.ProgressLabelTagHelper.ProgressLabelTagHelper() -> void
 StellarAdmin.UI.ProgressTagHelper

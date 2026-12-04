@@ -22,19 +22,23 @@
     <sa-button-group aria-label="Export controls">
         <sa-button><sa-icon name="download"/> Export</sa-button>
         <sa-button-group-separator/>
-        <sa-button size="ButtonSize.Icon" popovertarget="editorial-export-options" aria-label="Export options">
-            <sa-icon name="chevron-down"/>
-        </sa-button>
+        <sa-popover-trigger for="editorial-export-options">
+            <sa-button size="ButtonSize.Icon" aria-label="Export options">
+                <sa-icon name="chevron-down"/>
+            </sa-button>
+        </sa-popover-trigger>
     </sa-button-group>
     <sa-popover id="editorial-export-options">
-        <sa-field>
-            <sa-field-label for="editorial-export-format">File format</sa-field-label>
-            <sa-select id="editorial-export-format">
-                <option>PDF document</option>
-                <option>PNG image</option>
-                <option>SVG image</option>
-            </sa-select>
-            <sa-field-description>A split button keeps related options together.</sa-field-description>
-        </sa-field>
+        <sa-popover-content>
+            <sa-field>
+                <sa-field-label for="editorial-export-format">File format</sa-field-label>
+                <sa-select id="editorial-export-format">
+                    <option>PDF document</option>
+                    <option>PNG image</option>
+                    <option>SVG image</option>
+                </sa-select>
+                <sa-field-description>A split button keeps related options together.</sa-field-description>
+            </sa-field>
+        </sa-popover-content>
     </sa-popover>
 </div>

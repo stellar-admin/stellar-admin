@@ -1,10 +1,10 @@
 # Remaining web components on ui-sdk
 
-Status: done (2026-12-04). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. This plan tracks the eight `sel-*` custom web components still in `StellarAdmin.UI`, recommends a migration path for each, and records progress stage by stage. All six planned stages (Message Scroller, Icon Picker, Image Upload, Sidebar, Collection Editor and Rich Text Editor) are done, including their consumer skills, website docs and demos, while Table and Questionnaire remain custom.
+Status: in progress (2026-12-04). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. Stages 1 to 7 (Message Scroller, Icon Picker, Image Upload, Sidebar, Collection Editor, Rich Text Editor toolbar and link popover, and Popover) are done, including their consumer skills, website docs and demos. Stages 8 to 11 finish the transition by migrating Tooltip off native `interestfor` onto `@ui-sdk/web/tooltip`, and converting the remaining three `sel-*` elements (`sel-table`, `sel-questionnaire` and the `sel-rich-text-editor` host) to `@ui-sdk/core` `ui-sa-*` primitives.
 
-## Open decision
+## Target end state
 
-Confirm the target end state before starting stage 1. The recommended approach is a **pragmatic split**: migrate or hybridize every component where ui-sdk replaces hand-rolled UI mechanics or fixes accessibility and RTL gaps, and keep `sel-table` and `sel-questionnaire` custom where ui-sdk adds friction without behavioral benefit. The alternative is **zero `sel-*` elements**, rebuilding even the domain-specific elements on `@ui-sdk/core` `definePrimitive` and `createParts` for uniform controllers and agent-readiness.
+Agreed with Jerrie (2026-12-04): zero remaining `sel-*` custom elements in `StellarAdmin.UI`, and Popover and Tooltip moved onto `@ui-sdk/web/popover` and `@ui-sdk/web/tooltip`. Completing stages 7 to 11 removes the `interestfor` dependency, `interest-fallback.js`, `AnchorPlacement.cs` and CSS Anchor Positioning `.anchored-*` rules, leaving every interactive overlay and web component in `StellarAdmin.UI` on one consistent ui-sdk model.
 
 ## Prerequisite
 
@@ -19,9 +19,12 @@ Done (2026-12-03): ran `npm ci` in `src/StellarAdmin.UI/Client/` so the installe
 | 3 | Image Upload | `ui-sa-image-upload.js` | `@ui-sdk/core` primitive wrapping `@ui-sdk/web/file-input` + XHR upload and staging layer | Done (2026-12-03) |
 | 4 | Sidebar | `ui-sa-sidebar.js` | `@ui-sdk/core` primitive (`bindLayer` + `createCookieStorage`) for mobile modal drawer a11y and SSR state persistence | Done (2026-12-03) |
 | 5 | Collection Editor | `ui-sa-collection-editor.js` | Two composable `@ui-sdk/core` primitives (`<ui-sa-list-editor>` and `<ui-sa-dictionary-editor>`) backed by one shared factory (`bindDrag` + `createAutoScroll` + `announce` + `keepFocus`) | Done (2026-12-03) |
-| 6 | Rich Text Editor | `rich-text-editor/rich-text-editor.js` | Keep ProseKit, adopt `@ui-sdk/web/toolbar`, `@ui-sdk/web/toggle` and `@ui-sdk/web/popover` for the toolbar and link editor | Done (2026-12-04) |
-| — | Table | `sel-table.js` + `sel-table/*.js` | Keep custom (`createGridFocus`/`createSelection` only when adding grid keyboard navigation) | Keep custom |
-| — | Questionnaire | `sel-questionnaire.js` | Keep custom (progressive enhancement over native form controls) | Keep custom |
+| 6 | Rich Text Editor (toolbar & link) | `rich-text-editor/rich-text-editor.js` | Keep ProseKit, adopt `@ui-sdk/web/toolbar`, `@ui-sdk/web/toggle` and `@ui-sdk/web/popover` for the toolbar and link editor | Done (2026-12-04) |
+| 7 | Popover | `TagHelpers/Popover/`, `popover.css` | Replace native `popover` + `popovertarget`/`interestfor` + CSS Anchor Positioning with composable `@ui-sdk/web/popover` parts | Done (2026-12-04) |
+| 8 | Tooltip | `TagHelpers/Tooltip/`, `tooltip.css`, `interest-fallback.js` | Replace native `popover="hint"` + `interestfor` + polyfill with composable `@ui-sdk/web/tooltip` parts, update internal callers, and remove `interestfor` and `.anchored-*` CSS | Planned |
+| 9 | Table | `sel-table.js` + `sel-table/*.js` | Convert `<sel-table>` to `<ui-sa-table>` via `@ui-sdk/core` (`createSelection`, `animateIn`/`animateOut`, focus recovery) while keeping htmx `data-key` memory, layout measurements and inline-edit column locking | Planned |
+| 10 | Questionnaire | `sel-questionnaire.js` | Convert `<sel-questionnaire>` to `<ui-sa-questionnaire>` via `@ui-sdk/core` (`isComposing`, `matchesShortcut`, `.api`, `valuechange`, `agent.actions`) while keeping native `<input>` form controls | Planned |
+| 11 | Rich Text Editor (host) | `rich-text-editor/rich-text-editor.js` | Convert `<sel-rich-text-editor>` host to `<ui-sa-rich-text-editor>` over a shared `@ui-sdk/core` chunk, adopting `formatShortcut`/`ariaKeyshortcuts` and adding `.api`, `value` and `agent.actions` | Planned |
 
 ## Stages
 
@@ -73,12 +76,58 @@ Keep `sel-rich-text-editor` on ProseKit in its separate lazy-loaded bundle (`www
 - Wrap the formatting toolbar (`<div role="toolbar">` in `RichTextEditorTagHelper`) in `@ui-sdk/web/toolbar` (`ui-toolbar`) so the entire toolbar is one Tab stop with WAI-ARIA arrow navigation instead of 15+ separate Tab stops.
 - Once `@ui-sdk/web/popover` is in `stellar-admin.js` (from stage 2), optionally move the link editor from native `popover` to `ui-popover`, preserving the `mousedown` `preventDefault` behavior that keeps ProseMirror's text selection intact.
 
+### Stage 7: Popover (`<sa-popover>`)
+
+Replace the native `popover` + `popovertarget` / `interestfor` + CSS Anchor Positioning implementation in `src/StellarAdmin.UI/TagHelpers/Popover/` and `popover.css` with `@ui-sdk/web/popover`, which is already imported in `stellar-admin.js` from stage 6.
+
+- Agree the composable Razor API before editing (breaking change from single-element `<sa-popover id="...">` + `popovertarget`): `<sa-popover>` (`<ui-popover>`, supporting `open`, `modal`, `dismissible`, `open-on-hover`, `delay`, `close-delay`, `presentation`), `<sa-popover-trigger>` (`<ui-popover-trigger>`, inline or external via `for`), `<sa-popover-content>` (`<ui-popover-content>`, with `side`, `align`, `side-offset`, `align-offset`, `collision-padding`, `anchor`), `<sa-popover-header>`, `<sa-popover-title>` (`<ui-popover-title>`), `<sa-popover-description>` (`<ui-popover-description>`), `<sa-popover-close>` (`<ui-popover-close>`), and optional `<sa-popover-arrow>`.
+- Decide whether hover popovers (`docs/DocsSamples/Pages/Popover/_Hover.cshtml`) stay on `<sa-popover open-on-hover="true">` or split out into a separate `<sa-hover-card>` (`@ui-sdk/web/hover-card`).
+- Replace `popover.css`'s `:popover-open` / `@starting-style` / `position-try-fallbacks` rules with ui-sdk `data-starting-style` / `data-ending-style` transitions and first-paint `display: contents` on trigger/close wrappers.
+- Update `Popover` DocsSamples, Showcase gallery usages (`_Overlays.cshtml`, `_InputGroups.cshtml`, `_ButtonGroups.cshtml`), `PublicAPI.Unshipped.txt`, unit tests, consumer skills (`conventions.md`, `javascript.md`, `components/popover.md`) and website docs/demos.
+
+### Stage 8: Tooltip (`<sa-tooltip>`)
+
+Replace the native `popover="hint"` + `interestfor` + polyfill implementation in `src/StellarAdmin.UI/TagHelpers/Tooltip/` and `tooltip.css` with `@ui-sdk/web/tooltip` (`<ui-tooltip>`, `<ui-tooltip-trigger>`, `<ui-tooltip-content>`, optional `<ui-tooltip-arrow>` and `<ui-tooltip-shortcut>`).
+
+- Agree the composable Razor API before editing (breaking change from single-element `<sa-tooltip id="...">` + `interestfor`): `<sa-tooltip>` (`delay`, `close-delay`, `disabled`, `toggleable`, `close-on-press`, `type`, `shortcut`), `<sa-tooltip-trigger>` (inline or external via `for`), `<sa-tooltip-content>` (`side`, `align`, `side-offset`, `align-offset`, `collision-padding`, `anchor`), and optional `<sa-tooltip-arrow>` / `<sa-tooltip-shortcut>`.
+- Verify how `<ui-tooltip-trigger>` binds non-button form controls from `Tooltip/_Elements.cshtml` (`<sa-input>`, `<sa-textarea>`, `<sa-select>`, radio, checkbox) and `<sa-toggle>` (`<label><input type="checkbox">`) so every supported trigger element works on hover and keyboard focus.
+- Update internal callers that emit `interestfor` + `<sa-tooltip>`: `RichTextEditorTagHelper.cs` (toolbar and selection bubble buttons, verifying trigger nesting with `<ui-toolbar-button>`, `<ui-toggle>`, `<ui-menu-trigger>` and `<ui-popover-trigger>` or using a shared `<ui-tooltip>`) and `src/StellarAdmin/Areas/StellarAdmin/Views/Shared/_IndexDataGrid.cshtml` (row action and inline-edit icon buttons).
+- Update `Tooltip` DocsSamples, Showcase gallery usages (`_Overlays.cshtml`, `_Actions.cshtml`), `PublicAPI.Unshipped.txt`, unit tests, consumer skills and website docs/demos.
+- Remove the retired web-platform plumbing once both Popover and Tooltip are migrated: drop `interestfor` from `src/StellarAdmin.UI/Client/package.json` and `stellar-admin.js`, delete `src/StellarAdmin.UI/Client/js/interest-fallback.js`, delete `docs/DocsSamples/wwwroot/js/interestfor.min.js` (if unused), delete `src/StellarAdmin.UI/TagHelpers/AnchorPlacement.cs`, remove `.anchored-*` and `[popover][data-anchor-side]` rules from `src/StellarAdmin.UI/Client/css/structure.css`, and clean up the stale `<sel-slider>` row in `skills/stellar-admin-ui/references/javascript.md`.
+
+### Stage 9: Table (`<sel-table>` → `<ui-sa-table>`)
+
+Convert `sel-table.js` and `sel-table/*.js` (933 LOC) into a `@ui-sdk/core` primitive (`<ui-sa-table>` via `definePrimitive` and `createParts`). Because HTML `<table>` and `<tbody>` forbid custom elements around `<tr>`, `<ui-sa-table>` remains a single outer wrapper element around the native `<table>`.
+
+- **Selection (`selection.js`):** Back row selection with `@ui-sdk/core`'s `createSelection` to add Shift+click range selection, uniform `.api` methods (`getSelectedValues()`, `selectAll()`, `clearSelection()`) and `agent.actions`, while keeping native checkboxes as the zero-JS form-posting source of truth and retaining the `MutationObserver` `data-key` memory for htmx row swaps and checkbox-less `tr[data-editing]` rows. Keep `selectedValues` and bubbling `rowselectionchange` (or agree any event change with Jerrie).
+- **Row details (`row-details.js`):** Replace the manual `getAnimations()` / `Promise.allSettled` collapse wait with `animateIn` / `animateOut` (gaining timeout safety and clean mid-close cancellation), add focus return to the toggle when a detail row closes around focus, and evaluate `hidden="until-found"` via `bindFindable`. Keep `colspan` sizing, `ResizeObserver` CSS variables (`--sa-table-row-detail-width` and inset variables), `data-row-click` filtering, `data-key` swap restoration, and bubbling `rowdetailexpand` / `rowdetailcollapse` events on the detail `<tr>` so `hx-trigger="rowdetailexpand once"` keeps working.
+- **Inline editing (`editing.js`):** Keep column-width locking (`table-layout: fixed`) and cached display-row cancel restoration (`cloneNode(true)` + `htmx.process()`) inside the primitive's editing module (`createInlineEdit` is for single-input text rename, not server-swapped htmx form rows).
+- Update `TableTagHelper.cs`, `DataGridTagHelper.cs`, `table.css`, `stellar-admin-panel.js` (if it references `sel-table`), tests, consumer skills and website docs/demos. This also prepares `<ui-sa-table>` for `createGridFocus` / `createRovingFocus` in [grid-keyboard-navigation](grid-keyboard-navigation.md).
+
+### Stage 10: Questionnaire (`<sel-questionnaire>` → `<ui-sa-questionnaire>`)
+
+Convert `sel-questionnaire.js` (384 LOC) into a `@ui-sdk/core` primitive (`<ui-sa-questionnaire>` via `definePrimitive` and `createParts`) while keeping native `<fieldset>`, `<input type="radio">`, `<input type="checkbox">` and `<input type="text">` controls so zero-JS progressive enhancement and ASP.NET Core `asp-for` model binding continue unchanged.
+
+- Adopt `isComposing(event)` and `matchesShortcut` from `@ui-sdk/core` in place of the hand-rolled IME and shortcut checks.
+- Add `Home`/`End` navigation alongside the existing mixed radio/checkbox/empty-text Up/Down arrow bridge (keep the bridge custom rather than replacing native radio groups with `createRovingFocus`, which would conflict with native radio tabindex and form submission).
+- Keep the `data-replaces-choices` `form=""` mutual-exclusion behavior that ensures only one of choices vs. free-text posts and validates without losing typed text.
+- Expose a consistent `.api` (`getValue()`, `select()`, `clear()`, `focus()`), cancelable `valuechange` events and `agent.actions`.
+- Update `QuestionnaireTagHelper.cs`, tests, consumer skills and website docs/demos.
+
+### Stage 11: Rich Text Editor host (`<sel-rich-text-editor>` → `<ui-sa-rich-text-editor>`)
+
+Convert the outer `<sel-rich-text-editor>` host in `src/StellarAdmin.UI/Client/js/rich-text-editor/rich-text-editor.js` into a `@ui-sdk/core` primitive (`<ui-sa-rich-text-editor>` via `definePrimitive` and `createParts`), completing the move to zero `sel-*` elements.
+
+- Solve the shared-core bundling constraint first: `rich-text-editor.js` is a separate lazy-loaded Rolldown bundle (`codeSplitting: false`), so importing `@ui-sdk/core` directly into `rich-text-editor.js` would bundle a second copy of `@ui-sdk/core` and split the layer stack and agent registry. Switch Rolldown to emit a shared chunk between `stellar-admin.js` and `rich-text-editor.js` (or bridge the single `@ui-sdk/core` instance cleanly) while keeping ProseKit lazy-loaded only on pages with an editor.
+- Replace `#showMacShortcuts()`'s manual `navigator.platform` check and `Ctrl+` string replacement with `@ui-sdk/core`'s `formatShortcut()` and `ariaKeyshortcuts()`.
+- Keep ProseKit for the editing surface and ProseMirror-bound widgets (`prosekit-inline-popover-*`, `prosekit-autocomplete-*`, `prosekit-table-handle-*`, `prosekit-resizable-*`).
+- Expose live `value`, `.api` (`getValue()`, `setValue()`, `focus()`, `openLinkPopover()`, `pickImage()`), cancelable `valuechange` and `agent.actions`.
+- Update `RichTextEditorTagHelper.cs`, tests, consumer skills and website docs/demos.
+
 ## Out of scope / keep custom
 
-- **Table (`sel-table.js`, `editing.js`, `row-details.js`, `selection.js`)**: HTML `<table>` and `<tbody>` forbid custom elements around `<tr>`, and the component relies on zero-wrapper progressive enhancement, `MutationObserver` key-memory across htmx swaps, `colspan`/column-width locking and bubbling `rowdetailexpand` events for `hx-trigger`. Revisit `@ui-sdk/core` (`createGridFocus`, `createRovingFocus`, `createSelection`) only when implementing [grid-keyboard-navigation](grid-keyboard-navigation.md).
-- **Questionnaire (`sel-questionnaire.js`)**: 384 lines of progressive enhancement over native radios, checkboxes and text inputs (single-key shortcuts, unified arrow navigation and `form=""` toggling for `data-replaces-choices`). Keep custom unless full `@ui-sdk/core` agent-readiness becomes an explicit requirement.
 - **Admin panel custom elements (`src/StellarAdmin/Client/js/stellar-admin-panel.js`)**: `admin-remote-sheet`, `admin-create-sheet`, `admin-lookup-picker`, `admin-lookup-created`, `admin-lookup-sheet-editor`, `admin-multi-lookup-sheet-editor` and `admin-dependent-field` are admin-panel and htmx orchestration layered on top of `ui-dialog` and `ui-command`. Keep custom.
-- **Adjacent non-`sel-*` client code**: `interest-fallback.js` (185 LOC for `interestfor` tooltips) and `image.js`'s hover preview (native `popover="manual"`) are outside this plan. Consider them separately only if `<sa-tooltip>`, `<sa-popover>` or `<sa-accordion>` ever move off native HTML APIs.
+- **Image script (`src/StellarAdmin.UI/Client/js/image.js`)**: the lightbox already uses `ui-dialog`. Its small hover preview (`popover="manual"` + viewport clamping) stays outside this plan unless `<sa-image>` is revisited separately.
 
 ## Checklist per completed stage
 
@@ -240,3 +289,25 @@ Verified:
 - Website (`../website`): updated `rich-text-editor.mdx` (`Script` and `Accessibility` sections) and `javascript.mdx` (`<sa-rich-text-editor>` row), exported the 5 Rich Text Editor demos plus the 3 newly referenced hashed assets (`rich-text-editor.5akfg7tej6.js`, `stellar-admin.2c0c96u3d3.js`, `stellar-admin.fy465j43az.css`), removed the unreferenced old `rich-text-editor.ofc0sut2aw.js`, and restored unrelated regenerated demos and old `stellar-admin.*` assets to `HEAD`. `pnpm types:check` and `pnpm build` (client, SSR and full prerender) pass.
 
 Not checked: right-to-left toolbar navigation, touch device presentation, screen reader speech output, rich text editor inside a modal Sheet/Dialog, and live visual review of the built website page.
+
+### Stage 7: Popover (`<sa-popover>`) (2026-12-04)
+
+`<sa-popover>` now renders `@ui-sdk/web/popover`'s composable elements 1:1 through `sa-popover-*` Tag Helpers (breaking change from the single-element native `popover` + `popovertarget` / `interestfor` API, approved by Jerrie on 2026-12-04). Because `@ui-sdk/web/popover` was already imported in `stellar-admin.js` during stage 6, the migration adds zero JavaScript bytes to the bundle.
+
+Changes:
+
+- Tag helpers & API (`src/StellarAdmin.UI/TagHelpers/Popover/`, `PublicAPI.Unshipped.txt`): replaced the single-element `PopoverTagHelper` and removed `PopoverRenderingHelper.cs` and `PopoverAlign.CenterWithin`. Added composable Tag Helpers mirroring `@ui-sdk/web/popover` 1:1: `<sa-popover>` (`<ui-popover>`, with `open`, `modal`, `dismissible`, `open-on-hover`, `delay`, `close-delay`, `presentation`, `container`), `<sa-popover-trigger>` (`<ui-popover-trigger>`, wrapping the author's button, with `for`, `shortcut`, `disabled`, `focusable-when-disabled`), `<sa-popover-content>` (`<ui-popover-content hidden>`, with `side`, `align`, `side-offset` defaulting to `8`, `align-offset`, `collision-padding`, `arrow-padding`, `anchor`, `initial-focus`, `final-focus`, `keep-mounted`, `inline`, `container`), `<sa-popover-arrow>` (`<ui-popover-arrow>`), `<sa-popover-header>` (`<div>`), `<sa-popover-title>` (`<ui-popover-title>`, with `as-child`), `<sa-popover-description>` (`<ui-popover-description>`, with `as-child`), `<sa-popover-close>` (`<ui-popover-close>`, with `for`) and `<sa-popover-shortcut>` (`<ui-popover-shortcut>`, with `shortcut`), plus `PopoverModal` (`NonModal`, `TrapFocus`, `Modal`) and `PopoverPresentation` (`Popover`, `Sheet`, `Auto`).
+- CSS (`popover.css`, `button-group.css`, `input-group.css`, `rich-text-editor.css`): moved first-paint `display: contents` for `ui-popover`, `ui-popover-trigger` and `ui-popover-close` into `popover.css` (deduplicating from `rich-text-editor.css`), styled `.sa-popover-content` with `data-starting-style` / `data-ending-style` transitions and `data-presentation="sheet"`, styled `.sa-popover-arrow` on all four `data-side` edges (relying on ui-sdk's inline centered `left`/`top` without extra `-50%` translate), and updated `.sa-button-group` (using `> :first-child` inside overlay/trigger wrappers since ui-sdk overwrites `data-slot="button"` with `data-slot="popover-trigger"`) and `.sa-input-group-addon` so split buttons and addon buttons keep joined borders, corner radii and negative edge margins when wrapped in overlay roots or trigger parts.
+- DocsSamples, Showcase & tests (`docs/DocsSamples/Pages/Popover/`, `ButtonGroup/_WithPopover.cshtml`, `Showcase/GalleryParts/_Overlays.cshtml`, `_ButtonGroups.cshtml`, `_InputGroups.cshtml`, `tests/StellarAdmin.UI.Tests/TagHelpers/Popover/`): updated all 8 existing Popover samples, added `_Arrow.cshtml`, placed `<sa-popover-trigger for="popover-hover">` inside `<p>` with `<sa-popover id="popover-hover">` after `</p>` in `_Hover.cshtml` so block children inside `<sa-popover-content>` do not auto-close the `<p>`, updated `_ButtonGroup`, `_WithPopover` and Showcase gallery usages, and added 18 TUnit tests across `PopoverTagHelperTests.cs`, `PopoverContentTagHelperTests.cs` and `PopoverPartsTagHelperTests.cs`.
+- Consumer skills: updated `skills/stellar-admin-ui/SKILL.md`, `references/conventions.md`, `references/javascript.md` and `tools/StellarAdmin.Cli/Skills/skills.examples.json`, and ran `skills generate` and `skills check`.
+- Bundle size: `stellar-admin.js` unchanged at 457,292 B minified (149,414 B gzipped).
+
+Verified:
+
+- Client: `npm run build`, `npm run check` and `npm run fmt:check` in `src/StellarAdmin.UI/Client/` pass.
+- .NET: `StellarAdmin.UI` Release build (0 warnings, 0 errors), `DocsSamples` build, `StellarAdmin.UI.Tests` 952/952 and `StellarAdmin.UI.IntegrationTests` 19/19 pass. Touched C# files pass `csharpier check` (16 files).
+- Skills: `skills generate` and `skills check` (69/69 up to date) pass.
+- Headless Chromium on DocsSamples `/Popover` and `/Showcase/Masonry` (23/23 assertions plus screenshots checked by eye): zero `popovertarget` / `interestfor` attributes on `/Popover`, Intro click open with focus move inside and Escape close with focus return, ButtonGroup split-button border and radius joining (`0px` inner radii and `0px` shared border) with bottom-end opening, Hover content hidden initially (no `<p>` auto-close leak) opening after pointer rest and closing on leave, Arrow centered to the exact pixel (`526 === 526`) on the top edge of a bottom popover, Offset `side-offset="20"` producing a 20px gap, Manual dismiss (`dismissible="false"`) refusing Escape while raising `dismissattempt` and closing via `<sa-popover-close>`, JS API `open()` / `close()` / `toggle()` anchored to `#popover-js-api-avatar`, JS Events `openchange` / `openchangecomplete` and `preventDefault()` cancellation, Showcase Masonry external `for` triggers in Overlays, ButtonGroups and InputGroups, and zero console/runtime errors.
+- Website (`../website`): rewrote `popover.mdx` (`uiSdk: popover`, Usage tree, Built on ui-sdk, Arrow example, `<p>` trigger callout, JS API and events table, Accessibility and full 9-part API reference) and updated `javascript.mdx`, exported the 9 Popover demos, `button-group-with-popover`, 3 Showcase HTML demos and the 2 new hashed CSS assets (`site.zxzx5goilp.css`, `stellar-admin.6yf561i9am.css`), and restored 621 unrelated regenerated files to `HEAD`. `pnpm types:check` and `pnpm build` (client, SSR and full prerender) pass.
+
+Not checked: touch device `presentation="sheet"` swipe gesture, right-to-left layout, `initial-focus` / `final-focus` selectors in a live browser, screen reader speech output, and live visual review of the built website page.

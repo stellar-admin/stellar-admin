@@ -10,9 +10,7 @@
 @layer sa.components {
   /* First-paint display for ui-sdk wrapper parts before their elements upgrade. */
   ui-toolbar-button,
-  ui-toggle,
-  ui-popover,
-  ui-popover-trigger {
+  ui-toggle {
     display: contents;
   }
 

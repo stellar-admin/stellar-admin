@@ -1,18 +1,27 @@
-﻿<div class="min-h-[120px]">
+﻿<div class="min-h-[160px]">
     <sa-group justify="GroupJustify.Center">
         <!-- code begin -->
-        <sa-button variant="ButtonVariant.Outline" popovertarget="--popover-manual-dismiss" popovertargetaction="show">
-            Open Popover
-        </sa-button>
-        <sa-button variant="ButtonVariant.Outline" popovertarget="--popover-manual-dismiss"
-                    popovertargetaction="toggle">
-            Toggle Popover
-        </sa-button>
-        <sa-popover id="--popover-manual-dismiss" popover="manual">
-            <sa-button variant="ButtonVariant.Outline" popovertarget="--popover-manual-dismiss"
-                        popovertargetaction="hide">
-                Close Popover
-            </sa-button>
+        <sa-popover id="popover-manual-dismiss" dismissible="false">
+            <sa-popover-trigger>
+                <sa-button variant="ButtonVariant.Outline">
+                    Toggle Popover
+                </sa-button>
+            </sa-popover-trigger>
+            <sa-popover-content>
+                <sa-stack gap="StackGap.Small">
+                    <sa-popover-header>
+                        <sa-popover-title>Unsaved changes</sa-popover-title>
+                        <sa-popover-description>
+                            Clicking outside or pressing Esc keeps this popover open.
+                        </sa-popover-description>
+                    </sa-popover-header>
+                    <sa-popover-close>
+                        <sa-button variant="ButtonVariant.Outline" size="ButtonSize.Small">
+                            Close Popover
+                        </sa-button>
+                    </sa-popover-close>
+                </sa-stack>
+            </sa-popover-content>
         </sa-popover>
         <!-- code end -->
     </sa-group>

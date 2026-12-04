@@ -49,7 +49,7 @@
   "MessageScroller": ["MessageScroller/_Intro", "MessageScroller/_StartAtTop", "MessageScroller/_Controls", "MessageScroller/_NewMessages"],
   "PageHeader": ["PageHeader/_Intro", "PageHeader/_Breadcrumb", "PageHeader/_Nav"],
   "Pagination": ["Pagination/_Intro", "Pagination/_Url"],
-  "Popover": ["Popover/_Intro", "Popover/_JsApi"],
+  "Popover": ["Popover/_Intro", "Popover/_Hover", "Popover/_JsApi"],
   "Progress": ["Progress/_Intro", "Progress/_WithLabel"],
   "Questionnaire": [
     "Questionnaire/_Intro",

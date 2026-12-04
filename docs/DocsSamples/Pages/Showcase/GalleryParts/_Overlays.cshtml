@@ -8,7 +8,9 @@
             <sa-button variant="ButtonVariant.Outline">Sheet <sa-icon name="panel-right"/>
             </sa-button>
         </sa-sheet-trigger>
-        <sa-button variant="ButtonVariant.Outline" popovertarget="gallery-popover">Popover</sa-button>
+        <sa-popover-trigger for="gallery-popover">
+            <sa-button variant="ButtonVariant.Outline">Popover</sa-button>
+        </sa-popover-trigger>
         <sa-menu>
             <sa-menu-trigger variant="ButtonVariant.Secondary">Menu <sa-icon name="chevron-down"/>
             </sa-menu-trigger>
@@ -71,10 +73,14 @@
         </sa-sheet-content>
     </sa-sheet>
     <sa-popover id="gallery-popover">
-        <div class="space-y-3">
-            <p class="text-sm font-medium">Right where you need it</p>
-            <p class="text-sm text-muted-foreground">A little more context, without leaving the page.</p>
-            <sa-switch aria-label="Enable option" checked/>
-        </div>
+        <sa-popover-content>
+            <div class="space-y-3">
+                <sa-popover-header>
+                    <sa-popover-title>Right where you need it</sa-popover-title>
+                    <sa-popover-description>A little more context, without leaving the page.</sa-popover-description>
+                </sa-popover-header>
+                <sa-switch aria-label="Enable option" checked/>
+            </div>
+        </sa-popover-content>
     </sa-popover>
 </div>

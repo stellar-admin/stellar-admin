@@ -87,57 +87,42 @@ Tag helpers that render an `<a>` — Link Button, Breadcrumb links, Pagination l
 
 ## 7. Overlays open declaratively — never with `onclick`
 
-No overlay uses a JS click handler. But **which** declarative mechanism depends on the component, and the two are not interchangeable:
+No overlay uses a JS click handler. Dialogs, alert dialogs, sheets, popovers, menus, collapsibles and sidebars all use composable trigger parts:
 
-### Modals — trigger and close parts
+### Dialogs, sheets and popovers — trigger and close parts
 
-`<sa-dialog>`, `<sa-alert-dialog>` and `<sa-sheet>` open from a trigger part wrapped around a button, and close from close parts or a `<form method="dialog">`:
+`<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` and `<sa-popover>` open from a trigger part wrapped around a button, and close from close parts or a `<form method="dialog">`:
 
-- Put `<sa-dialog-trigger>` inside the `<sa-dialog>`, next to its `<sa-dialog-content>`. `<sa-alert-dialog>` and `<sa-sheet>` work the same way, with `<sa-alert-dialog-trigger>` and `<sa-alert-dialog-content>`, and `<sa-sheet-trigger>` and `<sa-sheet-content>`.
-- A trigger elsewhere on the page names the overlay with `for="<overlay-id>"`.
-- `<sa-dialog-close>` (or `<sa-sheet-close>`) around a button closes the overlay; in an alert dialog, `<sa-alert-dialog-close>` does, with `value="confirm"` on the one that confirms.
+- Put `<sa-dialog-trigger>` inside the `<sa-dialog>`, next to its `<sa-dialog-content>`. `<sa-alert-dialog>`, `<sa-sheet>` and `<sa-popover>` work the same way with their own trigger and content parts (`<sa-popover-trigger>`, `<sa-popover-content>`).
+- A trigger elsewhere on the page names the overlay with `for="<overlay-id>"`. When a popover trigger sits inside a `<p>`, keep `<sa-popover-trigger for="id">` inside the `<p>` and place `<sa-popover id="id">` after `</p>`, because block elements inside `<sa-popover-content>` would auto-close the `<p>`.
+- `<sa-dialog-close>`, `<sa-sheet-close>` and `<sa-popover-close>` around a button close the overlay; in an alert dialog, `<sa-alert-dialog-close>` does, with `value="confirm"` on the one that confirms.
 
 ```razor
-<sa-dialog id="edit-profile">
-    <sa-dialog-trigger>
-        <sa-button variant="ButtonVariant.Outline">Open</sa-button>
-    </sa-dialog-trigger>
-    <sa-dialog-content>
-        <sa-dialog-header>
-            <sa-dialog-title>Edit profile</sa-dialog-title>
-        </sa-dialog-header>
+<sa-popover>
+    <sa-popover-trigger>
+        <sa-button variant="ButtonVariant.Outline">Configure view</sa-button>
+    </sa-popover-trigger>
+    <sa-popover-content>
+        <sa-popover-header>
+            <sa-popover-title>View options</sa-popover-title>
+        </sa-popover-header>
         <!-- ... -->
-        <sa-dialog-footer>
-            <sa-dialog-close>
-                <sa-button>Save</sa-button>
-            </sa-dialog-close>
-        </sa-dialog-footer>
-    </sa-dialog-content>
-</sa-dialog>
-```
-
-### Popovers — `popovertarget` (Popover API)
-
-`<sa-popover>` renders a native **popover**, not a dialog. The trigger points at them with `popovertarget` — there is **no** `commandfor` / `command` here:
-
-```razor
-<sa-button variant="ButtonVariant.Outline" popovertarget="view-options">
-    Configure view
-</sa-button>
-<sa-popover id="view-options">
-    <!-- ... -->
+        <sa-popover-close>
+            <sa-button variant="ButtonVariant.Outline">Done</sa-button>
+        </sa-popover-close>
+    </sa-popover-content>
 </sa-popover>
 ```
 
-`<sa-menu>` needs none of this: nest `<sa-menu-trigger>` and `<sa-menu-content>` inside it and write no ids at all. Only a trigger elsewhere on the page names its menu, with `for="<menu-id>"` on `<sa-menu-trigger>`. A menu link is a plain `<a>` (with `href` or the routing attributes) inside `<sa-menu-item as-child="true">`.
+`<sa-menu>` works the same way: nest `<sa-menu-trigger>` and `<sa-menu-content>` inside it and write no ids at all. Only a trigger elsewhere on the page names its menu, with `for="<menu-id>"` on `<sa-menu-trigger>`. A menu link is a plain `<a>` (with `href` or the routing attributes) inside `<sa-menu-item as-child="true">`.
 
-Tooltips and hover-triggered popovers use `interestfor` on the trigger instead — see `javascript.md`.
+Tooltips use `interestfor="<tooltip-id>"` on the trigger instead — see `javascript.md`.
 
-### Both mechanisms
+### Driving overlays from script
 
-The trigger **must be a button** — a `<sa-button>` renders one; `popovertarget` on any other element does nothing. The target attribute must reference a real element `id`. For components with trigger parts (dialogs, sheets, menus, collapsibles, sidebars), place the trigger inside the component or set `for="<id>"` when placing it elsewhere. To drive a dialog or sidebar from your own code instead, use its `api` — see `javascript.md`.
+For components with trigger parts (dialogs, sheets, popovers, menus, collapsibles, sidebars), place the trigger inside the component or set `for="<id>"` when placing it elsewhere. To drive one from your own code instead, use its `open` property or `api` — see `javascript.md`.
 
-> Component examples often use ids that begin with a double hyphen (`id="--dialog-intro"`). That is a docs-site convention for keeping demo ids from colliding, **not** a requirement. Use ordinary ids in your own markup. (The double hyphen on a *`command`* value is different and IS required — it marks a custom command, as in `command="--toggle"`.)
+> Component examples often use ids that begin with a double hyphen (`id="--dialog-intro"`). That is a docs-site convention for keeping demo ids from colliding, **not** a requirement. Use ordinary ids in your own markup.
 
 ## 8. Composite components have a required tag hierarchy
 

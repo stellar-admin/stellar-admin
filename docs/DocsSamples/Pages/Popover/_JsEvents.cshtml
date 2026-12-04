@@ -1,35 +1,43 @@
 ﻿<!-- code begin -->
 <sa-stack gap="StackGap.Small" class="min-w-md">
-    <sa-button popovertarget="--popover-js-events" variant="ButtonVariant.Outline">
-        Toggle Popover
-    </sa-button>
-    <sa-input type="checkbox" id="--popover-prevent-checkbox" label="Prevent popover toggle"/>
+    <sa-popover id="popover-js-events">
+        <sa-popover-trigger>
+            <sa-button variant="ButtonVariant.Outline">
+                Toggle Popover
+            </sa-button>
+        </sa-popover-trigger>
+        <sa-popover-content>
+            <sa-stack>
+                <sa-skeleton class="h-4 w-[250px]"/>
+                <sa-skeleton class="h-4 w-[250px]"/>
+            </sa-stack>
+        </sa-popover-content>
+    </sa-popover>
+    <sa-input type="checkbox" id="popover-prevent-checkbox" label="Prevent popover toggle"/>
     <label class="text-sm font-bold">Events:</label>
-    <div class="font-mono w-full h-40 overflow-y-auto rounded-lg border border-border bg-muted p-3 text-foreground" id="--popover-js-events-output">
+    <div class="font-mono w-full h-40 overflow-y-auto rounded-lg border border-border bg-muted p-3 text-foreground" id="popover-js-events-output">
     </div>
 </sa-stack>
-<sa-popover id="--popover-js-events" class="mt-5">
-    <sa-stack>
-        <sa-skeleton class="h-4 w-[250px]"/>
-        <sa-skeleton class="h-4 w-[250px]"/>
-    </sa-stack>
-</sa-popover>
 <script>
     let counter = 0;
-    const eventsPopover = document.getElementById('--popover-js-events');
-    const eventsPopoverEventOutput = document.getElementById('--popover-js-events-output');
-    const eventsPopoverPreventCheckbox = document.getElementById('--popover-prevent-checkbox');
+    const eventsPopover = document.getElementById('popover-js-events');
+    const eventsPopoverOutput = document.getElementById('popover-js-events-output');
+    const eventsPopoverPreventCheckbox = document.getElementById('popover-prevent-checkbox');
 
-    eventsPopover.addEventListener("beforetoggle", (e) => {
-        if (eventsPopoverPreventCheckbox.checked === true) {
-            eventsPopoverEventOutput.innerText = `${++counter}: Toggle prevented!\n` + eventsPopoverEventOutput.innerText;
+    const logEvent = (message) => {
+        eventsPopoverOutput.innerText = `${++counter}: ${message}\n` + eventsPopoverOutput.innerText;
+    };
+
+    eventsPopover.addEventListener('openchange', (e) => {
+        if (eventsPopoverPreventCheckbox.checked) {
+            logEvent(`openchange prevented (${e.detail.value ? 'open' : 'close'}, ${e.detail.reason})`);
             e.preventDefault();
             return;
         }
-        eventsPopoverEventOutput.innerText = `${++counter}: Before toggle: ${e.oldState} -> ${e.newState}\n` + eventsPopoverEventOutput.innerText;
+        logEvent(`openchange: ${e.detail.value ? 'open' : 'close'} (${e.detail.reason})`);
     });
-    eventsPopover.addEventListener("toggle", (e) => {
-        eventsPopoverEventOutput.innerText = `${++counter}: Toggle: ${e.oldState} -> ${e.newState}\n` + eventsPopoverEventOutput.innerText;
+    eventsPopover.addEventListener('openchangecomplete', (e) => {
+        logEvent(`openchangecomplete: ${e.detail.value ? 'open' : 'closed'}`);
     });
 </script>
 <!-- code end -->

@@ -6,32 +6,36 @@
                 <sa-icon name="bot"/>
                 Trip Assistant
             </sa-button>
-            <sa-button variant="ButtonVariant.Outline" size="ButtonSize.Icon" popovertarget="--popover-offset" aria-label="More options">
-                <sa-icon name="chevron-down"/>
-            </sa-button>
+            <sa-popover>
+                <sa-popover-trigger>
+                    <sa-button variant="ButtonVariant.Outline" size="ButtonSize.Icon" aria-label="More options">
+                        <sa-icon name="chevron-down"/>
+                    </sa-button>
+                </sa-popover-trigger>
+                <sa-popover-content side="PopoverSide.Bottom" align="PopoverAlign.End">
+                    <sa-stack gap="StackGap.Small">
+                        <sa-popover-header>
+                            <sa-popover-title>Ask the trip assistant</sa-popover-title>
+                            <sa-popover-description>
+                                Describe what you need in plain language.
+                            </sa-popover-description>
+                        </sa-popover-header>
+                        <sa-field>
+                            <sa-field-label for="--button-group-popover-task" class="sr-only">
+                                Request
+                            </sa-field-label>
+                            <sa-textarea
+                                id="--button-group-popover-task"
+                                placeholder="I need to..."
+                                class="resize-none"/>
+                            <sa-field-description>
+                                The assistant will draft an itinerary for you to review.
+                            </sa-field-description>
+                        </sa-field>
+                    </sa-stack>
+                </sa-popover-content>
+            </sa-popover>
         </sa-button-group>
-        <sa-popover id="--popover-offset" side="PopoverSide.Bottom" align="PopoverAlign.End">
-            <sa-stack gap="StackGap.Small">
-                <sa-popover-header>
-                    <sa-popover-title>Ask the trip assistant</sa-popover-title>
-                    <sa-popover-description>
-                        Describe what you need in plain language.
-                    </sa-popover-description>
-                </sa-popover-header>
-                <sa-field>
-                    <sa-field-label for="--button-group-popopver-task" class="sr-only">
-                        Request
-                    </sa-field-label>
-                    <sa-textarea
-                        id="--button-group-popopver-task"
-                        placeholder="I need to..."
-                        class="resize-none"/>
-                    <sa-field-description>
-                        The assistant will draft an itinerary for you to review.
-                    </sa-field-description>
-                </sa-field>
-            </sa-stack>
-        </sa-popover>
         <!-- code end -->
     </sa-group>
 </div>

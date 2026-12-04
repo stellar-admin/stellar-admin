@@ -104,7 +104,7 @@
   .sa-input-group-addon[data-align="start"] {
     order: -1;
     padding-inline-start: calc(2 * var(--sa-unit));
-    &:has(> button) {
+    &:has(> button, > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger) > button, > :where(ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip) > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger) > button) {
       margin-inline-start: calc(-1.2 * var(--sa-unit));
     }
     &:has(> kbd) {
@@ -114,7 +114,7 @@
   .sa-input-group-addon[data-align="end"] {
     order: 1;
     padding-inline-end: calc(2 * var(--sa-unit));
-    &:has(> button) {
+    &:has(> button, > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger) > button, > :where(ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip) > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger) > button) {
       margin-inline-end: calc(-1.2 * var(--sa-unit));
     }
     &:has(> kbd) {

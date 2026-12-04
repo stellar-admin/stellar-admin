@@ -47,7 +47,7 @@
 | [MessageScroller](components/message-scroller.md) | `<sa-message-scroller>`, `<sa-message-scroller-button>`, `<sa-message-scroller-content>`, … | Renders a scrolling frame for a conversation, with its transcript and scroll-to-end button. |
 | [PageHeader](components/page-header.md) | `<sa-page-header>`, `<sa-page-header-actions>`, `<sa-page-header-description>`, … | Renders a header at the top of a page's content. |
 | [Pagination](components/pagination.md) | `<sa-pagination>`, `<sa-pagination-content>`, `<sa-pagination-ellipsis>`, … | Renders navigation for moving between pages of content. |
-| [Popover](components/popover.md) | `<sa-popover>`, `<sa-popover-description>`, `<sa-popover-header>`, … | Renders a floating panel of content that is anchored to the element that opens it. |
+| [Popover](components/popover.md) | `<sa-popover>`, `<sa-popover-arrow>`, `<sa-popover-close>`, … | Renders a floating panel of content anchored to its trigger. |
 | [Progress](components/progress.md) | `<sa-progress>`, `<sa-progress-label>`, `<sa-progress-value>` | Renders a progress bar that shows how far a task has progressed. |
 | [Questionnaire](components/questionnaire.md) | `<sa-questionnaire>`, `<sa-questionnaire-actions>`, `<sa-questionnaire-choice>`, … | Renders a container for one or more questionnaire items. |
 | [RadioGroup](components/radio-group.md) | `<sa-radio-group>`, `<sa-radio-group-item>`, `<sa-radio-group-item-media>` | Renders a group of radio buttons that posts a single value. |

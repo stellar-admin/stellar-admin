@@ -1,12 +1,18 @@
-/* Popover: a panel of content anchored to its trigger, with an optional header (title and description).
-   Replaces: .sa-popover-content, .sa-popover-content-logical, .sa-popover-header, .sa-popover-title,
-   .sa-popover-description */
+/* Popover: a panel of content anchored to its trigger, built on ui-sdk's ui-popover-*.
+   Replaces: .sa-popover-content, .sa-popover-arrow, .sa-popover-header, .sa-popover-title,
+   .sa-popover-description, .sa-popover-shortcut */
 
 @layer sa.components {
-  /* Anchored to its trigger (anchors.css places it; the gap comes from the [data-anchor-side]
-     rules in components.css). */
+  /* Wrapper parts lay out as if they weren't there, including on first paint before upgrade. */
+  ui-popover,
+  ui-popover-trigger,
+  ui-popover-close {
+    display: contents;
+  }
+
+  /* ui-sdk places the panel in the top layer and positions it against its trigger or anchor. */
   .sa-popover-content {
-    inset: auto;
+    z-index: 50;
     width: 18rem;
     margin: 0;
     padding: calc(2.5 * var(--sa-unit));
@@ -18,32 +24,109 @@
     font-size: var(--sa-text-body);
     line-height: var(--sa-leading-ui);
     outline: none;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-    opacity: 1;
-    transition-property: opacity, display, overlay;
+    transform-origin: var(--transform-origin);
+    transition-property: opacity;
     transition-duration: var(--sa-motion-fast);
     transition-timing-function: var(--sa-motion-ease);
-    transition-behavior: allow-discrete;
 
-    &:not(:popover-open) { opacity: 0; }
-    @starting-style {
-      &:popover-open { opacity: 0; }
+    &:not([hidden]) {
+      display: block;
+    }
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
     }
     @media (prefers-reduced-motion: reduce) {
       transition: none;
     }
   }
+
+  /* As a sheet, the popover rises from the bottom of the screen and ui-sdk owns its slide and backdrop. */
+  .sa-popover-content[data-presentation="sheet"] {
+    --sheet-backdrop: var(--sa-color-scrim);
+    width: auto;
+    max-height: calc(0.85 * var(--visual-viewport-height, 100dvh));
+    padding: calc(3 * var(--sa-unit)) var(--sa-space-container) calc(var(--sa-space-container) + env(safe-area-inset-bottom));
+    border-width: var(--sa-border-width) 0 0;
+    border-radius: var(--sa-radius-overlay) var(--sa-radius-overlay) 0 0;
+    box-shadow: var(--sa-shadow-dialog);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 1;
+    }
+    &::before {
+      content: "";
+      display: block;
+      width: 2.5rem;
+      height: 0.25rem;
+      margin: 0 auto calc(3 * var(--sa-unit));
+      border-radius: 9999px;
+      background: var(--sa-color-line);
+    }
+  }
+
+  .sa-popover-arrow {
+    position: absolute;
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    background: var(--sa-color-surface-raised);
+    pointer-events: none;
+
+    /* ui-sdk sets the arrow's centered left/top along the edge; CSS places it on that edge. */
+    &[data-side="bottom"] {
+      top: calc(-0.25rem - var(--sa-border-width));
+      rotate: 45deg;
+      border-inline-end-color: transparent;
+      border-block-end-color: transparent;
+    }
+    &[data-side="top"] {
+      bottom: calc(-0.25rem - var(--sa-border-width));
+      rotate: 45deg;
+      border-inline-start-color: transparent;
+      border-block-start-color: transparent;
+    }
+    &[data-side="right"] {
+      left: calc(-0.25rem - var(--sa-border-width));
+      rotate: 45deg;
+      border-inline-end-color: transparent;
+      border-block-start-color: transparent;
+    }
+    &[data-side="left"] {
+      right: calc(-0.25rem - var(--sa-border-width));
+      rotate: 45deg;
+      border-inline-start-color: transparent;
+      border-block-end-color: transparent;
+    }
+    .sa-popover-content[data-presentation="sheet"] & {
+      display: none;
+    }
+  }
+
   .sa-popover-header {
     display: flex;
     flex-direction: column;
     gap: calc(0.5 * var(--sa-unit));
     font-size: var(--sa-text-body);
   }
+
   .sa-popover-title {
+    display: block;
     font-family: var(--sa-font-heading);
     font-weight: var(--sa-weight-heading);
   }
+
   .sa-popover-description {
+    display: block;
     color: var(--sa-color-ink-muted);
+  }
+
+  .sa-popover-shortcut {
+    margin-inline-start: auto;
+    color: var(--sa-color-ink-muted);
+    font-family: inherit;
+    font-size: var(--sa-text-xs);
+    letter-spacing: 0.1em;
+    line-height: calc(4 / 3);
   }
 }

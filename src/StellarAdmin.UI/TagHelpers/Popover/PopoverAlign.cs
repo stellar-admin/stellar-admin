@@ -4,7 +4,7 @@ namespace StellarAdmin.UI;
 ///     Specifies how a popover lines up with its trigger along the side it appears on.
 /// </summary>
 /// <remarks>
-///     Above or below the trigger, the start is the trigger's left edge. To its left or right,
+///     Above or below the trigger, the start is the trigger's start edge. To its left or right,
 ///     the start is the trigger's top edge.
 /// </remarks>
 [GenerateDataAttributeText]
@@ -24,10 +24,4 @@ public enum PopoverAlign
     ///     Lines up with the trigger's end edge and extends past its start edge.
     /// </summary>
     End,
-
-    /// <summary>
-    ///     Centers on the trigger and stays within its width or height, so text wraps to the
-    ///     trigger's width.
-    /// </summary>
-    CenterWithin,
 }
