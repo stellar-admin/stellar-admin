@@ -17,7 +17,8 @@ namespace StellarAdmin.UI;
 ///         The editor posts its HTML in a <c>&lt;textarea&gt;</c>, which shows instead of the
 ///         editor until the editor's script has loaded. The editor renders the module script that
 ///         loads it, so the script loads only on pages with an editor, including editors in htmx
-///         responses. Requires <c>stellar-admin.js</c> for the toolbar's menus and tooltips.
+///         responses. Requires <c>stellar-admin.js</c> for the toolbar, link popover, menus and
+///         tooltips.
 ///     </para>
 ///     <para>
 ///         The posted HTML comes from the browser. Sanitize it on the server before you store or
@@ -265,7 +266,9 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
         var parts = new Parts(_iconOptions, id);
         if (!readOnly)
         {
-            output.Content.AppendHtml(parts.Toolbar(ClassNames?.Toolbar, uploads));
+            output.Content.AppendHtml(
+                parts.Toolbar(ClassNames?.Toolbar, uploads, disabled, linkPopover: editable)
+            );
         }
 
         var editorElement = new TagBuilder("div");
@@ -342,25 +345,34 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
     // action in data-action, which the script runs and keeps checked or disabled.
     private sealed class Parts(IconOptions iconOptions, string id)
     {
-        public IHtmlContent Toolbar(string? toolbarClass, bool uploads)
+        public IHtmlContent Toolbar(
+            string? toolbarClass,
+            bool uploads,
+            bool disabled,
+            bool linkPopover
+        )
         {
-            var toolbar = new TagBuilder("div");
-            toolbar.Attributes.Add("role", "toolbar");
+            var toolbar = new TagBuilder("ui-toolbar");
             toolbar.Attributes.Add("aria-label", "Formatting");
-            toolbar.Attributes.Add("data-slot", "rich-text-editor-toolbar");
+            toolbar.Attributes.Add("data-orientation", "horizontal");
             toolbar.Attributes.Add(
                 "class",
                 JoinCssClasses("sa-rich-text-editor-toolbar", toolbarClass)
             );
+            if (disabled)
+            {
+                toolbar.Attributes.Add("disabled", "");
+                toolbar.Attributes.Add("inert", "");
+            }
 
             var content = toolbar.InnerHtml;
             content.AppendHtml(Button("undo", "Undo", SemanticIconRole.RichTextUndo, "Mod Z"));
             content.AppendHtml(
                 Button("redo", "Redo", SemanticIconRole.RichTextRedo, "Mod Shift Z")
             );
-            content.AppendHtml(Separator());
+            content.AppendHtml(ToolbarSeparator());
             content.AppendHtml(BlockMenu());
-            content.AppendHtml(Separator());
+            content.AppendHtml(ToolbarSeparator());
             content.AppendHtml(Toggle("bold", "Bold", SemanticIconRole.RichTextBold, "Mod B"));
             content.AppendHtml(
                 Toggle("italic", "Italic", SemanticIconRole.RichTextItalic, "Mod I")
@@ -379,7 +391,7 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             content.AppendHtml(
                 Toggle("code", "Inline code", SemanticIconRole.RichTextCode, "Mod E")
             );
-            content.AppendHtml(Separator());
+            content.AppendHtml(ToolbarSeparator());
             content.AppendHtml(
                 Toggle("bullet-list", "Bulleted list", SemanticIconRole.RichTextBulletedList)
             );
@@ -392,8 +404,8 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             content.AppendHtml(
                 Toggle("code-block", "Code block", SemanticIconRole.RichTextCodeBlock)
             );
-            content.AppendHtml(Separator());
-            content.AppendHtml(Toggle("link", "Link", SemanticIconRole.RichTextLink));
+            content.AppendHtml(ToolbarSeparator());
+            content.AppendHtml(LinkButton(linkPopover));
             if (uploads)
             {
                 content.AppendHtml(Button("image", "Insert image", SemanticIconRole.RichTextImage));
@@ -409,12 +421,6 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
 
         public IHtmlContent LinkPopover()
         {
-            var popover = Element();
-            popover.Attributes.SetAttribute("id", $"{id}-link");
-            PopoverRenderingHelper.Render(popover, PopoverSide.Bottom, PopoverAlign.Start);
-            // The editor's script finds the popover by its slot
-            popover.Attributes.SetAttribute("data-slot", "rich-text-editor-link");
-
             var form = new TagBuilder("div");
             form.Attributes.Add("class", "sa-rich-text-editor-link-form");
 
@@ -437,7 +443,19 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             remove.Content.AppendHtml(Icon(SemanticIconRole.RichTextUnlink));
             form.InnerHtml.AppendHtml(remove);
 
-            popover.Content.AppendHtml(form);
+            var content = new TagBuilder("ui-popover-content");
+            content.Attributes.Add("hidden", "");
+            content.Attributes.Add("side", "bottom");
+            content.Attributes.Add("align", "start");
+            content.Attributes.Add("side-offset", "8");
+            content.Attributes.Add("aria-label", "Link");
+            content.Attributes.Add("class", "sa-rich-text-editor-link");
+            content.InnerHtml.AppendHtml(form);
+
+            var popover = new TagBuilder("ui-popover");
+            popover.Attributes.Add("id", $"{id}-link");
+            popover.Attributes.Add("data-rich-text-editor-link", "");
+            popover.InnerHtml.AppendHtml(content);
 
             return popover;
         }
@@ -604,8 +622,8 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
         {
             var trigger = ButtonElement(ButtonVariant.Ghost, ButtonSize.Small);
             trigger.Attributes.SetAttribute("aria-label", "Text style");
-            trigger.PreElement.AppendHtml("<ui-menu-trigger>");
-            trigger.PostElement.AppendHtml("</ui-menu-trigger>");
+            trigger.PreElement.AppendHtml("<ui-toolbar-button><ui-menu-trigger>");
+            trigger.PostElement.AppendHtml("</ui-menu-trigger></ui-toolbar-button>");
             var label = new TagBuilder("span");
             label.Attributes.Add("data-slot", "rich-text-editor-block-label");
             label.Attributes.Add("data-default", "Text");
@@ -654,6 +672,8 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             button.Attributes.SetAttribute("aria-label", label);
             button.Attributes.SetAttribute("data-action", action);
             button.Attributes.SetAttribute("interestfor", TooltipId(action));
+            button.PreElement.AppendHtml("<ui-toolbar-button>");
+            button.PostElement.AppendHtml("</ui-toolbar-button>");
             button.Content.AppendHtml(Icon(icon));
             button.PostElement.AppendHtml(Tooltip(action, label, shortcut));
 
@@ -684,6 +704,31 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             return cssClass == null
                 ? iconOptions.RenderIcon(role, ("aria-hidden", "true"))
                 : iconOptions.RenderIcon(role, ("class", cssClass), ("aria-hidden", "true"));
+        }
+
+        private TagHelperOutput LinkButton(bool linkPopover)
+        {
+            var button = ButtonElement(ButtonVariant.Ghost, ButtonSize.IconSmall);
+            button.Attributes.SetAttribute("aria-label", "Link");
+            button.Attributes.SetAttribute("data-action", "link");
+            button.Attributes.SetAttribute("interestfor", TooltipId("link"));
+            if (linkPopover)
+            {
+                button.PreElement.AppendHtml(
+                    $"<ui-toolbar-button><ui-popover-trigger for=\"{id}-link\">"
+                );
+                button.PostElement.AppendHtml("</ui-popover-trigger></ui-toolbar-button>");
+            }
+            else
+            {
+                button.PreElement.AppendHtml("<ui-toolbar-button>");
+                button.PostElement.AppendHtml("</ui-toolbar-button>");
+            }
+
+            button.Content.AppendHtml(Icon(SemanticIconRole.RichTextLink));
+            button.PostElement.AppendHtml(Tooltip("link", "Link", shortcut: null));
+
+            return button;
         }
 
         private TagBuilder MenuItem(
@@ -923,34 +968,38 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             bool tooltip = true
         )
         {
-            var toggle = Element("label");
-            toggle.Attributes.SetAttribute("data-action", action);
+            var button = Element("button");
+            button.Attributes.SetAttribute("type", "button");
+            button.Attributes.SetAttribute("aria-label", label);
             if (tooltip)
             {
-                toggle.Attributes.SetAttribute("interestfor", TooltipId(action));
+                button.Attributes.SetAttribute("interestfor", TooltipId(action));
             }
 
-            toggle.Attributes.SetAttribute("data-slot", "toggle");
-            toggle.Attributes.SetAttribute("data-variant", "default");
-            toggle.Attributes.SetAttribute("data-size", "sm");
-            toggle.Attributes.SetAttribute(
+            button.Attributes.SetAttribute("data-variant", "default");
+            button.Attributes.SetAttribute("data-size", "sm");
+            button.Attributes.SetAttribute(
                 "class",
                 ToggleRenderingHelper.BuildClass(includeGroupItemToken: false, null)
             );
-
-            var input = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
-            input.Attributes.Add("type", "checkbox");
-            input.Attributes.Add("aria-label", label);
-            input.Attributes.Add("data-slot", "toggle-input");
-            input.Attributes.Add("class", "sr-only");
-            toggle.Content.AppendHtml(input);
-            toggle.Content.AppendHtml(Icon(icon));
+            button.PreElement.AppendHtml($"<ui-toggle data-action=\"{action}\">");
+            button.PostElement.AppendHtml("</ui-toggle>");
+            button.Content.AppendHtml(Icon(icon));
             if (tooltip)
             {
-                toggle.PostElement.AppendHtml(Tooltip(action, label, shortcut));
+                button.PostElement.AppendHtml(Tooltip(action, label, shortcut));
             }
 
-            return toggle;
+            return button;
+        }
+
+        private static TagBuilder ToolbarSeparator()
+        {
+            var separator = new TagBuilder("ui-toolbar-separator");
+            separator.Attributes.Add("data-orientation", "vertical");
+            separator.Attributes.Add("class", "sa-separator");
+
+            return separator;
         }
 
         private TagHelperOutput Tooltip(string action, string label, string? shortcut)

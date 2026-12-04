@@ -5,9 +5,17 @@
    .sa-rich-text-editor-note, .sa-rich-text-editor-image, .sa-rich-text-editor-image-handle,
    .sa-rich-text-editor-image-progress, .sa-rich-text-editor-bubble, .sa-rich-text-editor-menu,
    .sa-rich-text-editor-menu-empty, .sa-rich-text-editor-table-handle, .sa-rich-text-editor-table-grip,
-   .sa-rich-text-editor-link-form, .sa-rich-text */
+   .sa-rich-text-editor-link, .sa-rich-text-editor-link-form, .sa-rich-text */
 
 @layer sa.components {
+  /* First-paint display for ui-sdk wrapper parts before their elements upgrade. */
+  ui-toolbar-button,
+  ui-toggle,
+  ui-popover,
+  ui-popover-trigger {
+    display: contents;
+  }
+
   .sa-rich-text-editor {
     display: flex;
     flex-direction: column;
@@ -80,6 +88,13 @@
     }
     & ui-menu-radio-group {
       min-width: 12rem;
+    }
+    & [data-action="link"][data-active] {
+      background-color: var(--sa-color-selected);
+      color: var(--sa-color-ink);
+      &:hover:not(:disabled, [aria-disabled="true"]) {
+        background-color: color-mix(in oklab, var(--sa-color-selected), var(--sa-color-ink) 5%);
+      }
     }
   }
 
@@ -494,6 +509,31 @@
     background: var(--sa-color-accent);
   }
 
+  .sa-rich-text-editor-link {
+    z-index: 50;
+    width: 18rem;
+    margin: 0;
+    padding: calc(2.5 * var(--sa-unit));
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-overlay);
+    background: var(--sa-color-surface-raised);
+    box-shadow: var(--sa-shadow-overlay);
+    color: var(--sa-color-ink);
+    font-size: var(--sa-text-body);
+    line-height: var(--sa-leading-ui);
+    outline: none;
+    transform-origin: var(--transform-origin);
+    transition-property: opacity;
+    transition-duration: var(--sa-motion-fast);
+    transition-timing-function: var(--sa-motion-ease);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
   .sa-rich-text-editor-link-form {
     display: flex;
     gap: var(--sa-unit);

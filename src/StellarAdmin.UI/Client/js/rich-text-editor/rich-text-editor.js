@@ -116,14 +116,6 @@ class SelRichTextEditor extends HTMLElement {
     }
 
     this.#sync(true);
-
-    if (disabled) {
-      for (const control of /** @type {NodeListOf<HTMLButtonElement | HTMLInputElement>} */ (
-        this.querySelectorAll("[data-slot=rich-text-editor-toolbar] :is(button, input)")
-      )) {
-        control.disabled = true;
-      }
-    }
   }
 
   /**
@@ -180,23 +172,15 @@ class SelRichTextEditor extends HTMLElement {
 
   /** Opens the link popover for the link at the cursor, or a new one for the selection. */
   openLinkPopover() {
-    const popover = /** @type {HTMLElement | null} */ (
-      this.querySelector("[data-slot=rich-text-editor-link]")
-    );
-    const editor = this.#editor;
-    if (!popover || !editor) return;
+    const popover =
+      /** @type {(HTMLElement & { api?: { open(options?: { anchor?: HTMLElement }): void } }) | null} */ (
+        this.querySelector("[data-rich-text-editor-link]")
+      );
+    if (!popover?.api || !this.#editor) return;
     const trigger = /** @type {HTMLElement | null} */ (
-      this.querySelector('[data-slot=rich-text-editor-toolbar] [data-action="link"]')
+      this.querySelector('ui-toolbar [data-action="link"]')
     );
-    if (editor.marks.link.isActive()) editor.commands.expandLink();
-    const input = /** @type {HTMLInputElement} */ (popover.querySelector("input"));
-    const { $from } = editor.state.selection;
-    input.value = $from.marks().find((mark) => mark.type.name === "link")?.attrs.href ?? "";
-    /** @type {(options?: { source?: HTMLElement }) => void} */ (popover.showPopover)({
-      source: trigger ?? undefined,
-    });
-    input.focus();
-    input.select();
+    popover.api.open({ anchor: trigger ?? undefined });
   }
 
   /** @param {File} file */
@@ -247,28 +231,43 @@ class SelRichTextEditor extends HTMLElement {
     return undefined;
   }
 
-  // Toolbar and bubble controls keep the editor's focus and selection while they're clicked. A
-  // toggle is a label around a checkbox: the click mustn't flip it, the editor owns its state.
+  // Toolbar and bubble controls keep the editor's focus and selection while they're clicked.
+  // ui-sdk's change events don't bubble and are cancelled here because the editor owns each control's state.
   #setUpToolbar() {
     const editor = /** @type {RichTextEditor} */ (this.#editor);
     this.addEventListener("mousedown", (event) => {
       const target = /** @type {Element} */ (event.target);
-      if (target.closest("[data-action], ui-menu-trigger")) {
+      if (target.closest("[data-action], ui-menu-trigger, ui-popover-trigger")) {
         event.preventDefault();
       }
     });
     this.addEventListener("click", (event) => {
       const control = /** @type {HTMLElement | null} */ (
-        /** @type {Element} */ (event.target).closest("[data-action]")
+        /** @type {Element} */ (event.target).closest("button[data-action]")
       );
       if (!control || !this.contains(control)) return;
+      if (control.closest("ui-toggle, ui-popover-trigger")) return;
+      if (control.getAttribute("aria-disabled") === "true") return;
       event.preventDefault();
       const name = control.dataset.action ?? "";
       actions[name]?.run(editor, this);
       if (name !== "link" && name !== "image") editor.focus();
     });
-    // ui-sdk's change events don't bubble. The editor owns the menu's value, so the change is
-    // cancelled, which keeps the menu open, and the next sync checks the block the editor reports.
+    this.addEventListener(
+      "pressedchange",
+      (event) => {
+        const toggle = /** @type {HTMLElement} */ (event.target);
+        if (toggle.localName !== "ui-toggle") return;
+        const name = toggle.dataset.action ?? "";
+        if (!actions[name]) return;
+        event.preventDefault();
+        actions[name].run(editor, this);
+        if (name !== "link" && name !== "image") editor.focus();
+        // ui-sdk ignores re-entrant state writes while a change event is dispatching.
+        queueMicrotask(() => this.#sync(true));
+      },
+      { capture: true },
+    );
     this.addEventListener(
       "valuechange",
       (event) => {
@@ -284,6 +283,7 @@ class SelRichTextEditor extends HTMLElement {
         );
         if (menu) menu.open = false;
         editor.focus();
+        queueMicrotask(() => this.#sync(true));
       },
       { capture: true },
     );
@@ -291,19 +291,26 @@ class SelRichTextEditor extends HTMLElement {
 
   // The popover sits inside the page's form, so it can't hold a form of its own: Enter applies.
   #setUpLinkPopover() {
-    const popover = /** @type {HTMLElement | null} */ (
-      this.querySelector("[data-slot=rich-text-editor-link]")
+    const popover = /** @type {(HTMLElement & { api?: { close(): boolean } }) | null} */ (
+      this.querySelector("[data-rich-text-editor-link]")
     );
     if (!popover) return;
     const input = /** @type {HTMLInputElement} */ (popover.querySelector("input"));
+    popover.addEventListener("openchange", (event) => {
+      if (!(/** @type {CustomEvent<{ value: boolean }>} */ (event).detail.value)) return;
+      const editor = this.#editor;
+      if (!editor) return;
+      if (editor.marks.link.isActive()) editor.commands.expandLink();
+      input.value = activeLinkHref(editor);
+    });
     /** @param {boolean} remove */
     const apply = (remove) => {
       const editor = /** @type {RichTextEditor} */ (this.#editor);
       const href = input.value.trim();
       if (remove || !href) editor.commands.removeLink();
       else editor.commands.addLink({ href });
-      popover.hidePopover();
       editor.focus();
+      popover.api?.close();
     };
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
@@ -387,13 +394,22 @@ class SelRichTextEditor extends HTMLElement {
     )) {
       const action = actions[control.dataset.action ?? ""];
       if (!action) continue;
-      const input = /** @type {HTMLInputElement | null} */ (
-        control.querySelector(":scope > input")
-      );
-      if (input && action.active) input.checked = action.active(editor);
+      if (action.active) {
+        const active = action.active(editor);
+        if (control.localName === "ui-toggle") {
+          if ("pressed" in control) {
+            /** @type {HTMLElement & { pressed: boolean }} */ (control).pressed = active;
+          } else {
+            control.toggleAttribute("pressed", active);
+          }
+        } else {
+          control.toggleAttribute("data-active", active);
+        }
+      }
       if (action.enabled) {
         const enabled = action.enabled(editor);
-        if (input) input.disabled = !enabled;
+        const toolbarButton = control.closest("ui-toolbar-button");
+        if (toolbarButton) toolbarButton.toggleAttribute("disabled", !enabled);
         else /** @type {HTMLButtonElement} */ (control).disabled = !enabled;
       }
     }
@@ -449,6 +465,26 @@ class SelRichTextEditor extends HTMLElement {
     }
     return container.innerHTML;
   }
+}
+
+/**
+ * The href of the link mark at the cursor or inside the current selection, or empty if none.
+ *
+ * @param {RichTextEditor} editor
+ */
+function activeLinkHref(editor) {
+  const { from, to, $from } = editor.state.selection;
+  const atCursor = $from.marks().find((mark) => mark.type.name === "link");
+  if (atCursor) return atCursor.attrs.href ?? "";
+  let href = "";
+  if (from < to) {
+    editor.state.doc.nodesBetween(from, to, (node) => {
+      if (href) return false;
+      const found = node.marks.find((mark) => mark.type.name === "link");
+      if (found) href = found.attrs.href ?? "";
+    });
+  }
+  return href;
 }
 
 /**

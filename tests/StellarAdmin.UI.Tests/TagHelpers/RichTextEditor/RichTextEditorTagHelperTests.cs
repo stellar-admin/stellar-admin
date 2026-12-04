@@ -41,9 +41,19 @@ public class RichTextEditorTagHelperTests
                 editor?.QuerySelector("[data-slot=rich-text-editor-content]")?.GetAttribute("role")
             )
             .IsEqualTo("textbox");
+        await Assert.That(editor?.QuerySelector("ui-toolbar [data-action=bold]")).IsNotNull();
         await Assert
-            .That(editor?.QuerySelector("[data-slot=rich-text-editor-toolbar] [data-action=bold]"))
+            .That(editor?.QuerySelector("ui-toolbar ui-toolbar-button ui-menu-trigger"))
             .IsNotNull();
+        var linkPopover = editor?.QuerySelector("ui-popover[data-rich-text-editor-link]");
+        await Assert.That(linkPopover).IsNotNull();
+        await Assert
+            .That(
+                editor
+                    ?.QuerySelector("ui-toolbar ui-toolbar-button ui-popover-trigger")
+                    ?.GetAttribute("for")
+            )
+            .IsEqualTo(linkPopover?.Id);
         await Assert.That(editor?.QuerySelector("prosekit-autocomplete-root")).IsNotNull();
         await Assert.That(editor?.QuerySelector("prosekit-table-handle-root")).IsNotNull();
         await Assert.That(editor?.QuerySelector("prosekit-inline-popover-root")).IsNotNull();
@@ -114,9 +124,7 @@ public class RichTextEditorTagHelperTests
         await Assert
             .That(editor?.GetAttribute("data-accept"))
             .IsEqualTo("image/jpeg,image/png,image/webp,image/gif,image/avif");
-        await Assert
-            .That(editor?.QuerySelector("[data-slot=rich-text-editor-toolbar] [data-action=image]"))
-            .IsNotNull();
+        await Assert.That(editor?.QuerySelector("ui-toolbar [data-action=image]")).IsNotNull();
         await Assert.That(editor?.QuerySelector("[data-slash=image]")).IsNotNull();
     }
 
@@ -152,7 +160,8 @@ public class RichTextEditorTagHelperTests
         var editor = html.QuerySelector("sel-rich-text-editor");
         await Assert.That(editor?.GetAttribute("data-readonly")).IsEqualTo("true");
         await Assert.That(editor?.HasAttribute("data-upload-url")).IsFalse();
-        await Assert.That(editor?.QuerySelector("[data-slot=rich-text-editor-toolbar]")).IsNull();
+        await Assert.That(editor?.QuerySelector("ui-toolbar")).IsNull();
+        await Assert.That(editor?.QuerySelector("ui-popover")).IsNull();
         await Assert.That(editor?.QuerySelector("prosekit-autocomplete-root")).IsNull();
         await Assert.That(editor?.QuerySelector("textarea")?.HasAttribute("readonly")).IsTrue();
         var content = editor?.QuerySelector("[data-slot=rich-text-editor-content]");
@@ -212,11 +221,7 @@ public class RichTextEditorTagHelperTests
             )
             .IsTrue();
         await Assert
-            .That(
-                editor
-                    ?.QuerySelector("[data-slot=rich-text-editor-toolbar]")
-                    ?.ClassList.Contains("sticky")
-            )
+            .That(editor?.QuerySelector("ui-toolbar")?.ClassList.Contains("sticky"))
             .IsTrue();
     }
 
@@ -252,9 +257,12 @@ public class RichTextEditorTagHelperTests
         await Assert.That(editor?.GetAttribute("data-disabled")).IsEqualTo("true");
         await Assert.That(editor?.HasAttribute("data-readonly")).IsFalse();
         await Assert.That(editor?.HasAttribute("data-upload-url")).IsFalse();
-        await Assert
-            .That(editor?.QuerySelector("[data-slot=rich-text-editor-toolbar]"))
-            .IsNotNull();
+        var toolbar = editor?.QuerySelector("ui-toolbar");
+        await Assert.That(toolbar).IsNotNull();
+        await Assert.That(toolbar?.HasAttribute("disabled")).IsTrue();
+        await Assert.That(toolbar?.HasAttribute("inert")).IsTrue();
+        await Assert.That(editor?.QuerySelector("ui-popover")).IsNull();
+        await Assert.That(toolbar?.QuerySelector("ui-popover-trigger")).IsNull();
         await Assert.That(editor?.QuerySelector("prosekit-autocomplete-root")).IsNull();
         await Assert.That(editor?.QuerySelector("textarea")?.HasAttribute("disabled")).IsTrue();
         var content = editor?.QuerySelector("[data-slot=rich-text-editor-content]");

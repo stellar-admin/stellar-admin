@@ -37,13 +37,14 @@
     gap: var(--sa-unit);
     min-width: var(--_h);
     height: var(--_h);
-    padding-inline: var(--_px);
+    padding: 0 var(--_px);
     border: var(--sa-border-width) solid var(--_border);
     border-radius: var(--_radius);
     background: var(--_bg);
     background-clip: padding-box;
     box-shadow: var(--_shadow);
     color: var(--sa-color-ink);
+    font-family: inherit;
     font-size: var(--_text);
     font-weight: var(--sa-weight-control);
     line-height: 1;
@@ -69,18 +70,20 @@
     &:has(> [data-icon="inline-end"]) {
       padding-inline-end: calc(var(--_px) - 0.5 * var(--sa-unit));
     }
-    &:hover:not(:has(> input[readonly])) {
+    &:hover:not(:has(> input[readonly]), :disabled, [aria-disabled="true"], [data-disabled]) {
       background-color: var(--sa-color-hover);
     }
-    &:has(> input:checked) {
+    &:has(> input:checked),
+    &:is([data-pressed], [aria-pressed="true"]) {
       border-color: var(--_on-border);
       background-color: var(--sa-color-selected);
       color: var(--sa-color-ink);
-      &:hover:not(:has(> input[readonly])) {
+      &:hover:not(:has(> input[readonly]), :disabled, [aria-disabled="true"], [data-disabled]) {
         background-color: color-mix(in oklab, var(--sa-color-selected), var(--sa-color-ink) 5%);
       }
     }
-    &:has(> input:focus-visible) {
+    &:has(> input:focus-visible),
+    &:focus-visible {
       border-color: var(--sa-focus-border);
       box-shadow: var(--_shadow), var(--sa-focus-shadow);
     }
@@ -91,7 +94,8 @@
         box-shadow: var(--_shadow), var(--sa-invalid-focus-shadow);
       }
     }
-    &:has(> input:disabled) {
+    &:has(> input:disabled),
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) {
       opacity: var(--sa-disabled-opacity);
       cursor: not-allowed;
       pointer-events: none;

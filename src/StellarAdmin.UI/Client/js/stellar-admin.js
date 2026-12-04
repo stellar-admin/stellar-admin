@@ -13,10 +13,13 @@ import "@ui-sdk/web/dialog";
 import "@ui-sdk/web/menu";
 import "@ui-sdk/web/menubar";
 import "@ui-sdk/web/otp-input";
+import "@ui-sdk/web/popover";
 import "@ui-sdk/web/scroll-area";
 import "@ui-sdk/web/slider";
 import "@ui-sdk/web/tabs";
 import "@ui-sdk/web/toast";
+import "@ui-sdk/web/toggle";
+import "@ui-sdk/web/toolbar";
 
 import "./image.js";
 
