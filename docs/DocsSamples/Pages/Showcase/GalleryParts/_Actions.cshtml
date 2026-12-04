@@ -15,10 +15,14 @@
             <sa-button variant="ButtonVariant.Outline" size="ButtonSize.Small">Week</sa-button>
             <sa-button variant="ButtonVariant.Outline" size="ButtonSize.Small">Month</sa-button>
         </sa-button-group>
-        <sa-button size="ButtonSize.IconSmall" variant="ButtonVariant.Outline" aria-label="Bookmark" interestfor="gallery-tooltip">
-            <sa-icon name="bookmark"/>
-        </sa-button>
-        <sa-tooltip id="gallery-tooltip">Keep something worth coming back to.</sa-tooltip>
+        <sa-tooltip>
+            <sa-tooltip-trigger>
+                <sa-button size="ButtonSize.IconSmall" variant="ButtonVariant.Outline" aria-label="Bookmark">
+                    <sa-icon name="bookmark"/>
+                </sa-button>
+            </sa-tooltip-trigger>
+            <sa-tooltip-content>Keep something worth coming back to.</sa-tooltip-content>
+        </sa-tooltip>
         <sa-button size="ButtonSize.Small" variant="ButtonVariant.Secondary">
             <sa-spinner/> Loading</sa-button>
     </div>

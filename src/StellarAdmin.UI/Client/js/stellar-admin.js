@@ -20,14 +20,14 @@ import "@ui-sdk/web/tabs";
 import "@ui-sdk/web/toast";
 import "@ui-sdk/web/toggle";
 import "@ui-sdk/web/toolbar";
+// Must precede @ui-sdk/web/tooltip so the workaround patches ui-tooltip-trigger before customElements.define().
+import "./workarounds/tooltip-trigger-type.js";
+import "@ui-sdk/web/tooltip";
 
 import "./image.js";
 
 import { alertDialog } from "./wrappers/alert-dialog.js";
 import { toast } from "./wrappers/toast.js";
-
-import "interestfor";
-import "./interest-fallback.js";
 
 const stellarAdmin = { alertDialog, toast };
 

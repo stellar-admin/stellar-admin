@@ -1,39 +1,57 @@
 ﻿<sa-stack class="py-10" align="StackAlign.Start" gap="StackGap.Small">
     <!-- code begin -->
-    <sa-button variant="ButtonVariant.Outline" interestfor="--tooltip-elements-button">
-        Button
-    </sa-button>
-    <sa-link-button variant="ButtonVariant.Outline" interestfor="--tooltip-elements-linkbutton">
-        Link Button
-    </sa-link-button>
-    <sa-input interestfor="--tooltip-elements-input"/>
-    <sa-textarea interestfor="--tooltip-elements-textarea"></sa-textarea>
-    <sa-select interestfor="--tooltip-elements-select">
-        <option>Item 1</option>
-        <option>Item 2</option>
-    </sa-select>
-    <sa-input type="radio" interestfor="--tooltip-elements-radio"/>
-    <sa-input type="checkbox" interestfor="--tooltip-elements-checkbox"/>
-    <sa-tooltip id="--tooltip-elements-button">
-        This is a tooltip for the button
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-button variant="ButtonVariant.Outline">Button</sa-button>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content>This is a tooltip for the button</sa-tooltip-content>
     </sa-tooltip>
-    <sa-tooltip id="--tooltip-elements-linkbutton">
-        This is a tooltip for the link button
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-link-button variant="ButtonVariant.Outline" href="#link-button">Link Button</sa-link-button>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content>This is a tooltip for the link button</sa-tooltip-content>
     </sa-tooltip>
-    <sa-tooltip id="--tooltip-elements-input">
-        This is a tooltip for the input
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-input placeholder="Input with tooltip"/>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content>This is a tooltip for the input</sa-tooltip-content>
     </sa-tooltip>
-    <sa-tooltip id="--tooltip-elements-textarea">
-        This is a tooltip for the textarea
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-textarea placeholder="Textarea with tooltip"></sa-textarea>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content>This is a tooltip for the textarea</sa-tooltip-content>
     </sa-tooltip>
-    <sa-tooltip id="--tooltip-elements-select">
-        This is a tooltip for the select
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-select>
+                <option>Item 1</option>
+                <option>Item 2</option>
+            </sa-select>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content>This is a tooltip for the select</sa-tooltip-content>
     </sa-tooltip>
-    <sa-tooltip id="--tooltip-elements-radio">
-        This is a tooltip for the radio button
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-input type="radio"/>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content>This is a tooltip for the radio button</sa-tooltip-content>
     </sa-tooltip>
-    <sa-tooltip id="--tooltip-elements-checkbox">
-        This is a tooltip for the checkbox
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-input type="checkbox"/>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content>This is a tooltip for the checkbox</sa-tooltip-content>
+    </sa-tooltip>
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-toggle variant="ToggleVariant.Outline" aria-label="Toggle bold">
+                <sa-icon name="bold"/>
+            </sa-toggle>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content>This is a tooltip for the toggle</sa-tooltip-content>
     </sa-tooltip>
     <!-- code end -->
 </sa-stack>

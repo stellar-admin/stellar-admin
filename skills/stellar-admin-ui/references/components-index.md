@@ -69,4 +69,4 @@
 | [Toaster](components/toaster.md) | `<sa-toaster>` | Renders the region that shows toast notifications. |
 | [Toggle](components/toggle.md) | `<sa-toggle>` | Renders a button that can be pressed on or off. |
 | [ToggleGroup](components/toggle-group.md) | `<sa-toggle-group>`, `<sa-toggle-group-item>` | Renders a group of toggle items that lets the user select one item or several. |
-| [Tooltip](components/tooltip.md) | `<sa-tooltip>` | Renders a small label that appears when the user hovers over or focuses another element. |
+| [Tooltip](components/tooltip.md) | `<sa-tooltip>`, `<sa-tooltip-arrow>`, `<sa-tooltip-content>`, … | Renders a small hint that appears when the pointer rests on or keyboard focus reaches its trigger. |

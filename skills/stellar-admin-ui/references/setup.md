@@ -55,7 +55,7 @@ The assets are served from the package as static web assets under `_content/Stel
 ```
 
 - The **CSS** carries all component styling and the default theme. Missing it → unstyled components. Another theme is an optional file of CSS variables linked after it; see [theming](theming.md).
-- The **JS** bundle carries the `<sel-*>` web components, the `interestfor` polyfill, and the `window.stellarAdmin` helpers. Missing it → static components still render, but the menu's keyboard handling, the slider, the OTP input, the sidebar toggle and the table selection stop working. See `javascript.md`.
+- The **JS** bundle carries the web components and the `window.stellarAdmin` helpers. Missing it → static components still render, but interactive overlays, menus, sliders, OTP inputs, sidebar toggles and table selection stop working. See `javascript.md`.
 
 Both are **static web assets**, so the app must serve them — the default templates already call `app.MapStaticAssets()` (or `app.UseStaticFiles()` on older templates). If those two URLs 404, that's the missing piece rather than anything StellarAdmin-specific.
 

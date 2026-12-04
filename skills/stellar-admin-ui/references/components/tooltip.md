@@ -1,73 +1,158 @@
 ---
 component: Tooltip
-tags: [sa-tooltip]
+tags: [sa-tooltip, sa-tooltip-arrow, sa-tooltip-content, sa-tooltip-shortcut, sa-tooltip-trigger]
 generated: true
 ---
 
 # Tooltip
 
-Renders a small label that appears when the user hovers over or focuses another element.
+Renders a small hint that appears when the pointer rests on or keyboard focus reaches its trigger.
+
+## Tags
+
+| Tag | Description |
+|-----|-------------|
+| `<sa-tooltip>` | Renders a small hint that appears when the pointer rests on or keyboard focus reaches its trigger. |
+| `<sa-tooltip-arrow>` | Renders an arrow on a tooltip that points toward its trigger. |
+| `<sa-tooltip-content>` | Renders the floating panel that holds a tooltip's hint. |
+| `<sa-tooltip-shortcut>` | Renders a tooltip's keyboard shortcut hint, formatted for the user's platform. |
+| `<sa-tooltip-trigger>` | Wraps the element that shows a tooltip on hover and keyboard focus. |
 
 ## Attributes
 
+### `<sa-tooltip>`
+
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
-| `align` | `TooltipAlign` | `Center` | `Start`, `Center`, `End`, `CenterWithin` |
-| `side` | `TooltipSide` | `Top` | `Top`, `Right`, `Bottom`, `Left` |
+| `close-delay` | `int` | — | — |
+| `close-on-press` | `bool` | `true` | `true`, `false` |
+| `container` | `string` | — | — |
+| `delay` | `int` | — | — |
+| `disabled` | `bool` | `false` | `true`, `false` |
+| `open` | `bool` | `false` | `true`, `false` |
+| `shortcut` | `string` | — | — |
+| `toggleable` | `bool` | `false` | `true`, `false` |
+| `type` | `TooltipType` | — | `Label`, `Description` |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
+
+### `<sa-tooltip-content>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `align` | `TooltipAlign` | `Center` | `Start`, `Center`, `End` |
+| `align-offset` | `int` | — | — |
+| `anchor` | `string` | — | — |
+| `arrow-padding` | `int` | — | — |
+| `collision-padding` | `int` | — | — |
+| `container` | `string` | — | — |
+| `side` | `TooltipSide` | `Top` | `Top`, `Right`, `Bottom`, `Left` |
+| `side-offset` | `int` | — | — |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+### `<sa-tooltip-shortcut>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `shortcut` | `string` | — | — |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+### `<sa-tooltip-trigger>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `for` | `string` | — | — |
+| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 
 *From `Pages/Tooltip/_Intro.cshtml`*
 
 ```razor
-<sa-button variant="ButtonVariant.Outline" interestfor="--tooltip-intro">
-    <sa-icon name="calendar-plus"/>
-    Add to Calendar
-</sa-button>
-<sa-tooltip id="--tooltip-intro">
-    Save your flight or hotel dates to your calendar. 
+<sa-tooltip>
+    <sa-tooltip-trigger>
+        <sa-button variant="ButtonVariant.Outline">
+            <sa-icon name="calendar-plus"/>
+            Add to Calendar
+        </sa-button>
+    </sa-tooltip-trigger>
+    <sa-tooltip-content>
+        Save your flight or hotel dates to your calendar.
+    </sa-tooltip-content>
 </sa-tooltip>
 ```
 
-*From `Pages/Tooltip/_Elements.cshtml`*
+*From `Pages/Tooltip/_Position.cshtml`*
 
 ```razor
-<sa-button variant="ButtonVariant.Outline" interestfor="--tooltip-elements-button">
-    Button
-</sa-button>
-<sa-link-button variant="ButtonVariant.Outline" interestfor="--tooltip-elements-linkbutton">
-    Link Button
-</sa-link-button>
-<sa-input interestfor="--tooltip-elements-input"/>
-<sa-textarea interestfor="--tooltip-elements-textarea"></sa-textarea>
-<sa-select interestfor="--tooltip-elements-select">
-    <option>Item 1</option>
-    <option>Item 2</option>
-</sa-select>
-<sa-input type="radio" interestfor="--tooltip-elements-radio"/>
-<sa-input type="checkbox" interestfor="--tooltip-elements-checkbox"/>
-<sa-tooltip id="--tooltip-elements-button">
-    This is a tooltip for the button
-</sa-tooltip>
-<sa-tooltip id="--tooltip-elements-linkbutton">
-    This is a tooltip for the link button
-</sa-tooltip>
-<sa-tooltip id="--tooltip-elements-input">
-    This is a tooltip for the input
-</sa-tooltip>
-<sa-tooltip id="--tooltip-elements-textarea">
-    This is a tooltip for the textarea
-</sa-tooltip>
-<sa-tooltip id="--tooltip-elements-select">
-    This is a tooltip for the select
-</sa-tooltip>
-<sa-tooltip id="--tooltip-elements-radio">
-    This is a tooltip for the radio button
-</sa-tooltip>
-<sa-tooltip id="--tooltip-elements-checkbox">
-    This is a tooltip for the checkbox
-</sa-tooltip>
+<div class="grid grid-cols-2 gap-4">
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-button variant="ButtonVariant.Outline" class="size-30">
+                Top<br/>Start
+            </sa-button>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content side="TooltipSide.Top" align="TooltipAlign.Start">
+            Above the trigger, lined up with its start edge
+        </sa-tooltip-content>
+    </sa-tooltip>
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-button variant="ButtonVariant.Outline" class="size-30">
+                Right<br/>Center
+            </sa-button>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content side="TooltipSide.Right" align="TooltipAlign.Center">
+            To the right of the trigger, centered
+        </sa-tooltip-content>
+    </sa-tooltip>
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-button variant="ButtonVariant.Outline" class="size-30">
+                Left<br/>End
+            </sa-button>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content side="TooltipSide.Left" align="TooltipAlign.End">
+            To the left of the trigger, lined up with its bottom edge
+        </sa-tooltip-content>
+    </sa-tooltip>
+    <sa-tooltip>
+        <sa-tooltip-trigger>
+            <sa-button variant="ButtonVariant.Outline" class="size-30">
+                Bottom<br/>End
+            </sa-button>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content side="TooltipSide.Bottom" align="TooltipAlign.End">
+            Below the trigger, lined up with its end edge
+        </sa-tooltip-content>
+    </sa-tooltip>
+</div>
+```
+
+*From `Pages/Tooltip/_Shortcut.cshtml`*
+
+```razor
+<sa-group>
+    <sa-tooltip shortcut="mod+s">
+        <sa-tooltip-trigger>
+            <sa-button variant="ButtonVariant.Outline" size="ButtonSize.IconSmall" aria-label="Save">
+                <sa-icon name="save"/>
+            </sa-button>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content>
+            Save
+            <sa-tooltip-shortcut/>
+        </sa-tooltip-content>
+    </sa-tooltip>
+    <sa-tooltip shortcut="mod+shift+e">
+        <sa-tooltip-trigger>
+            <sa-button variant="ButtonVariant.Outline">Share</sa-button>
+        </sa-tooltip-trigger>
+        <sa-tooltip-content>
+            Share with your team
+            <sa-tooltip-shortcut/>
+        </sa-tooltip-content>
+    </sa-tooltip>
+</sa-group>
 ```

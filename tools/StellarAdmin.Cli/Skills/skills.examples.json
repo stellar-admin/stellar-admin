@@ -78,5 +78,5 @@
   "Toaster": ["Toast/_Intro", "Toast/_Types", "Toast/_Action", "Toast/_Promise"],
   "Toggle": ["Toggle/_Intro", "Toggle/_WithText"],
   "ToggleGroup": ["ToggleGroup/_Intro", "ToggleGroup/_ModelBinding"],
-  "Tooltip": ["Tooltip/_Intro", "Tooltip/_Elements"]
+  "Tooltip": ["Tooltip/_Intro", "Tooltip/_Position", "Tooltip/_Shortcut"]
 }

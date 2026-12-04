@@ -8,10 +8,9 @@ StellarAdmin leans on the web platform wherever it can, so most components are p
 <script type="module" src="/_content/StellarAdmin.UI/stellar-admin.js" asp-append-version="true"></script>
 ```
 
-It contains three things:
+It contains two things:
 
-- the **`<sel-*>` web components** that some tag helpers render,
-- the **`interestfor` polyfill**, so hover-triggered tooltips work in browsers that don't implement it natively,
+- the **web components** that interactive tag helpers render (built on ui-sdk and StellarAdmin's own primitives),
 - the **`window.stellarAdmin`** object with the `alertDialog()` helper and the `toast` API.
 
 ## Web components
@@ -30,12 +29,13 @@ A handful of tag helpers render a custom element around or in place of their mar
 | `<sa-message-scroller>` and its parts | ui-sdk's `<ui-scroll-area>` | Starting at the bottom and following new messages (`stick-to-end`), letting go when the reader scrolls up and re-sticking at the bottom, showing and hiding the `<sa-message-scroller-button>` (inside the scroller or elsewhere with `for`), making an overflowing viewport keyboard-focusable when it holds nothing focusable, and moving focus to the viewport on keyboard activation. Script can drive it through the root's `api` (`scrollToEnd()`, `scrollToStart()`, `isAtEnd()`, `isAtStart()`, `isSticking()`). |
 | `<sa-popover>` and its parts | ui-sdk's `<ui-popover>` | Opening and placing the floating panel (or bottom sheet with `presentation`), collision flipping and shifting, optional `<sa-popover-arrow>`, triggers inside or outside (`for`, `shortcut`), hover opening (`open-on-hover`, `delay`, `close-delay`), modality (`modal`), close parts, focus movement and return, and `dismissible="false"` guards. The root exposes `open` and `api` (`open()`, `close()`, `toggle()`, `setOpen()`, `isOpen()`, `getPayload()`, `focus()`) and raises non-bubbling `openchange` (cancelable), `openchangecomplete`, `payloadchange` and `dismissattempt` events. |
 | `<sa-input-otp>` | ui-sdk's `<ui-otp-input>` | Shows the code of its one `<input>` in the slots, with the active slot and a caret; ignores characters the `pattern` doesn't accept; strips separators from a pasted code. The root raises `valuechange` on every change and `valuecommit` when the code fills every slot (the code in `detail.value`); neither bubbles. |
-| `<sa-rich-text-editor>` | `<sel-rich-text-editor>` (with ui-sdk `<ui-toolbar>`, `<ui-toggle>`, `<ui-menu>`, `<ui-popover>`) | The editor itself: ProseKit editing surface, toolbar state, the selection bubble, the `/` menu, links, tables and image uploads, writing the HTML to the child textarea. The editing script is in its own lazy-loaded file (`rich-text-editor.js`), which the tag helper loads (see below), while the toolbar, formatting toggles, block-type menu, link popover and tooltips come from `stellar-admin.js`. |
+| `<sa-rich-text-editor>` | `<sel-rich-text-editor>` (with ui-sdk `<ui-toolbar>`, `<ui-toggle>`, `<ui-menu>`, `<ui-popover>`, `<ui-tooltip>`) | The editor itself: ProseKit editing surface, toolbar state, the selection bubble, the `/` menu, links, tables and image uploads, writing the HTML to the child textarea. The editing script is in its own lazy-loaded file (`rich-text-editor.js`), which the tag helper loads (see below), while the toolbar, formatting toggles, block-type menu, link popover and tooltips come from `stellar-admin.js`. |
 | `<sa-questionnaire>` | `<sel-questionnaire>` | Shortcut keys for the choices; arrow keys that move between a question's answers and wrap at either end; a free-text answer and the choices standing in for each other, keeping only one of the two in the form. |
 | `<sa-sidebar-wrapper>` | `<ui-sa-sidebar>` (ui-sdk primitive) | Tracks desktop expanded/collapsed and mobile drawer states independently, syncs triggers (inside or elsewhere via `for`), optionally persists desktop state in a `cookie` read during SSR, and manages mobile drawer dialog ARIA, stacked <kbd>Esc</kbd> / outside-press dismissal, `inert` background and scroll lock. Exposes `open`, `openMobile`, `isMobile`, `api` (`isOpen()`, `setOpen()`, `open()`, `close()`, `isOpenMobile()`, `setOpenMobile()`, `openMobile()`, `closeMobile()`, `isMobile()`, `toggle()`), and cancelable `openchange` and `openmobilechange` events (neither bubbles). |
-| `<sa-slider>` | `<sel-slider>` | Pointer and keyboard interaction for the thumbs; keeps the range fill, `aria-valuenow` and hidden form inputs in sync. |
+| `<sa-slider>` | ui-sdk's `<ui-slider>` | Pointer and keyboard interaction for single or range thumbs; keeps the range fill, `aria-valuenow` and hidden form inputs in sync. |
 | `<sa-table selection="true">`, `<sa-table row-details="true">`, `<sa-data-grid>` | `<sel-table>` | One element per table, rendered only when selection, row details or (in the grid) edit templates are used, with the behaviors switched on: select-all / indeterminate handling and the `data-state="selected"` row highlight (`data-selection`); expanding and collapsing row details (`data-row-details`); for rows in edit mode (`tr[data-editing]`), locking the column widths and putting the display row back when a `[data-row-cancel]` element is clicked, or removing a new row (`data-editing`). |
 | `<sa-toaster>` | ui-sdk's `<ui-toast-region>` | Shows, stacks, times and closes toasts, and announces them to screen readers; stays usable above an open modal dialog. `stellar-admin.js` shows the toasts the server queued for the page in it, and `window.stellarAdmin.toast` adds to it. |
+| `<sa-tooltip>` and its parts | ui-sdk's `<ui-tooltip>` | Opening on hover and keyboard focus, delay grouping across tooltips without a provider, top-layer collision flipping and shifting, optional `<sa-tooltip-arrow>` and `<sa-tooltip-shortcut>`, triggers inside or outside (`for`), touch-friendly `toggleable`, `close-on-press="false"`, and `aria-labelledby` / `aria-describedby` wiring. The root exposes `open` and `api` (`open()`, `close()`, `toggle()`, `setOpen()`, `isOpen()`, `getPayload()`, `focus()`) and raises non-bubbling `openchange` (cancelable), `openchangecomplete` and `payloadchange` events. |
 
 All of these render in the **light DOM** — there is no shadow root, so the server-rendered markup stays visible to CSS, to Tailwind utilities and to your own scripts, and the elements participate in layout like any other.
 
@@ -51,11 +51,7 @@ await customElements.whenDefined("sel-table");
 
 ## Trigger parts
 
-StellarAdmin.UI components don't use Invoker Commands. Sidebars, dialogs, alert dialogs, sheets, popovers, collapsibles, menus, message scrollers, and list/dictionary editors use composable trigger or action parts (place the part inside the component, or set `for="<id>"` when placing it elsewhere; see conventions.md §7).
-
-## Interest invokers
-
-Tooltips use [interest invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers): an `interestfor` attribute on the trigger shows the target tooltip on hover, focus and long-press. The `interestfor` polyfill **is** bundled, so this works regardless of native support. Browsers with native support honour `interestfor` only on buttons and links, so the bundle also handles it on other elements, such as inputs, selects and toggles; a control inside a label (a toggle's checkbox) takes its hover from the label, and the tooltip lines up with the label.
+StellarAdmin.UI components don't use Invoker Commands or `interestfor`. Sidebars, dialogs, alert dialogs, sheets, popovers, tooltips, collapsibles, menus, message scrollers, and list/dictionary editors use composable trigger or action parts (place the part inside the component, or set `for="<id>"` when placing it elsewhere; see conventions.md §7).
 
 ## Driving a dialog from JavaScript
 

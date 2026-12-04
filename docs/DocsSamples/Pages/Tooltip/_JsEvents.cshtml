@@ -1,26 +1,29 @@
 ﻿<div class="py-2">
     <!-- code begin -->
     <sa-stack gap="StackGap.Small">
-        <sa-button interestfor="--tooltip-js-events" size="ButtonSize.IconSmall" variant="ButtonVariant.Outline" aria-label="Show tooltip">
-            <sa-icon name="braces"/>
-        </sa-button>
+        <sa-tooltip id="--tooltip-js-events">
+            <sa-tooltip-trigger>
+                <sa-button size="ButtonSize.IconSmall" variant="ButtonVariant.Outline" aria-label="Show tooltip">
+                    <sa-icon name="braces"/>
+                </sa-button>
+            </sa-tooltip-trigger>
+            <sa-tooltip-content>
+                This tooltip emits JS events when it opens and closes
+            </sa-tooltip-content>
+        </sa-tooltip>
         <label class="text-sm font-bold">Events:</label>
         <div class="font-mono w-100 h-40 overflow-y-auto rounded-lg border border-border bg-muted p-3 text-foreground" id="--tooltip-js-events-output">
         </div>
     </sa-stack>
-    <sa-tooltip id="--tooltip-js-events">
-        This tooltip emits JS events when it opens and closes
-    </sa-tooltip>
     <script>
         let counter = 0;
         const eventsTooltip = document.getElementById('--tooltip-js-events');
         const eventsTooltipEventOutput = document.getElementById('--tooltip-js-events-output');
 
-        eventsTooltip.addEventListener("interest", (e) => {
-            eventsTooltipEventOutput.innerText = `${++counter}: Tooltip opened\n` + eventsTooltipEventOutput.innerText;
-        });
-        eventsTooltip.addEventListener("loseinterest", (e) => {
-            eventsTooltipEventOutput.innerText = `${++counter}: Tooltip closed\n` + eventsTooltipEventOutput.innerText;
+        eventsTooltip.addEventListener('openchange', (event) => {
+            const state = event.detail.value ? 'opened' : 'closed';
+            eventsTooltipEventOutput.innerText =
+                `${++counter}: Tooltip ${state} (${event.detail.reason})\n` + eventsTooltipEventOutput.innerText;
         });
     </script>
     <!-- code end -->

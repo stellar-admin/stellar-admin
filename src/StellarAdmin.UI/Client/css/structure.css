@@ -1,6 +1,6 @@
-/* Structure no theme touches: the few plain classes the tag helpers emit for anchor positioning, hidden
-   text and icon size, and the field's child widths. The rules are in sa.components, so an author's own
-   classes (sa.overrides, or Tailwind's utilities) still win. */
+/* Structure no theme touches: the few plain classes the tag helpers emit for hidden text and icon
+   size, and the field's child widths. The rules are in sa.components, so an author's own classes
+   (sa.overrides, or Tailwind's utilities) still win. */
 
 @layer sa.reset {
   /* The UA's popover defaults (centred, canvas colours); each overlay sets its own inset, margin and
@@ -14,32 +14,6 @@
 }
 
 @layer sa.components {
-  /* Anchor positioning: anchored-<side>-<align>, from the side and align attributes of the popover,
-     tooltip and menu panels (TagHelpers/AnchorPlacement.cs). */
-  .anchored-top-start { position-area: top span-right; }
-  .anchored-top-center { position-area: top; }
-  .anchored-top-end { position-area: top span-left; }
-  .anchored-top-center-within { position-area: top center; }
-  .anchored-bottom-start { position-area: bottom span-right; }
-  .anchored-bottom-center { position-area: bottom; }
-  .anchored-bottom-end { position-area: bottom span-left; }
-  .anchored-bottom-center-within { position-area: bottom center; }
-  .anchored-left-start { position-area: left span-bottom; }
-  .anchored-left-center { position-area: left; }
-  .anchored-left-end { position-area: left span-top; }
-  .anchored-left-center-within { position-area: left center; }
-  .anchored-right-start { position-area: right span-bottom; }
-  .anchored-right-center { position-area: right; }
-  .anchored-right-end { position-area: right span-top; }
-  .anchored-right-center-within { position-area: right center; }
-
-  /* The gap between an anchored panel and its trigger, from the data-anchor-side attribute the
-     overlay tag helpers emit. [popover] out-ranks the panels' own margin: 0. */
-  [popover][data-anchor-side="top"] { margin-bottom: calc(2 * var(--sa-unit)); }
-  [popover][data-anchor-side="bottom"] { margin-top: calc(2 * var(--sa-unit)); }
-  [popover][data-anchor-side="left"] { margin-inline-end: calc(2 * var(--sa-unit)); }
-  [popover][data-anchor-side="right"] { margin-inline-start: calc(2 * var(--sa-unit)); }
-
   /* Text for screen readers only. */
   .sr-only {
     position: absolute;

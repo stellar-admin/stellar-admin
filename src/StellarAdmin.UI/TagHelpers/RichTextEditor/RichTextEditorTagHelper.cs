@@ -671,11 +671,11 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             var button = ButtonElement(ButtonVariant.Ghost, ButtonSize.IconSmall);
             button.Attributes.SetAttribute("aria-label", label);
             button.Attributes.SetAttribute("data-action", action);
-            button.Attributes.SetAttribute("interestfor", TooltipId(action));
-            button.PreElement.AppendHtml("<ui-toolbar-button>");
-            button.PostElement.AppendHtml("</ui-toolbar-button>");
+            button.PreElement.AppendHtml("<ui-tooltip><ui-tooltip-trigger><ui-toolbar-button>");
+            button.PostElement.AppendHtml("</ui-toolbar-button></ui-tooltip-trigger>");
             button.Content.AppendHtml(Icon(icon));
-            button.PostElement.AppendHtml(Tooltip(action, label, shortcut));
+            button.PostElement.AppendHtml(TooltipContent(label, shortcut));
+            button.PostElement.AppendHtml("</ui-tooltip>");
 
             return button;
         }
@@ -711,22 +711,24 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             var button = ButtonElement(ButtonVariant.Ghost, ButtonSize.IconSmall);
             button.Attributes.SetAttribute("aria-label", "Link");
             button.Attributes.SetAttribute("data-action", "link");
-            button.Attributes.SetAttribute("interestfor", TooltipId("link"));
             if (linkPopover)
             {
                 button.PreElement.AppendHtml(
-                    $"<ui-toolbar-button><ui-popover-trigger for=\"{id}-link\">"
+                    $"<ui-tooltip><ui-tooltip-trigger><ui-toolbar-button><ui-popover-trigger for=\"{id}-link\">"
                 );
-                button.PostElement.AppendHtml("</ui-popover-trigger></ui-toolbar-button>");
+                button.PostElement.AppendHtml(
+                    "</ui-popover-trigger></ui-toolbar-button></ui-tooltip-trigger>"
+                );
             }
             else
             {
-                button.PreElement.AppendHtml("<ui-toolbar-button>");
-                button.PostElement.AppendHtml("</ui-toolbar-button>");
+                button.PreElement.AppendHtml("<ui-tooltip><ui-tooltip-trigger><ui-toolbar-button>");
+                button.PostElement.AppendHtml("</ui-toolbar-button></ui-tooltip-trigger>");
             }
 
             button.Content.AppendHtml(Icon(SemanticIconRole.RichTextLink));
-            button.PostElement.AppendHtml(Tooltip("link", "Link", shortcut: null));
+            button.PostElement.AppendHtml(TooltipContent("Link", shortcut: null));
+            button.PostElement.AppendHtml("</ui-tooltip>");
 
             return button;
         }
@@ -971,23 +973,30 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             var button = Element("button");
             button.Attributes.SetAttribute("type", "button");
             button.Attributes.SetAttribute("aria-label", label);
-            if (tooltip)
-            {
-                button.Attributes.SetAttribute("interestfor", TooltipId(action));
-            }
-
             button.Attributes.SetAttribute("data-variant", "default");
             button.Attributes.SetAttribute("data-size", "sm");
             button.Attributes.SetAttribute(
                 "class",
                 ToggleRenderingHelper.BuildClass(includeGroupItemToken: false, null)
             );
-            button.PreElement.AppendHtml($"<ui-toggle data-action=\"{action}\">");
-            button.PostElement.AppendHtml("</ui-toggle>");
+            if (tooltip)
+            {
+                button.PreElement.AppendHtml(
+                    $"<ui-tooltip><ui-tooltip-trigger><ui-toggle data-action=\"{action}\">"
+                );
+                button.PostElement.AppendHtml("</ui-toggle></ui-tooltip-trigger>");
+            }
+            else
+            {
+                button.PreElement.AppendHtml($"<ui-toggle data-action=\"{action}\">");
+                button.PostElement.AppendHtml("</ui-toggle>");
+            }
+
             button.Content.AppendHtml(Icon(icon));
             if (tooltip)
             {
-                button.PostElement.AppendHtml(Tooltip(action, label, shortcut));
+                button.PostElement.AppendHtml(TooltipContent(label, shortcut));
+                button.PostElement.AppendHtml("</ui-tooltip>");
             }
 
             return button;
@@ -1002,21 +1011,22 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             return separator;
         }
 
-        private TagHelperOutput Tooltip(string action, string label, string? shortcut)
+        private TagBuilder TooltipContent(string label, string? shortcut)
         {
-            var tooltip = Element();
-            tooltip.Attributes.SetAttribute("id", TooltipId(action));
-            TooltipRenderingHelper.Render(tooltip, TooltipSide.Bottom, TooltipAlign.Center);
-            tooltip.Content.Append(label);
+            var content = new TagBuilder("ui-tooltip-content");
+            content.Attributes.Add("hidden", "");
+            content.Attributes.Add("side", "bottom");
+            content.Attributes.Add("align", "center");
+            content.Attributes.Add("side-offset", "8");
+            content.Attributes.Add("class", "sa-tooltip-content");
+            content.InnerHtml.Append(label);
             if (shortcut != null)
             {
-                tooltip.Content.Append(" ");
-                tooltip.Content.AppendHtml(Shortcut(shortcut, keyGroup: true));
+                content.InnerHtml.Append(" ");
+                content.InnerHtml.AppendHtml(Shortcut(shortcut, keyGroup: true));
             }
 
-            return tooltip;
+            return content;
         }
-
-        private string TooltipId(string action) => $"{id}-tip-{action}";
     }
 }

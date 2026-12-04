@@ -87,13 +87,13 @@ Tag helpers that render an `<a>` — Link Button, Breadcrumb links, Pagination l
 
 ## 7. Overlays open declaratively — never with `onclick`
 
-No overlay uses a JS click handler. Dialogs, alert dialogs, sheets, popovers, menus, collapsibles and sidebars all use composable trigger parts:
+No overlay uses a JS click handler. Dialogs, alert dialogs, sheets, popovers, tooltips, menus, collapsibles and sidebars all use composable trigger parts:
 
-### Dialogs, sheets and popovers — trigger and close parts
+### Dialogs, sheets, popovers and tooltips — trigger and close parts
 
-`<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` and `<sa-popover>` open from a trigger part wrapped around a button, and close from close parts or a `<form method="dialog">`:
+`<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>`, `<sa-popover>` and `<sa-tooltip>` open from a trigger part wrapped around their trigger element, and dialogs, sheets and popovers close from close parts or a `<form method="dialog">`:
 
-- Put `<sa-dialog-trigger>` inside the `<sa-dialog>`, next to its `<sa-dialog-content>`. `<sa-alert-dialog>`, `<sa-sheet>` and `<sa-popover>` work the same way with their own trigger and content parts (`<sa-popover-trigger>`, `<sa-popover-content>`).
+- Put `<sa-dialog-trigger>` inside the `<sa-dialog>`, next to its `<sa-dialog-content>`. `<sa-alert-dialog>`, `<sa-sheet>`, `<sa-popover>` and `<sa-tooltip>` work the same way with their own trigger and content parts (`<sa-popover-trigger>`, `<sa-popover-content>`, `<sa-tooltip-trigger>`, `<sa-tooltip-content>`).
 - A trigger elsewhere on the page names the overlay with `for="<overlay-id>"`. When a popover trigger sits inside a `<p>`, keep `<sa-popover-trigger for="id">` inside the `<p>` and place `<sa-popover id="id">` after `</p>`, because block elements inside `<sa-popover-content>` would auto-close the `<p>`.
 - `<sa-dialog-close>`, `<sa-sheet-close>` and `<sa-popover-close>` around a button close the overlay; in an alert dialog, `<sa-alert-dialog-close>` does, with `value="confirm"` on the one that confirms.
 
@@ -116,11 +116,9 @@ No overlay uses a JS click handler. Dialogs, alert dialogs, sheets, popovers, me
 
 `<sa-menu>` works the same way: nest `<sa-menu-trigger>` and `<sa-menu-content>` inside it and write no ids at all. Only a trigger elsewhere on the page names its menu, with `for="<menu-id>"` on `<sa-menu-trigger>`. A menu link is a plain `<a>` (with `href` or the routing attributes) inside `<sa-menu-item as-child="true">`.
 
-Tooltips use `interestfor="<tooltip-id>"` on the trigger instead — see `javascript.md`.
-
 ### Driving overlays from script
 
-For components with trigger parts (dialogs, sheets, popovers, menus, collapsibles, sidebars), place the trigger inside the component or set `for="<id>"` when placing it elsewhere. To drive one from your own code instead, use its `open` property or `api` — see `javascript.md`.
+For components with trigger parts (dialogs, sheets, popovers, tooltips, menus, collapsibles, sidebars), place the trigger inside the component or set `for="<id>"` when placing it elsewhere. To drive one from your own code instead, use its `open` property or `api` — see `javascript.md`.
 
 > Component examples often use ids that begin with a double hyphen (`id="--dialog-intro"`). That is a docs-site convention for keeping demo ids from colliding, **not** a requirement. Use ordinary ids in your own markup.
 

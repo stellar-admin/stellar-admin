@@ -331,7 +331,11 @@ override StellarAdmin.UI.TimelineItemTitleTagHelper.ProcessAsync(Microsoft.AspNe
 override StellarAdmin.UI.TimelineTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.ToasterTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.ToggleGroupItemTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.TooltipArrowTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.TooltipContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.TooltipShortcutTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.TooltipTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.TooltipTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 static StellarAdmin.UI.DataGridHtmlHelperExtensions.GridItem<T>(this Microsoft.AspNetCore.Mvc.Rendering.IHtmlHelper! htmlHelper) -> T!
 static StellarAdmin.UI.DisplayNames.FromPropertyName(string! name) -> string!
 static StellarAdmin.UI.FieldLayout.ControlFirst.get -> StellarAdmin.UI.FieldLayout!
@@ -2712,20 +2716,64 @@ StellarAdmin.UI.ToggleVariant.Default = 0 -> StellarAdmin.UI.ToggleVariant
 StellarAdmin.UI.ToggleVariant.Outline = 1 -> StellarAdmin.UI.ToggleVariant
 StellarAdmin.UI.TooltipAlign
 StellarAdmin.UI.TooltipAlign.Center = 1 -> StellarAdmin.UI.TooltipAlign
-StellarAdmin.UI.TooltipAlign.CenterWithin = 3 -> StellarAdmin.UI.TooltipAlign
 StellarAdmin.UI.TooltipAlign.End = 2 -> StellarAdmin.UI.TooltipAlign
 StellarAdmin.UI.TooltipAlign.Start = 0 -> StellarAdmin.UI.TooltipAlign
+StellarAdmin.UI.TooltipArrowTagHelper
+StellarAdmin.UI.TooltipArrowTagHelper.TooltipArrowTagHelper() -> void
+StellarAdmin.UI.TooltipContentTagHelper
+StellarAdmin.UI.TooltipContentTagHelper.Align.get -> StellarAdmin.UI.TooltipAlign?
+StellarAdmin.UI.TooltipContentTagHelper.Align.set -> void
+StellarAdmin.UI.TooltipContentTagHelper.AlignOffset.get -> int?
+StellarAdmin.UI.TooltipContentTagHelper.AlignOffset.set -> void
+StellarAdmin.UI.TooltipContentTagHelper.Anchor.get -> string?
+StellarAdmin.UI.TooltipContentTagHelper.Anchor.set -> void
+StellarAdmin.UI.TooltipContentTagHelper.ArrowPadding.get -> int?
+StellarAdmin.UI.TooltipContentTagHelper.ArrowPadding.set -> void
+StellarAdmin.UI.TooltipContentTagHelper.CollisionPadding.get -> int?
+StellarAdmin.UI.TooltipContentTagHelper.CollisionPadding.set -> void
+StellarAdmin.UI.TooltipContentTagHelper.Container.get -> string?
+StellarAdmin.UI.TooltipContentTagHelper.Container.set -> void
+StellarAdmin.UI.TooltipContentTagHelper.Side.get -> StellarAdmin.UI.TooltipSide?
+StellarAdmin.UI.TooltipContentTagHelper.Side.set -> void
+StellarAdmin.UI.TooltipContentTagHelper.SideOffset.get -> int?
+StellarAdmin.UI.TooltipContentTagHelper.SideOffset.set -> void
+StellarAdmin.UI.TooltipContentTagHelper.TooltipContentTagHelper() -> void
+StellarAdmin.UI.TooltipShortcutTagHelper
+StellarAdmin.UI.TooltipShortcutTagHelper.Shortcut.get -> string?
+StellarAdmin.UI.TooltipShortcutTagHelper.Shortcut.set -> void
+StellarAdmin.UI.TooltipShortcutTagHelper.TooltipShortcutTagHelper() -> void
 StellarAdmin.UI.TooltipSide
 StellarAdmin.UI.TooltipSide.Bottom = 2 -> StellarAdmin.UI.TooltipSide
 StellarAdmin.UI.TooltipSide.Left = 3 -> StellarAdmin.UI.TooltipSide
 StellarAdmin.UI.TooltipSide.Right = 1 -> StellarAdmin.UI.TooltipSide
 StellarAdmin.UI.TooltipSide.Top = 0 -> StellarAdmin.UI.TooltipSide
 StellarAdmin.UI.TooltipTagHelper
-StellarAdmin.UI.TooltipTagHelper.Align.get -> StellarAdmin.UI.TooltipAlign?
-StellarAdmin.UI.TooltipTagHelper.Align.set -> void
-StellarAdmin.UI.TooltipTagHelper.Side.get -> StellarAdmin.UI.TooltipSide?
-StellarAdmin.UI.TooltipTagHelper.Side.set -> void
+StellarAdmin.UI.TooltipTagHelper.CloseDelay.get -> int?
+StellarAdmin.UI.TooltipTagHelper.CloseDelay.set -> void
+StellarAdmin.UI.TooltipTagHelper.CloseOnPress.get -> bool?
+StellarAdmin.UI.TooltipTagHelper.CloseOnPress.set -> void
+StellarAdmin.UI.TooltipTagHelper.Container.get -> string?
+StellarAdmin.UI.TooltipTagHelper.Container.set -> void
+StellarAdmin.UI.TooltipTagHelper.Delay.get -> int?
+StellarAdmin.UI.TooltipTagHelper.Delay.set -> void
+StellarAdmin.UI.TooltipTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.TooltipTagHelper.Disabled.set -> void
+StellarAdmin.UI.TooltipTagHelper.Open.get -> bool?
+StellarAdmin.UI.TooltipTagHelper.Open.set -> void
+StellarAdmin.UI.TooltipTagHelper.Shortcut.get -> string?
+StellarAdmin.UI.TooltipTagHelper.Shortcut.set -> void
+StellarAdmin.UI.TooltipTagHelper.Toggleable.get -> bool?
+StellarAdmin.UI.TooltipTagHelper.Toggleable.set -> void
 StellarAdmin.UI.TooltipTagHelper.TooltipTagHelper() -> void
+StellarAdmin.UI.TooltipTagHelper.Type.get -> StellarAdmin.UI.TooltipType?
+StellarAdmin.UI.TooltipTagHelper.Type.set -> void
+StellarAdmin.UI.TooltipTriggerTagHelper
+StellarAdmin.UI.TooltipTriggerTagHelper.For.get -> string?
+StellarAdmin.UI.TooltipTriggerTagHelper.For.set -> void
+StellarAdmin.UI.TooltipTriggerTagHelper.TooltipTriggerTagHelper() -> void
+StellarAdmin.UI.TooltipType
+StellarAdmin.UI.TooltipType.Description = 1 -> StellarAdmin.UI.TooltipType
+StellarAdmin.UI.TooltipType.Label = 0 -> StellarAdmin.UI.TooltipType
 virtual StellarAdmin.UI.FieldInputBaseTagHelper.FieldClasses.get -> StellarAdmin.UI.FieldClassNames?
 virtual StellarAdmin.UI.StellarAdminTagHelperBase.OnInit(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context) -> void
 ~override StellarAdmin.UI.GridTiers.Equals(object obj) -> bool

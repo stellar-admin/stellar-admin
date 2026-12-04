@@ -136,14 +136,8 @@ public class ResourceEditTests
         // Assert
         await Assert.That(editLink.GetAttribute("aria-label")).IsEqualTo(link);
         await Assert.That(editLink.GetAttribute("title")).IsNull();
-        var tooltipId = editLink.GetAttribute("interestfor");
-        await Assert
-            .That(
-                index
-                    .RequiredElement($"[data-slot='tooltip-content'][id='{tooltipId}']")
-                    .TextContent.Trim()
-            )
-            .IsEqualTo(link);
+        var tooltipContent = editLink.Closest("ui-tooltip")?.QuerySelector("ui-tooltip-content");
+        await Assert.That(tooltipContent?.TextContent.Trim()).IsEqualTo(link);
         await Assert
             .That(document.RequiredElement("[data-slot='page-header-title']").TextContent.Trim())
             .IsEqualTo(title);

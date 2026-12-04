@@ -1,5 +1,6 @@
-/* Tooltip: a short hint popover anchored to its trigger, drawn in the page's inverse colours.
-   Replaces: .sa-tooltip-content, .sa-tooltip-content-logical, .sa-tooltip-arrow, .sa-tooltip-arrow-logical */
+/* Tooltip: a short hint anchored to its trigger, built on ui-sdk's ui-tooltip-* and drawn in the
+   page's inverse colours.
+   Replaces: .sa-tooltip-content, .sa-tooltip-arrow, .sa-tooltip-shortcut */
 
 @layer sa.tokens {
   .sa-tooltip-content {
@@ -13,10 +14,15 @@
 }
 
 @layer sa.components {
-  /* Anchored to its trigger (anchors.css places it; the gap comes from the [data-anchor-side]
-     rules in components.css). */
+  /* Wrapper parts lay out as if they weren't there, including on first paint before upgrade. */
+  ui-tooltip,
+  ui-tooltip-trigger {
+    display: contents;
+  }
+
+  /* ui-sdk places the hint in the top layer and positions it against its trigger or anchor. */
   .sa-tooltip-content {
-    inset: auto;
+    z-index: 50;
     width: fit-content;
     max-width: 20rem;
     margin: 0;
@@ -28,23 +34,32 @@
     color: var(--sa-color-surface);
     font-size: var(--sa-text-xs);
     line-height: calc(4 / 3);
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-    opacity: 1;
-    transition-property: opacity, display, overlay;
+    transform-origin: var(--transform-origin);
+    transition-property: opacity, scale;
     transition-duration: var(--sa-motion-fast);
     transition-timing-function: var(--sa-motion-ease);
-    transition-behavior: allow-discrete;
 
-    &:not(:popover-open) { opacity: 0; }
-    @starting-style {
-      &:popover-open { opacity: 0; }
+    &:not([hidden]) {
+      display: block;
+    }
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      scale: 0.95;
+    }
+    &[data-instant] {
+      transition: none;
     }
     @media (prefers-reduced-motion: reduce) {
       transition: none;
+      &:is([data-starting-style], [data-ending-style]) {
+        scale: 1;
+      }
     }
 
     /* A keyboard shortcut sits closer to the end. */
-    &:has([data-slot="kbd"]) { padding-inline-end: calc(1.5 * var(--sa-unit)); }
+    &:has([data-slot="kbd"], .sa-tooltip-shortcut) {
+      padding-inline-end: calc(1.5 * var(--sa-unit));
+    }
     & [data-slot="kbd"] {
       position: relative;
       isolation: isolate;
@@ -54,5 +69,45 @@
       --_border: transparent;
       border-radius: var(--sa-radius-inner);
     }
+  }
+
+  .sa-tooltip-arrow {
+    position: absolute;
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--sa-color-ink);
+    pointer-events: none;
+
+    /* ui-sdk sets the arrow's centered left/top along the edge; CSS places it on that edge. */
+    &[data-side="bottom"] {
+      top: -0.25rem;
+      rotate: 45deg;
+    }
+    &[data-side="top"] {
+      bottom: -0.25rem;
+      rotate: 45deg;
+    }
+    &[data-side="right"] {
+      left: -0.25rem;
+      rotate: 45deg;
+    }
+    &[data-side="left"] {
+      right: -0.25rem;
+      rotate: 45deg;
+    }
+  }
+
+  .sa-tooltip-shortcut {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: calc(1.5 * var(--sa-unit));
+    padding: 0 calc(1 * var(--sa-unit));
+    border-radius: var(--sa-radius-inner);
+    background: var(--_tooltip-kbd-bg);
+    color: var(--sa-color-surface);
+    font-family: inherit;
+    font-size: var(--sa-text-xs);
+    line-height: calc(4 / 3);
   }
 }
