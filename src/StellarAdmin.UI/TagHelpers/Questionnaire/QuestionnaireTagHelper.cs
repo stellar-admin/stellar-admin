@@ -25,7 +25,7 @@ public sealed class QuestionnaireTagHelper : StellarAdminTagHelperBase
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        output.TagName = "sel-questionnaire";
+        output.TagName = "ui-sa-questionnaire";
         output.TagMode = TagMode.StartTagAndEndTag;
 
         output.Attributes.SetAttribute("data-slot", "questionnaire");

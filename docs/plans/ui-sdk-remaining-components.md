@@ -1,6 +1,6 @@
 # Remaining web components on ui-sdk
 
-Status: in progress (2026-12-04). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. Stages 1 to 9 (Message Scroller, Icon Picker, Image Upload, Sidebar, Collection Editor, Rich Text Editor toolbar and link popover, Popover, Tooltip, per-component ES modules, and Table) are done, including their consumer skills, website docs and demos. Stages 10 and 11 finish the transition by converting the remaining two `sel-*` elements (`sel-questionnaire` and the `sel-rich-text-editor` host) to `@ui-sdk/core` `ui-sa-*` primitives.
+Status: in progress (2026-12-05). Follow-up to the closed [ui-sdk trial](archive/ui-sdk-trial.md), which migrated Menu, Menubar, Command, Slider, Tabs, Dialog, Alert Dialog, Sheet, Toast, Input OTP, Collapsible and Carousel. Stages 1 to 10 (Message Scroller, Icon Picker, Image Upload, Sidebar, Collection Editor, Rich Text Editor toolbar and link popover, Popover, Tooltip, per-component ES modules, Table, and Questionnaire) are done, including their consumer skills, website docs and demos. Only Stage 11 (`sel-rich-text-editor` host) remains to reach zero `sel-*` elements in `StellarAdmin.UI`.
 
 ## Target end state
 
@@ -24,7 +24,7 @@ Done (2026-12-03): ran `npm ci` in `src/StellarAdmin.UI/Client/` so the installe
 | 8 | Tooltip | `TagHelpers/Tooltip/`, `tooltip.css`, `interest-fallback.js` | Replace native `popover="hint"` + `interestfor` + polyfill with composable `@ui-sdk/web/tooltip` parts, update internal callers, and remove `interestfor` and `.anchored-*` CSS | Done (2026-12-04) |
 | 8b | Per-component ES modules | `rolldown.config.js`, `ModuleScript.cs`, interactive TagHelpers | Retire monolithic `stellar-admin.js`; emit 22 component entries under `wwwroot/js/` with shared hashed chunks under `wwwroot/js/chunks/` and auto-emit `<script type="module">` per component | Done (2026-12-04) |
 | 9 | Table | `ui-sa-table.js` + `ui-sa-table/*.js` | Convert `<sel-table>` to `<ui-sa-table>` via `@ui-sdk/core` (`createSelection`, `animateIn`/`animateOut`, focus recovery) while keeping htmx `data-key` memory, layout measurements and inline-edit column locking | Done (2026-12-04) |
-| 10 | Questionnaire | `sel-questionnaire.js` | Convert `<sel-questionnaire>` to `<ui-sa-questionnaire>` via `@ui-sdk/core` (`isComposing`, `matchesShortcut`, `.api`, `valuechange`, `agent.actions`) while keeping native `<input>` form controls | Planned |
+| 10 | Questionnaire | `ui-sa-questionnaire.js` | Convert `<sel-questionnaire>` to `<ui-sa-questionnaire>` via `@ui-sdk/core` (`isComposing`, `matchesShortcut`, `.api`, `valuechange`, `agent.actions`) while keeping native `<input>` form controls | Done (2026-12-05) |
 | 11 | Rich Text Editor (host) | `rich-text-editor/rich-text-editor.js` | Convert `<sel-rich-text-editor>` host to `<ui-sa-rich-text-editor>` over a shared `@ui-sdk/core` chunk, adopting `formatShortcut`/`ariaKeyshortcuts` and adding `.api`, `value` and `agent.actions` | Planned |
 
 ## Stages
@@ -375,3 +375,22 @@ Verified:
 - Website (`../website`): updated `content/docs/ui/javascript.mdx` and rewrote `content/docs/ui/components/table.mdx` and `content/docs/ui/components/data-grid.mdx` (`webComponent: true`, `<WebComponent>`, JavaScript API, Accessibility and full API references), regenerated all demos and includes (`table.jqns6t73rz.js`, `stellar-admin.g97vx02coa.css`, removing superseded `table.qr35a10qbf.js` and `stellar-admin.17p9n5cbgz.css`), and ran `pnpm examples:export`, `pnpm types:check` and `pnpm build` (client, SSR and full prerender) cleanly.
 
 Not checked: live `AdminPlayground` inline-editing and row-details click-through in a browser, `@ui-sdk/web/agent` `snapshot()`/`act()` test runner against `<ui-sa-table>` (client package has no jsdom/Vitest test runner), and live visual review of the built website pages.
+
+### Stage 10: Questionnaire (`<sel-questionnaire>` → `<ui-sa-questionnaire>`) (2026-12-05)
+
+Converted `<sel-questionnaire>` to `<ui-sa-questionnaire>`, a `@ui-sdk/core` primitive (`name: "questionnaire"`, `label: "questionnaire"`) keeping `data-slot="questionnaire"`, native `<fieldset>` / `<input>` progressive enhancement, `data-replaces-choices` `form=""` mutual exclusion, and zero Razor breaking changes.
+
+Changes:
+
+- Client (`src/StellarAdmin.UI/Client/js/web-components/ui-sa-questionnaire.js`, `rolldown.config.js`, deleted `sel-questionnaire.js`): replaced hand-rolled IME and shortcut checks with `@ui-sdk/core`'s `isComposing()` and `matchesShortcut()` (guarding empty/`+` tokens and `Space`, and preserving first-match-claims-key semantics for disabled choices); added `Home`/`End` navigation alongside the `ArrowUp`/`ArrowDown` mixed-answer bridge across radios, checkboxes and empty free-text inputs (leaving caret keys untouched when text is entered); preserved `data-replaces-choices` `form=""` mutual exclusion and form-reset syncing; exposed read-only `value`, `.api` (`getValue()`, `select()`, `clear()`, `focus()`), cancelable non-bubbling `valuechange` (reverting user choice clicks, free-text edits and form resets on `preventDefault()`), `agent: { actions, items }`, and lazy synchronous mount on `api` access. `questionnaire.js` builds to 10.14 KB raw / 3.6 KB gzipped sharing `ui-sdk-runtime` with zero entry-to-entry imports.
+- Tag helpers, tests & skills (`QuestionnaireTagHelper.cs`, `tests/StellarAdmin.UI.Tests/TagHelpers/Questionnaire/QuestionnaireTagHelperTests.cs`, `skills/stellar-admin-ui/references/javascript.md` and generated references): updated element tag to `ui-sa-questionnaire`, added 2 TUnit tests for rendering and per-request script deduplication, and regenerated all 69 consumer skill references.
+
+Verified:
+
+- Client: `npm run check` (`tsc -p .`), `npm run fmt:check` and `npm run build` in `src/StellarAdmin.UI/Client/` pass.
+- .NET: `StellarAdmin.UI` Release build (0 warnings, 0 errors), `StellarAdmin.UI.Tests` 974/974, `StellarAdmin.UI.IntegrationTests` 19/19, and `csharpier check` (2/2 touched files) pass.
+- Skills: `skills generate` and `skills check` (69/69 up to date) pass.
+- Headless Chromium on `DocsSamples` `/Questionnaire` (25/25 assertions, zero console/runtime/network errors): zero `<sel-questionnaire>` elements, all 9 `<ui-sa-questionnaire>` examples upgraded with `data-slot="questionnaire"`, synchronous initial value read via `whenDefined("ui-sa-questionnaire")`, `api.select()` / `api.clear()` / `api.focus()`, cancelable `valuechange` reverting programmatic select, user radio clicks and free-text edits, `ArrowUp`/`ArrowDown` wrapping and `Home`/`End` navigation across checkboxes, radios and empty free-text inputs (preserving caret keys when non-empty), `data-replaces-choices` `form=""` exclusion verified against `FormData` while preserving typed text visually, shortcut keys with modifier and IME guards, and multi-item shortcut isolation and scoped clearing on `_LongForm`.
+- Website (`../website`): updated `content/docs/ui/javascript.mdx`, rewrote `content/docs/ui/components/questionnaire.mdx` (`webComponent: true`, `<WebComponent tag="sa-questionnaire" element="ui-sa-questionnaire" uiSdkCore />`, JavaScript API, Accessibility and full API reference), exported the 9 Questionnaire demos and `questionnaire.hnr435we2i.js` (replacing `questionnaire.mn6m79n1u1.js`), restored unrelated regenerated demos, and passed `pnpm types:check` and `pnpm build` (client, SSR and full prerender).
+
+Not checked: real IME input method composition in a desktop browser, native `<form>` reset button click in a browser, screen reader speech output, `@ui-sdk/web/agent` `snapshot()`/`act()` runner, and live visual review of the built website page.

@@ -24,7 +24,7 @@ export default defineConfig({
     "message-scroller": "@ui-sdk/web/scroll-area",
     "otp-input": "@ui-sdk/web/otp-input",
     popover: "js/entries/popover.js",
-    questionnaire: "js/web-components/sel-questionnaire.js",
+    questionnaire: "js/web-components/ui-sa-questionnaire.js",
     "rich-text-editor": "js/entries/rich-text-editor.js",
     sidebar: "js/web-components/ui-sa-sidebar.js",
     slider: "@ui-sdk/web/slider",
