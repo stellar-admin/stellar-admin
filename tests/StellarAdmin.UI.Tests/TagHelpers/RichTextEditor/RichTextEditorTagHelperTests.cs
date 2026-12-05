@@ -26,7 +26,8 @@ public class RichTextEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var editor = html.QuerySelector("sel-rich-text-editor[data-slot=rich-text-editor]");
+        var editor = html.QuerySelector("ui-sa-rich-text-editor[data-slot=rich-text-editor]");
+        await Assert.That(html.QuerySelector("sel-rich-text-editor")).IsNull();
         var textarea = editor?.QuerySelector(":scope > textarea");
         await Assert.That(textarea?.GetAttribute("name")).IsEqualTo("Bio");
         await Assert
@@ -72,7 +73,7 @@ public class RichTextEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var script = html.QuerySelector("sel-rich-text-editor > script");
+        var script = html.QuerySelector("ui-sa-rich-text-editor > script");
         await Assert.That(script?.GetAttribute("type")).IsEqualTo("module");
         await Assert
             .That(script?.GetAttribute("src"))
@@ -101,7 +102,7 @@ public class RichTextEditorTagHelperTests
 
         // Assert
         await Assert
-            .That(html.QuerySelector("sel-rich-text-editor > script")?.GetAttribute("src"))
+            .That(html.QuerySelector("ui-sa-rich-text-editor > script")?.GetAttribute("src"))
             .IsEqualTo("/_content/StellarAdmin.UI/js/rich-text-editor.abc123.js");
     }
 
@@ -118,7 +119,7 @@ public class RichTextEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var editor = html.QuerySelector("sel-rich-text-editor");
+        var editor = html.QuerySelector("ui-sa-rich-text-editor");
         await Assert.That(editor?.GetAttribute("data-upload-url")).IsEqualTo("/tours/upload");
         await Assert.That(editor?.GetAttribute("data-max-file-size")).IsEqualTo("2097152");
         await Assert
@@ -139,7 +140,7 @@ public class RichTextEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var editor = html.QuerySelector("sel-rich-text-editor");
+        var editor = html.QuerySelector("ui-sa-rich-text-editor");
         await Assert.That(editor?.QuerySelector("[data-action=image]")).IsNull();
         await Assert.That(editor?.QuerySelector("[data-slash=image]")).IsNull();
     }
@@ -157,7 +158,7 @@ public class RichTextEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var editor = html.QuerySelector("sel-rich-text-editor");
+        var editor = html.QuerySelector("ui-sa-rich-text-editor");
         await Assert.That(editor?.GetAttribute("data-readonly")).IsEqualTo("true");
         await Assert.That(editor?.HasAttribute("data-upload-url")).IsFalse();
         await Assert.That(editor?.QuerySelector("ui-toolbar")).IsNull();
@@ -185,7 +186,7 @@ public class RichTextEditorTagHelperTests
         var label = html.QuerySelector("label");
         var description = html.QuerySelector("[data-slot=field-description]");
         var area = html.QuerySelector("[data-slot=rich-text-editor-content]");
-        var textarea = html.QuerySelector("sel-rich-text-editor > textarea");
+        var textarea = html.QuerySelector("ui-sa-rich-text-editor > textarea");
         await Assert.That(label?.Id).IsNotNull();
         await Assert.That(label?.HasAttribute("for")).IsFalse();
         await Assert.That(area?.GetAttribute("aria-labelledby")).IsEqualTo(label?.Id);
@@ -211,7 +212,7 @@ public class RichTextEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var editor = html.QuerySelector("sel-rich-text-editor");
+        var editor = html.QuerySelector("ui-sa-rich-text-editor");
         await Assert.That(editor?.ClassList.Contains("max-w-2xl")).IsTrue();
         await Assert
             .That(
@@ -253,7 +254,7 @@ public class RichTextEditorTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var editor = html.QuerySelector("sel-rich-text-editor");
+        var editor = html.QuerySelector("ui-sa-rich-text-editor");
         await Assert.That(editor?.GetAttribute("data-disabled")).IsEqualTo("true");
         await Assert.That(editor?.HasAttribute("data-readonly")).IsFalse();
         await Assert.That(editor?.HasAttribute("data-upload-url")).IsFalse();
@@ -268,6 +269,29 @@ public class RichTextEditorTagHelperTests
         var content = editor?.QuerySelector("[data-slot=rich-text-editor-content]");
         await Assert.That(content?.GetAttribute("aria-disabled")).IsEqualTo("true");
         await Assert.That(content?.HasAttribute("tabindex")).IsFalse();
+    }
+
+    [Test]
+    public async Task ProcessAsync_Editable_RendersShortcutMetadataForTooltipsAndBlockMenu()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var sut = CreateSut(context);
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var editor = html.QuerySelector("ui-sa-rich-text-editor");
+        var boldTooltip = editor?.QuerySelector("ui-tooltip[shortcut='mod+b']");
+        var redoTooltip = editor?.QuerySelector("ui-tooltip[shortcut='mod+shift+z']");
+        var headingItem = editor?.QuerySelector("ui-menu-radio-item[value='h1']");
+        await Assert.That(boldTooltip?.QuerySelector("[data-action=bold]")).IsNotNull();
+        await Assert.That(redoTooltip?.QuerySelector("kbd[data-key=mod]")).IsNotNull();
+        await Assert.That(redoTooltip?.QuerySelector("kbd[data-key=shift]")).IsNotNull();
+        await Assert.That(headingItem?.GetAttribute("data-shortcut")).IsEqualTo("mod+alt+1");
+        await Assert.That(headingItem?.QuerySelector("kbd[data-key=mod]")).IsNotNull();
+        await Assert.That(headingItem?.QuerySelector("kbd[data-key=alt]")).IsNotNull();
     }
 
     private static RichTextEditorTagHelper CreateSut(RenderingContext context) =>

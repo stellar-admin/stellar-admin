@@ -1,3 +1,5 @@
+import { ariaKeyshortcuts, createChange, definePrimitive, formatShortcut } from "@ui-sdk/core";
+import { createParts } from "@ui-sdk/web";
 import { defineBasicExtension } from "prosekit/basic";
 import { createEditor, defineUpdateHandler, union } from "prosekit/core";
 import { defineImageUploadHandler } from "prosekit/extensions/image";
@@ -42,430 +44,755 @@ import {
 import { actions, blockTypes, defineTableKeymap, tableActions } from "./commands.js";
 import { createUploader, defineImageView, rejectReason } from "./images.js";
 
-/** @typedef {import("./commands.js").RichTextEditor} RichTextEditor */
-
 /**
- * Rich text editor web component. Rendered by the `sa-rich-text-editor` tag helper, which also
- * renders the module script that loads this file, so it loads only on pages with an editor.
- *
- * It renders in light DOM and works on the server-rendered parts: the toolbar, the content area,
- * the link popover, the slash menu, the table handles and the selection bubble. Controls name what
- * they do in `data-action`; the element keeps toggles checked and buttons disabled to match the
- * selection. The value is HTML in the child textarea, which is what the form posts and what shows
- * until this script has loaded. Images upload to `data-upload-url` as they are added. A read-only
- * editor (`data-readonly`) has no toolbar; a disabled one (`data-disabled`) has its toolbar's
- * controls disabled.
+ * @typedef {import("./commands.js").RichTextEditor} RichTextEditor
+ * @typedef {import("prosekit/pm/model").ProseMirrorNode} ProseMirrorNode
+ * @typedef {"input" | "toolbar" | "slash-menu" | "table-action" | "link" | "imperative" | "reset"} RichTextEditorChangeReason
+ * @typedef {import("@ui-sdk/core").ChangeDetails<RichTextEditorChangeReason>} RichTextEditorChangeDetails
+ * @typedef {{ reason?: RichTextEditorChangeReason; event?: Event }} RichTextEditorChangeOptions
+ * @typedef {{
+ *   host?: HTMLElement;
+ *   onValueChange?: (value: string, details: RichTextEditorChangeDetails) => void;
+ * }} RichTextEditorOptions
+ * @typedef {{
+ *   value: string;
+ * }} RichTextEditorState
  */
-class SelRichTextEditor extends HTMLElement {
-  /** @type {RichTextEditor | undefined} */
-  #editor;
-  /** @type {HTMLTextAreaElement | undefined} */
-  #textarea;
-  /** @type {HTMLInputElement | undefined} */
-  #fileInput;
-  /** @type {import("./images.js").UploadOptions | undefined} */
-  #upload;
 
-  connectedCallback() {
-    if (this.#editor) return;
-
-    const textarea = /** @type {HTMLTextAreaElement | null} */ (
-      this.querySelector(":scope > textarea")
-    );
-    const content = /** @type {HTMLElement | null} */ (
-      this.querySelector(":scope > [data-slot=rich-text-editor-content]")
-    );
-    if (!textarea || !content) return;
-    this.#textarea = textarea;
-
-    const uploadUrl = this.dataset.uploadUrl;
-    if (uploadUrl) {
-      this.#upload = {
-        url: uploadUrl,
-        accept: (this.dataset.accept ?? "image/*")
-          .split(",")
-          .map((type) => type.trim().toLowerCase()),
-        maxFileSize: Number(this.dataset.maxFileSize) || 5 * 1024 * 1024,
-        token: () => this.#antiforgeryToken(),
-      };
-    }
-
-    const disabled = this.hasAttribute("data-disabled");
-    const readonly = disabled || this.hasAttribute("data-readonly");
-    const editor = createEditor({
-      extension: this.#defineExtension(textarea.placeholder, readonly),
-      defaultContent: toHtml(textarea.value),
-    });
-    this.#editor = editor;
-    editor.mount(content);
-    restoreImageSizes(editor, textarea.value);
-    editor.use(defineUpdateHandler(() => this.#sync()));
-
-    // A click on the field's label focuses the editor, as it would the textarea
-    const labelId = content.getAttribute("aria-labelledby")?.split(" ")[0];
-    const label = labelId ? document.getElementById(labelId) : null;
-    if (!disabled) label?.addEventListener("click", () => editor.focus());
-
-    if (!readonly) {
-      this.#setUpToolbar();
-      this.#setUpLinkPopover();
-      this.#setUpSlashMenu();
-      this.#setUpTableHandles();
-      this.#setUpBubble();
-      this.#showMacShortcuts();
-    }
-
-    this.#sync(true);
-  }
-
+export const richTextEditor = definePrimitive({
+  name: "rich-text-editor",
+  label: "rich text editor",
+  options: {
+    host: "value",
+    onValueChange: "callback",
+  },
   /**
-   * @param {string} placeholder
-   * @param {boolean} readonly
+   * @param {RichTextEditorOptions} _options
+   * @returns {RichTextEditorState}
    */
-  #defineExtension(placeholder, readonly) {
-    const upload = this.#upload;
-    const extensions = [
-      defineBasicExtension(),
-      definePlaceholder({ placeholder }),
-      defineImageView(),
-      defineTableKeymap(),
-    ];
-    if (readonly) extensions.push(defineReadonly());
-    if (upload) {
-      extensions.push(
-        defineImageUploadHandler({
-          uploader: createUploader(upload),
-          canPaste: ({ file }) => this.#canUpload(file),
-          canDrop: ({ file }) => this.#canUpload(file),
-          onError: ({ error, uploadTask }) => this.#uploadFailed(error, uploadTask.objectURL),
-        }),
+  state: (_options) => ({
+    value: "",
+  }),
+  api: (context) => {
+    const { store } = context;
+    const change = createChange(context);
+
+    /** @type {HTMLElement | null} */
+    let mountedEl = null;
+    /** @type {RichTextEditor | null} */
+    let editor = null;
+    /** @type {HTMLTextAreaElement | null} */
+    let textarea = null;
+    /** @type {HTMLElement | null} */
+    let content = null;
+    /** @type {HTMLInputElement | null} */
+    let fileInput = null;
+    /** @type {import("./images.js").UploadOptions | null} */
+    let upload = null;
+    /** @type {AbortController | null} */
+    let abortController = null;
+    /** @type {VoidFunction | null} */
+    let unsubscribeUpdate = null;
+    /** @type {ProseMirrorNode | null} */
+    let lastDoc = null;
+    let lastValue = "";
+    /** @type {RichTextEditorChangeReason | null} */
+    let pendingReason = null;
+    let applyingProgrammatic = false;
+    let reverting = false;
+
+    const isDisabled = () => Boolean(mountedEl?.hasAttribute("data-disabled"));
+    const isReadOnly = () =>
+      Boolean(
+        mountedEl &&
+        (mountedEl.hasAttribute("data-disabled") || mountedEl.hasAttribute("data-readonly")),
       );
-    }
-    return union(...extensions);
-  }
 
-  /** Opens the file picker and uploads the picked image at the cursor. */
-  pickImage() {
-    const upload = this.#upload;
-    if (!upload) return;
-    if (!this.#fileInput) {
-      const input = document.createElement("input");
-      input.type = "file";
-      input.accept = upload.accept.join(",");
-      input.hidden = true;
-      input.addEventListener("change", () => {
-        const file = input.files?.[0];
-        input.value = "";
-        if (!file || !this.#canUpload(file)) return;
-        this.#editor?.commands.uploadImage({
-          file,
-          uploader: createUploader(upload),
-          onError: ({ error, uploadTask }) => this.#uploadFailed(error, uploadTask.objectURL),
-        });
-        this.#editor?.focus();
-      });
-      this.#fileInput = input;
-      this.append(input);
-    }
-    this.#fileInput.click();
-  }
-
-  /** Opens the link popover for the link at the cursor, or a new one for the selection. */
-  openLinkPopover() {
-    const popover =
-      /** @type {(HTMLElement & { api?: { open(options?: { anchor?: HTMLElement }): void } }) | null} */ (
-        this.querySelector("[data-rich-text-editor-link]")
-      );
-    if (!popover?.api || !this.#editor) return;
-    const trigger = /** @type {HTMLElement | null} */ (
-      this.querySelector('ui-toolbar [data-action="link"]')
-    );
-    popover.api.open({ anchor: trigger ?? undefined });
-  }
-
-  /** @param {File} file */
-  #canUpload(file) {
-    const reason = this.#upload ? rejectReason(file, this.#upload) : "Images can't be added here.";
-    this.#showNote(reason);
-    return reason === null;
-  }
-
-  /**
-   * Removes the image whose upload failed and says why.
-   *
-   * @param {unknown} error
-   * @param {string} objectURL
-   */
-  #uploadFailed(error, objectURL) {
-    const view = this.#editor?.view;
-    if (view && !view.isDestroyed) {
-      const tr = view.state.tr;
-      view.state.doc.descendants((node, pos) => {
-        if (node.type.name === "image" && node.attrs.src === objectURL) {
-          tr.delete(tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize));
-        }
-      });
-      if (tr.docChanged) view.dispatch(tr.setMeta("addToHistory", false));
-    }
-    this.#showNote(error instanceof Error ? error.message : "The image couldn't be uploaded.");
-  }
-
-  /** @param {string | null} message */
-  #showNote(message) {
-    const note = /** @type {HTMLElement | null} */ (
-      this.querySelector(":scope > [data-slot=rich-text-editor-note]")
-    );
-    if (!note) return;
-    note.textContent = message ?? "";
-    note.hidden = !message;
-  }
-
-  #antiforgeryToken() {
-    const selector = 'input[name="__RequestVerificationToken"]';
-    const form = this.#textarea?.form;
-    if (form) return /** @type {HTMLInputElement | null} */ (form.querySelector(selector))?.value;
-    for (let element = this.parentElement; element; element = element.parentElement) {
-      const token = /** @type {HTMLInputElement | null} */ (element.querySelector(selector));
-      if (token) return token.value;
-    }
-    return undefined;
-  }
-
-  // Toolbar and bubble controls keep the editor's focus and selection while they're clicked.
-  // ui-sdk's change events don't bubble and are cancelled here because the editor owns each control's state.
-  #setUpToolbar() {
-    const editor = /** @type {RichTextEditor} */ (this.#editor);
-    this.addEventListener("mousedown", (event) => {
-      const target = /** @type {Element} */ (event.target);
-      if (target.closest("[data-action], ui-menu-trigger, ui-popover-trigger")) {
-        event.preventDefault();
+    /**
+     * @param {RichTextEditorChangeReason} reason
+     * @param {() => void} fn
+     */
+    const withReason = (reason, fn) => {
+      const previous = pendingReason;
+      pendingReason = reason;
+      try {
+        fn();
+      } finally {
+        pendingReason = previous;
       }
-    });
-    this.addEventListener("click", (event) => {
-      const control = /** @type {HTMLElement | null} */ (
-        /** @type {Element} */ (event.target).closest("button[data-action]")
-      );
-      if (!control || !this.contains(control)) return;
-      if (control.closest("ui-toggle, ui-popover-trigger")) return;
-      if (control.getAttribute("aria-disabled") === "true") return;
-      event.preventDefault();
-      const name = control.dataset.action ?? "";
-      actions[name]?.run(editor, this);
-      if (name !== "link" && name !== "image") editor.focus();
-    });
-    this.addEventListener(
-      "pressedchange",
-      (event) => {
-        const toggle = /** @type {HTMLElement} */ (event.target);
-        if (toggle.localName !== "ui-toggle") return;
-        const name = toggle.dataset.action ?? "";
-        if (!actions[name]) return;
-        event.preventDefault();
-        actions[name].run(editor, this);
-        if (name !== "link" && name !== "image") editor.focus();
-        // ui-sdk ignores re-entrant state writes while a change event is dispatching.
-        queueMicrotask(() => this.#sync(true));
-      },
-      { capture: true },
-    );
-    this.addEventListener(
-      "valuechange",
-      (event) => {
-        const target = /** @type {Element} */ (event.target);
-        if (target.localName !== "ui-menu-radio-group") return;
-        const value = /** @type {CustomEvent<{ value: string }>} */ (event).detail.value;
-        const block = blockTypes[value];
-        if (!block) return;
-        event.preventDefault();
-        block.run(editor);
-        const menu = /** @type {(Element & { open: boolean }) | null} */ (
-          target.closest("ui-menu")
-        );
-        if (menu) menu.open = false;
-        editor.focus();
-        queueMicrotask(() => this.#sync(true));
-      },
-      { capture: true },
-    );
-  }
-
-  // The popover sits inside the page's form, so it can't hold a form of its own: Enter applies.
-  #setUpLinkPopover() {
-    const popover = /** @type {(HTMLElement & { api?: { close(): boolean } }) | null} */ (
-      this.querySelector("[data-rich-text-editor-link]")
-    );
-    if (!popover) return;
-    const input = /** @type {HTMLInputElement} */ (popover.querySelector("input"));
-    popover.addEventListener("openchange", (event) => {
-      if (!(/** @type {CustomEvent<{ value: boolean }>} */ (event).detail.value)) return;
-      const editor = this.#editor;
-      if (!editor) return;
-      if (editor.marks.link.isActive()) editor.commands.expandLink();
-      input.value = activeLinkHref(editor);
-    });
-    /** @param {boolean} remove */
-    const apply = (remove) => {
-      const editor = /** @type {RichTextEditor} */ (this.#editor);
-      const href = input.value.trim();
-      if (remove || !href) editor.commands.removeLink();
-      else editor.commands.addLink({ href });
-      editor.focus();
-      popover.api?.close();
     };
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        apply(false);
+
+    /** @param {string | null} message */
+    const showNote = (message) => {
+      const note = /** @type {HTMLElement | null} */ (
+        mountedEl?.querySelector(":scope > [data-slot=rich-text-editor-note]") ?? null
+      );
+      if (!note) return;
+      note.textContent = message ?? "";
+      note.hidden = !message;
+    };
+
+    const antiforgeryToken = () => {
+      const selector = 'input[name="__RequestVerificationToken"]';
+      const form = textarea?.form;
+      if (form) return /** @type {HTMLInputElement | null} */ (form.querySelector(selector))?.value;
+      for (let element = mountedEl?.parentElement; element; element = element.parentElement) {
+        const token = /** @type {HTMLInputElement | null} */ (element.querySelector(selector));
+        if (token) return token.value;
       }
-    });
-    popover.addEventListener("click", (event) => {
-      const button = /** @type {HTMLElement | null} */ (
-        /** @type {Element} */ (event.target).closest("[data-link-action]")
-      );
-      if (button) apply(button.dataset.linkAction === "remove");
-    });
-  }
+      return undefined;
+    };
 
-  // ProseKit's autocomplete watches for "/" and filters the items by their value. Each item names
-  // a block type or an action, as the toolbar's controls do.
-  #setUpSlashMenu() {
-    const root =
-      /** @type {(HTMLElement & { editor: RichTextEditor | null; regex: RegExp | null }) | null} */ (
-        this.querySelector("prosekit-autocomplete-root")
-      );
-    if (!root) return;
-    const editor = /** @type {RichTextEditor} */ (this.#editor);
-    root.regex = /\/(|\S.*)$/u;
-    root.editor = editor;
-    for (const item of /** @type {NodeListOf<HTMLElement>} */ (
-      root.querySelectorAll("[data-slash]")
-    )) {
-      item.addEventListener("select", () => {
-        const name = item.dataset.slash ?? "";
-        if (blockTypes[name]) blockTypes[name].run(editor);
-        else actions[name]?.run(editor, this);
-      });
-    }
-  }
+    /** @param {File} file */
+    const canUpload = (file) => {
+      const reason = upload ? rejectReason(file, upload) : "Images can't be added here.";
+      showNote(reason);
+      return reason === null;
+    };
 
-  // ProseKit shows a grip on the hovered row and column, selects it on click and opens its menu, and
-  // drags it to reorder.
-  #setUpTableHandles() {
-    const editor = /** @type {RichTextEditor} */ (this.#editor);
-    for (const element of /** @type {NodeListOf<HTMLElement & { editor: RichTextEditor | null }>} */ (
-      this.querySelectorAll("prosekit-table-handle-root, prosekit-table-handle-root *")
-    )) {
-      if (element.localName.startsWith("prosekit-table-handle-")) element.editor = editor;
-    }
-    for (const item of /** @type {NodeListOf<HTMLElement>} */ (
-      this.querySelectorAll("[data-table-action]")
-    )) {
-      item.addEventListener("select", () => {
-        tableActions[item.dataset.tableAction ?? ""]?.run(editor);
-        editor.focus();
-      });
-    }
-  }
-
-  // ProseKit's inline popover positions the bubble over the selection
-  #setUpBubble() {
-    const root = /** @type {(HTMLElement & { editor: RichTextEditor | null }) | null} */ (
-      this.querySelector("prosekit-inline-popover-root")
-    );
-    if (root) root.editor = /** @type {RichTextEditor} */ (this.#editor);
-  }
-
-  // The server writes Ctrl; ProseKit's Mod is Command on Apple platforms
-  #showMacShortcuts() {
-    if (!/Mac|iPhone|iPad/.test(navigator.platform)) return;
-    for (const key of this.querySelectorAll("kbd[data-key=mod]")) {
-      key.textContent = "⌘";
-    }
-  }
-
-  /** @param {boolean} [initial] */
-  #sync(initial = false) {
-    const editor = this.#editor;
-    const textarea = this.#textarea;
-    if (!editor || !textarea) return;
-
-    for (const control of /** @type {NodeListOf<HTMLElement>} */ (
-      this.querySelectorAll("[data-action]")
-    )) {
-      const action = actions[control.dataset.action ?? ""];
-      if (!action) continue;
-      if (action.active) {
-        const active = action.active(editor);
-        if (control.localName === "ui-toggle") {
-          if ("pressed" in control) {
-            /** @type {HTMLElement & { pressed: boolean }} */ (control).pressed = active;
-          } else {
-            control.toggleAttribute("pressed", active);
+    /**
+     * @param {unknown} error
+     * @param {string} objectURL
+     */
+    const uploadFailed = (error, objectURL) => {
+      const view = editor?.view;
+      if (view && !view.isDestroyed) {
+        const tr = view.state.tr;
+        view.state.doc.descendants((node, pos) => {
+          if (node.type.name === "image" && node.attrs.src === objectURL) {
+            tr.delete(tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize));
           }
-        } else {
-          control.toggleAttribute("data-active", active);
+        });
+        if (tr.docChanged) view.dispatch(tr.setMeta("addToHistory", false));
+      }
+      showNote(error instanceof Error ? error.message : "The image couldn't be uploaded.");
+    };
+
+    /**
+     * @param {string} placeholder
+     * @param {boolean} readonly
+     */
+    const defineExtension = (placeholder, readonly) => {
+      const currentUpload = upload;
+      const extensions = [
+        defineBasicExtension(),
+        definePlaceholder({ placeholder }),
+        defineImageView(),
+        defineTableKeymap(),
+      ];
+      if (readonly) extensions.push(defineReadonly());
+      if (currentUpload) {
+        extensions.push(
+          defineImageUploadHandler({
+            uploader: createUploader(currentUpload),
+            canPaste: ({ file }) => canUpload(file),
+            canDrop: ({ file }) => canUpload(file),
+            onError: ({ error, uploadTask }) => uploadFailed(error, uploadTask.objectURL),
+          }),
+        );
+      }
+      return union(...extensions);
+    };
+
+    // Clean HTML for the form value: standard ul/ol lists, plain hr elements, no empty image sizes,
+    // and empty string for a blank document.
+    const serializeHtml = () => {
+      if (!editor) return "";
+      const doc = editor.state.doc;
+      const first = doc.firstChild;
+      if (doc.childCount === 1 && first?.type.name === "paragraph" && first.content.size === 0) {
+        return "";
+      }
+
+      const container = document.createElement("div");
+      container.append(ListDOMSerializer.fromSchema(editor.schema).serializeFragment(doc.content));
+      for (const item of container.querySelectorAll(".prosemirror-flat-list")) {
+        for (const name of item.getAttributeNames()) item.removeAttribute(name);
+      }
+      for (const rule of container.querySelectorAll(".prosekit-horizontal-rule")) {
+        rule.replaceWith(...rule.childNodes);
+      }
+      for (const image of container.querySelectorAll("img")) {
+        for (const name of ["width", "height"]) {
+          if (!image.getAttribute(name)) image.removeAttribute(name);
         }
       }
-      if (action.enabled) {
-        const enabled = action.enabled(editor);
-        const toolbarButton = control.closest("ui-toolbar-button");
-        if (toolbarButton) toolbarButton.toggleAttribute("disabled", !enabled);
-        else /** @type {HTMLButtonElement} */ (control).disabled = !enabled;
+      return container.innerHTML;
+    };
+
+    /** @param {ProseMirrorNode} doc */
+    const restoreDoc = (doc) => {
+      const view = editor?.view;
+      if (!view || view.isDestroyed) return;
+      reverting = true;
+      try {
+        const tr = view.state.tr.replaceWith(0, view.state.doc.content.size, doc.content);
+        view.dispatch(tr.setMeta("addToHistory", false));
+      } finally {
+        reverting = false;
       }
-    }
+    };
 
-    for (const item of /** @type {NodeListOf<HTMLElement>} */ (
-      this.querySelectorAll("[data-table-action]")
-    )) {
-      const action = tableActions[item.dataset.tableAction ?? ""];
-      if (action?.enabled) item.hidden = !action.enabled(editor);
-      if (action?.active) item.dataset.state = action.active(editor) ? "checked" : "unchecked";
-    }
+    const syncControls = () => {
+      if (!mountedEl || !editor) return;
 
-    const block = Object.keys(blockTypes).find((key) => blockTypes[key].active(editor));
-    const label = this.querySelector("[data-slot=rich-text-editor-block-label]");
-    const group = /** @type {(HTMLElement & { value: string | null }) | null} */ (
-      this.querySelector("ui-menu-radio-group")
-    );
-    if (group) group.value = block ?? null;
-    const checked = block && group?.querySelector(`[value="${block}"]`);
-    if (checked && label) label.textContent = checked.getAttribute("data-label") ?? "";
-    if (!block && label) label.textContent = label.getAttribute("data-default") ?? "";
-
-    // Images still uploading have temporary URLs; the form value gets the final ones once they're in
-    if (initial) return;
-    const html = this.#html();
-    if (textarea.value === html) return;
-    textarea.value = html;
-    textarea.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-
-  // Clean HTML for the form value: real ul and ol lists instead of ProseKit's flat lists, plain hr
-  // elements, no sizes on images that weren't resized, and no value at all for an empty document.
-  #html() {
-    const editor = /** @type {RichTextEditor} */ (this.#editor);
-    const doc = editor.state.doc;
-    const first = doc.firstChild;
-    if (doc.childCount === 1 && first?.type.name === "paragraph" && first.content.size === 0) {
-      return "";
-    }
-
-    const container = document.createElement("div");
-    container.append(ListDOMSerializer.fromSchema(editor.schema).serializeFragment(doc.content));
-    for (const item of container.querySelectorAll(".prosemirror-flat-list")) {
-      for (const name of item.getAttributeNames()) item.removeAttribute(name);
-    }
-    for (const rule of container.querySelectorAll(".prosekit-horizontal-rule")) {
-      rule.replaceWith(...rule.childNodes);
-    }
-    for (const image of container.querySelectorAll("img")) {
-      for (const name of ["width", "height"]) {
-        if (!image.getAttribute(name)) image.removeAttribute(name);
+      for (const control of /** @type {NodeListOf<HTMLElement>} */ (
+        mountedEl.querySelectorAll("[data-action]")
+      )) {
+        const action = actions[control.dataset.action ?? ""];
+        if (!action) continue;
+        if (action.active) {
+          const active = action.active(editor);
+          if (control.localName === "ui-toggle") {
+            if ("pressed" in control) {
+              /** @type {HTMLElement & { pressed: boolean }} */ (control).pressed = active;
+            } else {
+              control.toggleAttribute("pressed", active);
+            }
+          } else {
+            control.toggleAttribute("data-active", active);
+          }
+        }
+        if (action.enabled) {
+          const enabled = action.enabled(editor);
+          const toolbarButton = control.closest("ui-toolbar-button");
+          if (toolbarButton) toolbarButton.toggleAttribute("disabled", !enabled);
+          else /** @type {HTMLButtonElement} */ (control).disabled = !enabled;
+        }
       }
-    }
-    return container.innerHTML;
-  }
-}
+
+      for (const item of /** @type {NodeListOf<HTMLElement>} */ (
+        mountedEl.querySelectorAll("[data-table-action]")
+      )) {
+        const action = tableActions[item.dataset.tableAction ?? ""];
+        if (action?.enabled) item.hidden = !action.enabled(editor);
+        if (action?.active) item.dataset.state = action.active(editor) ? "checked" : "unchecked";
+      }
+
+      const block = Object.keys(blockTypes).find((key) =>
+        blockTypes[key].active(/** @type {RichTextEditor} */ (editor)),
+      );
+      const label = mountedEl.querySelector("[data-slot=rich-text-editor-block-label]");
+      const group = /** @type {(HTMLElement & { value: string | null }) | null} */ (
+        mountedEl.querySelector("ui-menu-radio-group")
+      );
+      if (group) group.value = block ?? null;
+      const checked = block && group?.querySelector(`[value="${block}"]`);
+      if (checked && label) label.textContent = checked.getAttribute("data-label") ?? "";
+      if (!block && label) label.textContent = label.getAttribute("data-default") ?? "";
+    };
+
+    const handleEditorUpdate = () => {
+      syncControls();
+      if (applyingProgrammatic || reverting || !editor || !textarea) return;
+
+      const next = serializeHtml();
+      if (next === lastValue) {
+        lastDoc = editor.state.doc;
+        return;
+      }
+
+      const reason = pendingReason ?? "input";
+      const allowed = change("value", next, { reason });
+      if (!allowed) {
+        if (lastDoc) restoreDoc(lastDoc);
+        syncControls();
+        return;
+      }
+
+      lastValue = next;
+      lastDoc = editor.state.doc;
+      if (textarea.value !== next) {
+        textarea.value = next;
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    };
+
+    const pickImage = () => {
+      ensureMounted();
+      if (!mountedEl || !upload || isReadOnly()) return false;
+      const currentUpload = upload;
+      if (!fileInput) {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = currentUpload.accept.join(",");
+        input.hidden = true;
+        input.addEventListener(
+          "change",
+          () => {
+            const file = input.files?.[0];
+            input.value = "";
+            if (!file || !canUpload(file) || !editor) return;
+            editor.commands.uploadImage({
+              file,
+              uploader: createUploader(currentUpload),
+              onError: ({ error, uploadTask }) => uploadFailed(error, uploadTask.objectURL),
+            });
+            editor.focus();
+          },
+          { signal: abortController?.signal },
+        );
+        fileInput = input;
+        mountedEl.append(input);
+      }
+      fileInput.click();
+      return true;
+    };
+
+    const openLinkPopover = () => {
+      ensureMounted();
+      if (!mountedEl || !editor || isReadOnly()) return false;
+      const popover =
+        /** @type {(HTMLElement & { api?: { open(options?: { anchor?: HTMLElement }): void } }) | null} */ (
+          mountedEl.querySelector("[data-rich-text-editor-link]")
+        );
+      if (!popover?.api) return false;
+      const trigger = /** @type {HTMLElement | null} */ (
+        mountedEl.querySelector('ui-toolbar [data-action="link"]')
+      );
+      popover.api.open({ anchor: trigger ?? undefined });
+      return true;
+    };
+
+    const actionHost = { pickImage, openLinkPopover };
+
+    /**
+     * @param {HTMLElement} el
+     * @param {AbortSignal} signal
+     */
+    const setUpToolbar = (el, signal) => {
+      // Toolbar and bubble controls keep the editor's focus and selection while pressed.
+      // ui-sdk's change events don't bubble and are canceled here because the editor owns each state.
+      el.addEventListener(
+        "mousedown",
+        (event) => {
+          const target = /** @type {Element} */ (event.target);
+          if (target.closest("[data-action], ui-menu-trigger, ui-popover-trigger")) {
+            event.preventDefault();
+          }
+        },
+        { signal },
+      );
+      el.addEventListener(
+        "click",
+        (event) => {
+          if (!editor) return;
+          const control = /** @type {HTMLElement | null} */ (
+            /** @type {Element} */ (event.target).closest("button[data-action]")
+          );
+          if (!control || !el.contains(control)) return;
+          if (control.closest("ui-toggle, ui-popover-trigger")) return;
+          if (control.getAttribute("aria-disabled") === "true") return;
+          event.preventDefault();
+          const name = control.dataset.action ?? "";
+          withReason("toolbar", () =>
+            actions[name]?.run(/** @type {RichTextEditor} */ (editor), actionHost),
+          );
+          if (name !== "link" && name !== "image") editor.focus();
+        },
+        { signal },
+      );
+      el.addEventListener(
+        "pressedchange",
+        (event) => {
+          if (!editor) return;
+          const toggle = /** @type {HTMLElement} */ (event.target);
+          if (toggle.localName !== "ui-toggle") return;
+          const name = toggle.dataset.action ?? "";
+          if (!actions[name]) return;
+          event.preventDefault();
+          withReason("toolbar", () =>
+            actions[name].run(/** @type {RichTextEditor} */ (editor), actionHost),
+          );
+          if (name !== "link" && name !== "image") editor.focus();
+          // ui-sdk ignores re-entrant state writes while a change event is dispatching.
+          queueMicrotask(() => syncControls());
+        },
+        { capture: true, signal },
+      );
+      el.addEventListener(
+        "valuechange",
+        (event) => {
+          if (!editor) return;
+          const target = /** @type {Element} */ (event.target);
+          if (target.localName !== "ui-menu-radio-group") return;
+          const value = /** @type {CustomEvent<{ value: string }>} */ (event).detail.value;
+          const block = blockTypes[value];
+          if (!block) return;
+          event.preventDefault();
+          withReason("toolbar", () => block.run(/** @type {RichTextEditor} */ (editor)));
+          const menu = /** @type {(Element & { open: boolean }) | null} */ (
+            target.closest("ui-menu")
+          );
+          if (menu) menu.open = false;
+          editor.focus();
+          queueMicrotask(() => syncControls());
+        },
+        { capture: true, signal },
+      );
+    };
+
+    /**
+     * @param {HTMLElement} el
+     * @param {AbortSignal} signal
+     */
+    const setUpLinkPopover = (el, signal) => {
+      const popover = /** @type {(HTMLElement & { api?: { close(): boolean } }) | null} */ (
+        el.querySelector("[data-rich-text-editor-link]")
+      );
+      if (!popover) return;
+      const input = /** @type {HTMLInputElement} */ (popover.querySelector("input"));
+      popover.addEventListener(
+        "openchange",
+        (event) => {
+          if (!(/** @type {CustomEvent<{ value: boolean }>} */ (event).detail.value)) return;
+          if (!editor) return;
+          if (editor.marks.link.isActive()) editor.commands.expandLink();
+          input.value = activeLinkHref(editor);
+        },
+        { signal },
+      );
+      /** @param {boolean} remove */
+      const apply = (remove) => {
+        if (!editor) return;
+        const href = input.value.trim();
+        withReason("link", () => {
+          if (remove || !href) editor?.commands.removeLink();
+          else editor?.commands.addLink({ href });
+        });
+        editor.focus();
+        popover.api?.close();
+      };
+      input.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            apply(false);
+          }
+        },
+        { signal },
+      );
+      popover.addEventListener(
+        "click",
+        (event) => {
+          const button = /** @type {HTMLElement | null} */ (
+            /** @type {Element} */ (event.target).closest("[data-link-action]")
+          );
+          if (button) apply(button.dataset.linkAction === "remove");
+        },
+        { signal },
+      );
+    };
+
+    /**
+     * @param {HTMLElement} el
+     * @param {AbortSignal} signal
+     */
+    const setUpSlashMenu = (el, signal) => {
+      const root =
+        /** @type {(HTMLElement & { editor: RichTextEditor | null; regex: RegExp | null }) | null} */ (
+          el.querySelector("prosekit-autocomplete-root")
+        );
+      if (!root || !editor) return;
+      root.regex = /\/(|\S.*)$/u;
+      root.editor = editor;
+      for (const item of /** @type {NodeListOf<HTMLElement>} */ (
+        root.querySelectorAll("[data-slash]")
+      )) {
+        item.addEventListener(
+          "select",
+          () => {
+            if (!editor) return;
+            const name = item.dataset.slash ?? "";
+            withReason("slash-menu", () => {
+              if (blockTypes[name]) blockTypes[name].run(/** @type {RichTextEditor} */ (editor));
+              else actions[name]?.run(/** @type {RichTextEditor} */ (editor), actionHost);
+            });
+          },
+          { signal },
+        );
+      }
+    };
+
+    /**
+     * @param {HTMLElement} el
+     * @param {AbortSignal} signal
+     */
+    const setUpTableHandles = (el, signal) => {
+      if (!editor) return;
+      for (const element of /** @type {NodeListOf<HTMLElement & { editor: RichTextEditor | null }>} */ (
+        el.querySelectorAll("prosekit-table-handle-root, prosekit-table-handle-root *")
+      )) {
+        if (element.localName.startsWith("prosekit-table-handle-")) element.editor = editor;
+      }
+      for (const item of /** @type {NodeListOf<HTMLElement>} */ (
+        el.querySelectorAll("[data-table-action]")
+      )) {
+        item.addEventListener(
+          "select",
+          () => {
+            if (!editor) return;
+            withReason("table-action", () =>
+              tableActions[item.dataset.tableAction ?? ""]?.run(
+                /** @type {RichTextEditor} */ (editor),
+              ),
+            );
+            editor.focus();
+          },
+          { signal },
+        );
+      }
+    };
+
+    /** @param {HTMLElement} el */
+    const setUpBubble = (el) => {
+      const root = /** @type {(HTMLElement & { editor: RichTextEditor | null }) | null} */ (
+        el.querySelector("prosekit-inline-popover-root")
+      );
+      if (root) root.editor = editor;
+    };
+
+    /** @param {HTMLElement} el */
+    const formatShortcuts = (el) => {
+      for (const key of el.querySelectorAll("kbd[data-key]")) {
+        const token = key.getAttribute("data-key");
+        if (token) key.textContent = formatShortcut(token);
+      }
+      for (const control of el.querySelectorAll("[data-shortcut]")) {
+        const shortcut = control.getAttribute("data-shortcut");
+        if (shortcut) control.setAttribute("aria-keyshortcuts", ariaKeyshortcuts(shortcut));
+      }
+    };
+
+    const unmount = () => {
+      abortController?.abort();
+      abortController = null;
+      unsubscribeUpdate?.();
+      unsubscribeUpdate = null;
+
+      if (mountedEl) {
+        const autocomplete =
+          /** @type {(HTMLElement & { editor: RichTextEditor | null }) | null} */ (
+            mountedEl.querySelector("prosekit-autocomplete-root")
+          );
+        if (autocomplete) autocomplete.editor = null;
+        for (const element of /** @type {NodeListOf<HTMLElement & { editor: RichTextEditor | null }>} */ (
+          mountedEl.querySelectorAll("prosekit-table-handle-root, prosekit-table-handle-root *")
+        )) {
+          if (element.localName.startsWith("prosekit-table-handle-")) element.editor = null;
+        }
+        const bubble = /** @type {(HTMLElement & { editor: RichTextEditor | null }) | null} */ (
+          mountedEl.querySelector("prosekit-inline-popover-root")
+        );
+        if (bubble) bubble.editor = null;
+      }
+
+      editor?.unmount();
+      editor = null;
+      fileInput?.remove();
+      fileInput = null;
+      mountedEl = null;
+      textarea = null;
+      content = null;
+      upload = null;
+      lastDoc = null;
+    };
+
+    context.onDestroy(unmount);
+
+    /** @param {HTMLElement} el */
+    const mount = (el) => {
+      if (mountedEl === el && editor) return unmount;
+      if (mountedEl && mountedEl !== el) unmount();
+
+      const ta = /** @type {HTMLTextAreaElement | null} */ (el.querySelector(":scope > textarea"));
+      const area = /** @type {HTMLElement | null} */ (
+        el.querySelector(":scope > [data-slot=rich-text-editor-content]")
+      );
+      if (!ta || !area) return undefined;
+
+      mountedEl = el;
+      textarea = ta;
+      content = area;
+      abortController = new AbortController();
+      const { signal } = abortController;
+
+      const uploadUrl = el.dataset.uploadUrl;
+      if (uploadUrl) {
+        upload = {
+          url: uploadUrl,
+          accept: (el.dataset.accept ?? "image/*")
+            .split(",")
+            .map((type) => type.trim().toLowerCase()),
+          maxFileSize: Number(el.dataset.maxFileSize) || 5 * 1024 * 1024,
+          token: () => antiforgeryToken(),
+        };
+      }
+
+      const disabled = isDisabled();
+      const readonly = isReadOnly();
+      const ed = createEditor({
+        extension: defineExtension(ta.placeholder, readonly),
+        defaultContent: toHtml(ta.value),
+      });
+      editor = ed;
+      ed.mount(area);
+      restoreImageSizes(ed, ta.value);
+
+      lastValue = serializeHtml();
+      lastDoc = ed.state.doc;
+      store.set({ value: lastValue });
+
+      unsubscribeUpdate = ed.use(defineUpdateHandler(() => handleEditorUpdate()));
+
+      // A click on the field's label focuses the editor, as it would the textarea.
+      const labelId = area.getAttribute("aria-labelledby")?.split(" ")[0];
+      const label = labelId ? document.getElementById(labelId) : null;
+      if (!disabled) label?.addEventListener("click", () => focus(), { signal });
+
+      el.ownerDocument.addEventListener(
+        "reset",
+        (event) => {
+          if (!textarea?.form || event.target !== textarea.form) return;
+          queueMicrotask(() => {
+            if (!editor || !textarea || isReadOnly()) return;
+            const target = textarea.value;
+            const prevDoc = editor.state.doc;
+            const prevValue = lastValue;
+            applyingProgrammatic = true;
+            let normalized = prevValue;
+            try {
+              editor.setContent(toHtml(target));
+              restoreImageSizes(editor, target);
+              normalized = serializeHtml();
+            } finally {
+              applyingProgrammatic = false;
+            }
+            if (normalized === prevValue) {
+              lastDoc = editor.state.doc;
+              textarea.value = lastValue;
+              syncControls();
+              return;
+            }
+            const allowed = change("value", normalized, { reason: "reset", event });
+            if (!allowed) {
+              restoreDoc(prevDoc);
+              textarea.value = prevValue;
+              syncControls();
+              return;
+            }
+            lastValue = normalized;
+            lastDoc = editor.state.doc;
+            textarea.value = normalized;
+            syncControls();
+          });
+        },
+        { signal },
+      );
+
+      if (!readonly) {
+        setUpToolbar(el, signal);
+        setUpLinkPopover(el, signal);
+        setUpSlashMenu(el, signal);
+        setUpTableHandles(el, signal);
+        setUpBubble(el);
+        formatShortcuts(el);
+      }
+
+      syncControls();
+      return unmount;
+    };
+
+    const ensureMounted = () => {
+      if (mountedEl && editor) return;
+      const host = context.options().host;
+      if (host instanceof HTMLElement) mount(host);
+    };
+
+    const getValue = () => {
+      ensureMounted();
+      return store.get().value;
+    };
+
+    /**
+     * @param {string} next
+     * @param {RichTextEditorChangeOptions} [options]
+     */
+    const setValue = (next, options = {}) => {
+      ensureMounted();
+      if (!editor || !textarea || isReadOnly()) return false;
+      const raw = String(next ?? "");
+      const prevDoc = editor.state.doc;
+      const prevValue = lastValue;
+      applyingProgrammatic = true;
+      let normalized = prevValue;
+      try {
+        editor.setContent(toHtml(raw));
+        restoreImageSizes(editor, raw);
+        normalized = serializeHtml();
+      } finally {
+        applyingProgrammatic = false;
+      }
+
+      if (normalized === prevValue) {
+        lastDoc = editor.state.doc;
+        syncControls();
+        return true;
+      }
+
+      const allowed = change("value", normalized, {
+        reason: options.reason ?? "imperative",
+        event: options.event,
+      });
+      if (!allowed) {
+        restoreDoc(prevDoc);
+        syncControls();
+        return false;
+      }
+
+      lastValue = normalized;
+      lastDoc = editor.state.doc;
+      if (textarea.value !== normalized) {
+        textarea.value = normalized;
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      syncControls();
+      return true;
+    };
+
+    const focus = () => {
+      ensureMounted();
+      if (!mountedEl || isDisabled()) return false;
+      if (isReadOnly()) {
+        content?.focus();
+        return true;
+      }
+      editor?.focus();
+      return true;
+    };
+
+    return {
+      getValue,
+      setValue,
+      focus,
+      openLinkPopover,
+      pickImage,
+      internal: {
+        mount,
+      },
+    };
+  },
+  slots: (slot) => ({
+    root: slot({
+      attrs: () => ({}),
+      bind: (el, { api }) => api.internal.mount(el),
+    }),
+  }),
+  agent: {
+    actions: ["setValue", "focus", "openLinkPopover", "pickImage"],
+  },
+});
 
 /**
  * The href of the link mark at the cursor or inside the current selection, or empty if none.
@@ -558,6 +885,18 @@ registerTableHandleRowPopupElement();
 registerTableHandleRowMenuRootElement();
 registerTableHandleRowMenuTriggerElement();
 
-if (!customElements.get("sel-rich-text-editor")) {
-  customElements.define("sel-rich-text-editor", SelRichTextEditor);
-}
+export const richTextEditorParts = createParts(richTextEditor, {
+  root: {
+    tag: "ui-sa-rich-text-editor",
+    display: "block",
+    kinds: { host: null },
+    options: (el) => ({ host: el }),
+    state: {
+      value: {
+        get: (api) => api.getValue(),
+        set: (api, value) => api.setValue(String(value ?? "")),
+      },
+    },
+    api: ["getValue", "setValue", "focus", "openLinkPopover", "pickImage"],
+  },
+});

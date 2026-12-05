@@ -172,7 +172,7 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
         var id = $"--sa-rich-text-editor-{GetUniqueId(context)}";
 
         output.Attributes.RemoveAll("name");
-        output.TagName = "sel-rich-text-editor";
+        output.TagName = "ui-sa-rich-text-editor";
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("data-slot", "rich-text-editor");
         output.Attributes.SetAttribute(
@@ -653,6 +653,7 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             var item = Element();
             MenuInternals.RenderRadioItem(item, value, closeOnSelect: true, disabled: null);
             item.Attributes.SetAttribute("data-label", text);
+            item.Attributes.SetAttribute("data-shortcut", NormalizeShortcut(shortcut));
             item.Content.AppendHtml(MenuInternals.ItemIndicator(iconOptions));
             item.Content.Append(text);
             item.Content.AppendHtml(Shortcut(shortcut));
@@ -670,7 +671,11 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             var button = ButtonElement(ButtonVariant.Ghost, ButtonSize.IconSmall);
             button.Attributes.SetAttribute("aria-label", label);
             button.Attributes.SetAttribute("data-action", action);
-            button.PreElement.AppendHtml("<ui-tooltip><ui-tooltip-trigger><ui-toolbar-button>");
+            button.PreElement.AppendHtml(
+                shortcut == null
+                    ? "<ui-tooltip><ui-tooltip-trigger><ui-toolbar-button>"
+                    : $"<ui-tooltip shortcut=\"{NormalizeShortcut(shortcut)}\"><ui-tooltip-trigger><ui-toolbar-button>"
+            );
             button.PostElement.AppendHtml("</ui-toolbar-button></ui-tooltip-trigger>");
             button.Content.AppendHtml(Icon(icon));
             button.PostElement.AppendHtml(TooltipContent(label, shortcut));
@@ -783,6 +788,9 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             return separator;
         }
 
+        private static string NormalizeShortcut(string shortcut) =>
+            string.Join('+', shortcut.Split(' ')).ToLowerInvariant();
+
         private static TagBuilder Positioner(string tagName, string placement, IHtmlContent popup)
         {
             var positioner = new TagBuilder(tagName);
@@ -802,7 +810,7 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
         }
 
         // A key combination as keyboard keys, in a menu item's shortcut or a tooltip's key group.
-        // Mod is Ctrl here; the script shows Command on Apple platforms.
+        // Modifier keys carry data-key so the script formats them for the user's platform.
         private static TagHelperOutput Shortcut(string shortcut, bool keyGroup = false)
         {
             var group = Element();
@@ -819,9 +827,9 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             {
                 var kbd = Element();
                 KbdRenderingHelper.RenderKey(kbd);
-                if (key == "Mod")
+                if (key is "Mod" or "Shift" or "Alt")
                 {
-                    kbd.Attributes.SetAttribute("data-key", "mod");
+                    kbd.Attributes.SetAttribute("data-key", key.ToLowerInvariant());
                 }
 
                 kbd.Content.Append(key == "Mod" ? "Ctrl" : key);
@@ -981,7 +989,9 @@ public sealed class RichTextEditorTagHelper : FieldInputBaseTagHelper<RichTextEd
             if (tooltip)
             {
                 button.PreElement.AppendHtml(
-                    $"<ui-tooltip><ui-tooltip-trigger><ui-toggle data-action=\"{action}\">"
+                    shortcut == null
+                        ? $"<ui-tooltip><ui-tooltip-trigger><ui-toggle data-action=\"{action}\">"
+                        : $"<ui-tooltip shortcut=\"{NormalizeShortcut(shortcut)}\"><ui-tooltip-trigger><ui-toggle data-action=\"{action}\">"
                 );
                 button.PostElement.AppendHtml("</ui-toggle></ui-tooltip-trigger>");
             }

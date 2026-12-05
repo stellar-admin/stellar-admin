@@ -64,7 +64,7 @@ public class RichTextEditorTests
         var document = await client.GetDocumentAsync(EditUrl);
 
         // Assert
-        var editor = document.RequiredElement("sel-rich-text-editor");
+        var editor = document.RequiredElement("ui-sa-rich-text-editor");
         await Assert.That(editor.GetAttribute("data-upload-url")).IsEqualTo(UploadUrl);
         await Assert.That(editor.GetAttribute("data-max-file-size")).IsEqualTo("1048576");
         await Assert.That(editor.GetAttribute("data-accept")).IsEqualTo("image/png");
@@ -93,7 +93,7 @@ public class RichTextEditorTests
         var document = await client.GetDocumentAsync(EditUrl);
 
         // Assert
-        var editor = document.RequiredElement("sel-rich-text-editor");
+        var editor = document.RequiredElement("ui-sa-rich-text-editor");
         await Assert
             .That(editor.RequiredElement("textarea").GetAttribute("name"))
             .IsEqualTo("Entity.Notes");
