@@ -10,6 +10,7 @@ const outDir = path.resolve("../wwwroot/js");
 // actually use.
 export default defineConfig({
   input: {
+    accordion: "@ui-sdk/web/accordion",
     "alert-dialog": "js/entries/alert-dialog.js",
     carousel: "@ui-sdk/web/carousel",
     collapsible: "@ui-sdk/web/collapsible",

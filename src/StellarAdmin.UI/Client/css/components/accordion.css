@@ -1,7 +1,8 @@
-/* Accordion: <sa-accordion>, a column of <details> items whose summary is the trigger.
-   Replaces: .sa-accordion, .sa-accordion-variant-contained, .sa-accordion-item, .sa-accordion-trigger,
-   .sa-accordion-trigger-label, .sa-accordion-trigger-media, .sa-accordion-trigger-icon,
-   .sa-accordion-content, .sa-accordion-content-inner */
+/* Accordion: <sa-accordion> (ui-sdk's ui-accordion), a vertical stack of <ui-accordion-item>s whose
+   heading button opens and closes its <ui-accordion-panel>.
+   Replaces: .sa-accordion, .sa-accordion-variant-contained, .sa-accordion-item, .sa-accordion-header,
+   .sa-accordion-trigger, .sa-accordion-trigger-label, .sa-accordion-trigger-media,
+   .sa-accordion-trigger-icon, .sa-accordion-content, .sa-accordion-content-inner */
 
 @layer sa.components {
   .sa-accordion {
@@ -9,8 +10,23 @@
     flex-direction: column;
     width: 100%;
   }
-  .sa-accordion-item:not(:last-child) {
-    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+
+  .sa-accordion-item {
+    display: block;
+    &:not(:last-of-type) {
+      border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+    }
+  }
+
+  /* Wrapper parts take no box of their own on first paint; the heading and button own layout. */
+  ui-accordion-header,
+  ui-accordion-trigger {
+    display: contents;
+  }
+
+  .sa-accordion-header {
+    display: flex;
+    margin: 0;
   }
 
   .sa-accordion-trigger {
@@ -19,6 +35,8 @@
     flex: 1;
     align-items: flex-start;
     justify-content: space-between;
+    gap: calc(4 * var(--sa-unit));
+    width: 100%;
     padding-block: calc(2.5 * var(--sa-unit));
     border: var(--sa-border-width) solid transparent;
     border-radius: var(--sa-radius-control);
@@ -26,23 +44,22 @@
     line-height: var(--sa-leading-ui);
     font-weight: var(--sa-weight-control);
     text-align: left;
-    list-style: none;
     cursor: default;
     outline: none;
     transition-property: color, border-color, box-shadow;
     transition-duration: var(--sa-motion-fast);
     transition-timing-function: var(--sa-motion-ease);
-    &::-webkit-details-marker { display: none; }
-    &:hover { text-decoration: underline; }
+    &:hover:not([data-disabled]) { text-decoration: underline; }
     &:focus-visible {
       border-color: var(--sa-focus-border);
       box-shadow: var(--sa-focus-shadow);
     }
-    details[disabled] > & {
+    &[data-disabled] {
       opacity: var(--sa-disabled-opacity);
       pointer-events: none;
     }
   }
+
   /* A title with an icon: the icon on a tile, the content indented to line up with the title */
   .sa-accordion-trigger-label {
     display: inline-flex;
@@ -63,27 +80,33 @@
       height: calc(var(--sa-control-icon) * 0.85);
     }
   }
-  .sa-accordion-item:has(> .sa-accordion-trigger .sa-accordion-trigger-media)
+  .sa-accordion-item:has(> ui-accordion-header .sa-accordion-trigger-media)
     > .sa-accordion-content > .sa-accordion-content-inner {
     padding-inline-start: calc(2.5 * var(--sa-unit) + var(--sa-control-h-xs));
   }
 
   .sa-accordion-trigger-icon {
+    flex-shrink: 0;
     color: var(--sa-color-ink-muted);
     & > svg {
       display: block;
       width: var(--sa-control-icon);
       height: var(--sa-control-icon);
       transition: rotate 300ms var(--sa-motion-ease);
-      details[open] > .sa-accordion-trigger & { rotate: 180deg; }
+      .sa-accordion-trigger[data-open] & { rotate: 180deg; }
     }
   }
 
   .sa-accordion-content {
+    display: block;
+    height: var(--accordion-panel-height);
     overflow: hidden;
     font-size: var(--sa-text-sm);
     line-height: var(--sa-leading-ui);
-    details[disabled]:not([open]) > summary + & { display: none; }
+    transition: height var(--sa-motion-fast) var(--sa-motion-ease);
+    &:is([data-starting-style], [data-ending-style]) {
+      height: 0;
+    }
   }
   .sa-accordion-content-inner {
     padding-bottom: calc(2.5 * var(--sa-unit));
@@ -101,27 +124,33 @@
     border-radius: var(--sa-radius-container);
     background: var(--sa-color-surface);
     overflow: hidden;
-    & > .sa-accordion-item > .sa-accordion-trigger {
+    & > .sa-accordion-item > ui-accordion-header .sa-accordion-trigger {
       align-items: center;
       padding-inline: calc(3 * var(--sa-unit));
       border-radius: 0;
       background: var(--sa-color-surface-subtle);
-      &:hover {
+      &:hover:not([data-disabled]) {
         text-decoration: none;
         color: var(--sa-color-ink);
       }
     }
-    & > .sa-accordion-item[open] > .sa-accordion-trigger { border-bottom-color: var(--sa-color-line); }
+    & > .sa-accordion-item[data-open] > ui-accordion-header .sa-accordion-trigger {
+      border-bottom-color: var(--sa-color-line);
+    }
     & > .sa-accordion-item > .sa-accordion-content > .sa-accordion-content-inner {
       padding: calc(3 * var(--sa-unit));
     }
-    & > .sa-accordion-item:has(> .sa-accordion-trigger .sa-accordion-trigger-media)
+    & > .sa-accordion-item:has(> ui-accordion-header .sa-accordion-trigger-media)
       > .sa-accordion-content > .sa-accordion-content-inner {
       padding-inline-start: calc(5.5 * var(--sa-unit) + var(--sa-control-h-xs));
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sa-accordion-trigger, .sa-accordion-trigger-icon > svg { transition-duration: 0s; }
+    .sa-accordion-trigger,
+    .sa-accordion-trigger-icon > svg,
+    .sa-accordion-content {
+      transition-duration: 0s;
+    }
   }
 }

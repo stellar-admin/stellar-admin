@@ -15,7 +15,7 @@ steps:
       selector: "tr:has-text('VB-101459') + tr[data-slot='table-row-detail']"
       steps:
         - expectCount: { selector: "[data-slot='tabs-list']", count: 0 }
-        - expectCount: { selector: "summary", count: 2 }
+        - expectCount: { selector: "[data-slot='accordion-trigger']", count: 2 }
   # Partners rows don't expand
   - goto: /stellaradmin/partners
   - expectVisible: "td:has-text('Alpine Rail Tours')"

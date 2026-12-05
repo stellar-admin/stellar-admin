@@ -54,10 +54,10 @@ override StellarAdmin.UI.DialogTriggerTagHelper.ProcessAsync(Microsoft.AspNetCor
 override StellarAdmin.UI.SheetCloseTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.SheetTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override sealed StellarAdmin.UI.StellarAdminTagHelperBase.Init(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context) -> void
-override StellarAdmin.UI.AccordionItemContentTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.AccordionItemTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-override StellarAdmin.UI.AccordionItemTitleTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.AccordionPanelTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.AccordionTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.AccordionTriggerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.AlertActionTagHelper.Process(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> void
 override StellarAdmin.UI.AlertDescriptionTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.AlertDialogDescriptionTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
@@ -366,14 +366,44 @@ static StellarAdmin.UI.Toasts.ToastNotifierExtensions.Success(this StellarAdmin.
 static StellarAdmin.UI.Toasts.ToastNotifierExtensions.Success(this StellarAdmin.UI.Toasts.IToastNotifier! notifier, string! title, string! description) -> void
 static StellarAdmin.UI.Toasts.ToastNotifierExtensions.Warning(this StellarAdmin.UI.Toasts.IToastNotifier! notifier, string! title) -> void
 static StellarAdmin.UI.Toasts.ToastNotifierExtensions.Warning(this StellarAdmin.UI.Toasts.IToastNotifier! notifier, string! title, string! description) -> void
-StellarAdmin.UI.AccordionItemContentTagHelper
-StellarAdmin.UI.AccordionItemContentTagHelper.AccordionItemContentTagHelper() -> void
 StellarAdmin.UI.AccordionItemTagHelper
 StellarAdmin.UI.AccordionItemTagHelper.AccordionItemTagHelper() -> void
-StellarAdmin.UI.AccordionItemTitleTagHelper
-StellarAdmin.UI.AccordionItemTitleTagHelper.AccordionItemTitleTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
+StellarAdmin.UI.AccordionItemTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.AccordionItemTagHelper.Disabled.set -> void
+StellarAdmin.UI.AccordionItemTagHelper.Open.get -> bool?
+StellarAdmin.UI.AccordionItemTagHelper.Open.set -> void
+StellarAdmin.UI.AccordionItemTagHelper.Value.get -> string?
+StellarAdmin.UI.AccordionItemTagHelper.Value.set -> void
+StellarAdmin.UI.AccordionPanelTagHelper
+StellarAdmin.UI.AccordionPanelTagHelper.AccordionPanelTagHelper() -> void
+StellarAdmin.UI.AccordionPanelTagHelper.HiddenUntilFound.get -> bool?
+StellarAdmin.UI.AccordionPanelTagHelper.HiddenUntilFound.set -> void
+StellarAdmin.UI.AccordionPanelTagHelper.KeepMounted.get -> bool?
+StellarAdmin.UI.AccordionPanelTagHelper.KeepMounted.set -> void
 StellarAdmin.UI.AccordionTagHelper
 StellarAdmin.UI.AccordionTagHelper.AccordionTagHelper() -> void
+StellarAdmin.UI.AccordionTagHelper.Collapsible.get -> bool?
+StellarAdmin.UI.AccordionTagHelper.Collapsible.set -> void
+StellarAdmin.UI.AccordionTagHelper.DefaultValue.get -> string?
+StellarAdmin.UI.AccordionTagHelper.DefaultValue.set -> void
+StellarAdmin.UI.AccordionTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.AccordionTagHelper.Disabled.set -> void
+StellarAdmin.UI.AccordionTagHelper.HeadingLevel.get -> int?
+StellarAdmin.UI.AccordionTagHelper.HeadingLevel.set -> void
+StellarAdmin.UI.AccordionTagHelper.HiddenUntilFound.get -> bool?
+StellarAdmin.UI.AccordionTagHelper.HiddenUntilFound.set -> void
+StellarAdmin.UI.AccordionTagHelper.KeepMounted.get -> bool?
+StellarAdmin.UI.AccordionTagHelper.KeepMounted.set -> void
+StellarAdmin.UI.AccordionTagHelper.Multiple.get -> bool?
+StellarAdmin.UI.AccordionTagHelper.Multiple.set -> void
+StellarAdmin.UI.AccordionTagHelper.ViewContext.get -> Microsoft.AspNetCore.Mvc.Rendering.ViewContext?
+StellarAdmin.UI.AccordionTagHelper.ViewContext.set -> void
+StellarAdmin.UI.AccordionTriggerTagHelper
+StellarAdmin.UI.AccordionTriggerTagHelper.AccordionTriggerTagHelper(Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
+StellarAdmin.UI.AccordionTriggerTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.AccordionTriggerTagHelper.Disabled.set -> void
+StellarAdmin.UI.AccordionTriggerTagHelper.Icon.get -> string?
+StellarAdmin.UI.AccordionTriggerTagHelper.Icon.set -> void
 StellarAdmin.UI.AlertActionTagHelper
 StellarAdmin.UI.AlertActionTagHelper.AlertActionTagHelper() -> void
 StellarAdmin.UI.AlertDescriptionTagHelper
@@ -2871,8 +2901,6 @@ StellarAdmin.UI.EnvironmentStripeTagHelper.TabSize.set -> void
 override StellarAdmin.UI.EnvironmentBannerTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.EnvironmentFrameTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
 override StellarAdmin.UI.EnvironmentStripeTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
-StellarAdmin.UI.AccordionItemTitleTagHelper.Icon.get -> string?
-StellarAdmin.UI.AccordionItemTitleTagHelper.Icon.set -> void
 StellarAdmin.UI.AccordionTagHelper.Variant.get -> StellarAdmin.UI.AccordionVariant?
 StellarAdmin.UI.AccordionTagHelper.Variant.set -> void
 StellarAdmin.UI.AccordionVariant

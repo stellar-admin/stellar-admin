@@ -1,6 +1,6 @@
 {
   "$comment": "Curated teaching examples surfaced in each skills component reference file. Keyed by TagHelpers folder name; values are demo-partial paths under docs/DocsSamples/Pages (a component may draw examples from another folder — Button pulls in LinkButton, Input pulls in Checkbox/Radio, Layout spans PageContainer/Stack/Group). Picks favour composition, data binding, structure, and behavior wiring over attribute-restating galleries (sizes/variants/disabled), which the attribute table already covers. Folders omitted here fall back to a single intro example. Missing files are skipped silently, so keep these paths in step with the DocsSamples Pages tree. Order is preserved in the rendered output.",
-  "Accordion": ["Accordion/_Intro", "Accordion/_Single"],
+  "Accordion": ["Accordion/_Intro", "Accordion/_Multiple", "Accordion/_Collapsible"],
   "Alert": ["Alert/_Intro", "Alert/_Actions"],
   "AlertDialog": ["AlertDialog/_Intro", "AlertDialog/_TriggerOutside", "AlertDialog/_ReturnValue", "AlertDialog/_JsApi"],
   "AppHeader": ["AppHeader/_Intro", "AppHeader/_WithSidebar", "AppHeader/_Actions"],

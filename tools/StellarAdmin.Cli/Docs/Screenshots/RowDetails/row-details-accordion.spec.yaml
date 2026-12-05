@@ -3,7 +3,7 @@ scenario: row-details-accordion
 steps:
   - goto: /stellaradmin/bookings
   - click: "tr:has-text('VB-100553') button[data-slot='table-row-detail-toggle']"
-  - click: "[data-slot='table-row-detail'][data-state='open'] summary:has-text('Pricing')"
+  - click: "[data-slot='table-row-detail'][data-state='open'] [data-slot='accordion-trigger']:has-text('Pricing')"
   - expectVisible: { selector: "text=Trip price", timeout: 3000 }
   # Parks the pointer on the sidebar, which stays put when the shot scrolls the page
   - hover: .sa-sidebar-brand-title
