@@ -87,15 +87,7 @@
 @{
     async Task RenderUser()
     {
-        @* Razor passes an empty src for null, so the initials fallback needs the attribute left out *@
-        if (Model.AvatarUrl is null)
-        {
-            <sa-avatar name="@Model.Name"/>
-        }
-        else
-        {
-            <sa-avatar name="@Model.Name" src="@Model.AvatarUrl"/>
-        }
+        <sa-avatar name="@Model.Name" src="@Model.AvatarUrl"/>
         <div class="grid flex-1 text-left text-sm leading-tight">
             <span class="truncate font-semibold">@Model.Name</span>
             @if (Model.Description is not null)

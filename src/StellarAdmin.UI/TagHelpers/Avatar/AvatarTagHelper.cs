@@ -1,16 +1,29 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     Renders a user's image, or their initials when there's no image.
+///     Renders a user's image, or their initials when there's no image or while it loads or fails.
 /// </summary>
 [HtmlTargetElement("sa-avatar")]
 public sealed class AvatarTagHelper : StellarAdminTagHelperBase
 {
     /// <summary>
-    ///     Gets or sets the initials shown when there's no image.
+    ///     Gets or sets how long to wait, in milliseconds, before showing the fallback while the
+    ///     image loads.
+    /// </summary>
+    /// <value>
+    ///     The delay in milliseconds, or <see langword="null" /> to show the fallback immediately.
+    ///     The default is <see langword="null" />.
+    /// </value>
+    [HtmlAttributeName("fallback-delay")]
+    public int? FallbackDelay { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the initials shown when there's no image or it fails to load.
     /// </summary>
     /// <value>
     ///     The default is the initials of the user's name.
@@ -22,9 +35,9 @@ public sealed class AvatarTagHelper : StellarAdminTagHelperBase
     ///     Gets or sets the user's name.
     /// </summary>
     /// <remarks>
-    ///     The name is the image's alternative text. Without an image or <c>initials</c>, the
-    ///     avatar shows the first letters of the name's first two words, or the first two letters
-    ///     of a single word.
+    ///     The name is the image's alternative text and the screen-reader text in the fallback.
+    ///     Without <c>initials</c>, the fallback shows the first letters of the name's first two
+    ///     words, or the first two letters of a single word.
     /// </remarks>
     [HtmlAttributeName("name")]
     public string? Name { get; set; }
@@ -49,12 +62,20 @@ public sealed class AvatarTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("src")]
     public string? Source { get; set; }
 
+    /// <summary>
+    ///     Gets or sets the context of the executing view.
+    /// </summary>
+    [HtmlAttributeNotBound]
+    [ViewContext]
+    public ViewContext? ViewContext { get; set; }
+
     /// <inheritdoc />
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
+        var hasImage = !string.IsNullOrWhiteSpace(Source);
         var effectiveAvatarSize = Size ?? AvatarSize.Default;
 
-        output.TagName = "span";
+        output.TagName = hasImage ? "ui-avatar" : "span";
         output.TagMode = TagMode.StartTagAndEndTag;
 
         output.Attributes.SetAttribute("data-slot", "avatar");
@@ -64,34 +85,70 @@ public sealed class AvatarTagHelper : StellarAdminTagHelperBase
             JoinCssClasses("sa-avatar", output.GetUserSuppliedClass())
         );
 
-        if (Source != null)
+        if (hasImage)
         {
             var imageTagBuilder = new TagBuilder("img");
             imageTagBuilder.Attributes.Add("data-slot", "avatar-image");
             imageTagBuilder.Attributes.Add("src", Source);
-            imageTagBuilder.Attributes.Add("alt", Name);
+            imageTagBuilder.Attributes.Add("alt", Name ?? string.Empty);
             imageTagBuilder.Attributes.Add("class", JoinCssClasses("sa-avatar-image"));
             output.Content.AppendHtml(imageTagBuilder);
         }
-        else
+
+        output.Content.AppendHtml(BuildFallback(hasImage));
+        output.Content.AppendHtml(await output.GetChildContentAsync());
+
+        if (hasImage)
         {
-            var initials = GetInitials();
-            var fallbackTagBuilder = new TagBuilder("span");
-            fallbackTagBuilder.Attributes.Add("data-slot", "avatar-fallback");
-            fallbackTagBuilder.Attributes.Add("class", JoinCssClasses("sa-avatar-fallback"));
+            ModuleScript.AppendOnce(output, ViewContext, "avatar.js");
+        }
+    }
+
+    private TagBuilder BuildFallback(bool hasImage)
+    {
+        var fallbackTagBuilder = new TagBuilder(hasImage ? "ui-avatar-fallback" : "span");
+        fallbackTagBuilder.Attributes.Add("data-slot", "avatar-fallback");
+        fallbackTagBuilder.Attributes.Add("class", JoinCssClasses("sa-avatar-fallback"));
+
+        if (hasImage && FallbackDelay is > 0)
+        {
+            fallbackTagBuilder.Attributes.Add(
+                "delay",
+                FallbackDelay.Value.ToString(CultureInfo.InvariantCulture)
+            );
+        }
+
+        var initials = GetInitials();
+        if (!string.IsNullOrWhiteSpace(Name))
+        {
+            var visualTagBuilder = new TagBuilder("span");
+            visualTagBuilder.Attributes.Add("aria-hidden", "true");
             if (initials is null)
             {
-                fallbackTagBuilder.InnerHtml.AppendHtml("&nbsp;");
+                visualTagBuilder.InnerHtml.AppendHtml("&nbsp;");
             }
             else
             {
-                fallbackTagBuilder.InnerHtml.Append(initials);
+                visualTagBuilder.InnerHtml.Append(initials);
             }
 
-            output.Content.AppendHtml(fallbackTagBuilder);
+            var srTagBuilder = new TagBuilder("span");
+            srTagBuilder.Attributes.Add("class", "sr-only");
+            srTagBuilder.InnerHtml.Append(Name);
+
+            fallbackTagBuilder.InnerHtml.AppendHtml(visualTagBuilder);
+            fallbackTagBuilder.InnerHtml.AppendHtml(srTagBuilder);
+        }
+        else if (initials is null)
+        {
+            fallbackTagBuilder.InnerHtml.AppendHtml("&nbsp;");
+        }
+        else
+        {
+            fallbackTagBuilder.InnerHtml.Append(initials);
         }
 
-        output.Content.AppendHtml(await output.GetChildContentAsync());
+        return fallbackTagBuilder;
     }
 
     private string? GetInitials()

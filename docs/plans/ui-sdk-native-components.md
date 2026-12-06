@@ -11,7 +11,7 @@ Agreed with Jerrie (2026-12-05): move Accordion, Avatar, Segmented Control, Sele
 | Stage | Component | Source | Approach | Status |
 |---|---|---|---|---|
 | 1 | Accordion | `TagHelpers/Accordion/`, `accordion.css` | Replace native `<details>`/`<summary>` with `@ui-sdk/web/accordion` | Done (2026-12-05) |
-| 2 | Avatar | `TagHelpers/Avatar/`, `avatar.css` | Adopt `@ui-sdk/web/avatar` when `src` is present so broken/slow images show initials fallback | Planned |
+| 2 | Avatar | `TagHelpers/Avatar/`, `avatar.css` | Adopt `@ui-sdk/web/avatar` when `src` is present so broken/slow images show initials fallback | Done (2026-12-05) |
 | 3 | Segmented Control | `TagHelpers/SegmentedControl/`, `segmented-control.css` | Replace hidden radios with `@ui-sdk/web/segmented-control` for sliding indicator and real `read-only` | Planned |
 | 4 | Select | `TagHelpers/Select/`, `select.css` | Add `@ui-sdk/web/select` (decide between companion component vs. splitting native `<sa-native-select>` and custom `<sa-select>`) | Planned |
 | 5 | Toggle & Toggle Group | `TagHelpers/Toggle/`, `TagHelpers/ToggleGroup/`, `toggle.css`, `toggle-group.css` | Build on `@ui-sdk/web/toggle` with a thin form-sync and `read-only` wrapper (or agree form-binding split) | Planned |
@@ -128,3 +128,30 @@ Verified:
 - Website (`../website`): exported demos and snippets with `docs generate demos` (adding `accordion-multiple`, `accordion-collapsible`, updated `accordion-*`, `showcase-overlays`, and the new fingerprinted CSS/JS assets including `accordion.q60enofx32.js`, and removing `accordion-single`), rewrote `content/docs/ui/components/accordion.mdx` (`uiSdk: accordion`, Usage tree, Built on ui-sdk, updated examples, JavaScript API, Accessibility and API Reference), and added `<sa-accordion>` to `content/docs/ui/javascript.mdx`. `oxlint` (0 warnings/errors), `pnpm types:check` and `pnpm build` (client, SSR and full prerender) pass (`oxfmt --check` reported only the 3 pre-existing untouched files).
 
 Not checked: browser Find-in-page with `hidden-until-found`, RTL layout, screen reader output and live visual review of the built website page.
+
+### Stage 2: Avatar (2026-12-05)
+
+`<sa-avatar>` now renders ui-sdk's Avatar (`@ui-sdk/web/avatar`) via its own code-split ES module (`avatar.js`) whenever `src` is non-empty, while keeping initials-only avatars as plain `<span>` elements with zero JavaScript.
+
+Decisions:
+
+- Kept `<sa-avatar>` drop-in compatible as a single tag (alongside `<sa-avatar-badge>`, `<sa-avatar-group>` and `<sa-avatar-group-count>`) and chose Option B: render `<ui-avatar>` + direct-child `<img>` + `<ui-avatar-fallback>` and emit `avatar.js` only when `!string.IsNullOrWhiteSpace(Source)`, while keeping initials-only avatars (including empty/whitespace `src`) as plain `<span>` + `<span class="sa-avatar-fallback">` with zero JS and zero upgrade overhead on mixed pages.
+- Added optional `fallback-delay` (`int?`, mapped to `<ui-avatar-fallback delay="...">` when `> 0` and `src` is set) and skipped forwarding image-specific attributes for now.
+- When `Name` is non-empty, rendered `<span aria-hidden="true">{initials}</span><span class="sr-only">{name}</span>` inside the fallback so screen readers announce the same name whether the image loads, is omitted or fails; when only `Initials` is set, kept plain fallback text.
+
+Changes:
+
+- Client (`rolldown.config.js`, `avatar.css`): added `avatar: "@ui-sdk/web/avatar"` entry (`wwwroot/js/avatar.js`: 2.55 kB minified, sharing `ui-sdk-runtime`). Added pre-upgrade first-paint rules (`ui-avatar:not(:defined) > .sa-avatar-image` overlaid invisibly so initials render cleanly while the image starts fetching, and `ui-avatar:not(:defined) > .sa-avatar-fallback[delay]` hidden until upgrade) plus explicit `.sa-avatar-fallback[hidden] { display: none; }`.
+- Tag helpers & API (`src/StellarAdmin.UI/TagHelpers/Avatar/AvatarTagHelper.cs`, `PublicAPI.Unshipped.txt`): added `FallbackDelay` and `ViewContext` properties, conditional `<ui-avatar>` / `<span>` output, `ModuleScript.AppendOnce(..., "avatar.js")` gated on non-empty `Source`, accessible fallback markup, and `alt` defaulting to `""` when `Name` is omitted.
+- Callers, samples & skills: simplified null/empty `src` branching in `src/StellarAdmin/Areas/StellarAdmin/Views/Shared/_SidebarUserMenu.cshtml` and `_ItemMedia.cshtml`, added `docs/DocsSamples/Pages/Avatar/_Fallback.cshtml` (wired into `Index.cshtml`), added `"Avatar/_Fallback"` to `tools/StellarAdmin.Cli/Skills/skills.examples.json`, added `<sa-avatar src="…">` to `skills/stellar-admin-ui/references/javascript.md`, and regenerated consumer skills.
+- Tests: expanded `tests/StellarAdmin.UI.Tests/TagHelpers/Avatar/AvatarTagHelperTests.cs` (19 tests covering Option B `<span>` vs. `<ui-avatar>`, empty/whitespace `src`, `fallback-delay`, encoding, `sr-only` name, and single-per-request module script emission) and updated fallback assertions in `tests/StellarAdmin.IntegrationTests/Sidebar/UserMenuTests.cs`, `Resources/LookupSheetEditorTests.cs` and `Resources/ChoiceEditorTests.cs`.
+
+Verified:
+
+- Client: `npm run build`, `npm run check` and `npm run fmt:check` in `src/StellarAdmin.UI/Client/` pass.
+- .NET: `StellarAdmin.UI` Release build (0 warnings, 0 errors), `StellarAdmin` Release build, `DocsSamples` Release build, `StellarAdmin.UI.Tests` 999/999, `StellarAdmin.UI.IntegrationTests` 19/19 and `StellarAdmin.IntegrationTests` 805/805 pass. Touched C# files formatted with CSharpier.
+- Headless Chromium on DocsSamples `/Avatar` (light and dark screenshots inspected by eye): 46 `<ui-avatar>` image avatars (44 loaded at 32×32px hiding fallback, 2 broken `/avatars/missing.jpg` images in `error` state displaying `AL` + `.sr-only` `Ada Lovelace` and `IB` fallbacks), 11 plain `<span>` initials-only avatars across sizes/badges with no `<img>`, single deduplicated `avatar.js` module script, `fallback-delay="300"` loading cleanly, and dynamic `src` swap firing non-bubbling `loadingstatuschange` (`image-load` / `image-error`).
+- Skills: `skills generate` and `skills check` (69/69 up to date) pass.
+- Website (`../website`): exported demos and snippets with `docs generate demos` (adding `avatar-fallback` and fingerprinted `avatar.*.js`), updated `content/docs/ui/components/avatar.mdx` (`uiSdk: avatar`, `## Built on ui-sdk`, `### Fallback` demo, `## JavaScript API`, updated `## Accessibility` and `## API Reference`) and `content/docs/ui/javascript.mdx`. `oxlint` (0 warnings/errors), `pnpm types:check` and `pnpm build` (client, SSR and full prerender) pass.
+
+Not checked: slow-network `fallback-delay` timing race, screen reader output and live visual review of the built website page.

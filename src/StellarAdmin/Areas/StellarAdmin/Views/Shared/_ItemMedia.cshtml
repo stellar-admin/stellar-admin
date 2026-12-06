@@ -21,9 +21,6 @@
         case ItemMedia.Icon icon:
             <sa-icon name="@icon.Name" class="@Model.Class" aria-hidden="true" />
             break;
-        case ItemMedia.Avatar { Url: null or "" }:
-            <sa-avatar name="@Model.Text" size="AvatarSize.Small" class="@Model.Class" />
-            break;
         case ItemMedia.Avatar avatar:
             <sa-avatar name="@Model.Text" src="@avatar.Url" size="AvatarSize.Small" class="@Model.Class" />
             break;
@@ -41,9 +38,6 @@ else
     {
         case ItemMedia.Icon icon:
             <sa-icon name="@icon.Name" class="@css" data-media="icon" data-placement="@placement" aria-hidden="true" />
-            break;
-        case ItemMedia.Avatar { Url: null or "" }:
-            <sa-avatar name="@Model.Text" size="avatarSize" class="@css" data-media="avatar" data-placement="@placement" />
             break;
         case ItemMedia.Avatar avatar:
             <sa-avatar name="@Model.Text" src="@avatar.Url" size="avatarSize" class="@css" data-media="avatar" data-placement="@placement" />

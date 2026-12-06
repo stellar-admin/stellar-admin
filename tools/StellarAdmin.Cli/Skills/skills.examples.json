@@ -11,7 +11,7 @@
     "Attachment/_Group",
     "Attachment/_Trigger"
   ],
-  "Avatar": ["Avatar/_Intro", "Avatar/_Badge", "Avatar/_Group"],
+  "Avatar": ["Avatar/_Intro", "Avatar/_Fallback", "Avatar/_Badge", "Avatar/_Group"],
   "Badge": ["Badge/_Intro"],
   "Breadcrumb": ["Breadcrumb/_Intro", "Breadcrumb/_Collapsed"],
   "Bubble": ["Bubble/_Intro", "Bubble/_Group", "Bubble/_Reactions", "Bubble/_Link"],

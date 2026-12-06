@@ -7,7 +7,7 @@
 | [AlertDialog](components/alert-dialog.md) | `<sa-alert-dialog>`, `<sa-alert-dialog-close>`, `<sa-alert-dialog-content>`, … | Renders a modal dialog that asks the user to confirm an important action. |
 | [AppHeader](components/app-header.md) | `<sa-app-header>`, `<sa-app-header-actions>`, `<sa-app-header-separator>` | Renders the bar at the top of the application, as a `<header>` element. |
 | [Attachment](components/attachment.md) | `<sa-attachment>`, `<sa-attachment-action>`, `<sa-attachment-actions>`, … | Renders a file with its media, details, upload state and actions. |
-| [Avatar](components/avatar.md) | `<sa-avatar>`, `<sa-avatar-badge>`, `<sa-avatar-group>`, … | Renders a user's image, or their initials when there's no image. |
+| [Avatar](components/avatar.md) | `<sa-avatar>`, `<sa-avatar-badge>`, `<sa-avatar-group>`, … | Renders a user's image, or their initials when there's no image or while it loads or fails. |
 | [Badge](components/badge.md) | `<sa-badge>` | Renders a small label that highlights a status, count or category. |
 | [Breadcrumb](components/breadcrumb.md) | `<sa-breadcrumb>`, `<sa-breadcrumb-ellipsis>`, `<sa-breadcrumb-item>`, … | Renders a breadcrumb that shows the path to the current page. |
 | [Bubble](components/bubble.md) | `<sa-bubble>`, `<sa-bubble-content>`, `<sa-bubble-content-button>`, … | Renders a message in a conversation, with its content and any reactions. |

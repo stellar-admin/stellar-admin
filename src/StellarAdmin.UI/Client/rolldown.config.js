@@ -12,6 +12,7 @@ export default defineConfig({
   input: {
     accordion: "@ui-sdk/web/accordion",
     "alert-dialog": "js/entries/alert-dialog.js",
+    avatar: "@ui-sdk/web/avatar",
     carousel: "@ui-sdk/web/carousel",
     collapsible: "@ui-sdk/web/collapsible",
     "collection-editor": "js/web-components/ui-sa-collection-editor.js",

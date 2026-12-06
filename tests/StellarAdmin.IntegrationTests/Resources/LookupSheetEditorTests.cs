@@ -299,7 +299,7 @@ public class LookupSheetEditorTests
             .That(
                 document
                     .RequiredElement(
-                        "#Entity_PrimaryCategoryId-selected [data-slot='avatar-fallback']"
+                        "#Entity_PrimaryCategoryId-selected [data-slot='avatar-fallback'] [aria-hidden='true']"
                     )
                     .TextContent
             )

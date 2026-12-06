@@ -56,7 +56,7 @@ public class UserMenuTests
             .That(
                 footer
                     .RequiredElement(
-                        "[data-slot='sidebar-menu-button'] [data-slot='avatar-fallback']"
+                        "[data-slot='sidebar-menu-button'] [data-slot='avatar-fallback'] [aria-hidden='true']"
                     )
                     .TextContent
             )
@@ -112,6 +112,13 @@ public class UserMenuTests
         await Assert
             .That(button.RequiredElement("[data-slot='avatar-image']").GetAttribute("src"))
             .IsEqualTo("https://example.com/ada.png");
+        await Assert
+            .That(
+                button
+                    .RequiredElement("ui-avatar > ui-avatar-fallback [aria-hidden='true']")
+                    .TextContent
+            )
+            .IsEqualTo("CO");
     }
 
     [Test]

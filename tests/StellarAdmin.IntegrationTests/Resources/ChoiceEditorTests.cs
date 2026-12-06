@@ -887,7 +887,10 @@ public class ChoiceEditorTests
             .That(media.All(element => element.GetAttribute("data-placement") == "inline"))
             .IsTrue();
         await Assert.That(media[0].LocalName).IsEqualTo("svg");
-        await Assert.That(media[1].TextContent.Trim()).IsEqualTo("WS");
+        await Assert
+            .That(media[1].QuerySelector("[aria-hidden='true']")?.TextContent)
+            .IsEqualTo("WS");
+        await Assert.That(media[1].QuerySelector(".sr-only")?.TextContent).IsEqualTo("Window Seat");
         await Assert.That(media[2].GetAttribute("src")).IsEqualTo("/seats/middle.jpg");
         await Assert.That(media[2].GetAttribute("alt")).IsEqualTo("");
         await Assert.That(media[3].TextContent).IsEqualTo("EXIT");

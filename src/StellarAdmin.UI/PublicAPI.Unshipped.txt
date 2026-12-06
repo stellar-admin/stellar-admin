@@ -504,6 +504,8 @@ StellarAdmin.UI.AvatarSize.Large = 2 -> StellarAdmin.UI.AvatarSize
 StellarAdmin.UI.AvatarSize.Small = 1 -> StellarAdmin.UI.AvatarSize
 StellarAdmin.UI.AvatarTagHelper
 StellarAdmin.UI.AvatarTagHelper.AvatarTagHelper() -> void
+StellarAdmin.UI.AvatarTagHelper.FallbackDelay.get -> int?
+StellarAdmin.UI.AvatarTagHelper.FallbackDelay.set -> void
 StellarAdmin.UI.AvatarTagHelper.Initials.get -> string?
 StellarAdmin.UI.AvatarTagHelper.Initials.set -> void
 StellarAdmin.UI.AvatarTagHelper.Name.get -> string?
@@ -512,6 +514,8 @@ StellarAdmin.UI.AvatarTagHelper.Size.get -> StellarAdmin.UI.AvatarSize?
 StellarAdmin.UI.AvatarTagHelper.Size.set -> void
 StellarAdmin.UI.AvatarTagHelper.Source.get -> string?
 StellarAdmin.UI.AvatarTagHelper.Source.set -> void
+StellarAdmin.UI.AvatarTagHelper.ViewContext.get -> Microsoft.AspNetCore.Mvc.Rendering.ViewContext?
+StellarAdmin.UI.AvatarTagHelper.ViewContext.set -> void
 StellarAdmin.UI.BadgeTagHelper
 StellarAdmin.UI.BadgeTagHelper.BadgeTagHelper() -> void
 StellarAdmin.UI.BadgeTagHelper.Variant.get -> StellarAdmin.UI.BadgeVariant?
