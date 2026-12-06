@@ -224,10 +224,10 @@ public partial class FieldInputBaseTagHelperTests
         );
 
         // Assert
-        await Assert
-            .That(html.QuerySelectorAll("input:not([type=hidden])").Length)
-            .IsGreaterThan(0);
-        await Assert.That(html.QuerySelector("input[aria-describedby]")).IsNull();
+        var optionSelector =
+            kind == "segmented-control" ? "ui-segmented-control-item" : "input:not([type=hidden])";
+        await Assert.That(html.QuerySelectorAll(optionSelector).Length).IsGreaterThan(0);
+        await Assert.That(html.QuerySelector($"{optionSelector}[aria-describedby]")).IsNull();
         await Assert
             .That(html.QuerySelector("[role]")?.GetAttribute("aria-describedby"))
             .IsEqualTo("hint");

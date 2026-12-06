@@ -104,10 +104,10 @@ public class GridEditorTests
             .That(Cell(document, "Boarding").RequiredElement("input").GetAttribute("type"))
             .IsEqualTo("datetime-local");
         var segmented = Cell(document, "OptionalInsured")
-            .RequiredElement("[data-slot='segmented-control']");
+            .RequiredElement("ui-segmented-control[data-slot='segmented-control']");
         await Assert.That(segmented.GetAttribute("aria-label")).IsEqualTo("Optional Insured");
         await Assert
-            .That(segmented.QuerySelectorAll("input[type='radio']").Length)
+            .That(segmented.QuerySelectorAll("ui-segmented-control-item").Length)
             .IsGreaterThan(1);
     }
 

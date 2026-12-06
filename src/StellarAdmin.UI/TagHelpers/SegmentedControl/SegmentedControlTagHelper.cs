@@ -1,14 +1,15 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     Renders a group of radio buttons as a segmented control.
+///     Renders a single-choice segmented control with a sliding selection indicator.
 /// </summary>
 /// <remarks>
-///     Bind it with <c>asp-for</c> or set <c>name</c>. Add the options as
-///     <c>sa-segmented-control-item</c> elements.
+///     Bind it with <c>asp-for</c>, set <c>name</c> to post its value with a form, or omit both for
+///     a client-only control. Add the options as <c>&lt;sa-segmented-control-item&gt;</c> elements.
 /// </remarks>
 [HtmlTargetElement("sa-segmented-control")]
 public sealed class SegmentedControlTagHelper : FieldInputBaseTagHelper<SegmentedControlClassNames>
@@ -22,6 +23,36 @@ public sealed class SegmentedControlTagHelper : FieldInputBaseTagHelper<Segmente
     /// </value>
     [HtmlAttributeName("disabled")]
     public bool? Disabled { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the <c>id</c> of the form that the control's value posts with.
+    /// </summary>
+    /// <remarks>
+    ///     Use it when the segmented control isn't inside the form.
+    /// </remarks>
+    [HtmlAttributeName("form")]
+    public string? FormName { get; set; }
+
+    /// <summary>
+    ///     Gets or sets a value that indicates whether arrow keys wrap from the last option to the
+    ///     first.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> to wrap around; <see langword="false" /> to stop at the ends.
+    ///     The default is <see langword="true" />.
+    /// </value>
+    [HtmlAttributeName("loop")]
+    public bool? Loop { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the direction in which the options are arranged.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the direction. The default is
+    ///     <see cref="SegmentedControlOrientation.Horizontal" />.
+    /// </value>
+    [HtmlAttributeName("orientation")]
+    public SegmentedControlOrientation? Orientation { get; set; }
 
     /// <summary>
     ///     Gets or sets a value that indicates whether the selection can't be changed.
@@ -60,58 +91,83 @@ public sealed class SegmentedControlTagHelper : FieldInputBaseTagHelper<Segmente
     /// <summary>
     ///     Initializes a new instance of the <see cref="SegmentedControlTagHelper" /> class.
     /// </summary>
-    /// <param name="htmlGenerator">The generator that renders the field and its radio buttons.</param>
+    /// <param name="htmlGenerator">The generator that renders the field's label and messages.</param>
     public SegmentedControlTagHelper(IHtmlGenerator htmlGenerator)
         : base(htmlGenerator) { }
 
     /// <inheritdoc />
-    /// <exception cref="InvalidOperationException">
-    ///     The control has neither <c>asp-for</c> nor <c>name</c>.
-    /// </exception>
     protected override async Task<FieldLayout> RenderInput(
         TagHelperContext context,
         TagHelperOutput output,
         IDictionary<string, object?>? htmlAttributes
     )
     {
-        var name =
-            For == null ? Name : ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
-        if (string.IsNullOrEmpty(name))
-        {
-            throw new InvalidOperationException("sa-segmented-control requires asp-for or name.");
-        }
-
+        var name = ResolveName();
+        var effectiveDisabled = Disabled == true;
+        var effectiveReadOnly = !effectiveDisabled && ReadOnly == true;
+        var effectiveRequired = Required ?? For?.Metadata.IsRequired ?? false;
+        var effectiveOrientation = Orientation ?? SegmentedControlOrientation.Horizontal;
+        var orientationText = effectiveOrientation.GetDataAttributeText();
         var invalid =
             !string.IsNullOrEmpty(Error)
-            || ViewContext.ViewData.ModelState.TryGetValue(name, out var entry)
+            || name != null
+                && ViewContext.ViewData.ModelState.TryGetValue(name, out var entry)
                 && entry.Errors.Count > 0;
+
         var group = new SegmentedControlContext
         {
             ClassNames = ClassNames,
-            Disabled = Disabled ?? false,
+            Disabled = effectiveDisabled,
             For = For,
-            Invalid = invalid,
             Name = name,
-            ReadOnly = ReadOnly == true && Disabled != true,
-            Required = Required ?? For?.Metadata.IsRequired ?? false,
+            ReadOnly = effectiveReadOnly,
             Value = Value,
         };
         SetContext(context, group);
 
-        output.TagName = "div";
+        output.TagName = "ui-segmented-control";
         output.TagMode = TagMode.StartTagAndEndTag;
+        output.Attributes.RemoveAll("name");
         output.Attributes.SetAttribute("role", "radiogroup");
         output.Attributes.SetAttribute("data-slot", "segmented-control");
-        if (
-            !output.Attributes.ContainsName("aria-label")
-            && !output.Attributes.ContainsName("aria-labelledby")
-            && (Label != null || For != null)
-        )
+        output.Attributes.SetAttribute("data-orientation", orientationText);
+
+        if (name != null)
         {
-            output.Attributes.SetAttribute(
-                "aria-label",
-                Label ?? For?.Metadata.DisplayName ?? For?.Name
-            );
+            output.Attributes.SetAttribute("name", name);
+        }
+
+        if (effectiveOrientation != SegmentedControlOrientation.Horizontal)
+        {
+            output.Attributes.SetAttribute("orientation", orientationText);
+        }
+
+        if (!string.IsNullOrEmpty(FormName))
+        {
+            output.Attributes.SetAttribute("form", FormName);
+        }
+
+        if (Loop == false)
+        {
+            output.Attributes.SetAttribute("loop", "false");
+        }
+
+        if (effectiveDisabled)
+        {
+            output.Attributes.SetAttribute("disabled", "");
+            output.Attributes.SetAttribute("data-disabled", "");
+        }
+        else if (effectiveReadOnly)
+        {
+            output.Attributes.SetAttribute("read-only", "");
+            output.Attributes.SetAttribute("data-readonly", "");
+            output.Attributes.SetAttribute("aria-readonly", "true");
+        }
+
+        if (effectiveRequired)
+        {
+            output.Attributes.SetAttribute("required", "");
+            output.Attributes.SetAttribute("data-required", "");
         }
 
         if (invalid)
@@ -119,17 +175,8 @@ public sealed class SegmentedControlTagHelper : FieldInputBaseTagHelper<Segmente
             output.Attributes.SetAttribute("aria-invalid", "true");
         }
 
-        if (group.ReadOnly)
-        {
-            output.Attributes.SetAttribute("aria-readonly", "true");
-        }
-
         ApplyFieldAttributes(context, output.Attributes, FieldLayout.Stacked);
-
-        foreach (var attribute in new[] { "name", "value", "disabled", "readonly", "required" })
-        {
-            output.Attributes.RemoveAll(attribute);
-        }
+        LabelGroup(output.Attributes, $"sa-{GetUniqueId(context)}");
 
         output.Attributes.SetAttribute(
             "class",
@@ -140,10 +187,43 @@ public sealed class SegmentedControlTagHelper : FieldInputBaseTagHelper<Segmente
             )
         );
 
-        // Render the options before the field wrapper so its label can target a native radio.
-        output.Content.SetHtmlContent(await output.GetChildContentAsync());
-        LabelForId = group.FirstInputId;
+        var childContent = await output.GetChildContentAsync();
+
+        if (group.SelectedValue != null)
+        {
+            output.Attributes.SetAttribute("default-value", group.SelectedValue);
+        }
+
+        var indicator = new TagBuilder("ui-segmented-control-indicator");
+        indicator.Attributes.Add("data-slot", "segmented-control-indicator");
+        indicator.Attributes.Add("data-orientation", orientationText);
+        indicator.Attributes.Add("data-activation-direction", "none");
+        indicator.Attributes.Add(
+            "class",
+            JoinCssClasses("sa-segmented-control-indicator", ClassNames?.Indicator)
+        );
+
+        output.Content.SetHtmlContent(indicator);
+        output.Content.AppendHtml(childContent);
+        ModuleScript.AppendOnce(output, ViewContext, "segmented-control.js");
 
         return FieldLayout.Stacked;
+    }
+
+    private string? ResolveName()
+    {
+        if (!string.IsNullOrEmpty(Name))
+        {
+            return Name;
+        }
+
+        if (For != null)
+        {
+            var fullName = ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
+
+            return string.IsNullOrEmpty(fullName) ? null : fullName;
+        }
+
+        return null;
     }
 }

@@ -8,13 +8,11 @@ namespace StellarAdmin.UI;
 ///     Renders an option in a segmented control.
 /// </summary>
 /// <remarks>
-///     Must be placed inside an <c>sa-segmented-control</c> element.
+///     Must be placed inside an <c>&lt;sa-segmented-control&gt;</c> element.
 /// </remarks>
 [HtmlTargetElement("sa-segmented-control-item")]
 public sealed class SegmentedControlItemTagHelper : StellarAdminTagHelperBase
 {
-    private static readonly object InputIdKey = new();
-
     private readonly IHtmlGenerator _htmlGenerator;
 
     /// <summary>
@@ -60,7 +58,7 @@ public sealed class SegmentedControlItemTagHelper : StellarAdminTagHelperBase
     /// <summary>
     ///     Initializes a new instance of the <see cref="SegmentedControlItemTagHelper" /> class.
     /// </summary>
-    /// <param name="htmlGenerator">The generator that renders the radio button of a bound control.</param>
+    /// <param name="htmlGenerator">The generator used to resolve bound option selection.</param>
     public SegmentedControlItemTagHelper(IHtmlGenerator htmlGenerator)
     {
         _htmlGenerator = htmlGenerator;
@@ -82,74 +80,40 @@ public sealed class SegmentedControlItemTagHelper : StellarAdminTagHelperBase
             throw new InvalidOperationException("sa-segmented-control-item requires a value.");
         }
 
-        var input =
-            group.For == null
-                ? new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing }
-                : _htmlGenerator.GenerateRadioButton(
-                    ViewContext,
-                    group.For.ModelExplorer,
-                    group.For.Name,
-                    Value,
-                    null,
-                    null
-                );
-        input.Attributes["type"] = "radio";
-        input.Attributes["name"] = group.Name;
-        input.Attributes["value"] = Value;
-        // A request-local sequence also keeps IDs unique inside loops and repeated partials.
-        var sequence = (ViewContext.HttpContext.Items[InputIdKey] as int? ?? 0) + 1;
-        ViewContext.HttpContext.Items[InputIdKey] = sequence;
-        input.Attributes["id"] = $"sa-segmented-control-{GetUniqueId(context)}-{sequence}";
-        group.FirstInputId ??= input.Attributes["id"];
-        input.Attributes["data-slot"] = "segmented-control-input";
-        input.AddCssClass("sa-segmented-control-input");
-        // A posted value decides a bound group's selection, as it does without Selected
-        var posted =
-            group.For != null
-            && ViewContext.ViewData.ModelState.TryGetValue(group.Name, out var entry)
-            && entry.AttemptedValue != null;
-        if (Selected is { } selected && !posted)
+        var isChecked = ResolveChecked(group);
+        if (isChecked)
         {
-            if (selected)
-            {
-                input.Attributes["checked"] = "checked";
-            }
-            else
-            {
-                input.Attributes.Remove("checked");
-            }
+            group.SelectedValue = Value;
         }
-        else if (group.For == null && string.Equals(group.Value, Value, StringComparison.Ordinal))
+
+        output.TagName = "ui-segmented-control-item";
+        output.TagMode = TagMode.StartTagAndEndTag;
+        output.Attributes.SetAttribute("value", Value);
+        output.Attributes.SetAttribute("data-slot", "segmented-control-item");
+
+        if (isChecked)
         {
-            input.Attributes["checked"] = "checked";
+            output.Attributes.SetAttribute("data-checked", "");
+        }
+        else
+        {
+            output.Attributes.SetAttribute("data-unchecked", "");
+        }
+
+        if (Disabled == true)
+        {
+            output.Attributes.SetAttribute("disabled", "");
         }
 
         if (group.Disabled || Disabled == true)
         {
-            input.Attributes["disabled"] = "disabled";
+            output.Attributes.SetAttribute("data-disabled", "");
         }
         else if (group.ReadOnly)
         {
-            input.Attributes["readonly"] = "readonly";
-            input.Attributes["onclick"] = ReadOnlyHandlers.Choice;
+            output.Attributes.SetAttribute("data-readonly", "");
         }
 
-        if (group.Required)
-        {
-            input.Attributes["required"] = "required";
-        }
-
-        if (group.Invalid)
-        {
-            input.Attributes["aria-invalid"] = "true";
-        }
-
-        output.TagName = "label";
-        output.TagMode = TagMode.StartTagAndEndTag;
-        output.Attributes.RemoveAll("value");
-        output.Attributes.RemoveAll("disabled");
-        output.Attributes.SetAttribute("for", input.Attributes["id"]);
-        output.Attributes.SetAttribute("data-slot", "segmented-control-item");
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses(
@@ -159,8 +123,40 @@ public sealed class SegmentedControlItemTagHelper : StellarAdminTagHelperBase
             )
         );
 
-        var content = await output.GetChildContentAsync();
-        output.Content.SetHtmlContent(input);
-        output.Content.AppendHtml(content);
+        output.Content.SetHtmlContent(await output.GetChildContentAsync());
+    }
+
+    private bool ResolveChecked(SegmentedControlContext group)
+    {
+        if (group.For != null)
+        {
+            // A posted value decides a bound group's selection, as it does without Selected
+            var posted =
+                group.Name != null
+                && ViewContext.ViewData.ModelState.TryGetValue(group.Name, out var entry)
+                && entry.AttemptedValue != null;
+            if (Selected is { } selected && !posted)
+            {
+                return selected;
+            }
+
+            var radio = _htmlGenerator.GenerateRadioButton(
+                ViewContext,
+                group.For.ModelExplorer,
+                group.For.Name,
+                Value,
+                null,
+                null
+            );
+
+            return radio.Attributes.ContainsKey("checked");
+        }
+
+        if (Selected is { } explicitSelected)
+        {
+            return explicitSelected;
+        }
+
+        return string.Equals(group.Value, Value, StringComparison.Ordinal);
     }
 }

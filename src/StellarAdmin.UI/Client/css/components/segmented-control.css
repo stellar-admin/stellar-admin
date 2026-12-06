@@ -1,7 +1,8 @@
-/* Segmented control: a radio group drawn as a track of segments, like the tabs list. Each segment is a
-   label around a visually hidden radio, so its states come from the radio (:checked, :focus-visible,
-   :disabled).
-   Replaces: .sa-segmented-control, .sa-segmented-control-input, .sa-segmented-control-item */
+/* Segmented control: <sa-segmented-control> (ui-sdk's ui-segmented-control), a radio group drawn as a
+   track of segments with a sliding indicator behind the checked item. Before the custom element upgrades,
+   the server-rendered [data-checked] item paints the raised surface so the first paint matches; once
+   upgraded, ui-segmented-control-indicator takes over and slides between choices.
+   Replaces: .sa-segmented-control, .sa-segmented-control-indicator, .sa-segmented-control-item */
 
 @layer sa.tokens {
   .sa-segmented-control {
@@ -20,6 +21,8 @@
 
 @layer sa.components {
   .sa-segmented-control {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -32,22 +35,57 @@
     background: var(--sa-color-tint);
     color: var(--_segmented-control-item-fg);
 
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+      align-items: stretch;
+      height: fit-content;
+    }
+
     &[aria-invalid="true"] {
       border-color: var(--sa-color-danger);
       box-shadow: var(--sa-invalid-shadow);
     }
+
+    &:not(:defined) > .sa-segmented-control-indicator,
+    &:not(:has(> .sa-segmented-control-item[data-checked])) > .sa-segmented-control-indicator {
+      display: none;
+    }
+
+    &:not(:defined) > .sa-segmented-control-item[data-checked] {
+      border-color: var(--_segmented-control-selected-border);
+      background: var(--_segmented-control-selected-bg);
+      box-shadow: var(--sa-shadow-raised);
+    }
+
+    &:is([data-disabled], :has(> .sa-segmented-control-item[data-checked][data-disabled]))
+      > .sa-segmented-control-indicator {
+      opacity: var(--sa-disabled-opacity);
+    }
   }
 
-  .sa-segmented-control-input {
+  .sa-segmented-control-indicator {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
+    z-index: -1;
+    top: var(--segmented-control-indicator-top);
+    left: var(--segmented-control-indicator-left);
+    width: var(--segmented-control-indicator-width);
+    height: var(--segmented-control-indicator-height);
+    border: var(--sa-border-width) solid var(--_segmented-control-selected-border);
+    border-radius: var(--sa-radius-item);
+    background: var(--_segmented-control-selected-bg);
+    box-shadow: var(--sa-shadow-raised);
+    pointer-events: none;
+    transition-property: top, left, width, height;
+    transition-duration: var(--sa-motion-fast);
+    transition-timing-function: var(--sa-motion-ease);
+
+    &[data-activation-direction="none"] {
+      transition: none;
+    }
+
+    &[hidden] {
+      display: none;
+    }
   }
 
   .sa-segmented-control-item {
@@ -67,10 +105,19 @@
     line-height: var(--sa-leading-ui);
     white-space: nowrap;
     cursor: pointer;
+    user-select: none;
+    outline: none;
     transition:
       color var(--sa-motion-fast) var(--sa-motion-ease),
-      background-color var(--sa-motion-fast) var(--sa-motion-ease),
+      border-color var(--sa-motion-fast) var(--sa-motion-ease),
       box-shadow var(--sa-motion-fast) var(--sa-motion-ease);
+
+    .sa-segmented-control[data-orientation="vertical"] & {
+      justify-content: flex-start;
+      width: 100%;
+      height: auto;
+      min-height: calc(var(--sa-control-h) - 6px - 2 * var(--sa-border-width));
+    }
 
     & svg {
       flex-shrink: 0;
@@ -86,30 +133,29 @@
     &:has(> [data-icon="inline-end"]) {
       padding-inline-end: var(--sa-unit);
     }
-    &:hover:not(:has([readonly])) {
+    &:hover:not([data-readonly], [data-disabled]) {
       color: var(--sa-color-ink);
     }
-    &:has(:checked) {
-      border-color: var(--_segmented-control-selected-border);
-      background: var(--_segmented-control-selected-bg);
-      box-shadow: var(--sa-shadow-raised);
+    &[data-checked] {
       color: var(--sa-color-ink);
     }
-    &:has(:focus-visible) {
+    &:focus-visible {
       border-color: var(--sa-focus-border);
       box-shadow: var(--sa-focus-shadow);
     }
-    &:has(:disabled) {
+    &[data-disabled] {
       opacity: var(--sa-disabled-opacity);
       cursor: not-allowed;
       pointer-events: none;
     }
     /* Read-only looks like the editable control, but nothing responds to the pointer */
-    &:has([readonly]) {
+    &[data-readonly] {
       cursor: default;
     }
   }
+
   @media (prefers-reduced-motion: reduce) {
+    .sa-segmented-control-indicator,
     .sa-segmented-control-item {
       transition-duration: 0s;
     }

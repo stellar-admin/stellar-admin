@@ -460,21 +460,22 @@
         refresh();
         document.addEventListener("input", refresh);
         document.addEventListener("change", refresh);
+        document.addEventListener("valuechange", refresh, { capture: true });
         // Custom elements and the rich text editor's bundle upgrade after the first pass
         customElements.whenDefined("sel-collection-editor").then(refresh);
+        customElements.whenDefined("ui-segmented-control").then(refresh);
         setTimeout(refresh, 500);
         setTimeout(refresh, 2000);
 
         document.querySelector("[data-es-dark]").addEventListener("click", () =>
             document.documentElement.classList.toggle("dark"));
-        document.querySelector("[data-es-density]").addEventListener("change", event => {
+        document.querySelector("[data-es-density]").addEventListener("valuechange", event => {
             const table = document.querySelector("[data-es-table]");
-            if (event.target.value === "default") {
+            if (event.detail.value === "default") {
                 table.removeAttribute("data-sa-density");
             } else {
-                table.setAttribute("data-sa-density", event.target.value);
+                table.setAttribute("data-sa-density", event.detail.value);
             }
-            event.stopPropagation();
         });
     </script>
 }

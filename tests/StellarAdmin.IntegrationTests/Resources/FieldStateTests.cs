@@ -238,12 +238,16 @@ public class FieldStateTests
     }
 
     [Test]
-    [Arguments("select", "select[name='Entity.Cabin']")]
-    [Arguments("radio-group", "input[type='radio'][name='Entity.Cabin']")]
-    [Arguments("segmented-control", "input[type='radio'][name='Entity.Cabin']")]
-    [Arguments("toggle-group", "input[type='radio'][name='Entity.Cabin']")]
-    [Arguments("checkbox-group", "input[type='checkbox'][name='Entity.Cabins']")]
-    public async Task ReadOnlyChoiceField_RendersReadOnlyChoices(string editor, string control)
+    [Arguments("select", "select[name='Entity.Cabin']", "readonly")]
+    [Arguments("radio-group", "input[type='radio'][name='Entity.Cabin']", "readonly")]
+    [Arguments("segmented-control", "ui-segmented-control[name='Entity.Cabin']", "read-only")]
+    [Arguments("toggle-group", "input[type='radio'][name='Entity.Cabin']", "readonly")]
+    [Arguments("checkbox-group", "input[type='checkbox'][name='Entity.Cabins']", "readonly")]
+    public async Task ReadOnlyChoiceField_RendersReadOnlyChoices(
+        string editor,
+        string control,
+        string readOnlyAttribute
+    )
     {
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
@@ -257,14 +261,16 @@ public class FieldStateTests
         // Assert
         var elements = document.QuerySelectorAll(control);
         await Assert.That(elements.Length).IsGreaterThan(0);
-        await Assert.That(elements.All(element => element.HasAttribute("readonly"))).IsTrue();
+        await Assert
+            .That(elements.All(element => element.HasAttribute(readOnlyAttribute)))
+            .IsTrue();
         await Assert.That(elements.Any(element => element.HasAttribute("disabled"))).IsFalse();
     }
 
     [Test]
     [Arguments("select", "select[name='Entity.Cabin']")]
     [Arguments("radio-group", "input[type='radio'][name='Entity.Cabin']")]
-    [Arguments("segmented-control", "input[type='radio'][name='Entity.Cabin']")]
+    [Arguments("segmented-control", "ui-segmented-control[name='Entity.Cabin']")]
     [Arguments("toggle-group", "input[type='radio'][name='Entity.Cabin']")]
     [Arguments("checkbox-group", "input[type='checkbox'][name='Entity.Cabins']")]
     public async Task DisabledChoiceField_RendersDisabledChoices(string editor, string control)
@@ -282,7 +288,13 @@ public class FieldStateTests
         var elements = document.QuerySelectorAll(control);
         await Assert.That(elements.Length).IsGreaterThan(0);
         await Assert.That(elements.All(element => element.HasAttribute("disabled"))).IsTrue();
-        await Assert.That(elements.Any(element => element.HasAttribute("readonly"))).IsFalse();
+        await Assert
+            .That(
+                elements.Any(element =>
+                    element.HasAttribute("readonly") || element.HasAttribute("read-only")
+                )
+            )
+            .IsFalse();
     }
 
     [Test]

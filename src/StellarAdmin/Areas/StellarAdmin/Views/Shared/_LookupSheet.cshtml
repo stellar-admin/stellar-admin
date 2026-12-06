@@ -62,9 +62,9 @@
         {
             @* The picker sets the count and the disabled states from the editor's values *@
             <div class="mt-3 flex items-center justify-between gap-3">
-                <sa-segmented-control name="@($"{Model.For}-view")" value="all" aria-label="@labels.Lookup.ViewLabel(Model.Labels)">
-                    <sa-segmented-control-item value="all" data-lookup="view">@labels.Lookup.AllLabel(Model.Labels)</sa-segmented-control-item>
-                    <sa-segmented-control-item value="selected" data-lookup="view">
+                <sa-segmented-control value="all" aria-label="@labels.Lookup.ViewLabel(Model.Labels)" data-lookup="view">
+                    <sa-segmented-control-item value="all">@labels.Lookup.AllLabel(Model.Labels)</sa-segmented-control-item>
+                    <sa-segmented-control-item value="selected">
                         @labels.Lookup.SelectedLabel(Model.Labels)
                         <sa-badge variant="BadgeVariant.Secondary" class="h-5 min-w-5 px-1.5 tabular-nums" data-lookup="count">0</sa-badge>
                     </sa-segmented-control-item>

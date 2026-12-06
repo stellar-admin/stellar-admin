@@ -45,19 +45,24 @@ public class ResourceIndexDataLayoutsTests
         await Assert
             .That(
                 switcher
-                    .QuerySelectorAll("label")
-                    .Select(label =>
-                        $"{label.QuerySelector("input")!.GetAttribute("value")}: {label.GetAttribute("title")}"
-                    )
+                    .QuerySelectorAll("ui-segmented-control-item")
+                    .Select(item => $"{item.GetAttribute("value")}: {item.GetAttribute("title")}")
             )
             .IsEquivalentTo(
                 ["products: All products", "prices: Prices", "tiles: Tiles", "totals: Totals"],
                 CollectionOrdering.Matching
             );
+        await Assert.That(switcher.GetAttribute("default-value")).IsEqualTo("products");
         await Assert
-            .That(switcher.QuerySelector("input:checked")!.GetAttribute("value"))
+            .That(
+                switcher
+                    .QuerySelector("ui-segmented-control-item[data-checked]")!
+                    .GetAttribute("value")
+            )
             .IsEqualTo("products");
-        await Assert.That(switcher.QuerySelector("label[title='All products'] svg")).IsNotNull();
+        await Assert
+            .That(switcher.QuerySelector("ui-segmented-control-item[title='All products'] svg"))
+            .IsNotNull();
         await Assert
             .That(switcher.GetAttribute("hx-get"))
             .IsEqualTo("/stellaradmin/products?search=lamp");
@@ -90,8 +95,8 @@ public class ResourceIndexDataLayoutsTests
         await Assert
             .That(
                 document
-                    .QuerySelectorAll(".sa-resource-index-layouts label")
-                    .Select(label => label.GetAttribute("title")!)
+                    .QuerySelectorAll(".sa-resource-index-layouts ui-segmented-control-item")
+                    .Select(item => item.GetAttribute("title")!)
             )
             .IsEquivalentTo(["All products", "Tiles"], CollectionOrdering.Matching);
     }
@@ -133,7 +138,9 @@ public class ResourceIndexDataLayoutsTests
         await Assert
             .That(
                 document
-                    .RequiredElement(".sa-resource-index-layouts input:checked")
+                    .RequiredElement(
+                        ".sa-resource-index-layouts ui-segmented-control-item[data-checked]"
+                    )
                     .GetAttribute("value")
             )
             .IsEqualTo("prices");
@@ -279,7 +286,9 @@ public class ResourceIndexDataLayoutsTests
         await Assert
             .That(
                 document
-                    .RequiredElement(".sa-resource-index-layouts input:checked")
+                    .RequiredElement(
+                        ".sa-resource-index-layouts ui-segmented-control-item[data-checked]"
+                    )
                     .GetAttribute("value")
             )
             .IsEqualTo("tiles");

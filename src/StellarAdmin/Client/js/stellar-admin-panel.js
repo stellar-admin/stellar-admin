@@ -317,7 +317,7 @@ function focusRow(row, { invalid = false, select = false } = {}) {
   const field =
     (invalid ? row.querySelector("[aria-invalid='true']:not([hidden] *)") : null) ??
     row.querySelector(
-      "input:not([type='hidden']), select, textarea, [data-lookup='open']:not([hidden] *)",
+      "input:not([type='hidden']), select, textarea, ui-segmented-control-item[tabindex='0']:not([hidden] *), [data-lookup='open']:not([hidden] *)",
     );
   field?.focus({ preventScroll: true });
   if (select && field instanceof HTMLInputElement) {
@@ -817,13 +817,22 @@ class AdminLookupPicker extends HTMLElement {
       }
     });
 
-    this.addEventListener("change", (event) => {
-      if (event.target.closest("[data-lookup='view']")) {
-        this.querySelector("[data-lookup='clear-all']").hidden = !this.#selectedOnly;
-        this.#update();
-        this.#search();
-      }
-    });
+    this.addEventListener(
+      "valuechange",
+      (event) => {
+        if (event.target instanceof Element && event.target.matches("[data-lookup='view']")) {
+          queueMicrotask(() => {
+            if (event.defaultPrevented) {
+              return;
+            }
+            this.querySelector("[data-lookup='clear-all']").hidden = !this.#selectedOnly;
+            this.#update();
+            this.#search();
+          });
+        }
+      },
+      { capture: true },
+    );
 
     // Ctrl+Enter presses Done, a close part, before the command list sees the Enter; a plain Enter marks the toggle as made from the
     // keyboard, so the search text is selected for the next search. Alt+N is matched by its key's position, since ⌥N
@@ -955,7 +964,7 @@ class AdminLookupPicker extends HTMLElement {
   }
 
   get #selectedOnly() {
-    return this.querySelector("[data-lookup='view'] input[value='selected']")?.checked ?? false;
+    return this.querySelector("[data-lookup='view']")?.value === "selected";
   }
 
   get #results() {
@@ -1012,8 +1021,9 @@ class AdminLookupPicker extends HTMLElement {
   #update() {
     const count = this.#selected.length;
     this.querySelector("[data-lookup='count']").textContent = count;
-    this.querySelector("[data-lookup='view'] input[value='selected']").disabled =
-      count === 0 && !this.#selectedOnly;
+    this.querySelector(
+      "[data-lookup='view'] ui-segmented-control-item[value='selected']",
+    ).disabled = count === 0 && !this.#selectedOnly;
     this.querySelector("[data-lookup='clear-all']").disabled = count === 0;
   }
 
@@ -1365,7 +1375,10 @@ function postedValues(scope, name) {
 
     if (input instanceof HTMLSelectElement) {
       values.push(...[...input.selectedOptions].map((option) => option.value));
-    } else if (!(input.type === "checkbox" || input.type === "radio") || input.checked) {
+    } else if (
+      (!(input.type === "checkbox" || input.type === "radio") || input.checked) &&
+      input.value != null
+    ) {
       values.push(input.value);
     }
   }
@@ -1435,6 +1448,11 @@ function displayedValue(scope, name) {
             .replace(/\s+/g, " "),
         ),
       );
+    } else if (input.matches("ui-segmented-control")) {
+      if (input.value) {
+        const selected = input.querySelector("ui-segmented-control-item[data-checked]");
+        titles.push(selected?.textContent.trim().replace(/\s+/g, " ") ?? input.value);
+      }
     } else if (input.type === "checkbox" || input.type === "radio") {
       if (input.checked && input.value) {
         titles.push(
@@ -1564,3 +1582,26 @@ document.addEventListener("change", (event) => {
     refreshDependents(dependentScope(target), name);
   }
 });
+
+// ui-segmented-control emits non-bubbling valuechange rather than change
+document.addEventListener(
+  "valuechange",
+  (event) => {
+    const target = event.target;
+    if (!(target instanceof Element) || !target.matches("ui-segmented-control")) {
+      return;
+    }
+
+    const name = target.getAttribute("name") ?? "";
+    if (!name || event.detail?.reason === "reset" || event.detail?.reason === "restore") {
+      return;
+    }
+
+    queueMicrotask(() => {
+      if (!event.defaultPrevented && target.isConnected) {
+        refreshDependents(dependentScope(target), name);
+      }
+    });
+  },
+  { capture: true },
+);

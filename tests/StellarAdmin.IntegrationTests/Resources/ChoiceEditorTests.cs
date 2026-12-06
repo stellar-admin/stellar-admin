@@ -398,18 +398,19 @@ public class ChoiceEditorTests
         var document = await client.GetDocumentAsync("/stellaradmin/products/create");
 
         // Assert
-        var cabins = document.QuerySelectorAll("input[type='radio'][name='Entity.Cabin']");
+        var cabinControl = document.RequiredElement("ui-segmented-control[name='Entity.Cabin']");
+        var cabins = cabinControl.QuerySelectorAll("ui-segmented-control-item");
         await Assert
-            .That(cabins.Select(radio => radio.GetAttribute("value")))
+            .That(cabins.Select(item => item.GetAttribute("value")))
             .IsEquivalentTo(["Economy", "PremiumEconomy", "Business"]);
+        await Assert.That(cabinControl.GetAttribute("default-value")).IsEqualTo("Business");
         await Assert
-            .That(cabins.Single(radio => radio.HasAttribute("checked")).GetAttribute("value"))
+            .That(cabins.Single(item => item.HasAttribute("data-checked")).GetAttribute("value"))
             .IsEqualTo("Business");
-        var seats = document
-            .RequiredElement("input[name='Entity.Seat']")
-            .Closest("[data-slot='segmented-control']")!;
+        var seats = document.RequiredElement("ui-segmented-control[name='Entity.Seat']");
         await Assert.That(seats.ClassList.Contains("seat-buttons")).IsTrue();
-        await Assert.That(seats.QuerySelectorAll("input[required]").Length).IsEqualTo(2);
+        await Assert.That(seats.HasAttribute("required")).IsTrue();
+        await Assert.That(seats.QuerySelectorAll("ui-segmented-control-item").Length).IsEqualTo(2);
     }
 
     [Test]
@@ -790,10 +791,12 @@ public class ChoiceEditorTests
         var document = await client.GetDocumentAsync("/stellaradmin/products/create");
 
         // Assert
+        var control = document.RequiredElement("ui-segmented-control[name='Entity.OptionalCabin']");
+        await Assert.That(control.GetAttribute("default-value")).IsEqualTo("");
         await Assert
             .That(
-                document
-                    .RequiredElement("input[name='Entity.OptionalCabin']:checked")
+                control
+                    .RequiredElement("ui-segmented-control-item[data-checked]")
                     .GetAttribute("value")
             )
             .IsEqualTo("");

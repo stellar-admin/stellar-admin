@@ -20,12 +20,12 @@
     <div class="sa-resource-index-list-stack">
         <div class="sa-resource-index-layouts-row">
             @* Switching data layout loads the whole page, since the data layout decides which controls show. It keeps the scope
-               and the search; sort and paging belong to the table they were chosen in. Without a settle, htmx would
-               carry the old radios' attributes over to the new ones that share their ids, and lose the selection *@
+               and the search; sort and paging belong to the table they were chosen in. delay:0ms lets ui-segmented-control
+               commit its new value after cancelable valuechange before htmx reads it *@
             <sa-segmented-control name="layout" value="@Model.Layouts.First(layout => layout.IsActive).Key"
                                   aria-label="Layout" class="sa-resource-index-layouts"
                                   hx-get="@Url.Action("Index", new { id = (string?)null, scope = Model.Query.Scope, search = Model.Query.Search })"
-                                  hx-trigger="change" hx-include="find input:checked"
+                                  hx-trigger="valuechange delay:0ms"
                                   hx-target="body" hx-swap="innerHTML settle:0" hx-push-url="true">
                 @foreach (var layout in Model.Layouts)
                 {

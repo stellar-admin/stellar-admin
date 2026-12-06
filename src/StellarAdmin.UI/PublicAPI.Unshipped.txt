@@ -2110,6 +2110,8 @@ StellarAdmin.UI.ResponsiveGrid
 StellarAdmin.UI.SegmentedControlClassNames
 StellarAdmin.UI.SegmentedControlClassNames.Control.get -> string?
 StellarAdmin.UI.SegmentedControlClassNames.Control.set -> void
+StellarAdmin.UI.SegmentedControlClassNames.Indicator.get -> string?
+StellarAdmin.UI.SegmentedControlClassNames.Indicator.set -> void
 StellarAdmin.UI.SegmentedControlClassNames.Item.get -> string?
 StellarAdmin.UI.SegmentedControlClassNames.Item.set -> void
 StellarAdmin.UI.SegmentedControlClassNames.SegmentedControlClassNames() -> void
@@ -2123,9 +2125,18 @@ StellarAdmin.UI.SegmentedControlItemTagHelper.Value.get -> string?
 StellarAdmin.UI.SegmentedControlItemTagHelper.Value.set -> void
 StellarAdmin.UI.SegmentedControlItemTagHelper.ViewContext.get -> Microsoft.AspNetCore.Mvc.Rendering.ViewContext!
 StellarAdmin.UI.SegmentedControlItemTagHelper.ViewContext.set -> void
+StellarAdmin.UI.SegmentedControlOrientation
+StellarAdmin.UI.SegmentedControlOrientation.Horizontal = 0 -> StellarAdmin.UI.SegmentedControlOrientation
+StellarAdmin.UI.SegmentedControlOrientation.Vertical = 1 -> StellarAdmin.UI.SegmentedControlOrientation
 StellarAdmin.UI.SegmentedControlTagHelper
 StellarAdmin.UI.SegmentedControlTagHelper.Disabled.get -> bool?
 StellarAdmin.UI.SegmentedControlTagHelper.Disabled.set -> void
+StellarAdmin.UI.SegmentedControlTagHelper.FormName.get -> string?
+StellarAdmin.UI.SegmentedControlTagHelper.FormName.set -> void
+StellarAdmin.UI.SegmentedControlTagHelper.Loop.get -> bool?
+StellarAdmin.UI.SegmentedControlTagHelper.Loop.set -> void
+StellarAdmin.UI.SegmentedControlTagHelper.Orientation.get -> StellarAdmin.UI.SegmentedControlOrientation?
+StellarAdmin.UI.SegmentedControlTagHelper.Orientation.set -> void
 StellarAdmin.UI.SegmentedControlTagHelper.ReadOnly.get -> bool?
 StellarAdmin.UI.SegmentedControlTagHelper.ReadOnly.set -> void
 StellarAdmin.UI.SegmentedControlTagHelper.Required.get -> bool?

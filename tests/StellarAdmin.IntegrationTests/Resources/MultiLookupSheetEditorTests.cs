@@ -538,11 +538,13 @@ public class MultiLookupSheetEditorTests
         // Assert
         var picker = document.RequiredElement("admin-lookup-picker");
         await Assert.That(picker.HasAttribute("multiple")).IsTrue();
-        var views = picker.QuerySelectorAll("[data-lookup='view'] input[type='radio']");
+        var viewControl = picker.RequiredElement("ui-segmented-control[data-lookup='view']");
+        var views = viewControl.QuerySelectorAll("ui-segmented-control-item");
         await Assert
             .That(views.Select(view => view.GetAttribute("value")!))
             .IsEquivalentTo(["all", "selected"], CollectionOrdering.Matching);
-        await Assert.That(views[0].HasAttribute("checked")).IsTrue();
+        await Assert.That(viewControl.GetAttribute("default-value")).IsEqualTo("all");
+        await Assert.That(views[0].HasAttribute("data-checked")).IsTrue();
         await Assert
             .That(picker.RequiredElement("[data-lookup='count']").TextContent)
             .IsEqualTo("0");
@@ -550,7 +552,9 @@ public class MultiLookupSheetEditorTests
             .That(picker.RequiredElement("[data-lookup='clear-all']").HasAttribute("hidden"))
             .IsTrue();
         await Assert
-            .That(picker.RequiredElement("ui-dialog-close > [data-lookup='done']").TextContent.Trim())
+            .That(
+                picker.RequiredElement("ui-dialog-close > [data-lookup='done']").TextContent.Trim()
+            )
             .IsEqualTo("Done");
     }
 

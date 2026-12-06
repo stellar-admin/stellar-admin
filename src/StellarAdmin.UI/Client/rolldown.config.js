@@ -28,6 +28,7 @@ export default defineConfig({
     popover: "js/entries/popover.js",
     questionnaire: "js/web-components/ui-sa-questionnaire.js",
     "rich-text-editor": "js/entries/rich-text-editor.js",
+    "segmented-control": "@ui-sdk/web/segmented-control",
     sidebar: "js/web-components/ui-sa-sidebar.js",
     slider: "@ui-sdk/web/slider",
     table: "js/web-components/ui-sa-table.js",

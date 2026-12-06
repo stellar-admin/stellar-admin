@@ -82,12 +82,11 @@
     }
 
     if (modeControl) {
-      for (const input of modeControl.querySelectorAll('input[type="radio"]')) {
-        input.checked = input.value === mode;
-      }
-      modeControl.addEventListener("change", event => {
-        if (!event.target.matches('input[type="radio"]')) return;
-        mode = event.target.value;
+      customElements.whenDefined("ui-segmented-control").then(() => {
+        modeControl.value = mode;
+      });
+      modeControl.addEventListener("valuechange", event => {
+        mode = event.detail.value;
         save("mode", mode);
       });
     }

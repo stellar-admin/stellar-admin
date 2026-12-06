@@ -6,7 +6,7 @@ generated: true
 
 # SegmentedControl
 
-Renders a group of radio buttons as a segmented control.
+Renders a single-choice segmented control with a sliding selection indicator.
 
 <!-- structure:begin -->
 ## Composition and behavior
@@ -24,7 +24,7 @@ Use the component for a single choice from a short list. It has one horizontal a
 
 | Tag | Description |
 |-----|-------------|
-| `<sa-segmented-control>` | Renders a group of radio buttons as a segmented control. |
+| `<sa-segmented-control>` | Renders a single-choice segmented control with a sliding selection indicator. |
 | `<sa-segmented-control-item>` | Renders an option in a segmented control. |
 
 ## Attributes
@@ -34,6 +34,9 @@ Use the component for a single choice from a short list. It has one horizontal a
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `disabled` | `bool` | `false` | `true`, `false` |
+| `form` | `string` | — | — |
+| `loop` | `bool` | `true` | `true`, `false` |
+| `orientation` | `SegmentedControlOrientation` | `Horizontal` | `Horizontal`, `Vertical` |
 | `readonly` | `bool` | `false` | `true`, `false` |
 | `required` | `bool` | — | `true`, `false` |
 | `value` | `string` | — | — |
@@ -53,6 +56,8 @@ Use the component for a single choice from a short list. It has one horizontal a
 | `name` | `string` | — | — |
 | `wrap-in-field` | `bool` | — | `true`, `false` |
 | `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-segmented-control-item>`
 
@@ -94,6 +99,16 @@ Use the component for a single choice from a short list. It has one horizontal a
 </sa-segmented-control>
 ```
 
+*From `Pages/SegmentedControl/_Vertical.cshtml`*
+
+```razor
+<sa-segmented-control orientation="SegmentedControlOrientation.Vertical" value="Middle" aria-label="Vertical alignment">
+    <sa-segmented-control-item value="Top">Top</sa-segmented-control-item>
+    <sa-segmented-control-item value="Middle">Middle</sa-segmented-control-item>
+    <sa-segmented-control-item value="Bottom">Bottom</sa-segmented-control-item>
+</sa-segmented-control>
+```
+
 *From `Pages/SegmentedControl/_ModelBinding.cshtml`*
 
 ```razor
@@ -108,11 +123,15 @@ Use the component for a single choice from a short list. It has one horizontal a
 
 ```razor
 <sa-stack>
-    <sa-segmented-control name="trip-view" value="List" aria-label="Trip view"
-                          onchange="document.getElementById('trip-view-result').textContent = event.target.value">
+    <sa-segmented-control id="trip-view" value="List" aria-label="Trip view">
         <sa-segmented-control-item value="List">List</sa-segmented-control-item>
         <sa-segmented-control-item value="Map">Map</sa-segmented-control-item>
     </sa-segmented-control>
     <p>Selected view: <output id="trip-view-result" aria-live="polite">List</output></p>
 </sa-stack>
+<script>
+    document.getElementById("trip-view").addEventListener("valuechange", (event) => {
+        document.getElementById("trip-view-result").textContent = event.detail.value;
+    });
+</script>
 ```
