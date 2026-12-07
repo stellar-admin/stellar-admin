@@ -1,6 +1,6 @@
 # Native components on ui-sdk
 
-Status: in progress (2026-12-05). Follow-up to the completed [remaining web components on ui-sdk](ui-sdk-remaining-components.md) migration and the per-component ES module split. Covers the six native HTML/CSS components in `StellarAdmin.UI` where adopting `@ui-sdk/web` brings meaningful accessibility, interaction or styling gains without bloating unrelated pages.
+Status: done (2026-12-07). Follow-up to the completed [remaining web components on ui-sdk](ui-sdk-remaining-components.md) migration and the per-component ES module split. Covers the six native HTML/CSS components in `StellarAdmin.UI` where adopting `@ui-sdk/web` was evaluated: five migrated onto `@ui-sdk/web` (Accordion, Avatar, Segmented Control, Select and Progress) and one kept native after evaluation (Toggle & Toggle Group).
 
 ## Target end state
 
@@ -15,7 +15,7 @@ Agreed with Jerrie (2026-12-05): move Accordion, Avatar, Segmented Control, Sele
 | 3 | Segmented Control | `TagHelpers/SegmentedControl/`, `segmented-control.css` | Replace hidden radios with `@ui-sdk/web/segmented-control` for sliding indicator and real `read-only` | Done (2026-12-06) |
 | 4 | Select | `TagHelpers/NativeSelect/`, `TagHelpers/Select/`, `native-select.css`, `select.css` | Renamed native `<sa-select>` to `<sa-native-select>` (and admin `SelectEditor` to `NativeSelectEditor`); added composable `@ui-sdk/web/select` `<sa-select>` with `asp-items` shorthand | Done (2026-12-06) |
 | 5 | Toggle & Toggle Group | `TagHelpers/Toggle/`, `TagHelpers/ToggleGroup/`, `toggle.css`, `toggle-group.css` | Keep native HTML/CSS (`@ui-sdk/web/toggle` is not form-associated and has no `read-only`) | Kept native (2026-12-07) |
-| 6 | Progress | `TagHelpers/Progress/`, `progress.css` | Adopt `@ui-sdk/web/progress` to fix missing `progressbar` ARIA, add indeterminate state and support live client `.value` updates | Planned |
+| 6 | Progress | `TagHelpers/Progress/`, `progress.css` | Adopt `@ui-sdk/web/progress` to fix missing `progressbar` ARIA, add indeterminate state and support live client `.value` updates | Done (2026-12-07) |
 
 ## Stages
 
@@ -222,3 +222,30 @@ Reasoning:
 - **Custom sync glue and edge-case risk:** Maintaining form association on top of `@ui-sdk/web/toggle` would require owning custom hidden-input synchronization, `form="..."`, `<fieldset disabled>`, `form.reset()`, `read-only` event cancellation, empty-string values (`""` used by nullable boolean choices in `ToggleGroupEditor`) and comma-containing values against `ui-toggle-group`'s comma-separated `default-value`, and would still risk hidden inputs drifting out of sync when callers mutate `el.pressed` or `el.value` directly (which commits quietly without firing events).
 - **Zero-JS and native events preserved:** The existing implementation works with 0 B of JavaScript and provides native `FormData`, `form.reset()`, `CheckboxHiddenInput`, `CheckboxGroupModelBinderProvider`, and bubbling `change` events (used by htmx `hx-trigger="change"` and `stellar-admin-panel.js` dependent fields) — the same reasons Switch, Checkbox Group and Radio Group were kept native.
 - **Limited upside:** Roving arrow-key focus in multi-select groups and `deselectable` in single-select groups are toolbar conveniences rather than compelling wins for form controls, and inline `ReadOnlyHandlers` are already deferred to a shared opt-in `readonly-guard.js` across all native form controls if strict CSP is ever required.
+
+### Stage 6: Progress (2026-12-07)
+
+`<sa-progress>` now renders ui-sdk's Progress (`@ui-sdk/web/progress`) via its own code-split ES module (`progress.js`), adding automatic `progressbar` ARIA, indeterminate state, locale/format support and live client `.value` updates.
+
+Decisions:
+
+- Kept the three-tag Razor API (`<sa-progress>`, `<sa-progress-label>`, `<sa-progress-value>`) drop-in compatible, automatically emitting `<ui-progress-track>` and `<ui-progress-indicator>` inside `<ui-progress>`, and pre-rendering first-paint ARIA (`role="progressbar"`, `aria-valuemin`/`max`/`now`), state attributes (`data-indeterminate`/`data-progressing`/`data-complete`), `--progress-value` and indicator `width` so static server-rendered bars (such as `_SetupChecklist.cshtml`) paint cleanly before upgrade.
+- Changed omitting `value` (`Value == null`) from defaulting to `0%` to rendering an indeterminate bar (`data-indeterminate`, no `value` or `aria-valuenow`), while keeping `ArgumentOutOfRangeException` validation when `Min >= Max` or when a non-null `Value` falls outside `[Min, Max]`.
+- Added `data-text` alongside the server-formatted percentage on empty `<sa-progress-value />` so first paint displays immediately and `@ui-sdk/web/progress` keeps updating the readout when `value`, `locale` or `format` changes client-side (including clearing on `value = null`), while omitting `data-text` when custom content is supplied (such as `"2 of 5"` in `_SetupChecklist.cshtml` and `Checklist/_Expandable.cshtml`) so ui-sdk preserves custom text untouched.
+- Added optional `locale` (`string?`) on `ProgressTagHelper`, leaving `format` and `getValueLabel` as JavaScript element properties.
+
+Changes:
+
+- Client (`rolldown.config.js`, `progress.css`): added `progress: "@ui-sdk/web/progress"` entry (`wwwroot/js/progress.js`: 2.96 kB minified, sharing `default-text`, `format`, `inline-style` and `ui-sdk-runtime` chunks). Updated `progress.css` with custom-element display rules, an RTL-aware sweeping animation on `.sa-progress-indicator[data-indeterminate]`, and reduced-motion rules (`0s` width transitions on determinate bars and a static full-width translucent fill on indeterminate bars).
+- Tag helpers & API (`src/StellarAdmin.UI/TagHelpers/Progress/`, `PublicAPI.Unshipped.txt`): added `ProgressContext`, updated `ProgressTagHelper` (`<ui-progress>`, `Locale`, `ViewContext`, indeterminate `Value == null`, style merging, first-paint state/ARIA, `ModuleScript.AppendOnce(..., "progress.js")`), `ProgressLabelTagHelper` (`<ui-progress-label>`) and `ProgressValueTagHelper` (`<ui-progress-value>` with `data-text` SSR hydration vs. custom-content preservation), and updated `PublicAPI.Unshipped.txt`.
+- Samples, tests & skills: added `docs/DocsSamples/Pages/Progress/_Indeterminate.cshtml` and `_LiveUpdate.cshtml` (wired into `Index.cshtml`), added 16 TUnit tests across `tests/StellarAdmin.UI.Tests/TagHelpers/Progress/` (`ProgressTagHelperTests`, `ProgressLabelTagHelperTests`, `ProgressValueTagHelperTests`), updated `tools/StellarAdmin.Cli/Skills/skills.examples.json` and `skills/stellar-admin-ui/references/javascript.md`, and regenerated consumer skills.
+
+Verified:
+
+- Client: `npm run build`, `npm run check` and `npm run fmt:check` in `src/StellarAdmin.UI/Client/` pass.
+- .NET: `StellarAdmin.UI` Release build (0 warnings, 0 errors), `StellarAdmin` Release build, `DocsSamples` Release build, `StellarAdmin.UI.Tests` 1032/1032, `StellarAdmin.UI.IntegrationTests` 19/19 and `StellarAdmin.IntegrationTests` 805/805 pass. Touched C# files formatted with CSharpier.
+- Headless Chromium on DocsSamples `/Progress` and `/Checklist` (light and dark screenshots inspected by eye): single deduplicated `progress.e56d8md8pf.js` module, all 13 bars on `/Progress` carry `role="progressbar"`, indeterminate bar omits `aria-valuenow`, links `aria-labelledby`, and animates `sa-progress-indeterminate`, live update demo advances `20%` → `40%` → `100%` (`data-complete`) → `null` (`data-indeterminate`, empty readout/width) → `0%`, `prefers-reduced-motion: reduce` switches determinate transition to `0s` and indeterminate indicator to static full-width `0.45` opacity, and `/Checklist` preserves custom `"2 of 5"` value text with `aria-labelledby` wired.
+- Skills: `skills generate` and `skills check` (70/70 up to date) pass.
+- Website (`../website`): exported demos and snippets with `docs generate demos` (adding `progress-indeterminate`, `progress-live-update` and fingerprinted `progress.e56d8md8pf.js`), updated `content/docs/ui/components/progress.mdx` (`uiSdk: progress`, `## Built on ui-sdk`, `### Indeterminate`, `## JavaScript API` with `### Live updates`, `format` and `getValueLabel`, updated `## Accessibility` and `## API Reference`) and `content/docs/ui/javascript.mdx`. `oxlint` (0 warnings/errors), `pnpm types:check` and `pnpm build` (client, SSR and full prerender) pass.
+
+Not checked: RTL indeterminate sweep visual check, screen reader output and live visual review of the built website page.

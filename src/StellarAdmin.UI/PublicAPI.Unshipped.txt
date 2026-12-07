@@ -2015,6 +2015,8 @@ StellarAdmin.UI.PopoverTriggerTagHelper.Shortcut.set -> void
 StellarAdmin.UI.ProgressLabelTagHelper
 StellarAdmin.UI.ProgressLabelTagHelper.ProgressLabelTagHelper() -> void
 StellarAdmin.UI.ProgressTagHelper
+StellarAdmin.UI.ProgressTagHelper.Locale.get -> string?
+StellarAdmin.UI.ProgressTagHelper.Locale.set -> void
 StellarAdmin.UI.ProgressTagHelper.Max.get -> double?
 StellarAdmin.UI.ProgressTagHelper.Max.set -> void
 StellarAdmin.UI.ProgressTagHelper.Min.get -> double?
@@ -2022,6 +2024,8 @@ StellarAdmin.UI.ProgressTagHelper.Min.set -> void
 StellarAdmin.UI.ProgressTagHelper.ProgressTagHelper() -> void
 StellarAdmin.UI.ProgressTagHelper.Value.get -> double?
 StellarAdmin.UI.ProgressTagHelper.Value.set -> void
+StellarAdmin.UI.ProgressTagHelper.ViewContext.get -> Microsoft.AspNetCore.Mvc.Rendering.ViewContext?
+StellarAdmin.UI.ProgressTagHelper.ViewContext.set -> void
 StellarAdmin.UI.ProgressValueTagHelper
 StellarAdmin.UI.ProgressValueTagHelper.ProgressValueTagHelper() -> void
 StellarAdmin.UI.QuestionnaireActionsTagHelper

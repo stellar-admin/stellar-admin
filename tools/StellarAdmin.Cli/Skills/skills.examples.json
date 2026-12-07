@@ -51,7 +51,7 @@
   "PageHeader": ["PageHeader/_Intro", "PageHeader/_Breadcrumb", "PageHeader/_Nav"],
   "Pagination": ["Pagination/_Intro", "Pagination/_Url"],
   "Popover": ["Popover/_Intro", "Popover/_Hover", "Popover/_JsApi"],
-  "Progress": ["Progress/_Intro", "Progress/_WithLabel"],
+  "Progress": ["Progress/_Intro", "Progress/_Indeterminate", "Progress/_WithLabel", "Progress/_LiveUpdate"],
   "Questionnaire": [
     "Questionnaire/_Intro",
     "Questionnaire/_Multiple",

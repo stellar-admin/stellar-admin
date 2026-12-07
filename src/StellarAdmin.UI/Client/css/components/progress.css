@@ -3,10 +3,27 @@
    .sa-progress-label, .sa-progress-value */
 
 @layer sa.components {
+  @keyframes sa-progress-indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(250%);
+    }
+  }
+  @keyframes sa-progress-indeterminate-rtl {
+    0% {
+      transform: translateX(100%);
+    }
+    100% {
+      transform: translateX(-250%);
+    }
+  }
   .sa-progress-root {
     display: flex;
     flex-wrap: wrap;
     gap: calc(3 * var(--sa-unit));
+    width: 100%;
   }
   .sa-progress-track {
     position: relative;
@@ -14,14 +31,27 @@
     align-items: center;
     width: 100%;
     height: var(--sa-unit);
-    overflow-x: hidden;
+    overflow: hidden;
     border-radius: var(--sa-radius-tag);
     background: var(--sa-color-tint);
   }
   .sa-progress-indicator {
+    display: block;
     height: 100%;
     background: var(--sa-color-accent-fill);
     transition: width var(--sa-motion-fast) var(--sa-motion-ease);
+  }
+  .sa-progress-indicator[data-indeterminate] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 40%;
+    border-radius: inherit;
+    transition: none;
+    animation: sa-progress-indeterminate 1.5s var(--sa-motion-ease) infinite;
+  }
+  .sa-progress-indicator[data-indeterminate]:dir(rtl) {
+    animation-name: sa-progress-indeterminate-rtl;
   }
   .sa-progress-label {
     font-size: var(--sa-text-sm);
@@ -38,6 +68,12 @@
   @media (prefers-reduced-motion: reduce) {
     .sa-progress-indicator {
       transition-duration: 0s;
+    }
+    .sa-progress-indicator[data-indeterminate] {
+      inset-inline: 0;
+      width: 100%;
+      opacity: 0.45;
+      animation: none;
     }
   }
 }

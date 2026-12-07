@@ -1,0 +1,36 @@
+<div class="flex w-full max-w-md flex-col gap-4">
+    <!-- code begin -->
+    <sa-progress id="upload-progress" value="20">
+        <sa-progress-label>Uploading travel photos</sa-progress-label>
+        <sa-progress-value />
+    </sa-progress>
+
+    <div class="flex items-center gap-2">
+        <sa-button id="upload-advance" type="button" variant="ButtonVariant.Outline" size="ButtonSize.Small">
+            Upload next
+        </sa-button>
+        <sa-button id="upload-indeterminate" type="button" variant="ButtonVariant.Outline" size="ButtonSize.Small">
+            Indeterminate
+        </sa-button>
+        <sa-button id="upload-reset" type="button" variant="ButtonVariant.Ghost" size="ButtonSize.Small">
+            Reset
+        </sa-button>
+    </div>
+
+    <script>
+        (() => {
+            const progress = document.getElementById("upload-progress");
+            document.getElementById("upload-advance")?.addEventListener("click", () => {
+                const current = progress.value ?? 0;
+                progress.value = Math.min(100, current + 20);
+            });
+            document.getElementById("upload-indeterminate")?.addEventListener("click", () => {
+                progress.value = null;
+            });
+            document.getElementById("upload-reset")?.addEventListener("click", () => {
+                progress.value = 0;
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>
