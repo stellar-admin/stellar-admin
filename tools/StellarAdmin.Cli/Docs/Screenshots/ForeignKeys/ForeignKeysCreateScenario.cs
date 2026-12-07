@@ -48,7 +48,7 @@ public sealed class ForeignKeysCreateScenario : Scenario
                     fields.Columns(2);
                     fields
                         .Add(booking => booking.TravellerId)
-                        .UseLookupSheetEditor(lookup => lookup.EnableCreate());
+                        .UseLookupSelectEditor(lookup => lookup.EnableCreate());
                 })
             );
         });

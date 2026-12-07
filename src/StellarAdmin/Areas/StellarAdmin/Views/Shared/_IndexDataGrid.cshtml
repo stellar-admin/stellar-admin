@@ -10,7 +10,7 @@
     var displays = Model.Columns.Select(column => FieldDisplayDefaults.Resolve(column, MetadataProvider)).ToArray();
 
     // A row request renders either a new row or an edited row, and the page neither, so a column has an edit template
-    // when it edits a field of the row being rendered. Its lookups open that form's lookup sheet
+    // when it edits a field of the row being rendered. Its lookups request that form's items
     var inline = Model.InlineRows;
     var isNewRow = inline?.NewItem is not null;
     var rowFields = isNewRow ? inline!.CreateFields : inline?.EditingKey is not null ? inline.EditFields : null;

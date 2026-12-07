@@ -55,7 +55,7 @@ public static class ViewDataKeys
     // The model state keys whose errors grid cells show, so the row's message shows the others
     internal const string GridCellErrors = "StellarAdminGridCellErrors";
 
-    // The form whose fields a grid row edits ("edit" or "create"), so its lookups open that form's lookup sheet
+    // The form whose fields a grid row edits ("edit" or "create"), so its lookups request that form's items
     internal const string LookupForm = "StellarAdminLookupForm";
 
     // The widget whose partial view renders, so its forms can request it again

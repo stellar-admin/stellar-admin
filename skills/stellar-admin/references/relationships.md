@@ -8,14 +8,14 @@ How to edit and show related records: a foreign key picked from a list, a search
 - [Foreign key as a select](#foreign-key-as-a-select)
 - [Foreign key as a searchable lookup](#foreign-key-as-a-searchable-lookup)
 - [Creating from a lookup](#creating-from-a-lookup)
-- [Lookup sheet settings](#lookup-sheet-settings)
-- [Many-to-many with MultiLookupSheetEditor](#many-to-many-with-multilookupsheeteditor)
+- [Lookup select settings](#lookup-select-settings)
+- [Many-to-many with LookupSelectEditor](#many-to-many-with-lookupselecteditor)
 - [Related types that aren't resources](#related-types-that-arent-resources)
 - [Lookups without EF Core](#lookups-without-ef-core)
 - [Items that depend on another field](#items-that-depend-on-another-field)
 - [Showing related values](#showing-related-values)
 
-On an EF Core entity form, a foreign key or many-to-many navigation whose related type is a registered resource needs no editor: it gets a lookup sheet, or a multi-lookup sheet. Configure an editor for a select or another choice editor, or for the lookup's settings. A foreign key without an editor elsewhere (a form model, a custom data source, or a related type with no resource) renders a number input; give it one of the editors below.
+On an EF Core entity form, a foreign key or many-to-many navigation whose related type is a registered resource needs no editor: it gets a lookup select. Configure an editor for a native select or another choice editor, or for the lookup's settings. A foreign key without an editor elsewhere (a form model, a custom data source, or a related type with no resource) renders a number input. Give it one of the editors below.
 
 ## The related resource
 
@@ -35,25 +35,25 @@ admin.AddEfCoreResource<Customer>(resource =>
 ```
 
 - **Title.** `UseTitle` sits on the resource builder next to `UseKey`. Without it, the title is the `string` property the class's `[DisplayColumn]` names, then a `string` property called `Name` or `Title`, then the key. An empty title shows the key.
-- **Look.** `Reference(...)` has `UseDescription` and one kind of media: `UseIcon`, `UseAvatar`, `UseImage` or `UseCode`. A description shows a lookup's selection as a card.
+- **Look.** `Reference(...)` has `UseDescription` and one kind of media: `UseIcon`, `UseAvatar`, `UseImage` or `UseCode`. Descriptions and media appear in `SelectEditor` and `LookupSelectEditor` options, and media also shows in the single-select trigger.
 - **EF Core resources** also have `SearchOn` (default: the index's `EnableSearch`, then the title), `OrderBy` (default: the index's `DefaultSortBy`, then the title) and `Where`, which limits the records any field may pick. Global query filters apply.
 - **Keep the title to the record's own properties,** and to something EF Core can translate to SQL. A title EF Core can't translate (one that calls your own method) still shows, but the items are ordered by key and searches don't match it, and a configuration problem is logged; set `SearchOn` and `OrderBy` then.
 - **A custom data source** needs nothing new: the items load through `ListAsync`, selected records by `ResourceListRequest.Keys`, lookup searches with `Search` and `Paging`, and every request sorted by the index's default sort. Give it a `UseKey`.
 - **Values** are the related resource's key, so the field's type must match it.
 - **Access.** Picking a related record doesn't need access to its resource: someone who edits bookings can pick a customer without managing customers.
 
-Fields then refer to the resource. On an EF Core entity form, a foreign key or a many-to-many navigation takes its items from the related entity's resource: with no editor it gets `LookupSheetEditor` or `MultiLookupSheetEditor`, and a choice or lookup editor without items takes them from there too. A form model, or a resource with a custom data source, names the resource with `UseResource<T>()`:
+Fields then refer to the resource. On an EF Core entity form, a foreign key or a many-to-many navigation takes its items from the related entity's resource: with no editor it gets `LookupSelectEditor`, and a choice or lookup editor without items takes them from there too. A form model, or a resource with a custom data source, names the resource with `UseResource<T>()`:
 
 ```csharp
 // EF Core entity form: the foreign key names the Customer resource
-fields.Add(booking => booking.CustomerId);   // a lookup sheet of customers
-fields.Add(booking => booking.CustomerId).UseLookupSheetEditor(lookup => lookup.EnableCreate());
+fields.Add(booking => booking.CustomerId);   // a lookup select of customers
+fields.Add(booking => booking.CustomerId).UseLookupSelectEditor(lookup => lookup.EnableCreate());
 
 // A form model: name the resource
 fields.Add(form => form.CustomerId).UseNativeSelectEditor(select => select.UseResource<Customer>());
 ```
 
-- `UseResource<T>()` is on every choice editor, `LookupSheetEditor` and `MultiLookupSheetEditor`. Explicit `UseItems` or `UseResource` always wins over the inferred resource.
+- `UseResource<T>()` is on every choice editor and `LookupSelectEditor`. Explicit `UseItems` or `UseResource` always wins over the inferred resource.
 - A field without a `Title` or `[Display(Name)]` is labelled with the related resource's singular label ("Customer", not "Customer Id"). Collections are labelled by their property's name.
 - A field that refers to a type with no registered resource, or to an unavailable one, has no items, and a configuration problem is logged when the form renders. Register the resource, or give the editor `UseItems` ([below](#related-types-that-arent-resources)). A foreign key with no editor and no related resource keeps its number input instead, and an info problem is logged.
 - A field that needs a different look from the resource's uses `UseItems`, or `UseSource` on a lookup ([below](#lookups-without-ef-core)).
@@ -73,52 +73,62 @@ fields.Add(tour => tour.GuideId).UseSelectEditor(select => select.EnableSearch()
 
 ## Foreign key as a searchable lookup
 
-For a long related list, use `LookupSheetEditor`. The field shows the selection; Choose opens a sheet that searches as the user types and pages results.
+For a long related list, use `LookupSelectEditor`. Opening the select popup searches on the server as the user types and pages results as the user scrolls or clicks Load more.
 
 ```csharp
-fields.Add(booking => booking.CustomerId).UseLookupSheetEditor(lookup =>
-    lookup.Sheet(sheet => sheet.Title = "Choose a customer"));
+fields.Add(booking => booking.CustomerId).UseLookupSelectEditor(lookup =>
+{
+    lookup.Placeholder = "Choose a customer";
+    lookup.SearchPlaceholder = "Search by name or email...";
+});
 ```
 
 - The search and order come from the related resource ([above](#the-related-resource)).
 - On an EF Core edit page the selected record comes from the navigation (`Booking.Customer`), loaded with the record in the same query.
+- A collection property selects several values, pinning the current selections at the top when the search box is empty. Any other property selects one.
 
 ## Creating from a lookup
 
-`lookup.EnableCreate()` adds a New button that opens the related resource's create form in a sheet. Saving closes the sheet and selects the new record.
+`lookup.EnableCreate()` adds a New button that opens the related resource's create form in a sheet. Saving closes the sheet and selects the new record (or adds it to a multi-select).
 
 ```csharp
-fields.Add(booking => booking.CustomerId).UseLookupSheetEditor(lookup => lookup.EnableCreate());
+fields.Add(booking => booking.CustomerId).UseLookupSelectEditor(lookup => lookup.EnableCreate());
 ```
 
-- The related type (`Customer`) must be registered as a resource with `AllowCreate`; otherwise the lookup has no New button, and a configuration problem is logged when the form renders. `EnableCreate<TResource>()` names the resource explicitly.
-- The lookup's value must be that resource's key. EF Core resources report it automatically; a custom create handler must return `ResourceOperationResult.Success(key)`.
+- `EnableCreate` takes an optional `LookupSelectCreatePlacement` (`StellarAdmin.Resources.Editors`): `Popup` (default, in the open popup footer and empty state), `Trigger` (a button beside the select trigger), or `Both`.
+- The related type (`Customer`) must be registered as a resource with `AllowCreate`. Otherwise the lookup has no New button, and a configuration problem is logged when the form renders. `EnableCreate<TResource>(placement)` names the resource explicitly.
+- The lookup's value must be that resource's key. EF Core resources report it automatically. A custom create handler must return `ResourceOperationResult.Success(key)`.
 - Users the related resource's authorization rejects don't see New.
 - The sheet's form always stacks its sections.
 
-## Lookup sheet settings
+## Lookup select settings
 
-| Method | Settings |
+| Setting | Purpose |
 | --- | --- |
-| `lookup.Field(field => ...)` (the field) | `Layout` (`LookupSheetEditorLayout.Card` or `Input`; `MultiLookupSheetEditorLayout.Chips`, `List` or `Summary` for multi), `EmptyText`, `AllowClear` (single only; defaults to optional fields), `ShowMedia` |
-| `lookup.Sheet(sheet => ...)` (the search sheet) | `Title`, `SearchPlaceholder`, `MinimumSearchLength`, `PageSize` (20), `ShowMedia` |
-| `lookup.EnableCreate()` / `EnableCreate<TResource>()` | New button ([above](#creating-from-a-lookup)) |
+| `Placeholder`, `SearchPlaceholder` | Trigger text when empty (default `LookupLabelOptions.ChooseLabel`) and search input hint |
+| `AllowClear` | `bool?` controlling the clear button (`null` allows clearing on optional single-value fields and collections) |
+| `ShowMedia` | Whether each item's media is shown (default `true`) |
+| `MinimumSearchLength`, `PageSize` | Minimum characters before searching (default `0`, loads on open) and items per page (default `20`) |
+| `MaxLabels` | Collection properties only: maximum selected labels shown in the trigger before summarizing the remainder (`null` shows all) |
+| `Presentation` | `SelectPresentation` (`Popover` default, `Auto`, `Sheet`, in `StellarAdmin.UI`) |
+| `ClassNames` | Extra CSS classes for `Control`, `Trigger`, `Popover`, `Item` and `Media` |
+| `EnableCreate(placement)` / `EnableCreate<TResource>(placement)` | New button ([above](#creating-from-a-lookup)) |
 
-The fixed lookup texts ("Choose {field}", "New", "Load more") come from `admin.ConfigureResourceLabels(labels => labels.Lookup(lookup => lookup.ChooseLabel = context => $"Select {context.FieldLabel}"))`.
+The fixed lookup texts ("Choose {field}", "Clear {field}", "New", "Load more", "Selected") come from `admin.ConfigureResourceLabels(labels => labels.Lookup(lookup => lookup.ChooseLabel = context => $"Select {context.FieldLabel}"))` ([customization](customization.md#global-labels)).
 
-## Many-to-many with MultiLookupSheetEditor
+## Many-to-many with LookupSelectEditor
 
-`MultiLookupSheetEditor` selects several keys into a collection property (`List<int>`, `string[]`, ...). It takes the same `UseResource`, `UseItems`, `UseSource`, `Field`, `Sheet` and `EnableCreate` as the single lookup.
+`LookupSelectEditor` selects several keys when placed on a collection property (`List<int>`, `string[]`, ...). It takes the same `UseResource`, `UseItems`, `UseSource`, settings and `EnableCreate` as a single lookup, plus `MaxLabels` to cap how many selected labels show in the trigger.
 
 ```csharp
-fields.Add(form => form.DestinationIds).UseMultiLookupSheetEditor(lookup =>
+fields.Add(form => form.DestinationIds).UseLookupSelectEditor(lookup =>
 {
     lookup.UseResource<Destination>();
-    lookup.Field(field => field.Layout = MultiLookupSheetEditorLayout.Chips);
+    lookup.MaxLabels = 3;
 });
 ```
 
-On an EF Core resource, add a many-to-many navigation as a field directly. The editor takes its items from the related entity's resource; the field shows the keys of the related entities, and saving adds and removes the join rows. The navigation needs no setter.
+On an EF Core resource, add a many-to-many navigation as a field directly. The editor takes its items from the related entity's resource. The field binds the keys of the related entities, and saving adds and removes the join rows. The navigation needs no setter.
 
 ```csharp
 public sealed class Tour
@@ -131,13 +141,13 @@ public sealed class Tour
 resource.AllowEdit(edit => edit.Fields(fields =>
 {
     fields.Add(tour => tour.Name);
-    fields.Add(tour => tour.Destinations);   // MultiLookupSheetEditor, from the Destination resource
+    fields.Add(tour => tour.Destinations);   // LookupSelectEditor, from the Destination resource
 }));
 ```
 
 This works on create, edit and inline rows for a many-to-many navigation whose join has no columns of its own: a join table EF Core maps without an entity type, or a join entity type mapped with `UsingEntity<TJoin>()` that has only its two foreign keys, such as ASP.NET Core Identity's `IdentityUserRole<string>` behind a `User.Roles` navigation. A value that matches no related entity shows an error under the field. A navigation to the join entity itself, or to a related entity with a composite key, is left out of the form, and a configuration problem is logged. For those, and for a join entity with columns of its own, use a form model with a key collection and a handler that loads and saves the join instead ([forms](forms.md#custom-create-and-edit-models)).
 
-`[MinLength(1)]` and `[MaxLength(3)]` on the collection or navigation validate the number of selections. For a short list of choices, `CheckboxGroupEditor`, `ToggleGroupEditor` or `SelectEditor` also edit a key collection or a many-to-many navigation. A many-to-many field with a single-value editor such as `NativeSelectEditor` is left out of the form, and a configuration problem is logged; use one of these four editors. So is one with no editor when the related entity has no registered resource, or when it's on an inline row.
+`[MinLength(1)]` and `[MaxLength(3)]` on the collection or navigation validate the number of selections. For a short list of choices, `CheckboxGroupEditor`, `ToggleGroupEditor` or `SelectEditor` also edit a key collection or a many-to-many navigation. A many-to-many field with a single-value editor such as `NativeSelectEditor` is left out of the form, and a configuration problem is logged. Use one of these four editors. A many-to-many field with no editor when the related entity has no registered resource is also left out.
 
 ## Related types that aren't resources
 
@@ -164,7 +174,7 @@ fields.Add(trip => trip.CountryId).UseNativeSelectEditor(select =>
 For a related type that isn't a resource and doesn't come from EF Core, write a source deriving from `LookupSource<TItem, TValue>`. It says what each item is and shows, and the lookup names only the source. A registered resource with a custom data source needs no source: use `UseResource<T>()`.
 
 ```csharp
-fields.Add(trip => trip.AirportCode).UseLookupSheetEditor(lookup => lookup.UseSource<AirportSource>());
+fields.Add(trip => trip.AirportCode).UseLookupSelectEditor(lookup => lookup.UseSource<AirportSource>());
 
 public sealed class AirportSource(AirportClient client) : LookupSource<Airport, string>
 {
@@ -188,7 +198,7 @@ public sealed class AirportSource(AirportClient client) : LookupSource<Airport, 
 
 ## Items that depend on another field
 
-`DependsOn` makes a field's items depend on another field of the same form, such as the cities of the selected country. It works with every choice editor, `LookupSheetEditor` and `MultiLookupSheetEditor`, on create and edit pages, create sheets and inline rows. Call it once per field the items depend on; dependencies chain (country → city → neighbourhoods).
+`DependsOn` makes a field's items depend on another field of the same form, such as the cities of the selected country. It works with every choice editor and `LookupSelectEditor` (single and multi-select), on create and edit pages, create sheets and inline rows. Call it once per field the items depend on. Dependencies chain (country → city → neighbourhoods).
 
 ```csharp
 fields.Add(trip => trip.CountryId).UseNativeSelectEditor(select =>
@@ -206,7 +216,7 @@ fields.Add(trip => trip.CityId)
 - When the country changes, the city field reloads its items and its value is cleared. While the country is empty, the city field is disabled and shows "Select Country first"; set other text with `.DependsOn(trip => trip.CountryId, country => country.EmptyText = "Choose a country to see its cities")`.
 - The form a filter or loader receives holds only the fields named in `DependsOn` (and the key on an edit page); every other property has its default value. A filter that reads `trip.Region` needs `.DependsOn(trip => trip.Region)` too.
 - EF `Where<TForm>` is available on the choice and lookup items builders, with the form's type as the type argument. A related EF Core resource is filtered without it, because the editor knows the form: `select.UseResource<City>(items => items.Where((city, trip) => city.CountryId == trip.CountryId))`. A resource with a custom data source can't apply the filter: it is ignored, and a configuration problem is logged.
-- The lookup sheet names its filter ("Filtered by Country: Japan").
+- The lookup select popup names its filter ("Filtered by Country: Japan").
 - Saving doesn't check that the city belongs to the country; validate that in the app (a custom handler, or `IValidatableObject` on the model) when it matters.
 - A `DependsOn` field that isn't an editable field of the same form, or that makes a cycle, is ignored and reported as a configuration problem.
 
@@ -225,7 +235,7 @@ A lookup without EF Core uses a source deriving from `LookupSource<TItem, TValue
 ```csharp
 fields.Add(trip => trip.ArrivalAirport)
     .DependsOn(trip => trip.CountryId)
-    .UseLookupSheetEditor(lookup => lookup.UseSource<CountryAirportSource>(trip => trip.CountryId));
+    .UseLookupSelectEditor(lookup => lookup.UseSource<CountryAirportSource>(trip => trip.CountryId));
 
 public sealed class CountryAirportSource(AirportClient client) : LookupSource<Airport, string, int>
 {
@@ -241,7 +251,7 @@ public sealed class CountryAirportSource(AirportClient client) : LookupSource<Ai
 }
 ```
 
-- The argument must have the type the source searches with, or its nullable form (`trip.CountryId` for an `int?`); the sheet doesn't search while a field it depends on is empty. A source given no argument, or given one it doesn't take, makes the field keep its default editor, and a configuration problem is logged.
+- The argument must have the type the source searches with, or its nullable form (`trip.CountryId` for an `int?`). The lookup doesn't search while a field it depends on is empty. A source given no argument, or given one it doesn't take, makes the field keep its default editor, and a configuration problem is logged.
 - A search that needs several values takes a record of them as its argument, such as `LookupSource<Hotel, int, HotelFilter>` with `trip => new HotelFilter(trip.CityId!.Value, trip.StarRating)`.
 
 ## Showing related values

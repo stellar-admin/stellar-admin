@@ -97,7 +97,7 @@
             </sa-select-trigger>
             @if (clearable)
             {
-                <sa-select-clear label="@labels.Lookup.ClearLabel(labelContext)" />
+                <sa-select-clear aria-label="@labels.Lookup.ClearLabel(labelContext)" />
             }
             <sa-select-content>
                 <div class="sa-lookup-select-filter" data-lookup-select="filter" data-prefix="Filtered by" hidden></div>
@@ -109,7 +109,26 @@
                 <sa-select-list>
                     @foreach (var item in selectedItems)
                     {
-                        <partial name="_LookupSelectItem" model="new LookupSelectItemViewModel(Editor, item, Editor.ShowMedia)" />
+                        var media = Editor.ShowMedia
+                            ? ItemMediaViewModel.Create(item.Media, item.Title, ItemMediaPlacement.Inline, Editor.ClassNames.Media)
+                            : null;
+                        <sa-select-item value="@item.Value" label="@item.Title" disabled="@item.Disabled">
+                            @if (media is not null)
+                            {
+                                <sa-select-item-icon><partial name="_ItemMedia" model="media" /></sa-select-item-icon>
+                            }
+                            @if (string.IsNullOrEmpty(item.Description))
+                            {
+                                <sa-select-item-text>@item.Title</sa-select-item-text>
+                            }
+                            else
+                            {
+                                <span class="sa-select-item-content">
+                                    <sa-select-item-text>@item.Title</sa-select-item-text>
+                                    <span class="sa-select-item-description">@item.Description</span>
+                                </span>
+                            }
+                        </sa-select-item>
                     }
                 </sa-select-list>
                 @if (canLookUp)

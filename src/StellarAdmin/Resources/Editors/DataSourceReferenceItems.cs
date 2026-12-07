@@ -111,7 +111,7 @@ internal sealed class DataSourceReferenceItems<TResource> : ResourceReferenceIte
         CancellationToken cancellationToken
     )
     {
-        // The sheet asks for the next page from the number of items it has
+        // The lookup asks for the next page from the number of items it has
         var take = Math.Max(query.Take, 1);
         var result = await GetDataSource(services)
             .ListAsync(

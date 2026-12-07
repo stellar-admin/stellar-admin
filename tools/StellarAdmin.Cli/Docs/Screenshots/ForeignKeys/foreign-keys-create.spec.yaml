@@ -1,8 +1,11 @@
-# The traveller lookup with its New button beside Choose traveller, in light and dark
+# The traveller lookup popup open with a New button in the footer, in light and dark
 scenario: foreign-keys-create
 steps:
+  - viewport: { width: 1280, height: 640 }
   - goto: /stellaradmin/bookings/create
-  - expectVisible: { selector: "[data-slot='field']:has(label:text-is('Traveller')) >> role=button[name='New']", timeout: 3000 }
-  - screenshot: { name: foreign-keys-create, locator: "[data-slot='field']:has(label:text-is('Traveller'))", margin: { top: 16, right: 24, bottom: 16, left: 24 } }
+  - click: { role: combobox, name: Traveller }
+  - expectVisible: { selector: "[data-slot='select-content'] [role='option'] >> nth=0", timeout: 5000 }
+  - expectVisible: { selector: "[data-lookup-select='footer'] button", timeout: 3000 }
+  - screenshot: foreign-keys-create
   - colorScheme: dark
-  - screenshot: { name: foreign-keys-create-dark, locator: "[data-slot='field']:has(label:text-is('Traveller'))", margin: { top: 16, right: 24, bottom: 16, left: 24 } }
+  - screenshot: foreign-keys-create-dark

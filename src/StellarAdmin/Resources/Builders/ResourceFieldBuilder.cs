@@ -485,43 +485,6 @@ public sealed class ResourceFieldBuilder<TResource>
     ) => Use(() => new LookupSelectEditor<TResource>(), configure);
 
     /// <summary>
-    ///     Edits the field with a lookup sheet.
-    /// </summary>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    public ResourceFieldBuilder<TResource> UseLookupSheetEditor() => UseLookupSheetEditor(_ => { });
-
-    /// <summary>
-    ///     Edits the field with a lookup sheet and configures it.
-    /// </summary>
-    /// <param name="configure">A delegate that configures the editor.</param>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="configure" /> is <see langword="null" />.
-    /// </exception>
-    public ResourceFieldBuilder<TResource> UseLookupSheetEditor(
-        Action<LookupSheetEditor<TResource>> configure
-    ) => Use(() => new LookupSheetEditor<TResource>(), configure);
-
-    /// <summary>
-    ///     Edits the field with a multi-select lookup sheet.
-    /// </summary>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    public ResourceFieldBuilder<TResource> UseMultiLookupSheetEditor() =>
-        UseMultiLookupSheetEditor(_ => { });
-
-    /// <summary>
-    ///     Edits the field with a multi-select lookup sheet and configures it.
-    /// </summary>
-    /// <param name="configure">A delegate that configures the editor.</param>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="configure" /> is <see langword="null" />.
-    /// </exception>
-    public ResourceFieldBuilder<TResource> UseMultiLookupSheetEditor(
-        Action<MultiLookupSheetEditor<TResource>> configure
-    ) => Use(() => new MultiLookupSheetEditor<TResource>(), configure);
-
-    /// <summary>
     ///     Edits the field with a native select.
     /// </summary>
     /// <returns>The builder, so that calls can be chained.</returns>

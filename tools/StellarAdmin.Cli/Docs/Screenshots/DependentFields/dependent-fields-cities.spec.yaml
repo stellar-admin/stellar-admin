@@ -1,36 +1,38 @@
-# Choosing Japan in the country lookup enables the city lookup, whose sheet then lists only Japan's cities, in light and dark
+# Choosing Japan in the country lookup enables the city lookup, whose popup lists only Japan's cities, in light and dark
 scenario: dependent-fields-cities
 steps:
   - goto: /stellaradmin/destinations/create
   - record: { name: dependent-fields-cities, gif: true }
   - pause: 600
-  - click: { role: button, name: Choose country }
+  - click: { role: combobox, name: Country }
   - expectVisible: { selector: "[role='option']:has-text('Argentina')", timeout: 3000 }
   - pause: 500
-  - type: { locator: { role: combobox }, text: Japan }
+  - type: { locator: "input[data-slot='select-input']:visible", text: Japan }
   - expectVisible: { selector: "[role='option']:has-text('Japan')", timeout: 3000 }
   - pause: 600
   - click: "[role='option']:has-text('Japan')"
+  - expectVisible: { selector: "admin-dependent-field [data-slot='select-trigger']:not([disabled])", timeout: 5000 }
   - pause: 700
-  - click: { role: button, name: Choose city }
+  - click: "admin-dependent-field [data-slot='select-trigger']"
   - expectVisible: { selector: "[role='option']:has-text('Kyoto')", timeout: 3000 }
   - pause: 1200
   - click: "[role='option']:has-text('Kyoto')"
   - pause: 1200
   - recordEnd: true
-  - colorScheme: dark
   - goto: /stellaradmin/destinations/create
+  - colorScheme: dark
   - record: { name: dependent-fields-cities-dark, gif: true }
   - pause: 600
-  - click: { role: button, name: Choose country }
+  - click: { role: combobox, name: Country }
   - expectVisible: { selector: "[role='option']:has-text('Argentina')", timeout: 3000 }
   - pause: 500
-  - type: { locator: { role: combobox }, text: Japan }
+  - type: { locator: "input[data-slot='select-input']:visible", text: Japan }
   - expectVisible: { selector: "[role='option']:has-text('Japan')", timeout: 3000 }
   - pause: 600
   - click: "[role='option']:has-text('Japan')"
+  - expectVisible: { selector: "admin-dependent-field [data-slot='select-trigger']:not([disabled])", timeout: 5000 }
   - pause: 700
-  - click: { role: button, name: Choose city }
+  - click: "admin-dependent-field [data-slot='select-trigger']"
   - expectVisible: { selector: "[role='option']:has-text('Kyoto')", timeout: 3000 }
   - pause: 1200
   - click: "[role='option']:has-text('Kyoto')"

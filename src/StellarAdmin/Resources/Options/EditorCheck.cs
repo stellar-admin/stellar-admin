@@ -87,15 +87,11 @@ internal static class EditorCheck
                     $"`{editor}` has no items, and only takes them from a non-flags enum or Boolean property",
                     "Pass the editor's items to `UseItems`."
                 );
-            case LookupSheetEditorBase { Items: null, Resource: null }:
             case LookupSelectEditor { Items: null, Resource: null }:
                 return (
                     $"`{editor}` has no items",
                     "Pass the editor's items to `UseItems` or `UseSource`, or take them from a resource with `UseResource`."
                 );
-            case LookupSheetEditorBase { Items: SourceLookupItems items }
-                when FindSourceProblem(items) is { } problem:
-                return problem;
             case LookupSelectEditor { Items: SourceLookupItems items }
                 when FindSourceProblem(items) is { } problem:
                 return problem;
@@ -183,7 +179,6 @@ internal static class EditorCheck
         var valueType = field.Editor switch
         {
             ChoiceEditor choice => choice.ItemsValueType,
-            LookupSheetEditorBase lookup => lookup.Items?.ValueType,
             LookupSelectEditor lookupSelect => lookupSelect.Items?.ValueType,
             _ => null,
         };

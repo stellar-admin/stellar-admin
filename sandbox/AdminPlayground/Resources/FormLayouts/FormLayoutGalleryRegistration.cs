@@ -524,7 +524,7 @@ internal static class FormLayoutGalleryRegistration
             {
                 section.Description =
                     "New opens the destination create form in the sheet. Its section is Split with Small(2), and the sheet stacks it.";
-                section.Add(model => model.Destination).UseLookupSheetEditor(UseDestinations);
+                section.Add(model => model.Destination).UseLookupSelectEditor(UseDestinations);
             }
         );
     }
@@ -553,7 +553,7 @@ internal static class FormLayoutGalleryRegistration
                 section.Columns(3);
                 section.Add(model => model.TravellerName);
                 section.Add(model => model.Cabin).UseNativeSelectEditor();
-                section.Add(model => model.Destination).UseLookupSheetEditor(UseDestinations);
+                section.Add(model => model.Destination).UseLookupSelectEditor(UseDestinations);
                 section.Add(model => model.Departure);
                 section.Add(model => model.CheckedBags);
                 section.Add(model => model.SeatCabin).UseRadioGroupEditor();
@@ -785,7 +785,7 @@ internal static class FormLayoutGalleryRegistration
         );
     }
 
-    private static void UseDestinations<TModel>(LookupSheetEditor<TModel> lookup)
+    private static void UseDestinations<TModel>(LookupSelectEditor<TModel> lookup)
     {
         lookup.UseSource<LayoutDestinationLookupSource>();
         lookup.EnableCreate();

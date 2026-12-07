@@ -66,7 +66,7 @@ public class ResourceDependentItemsTests
                     fields
                         .Add(product => product.CategoryId)
                         .DependsOn(product => product.Number)
-                        .UseLookupSheetEditor(lookup =>
+                        .UseLookupSelectEditor(lookup =>
                             lookup.UseItems<Category>(
                                 category => category.Id,
                                 category => category.Name,
@@ -84,7 +84,7 @@ public class ResourceDependentItemsTests
 
         // Act
         using var response = await client.GetAsync(
-            "/stellaradmin/products/lookup/1?form=edit&field=CategoryId&Model.Number=1"
+            "/stellaradmin/products/lookupselect/1?form=edit&field=CategoryId&Model.Number=1"
         );
         var document = await response.ReadDocumentAsync();
 
@@ -93,7 +93,7 @@ public class ResourceDependentItemsTests
         await Assert
             .That(
                 document
-                    .QuerySelectorAll("[data-lookup='item']")
+                    .QuerySelectorAll("ui-select-item")
                     .Select(item => item.GetAttribute("value"))
             )
             .IsEquivalentTo(["3"]);

@@ -34,7 +34,13 @@ public class ResourceWrappedModelTests
             )
             .IsEqualTo("Apple");
         await Assert
-            .That(document.QuerySelector("[id$='-selected'] [data-lookup='title']")?.TextContent)
+            .That(
+                document
+                    .QuerySelector(
+                        "ui-select[name='Entity.Product.CategoryId'] ui-select-item ui-select-item-text"
+                    )
+                    ?.TextContent
+            )
             .IsEqualTo("Technology");
         await Assert
             .That(

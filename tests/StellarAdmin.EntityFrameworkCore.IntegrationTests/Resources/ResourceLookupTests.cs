@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Net;
 using AngleSharp.Dom;
-using AngleSharp.Html.Dom;
 using StellarAdmin.EntityFrameworkCore.IntegrationTests.Fixtures;
 using StellarAdmin.EntityFrameworkCore.IntegrationTests.Infrastructure;
 using StellarAdmin.Resources.Editors;
@@ -171,7 +170,7 @@ public class ResourceLookupTests
                     fields.Add(product => product.Price);
                     fields
                         .Add(product => product.CategoryId)
-                        .UseLookupSheetEditor(options => ConfigureItems(options, _ => { }));
+                        .UseLookupSelectEditor(options => ConfigureItems(options, _ => { }));
                 })
             )
         );
@@ -192,7 +191,7 @@ public class ResourceLookupTests
     }
 
     [Test]
-    public async Task Create_WithKeyOfZero_ShowsChooseButton()
+    public async Task Create_WithKeyOfZero_HasNoSelectedItem()
     {
         // Arrange
         await using var sut = await EfCoreTestHost.CreateAsync(resource =>
@@ -204,7 +203,7 @@ public class ResourceLookupTests
                     fields.Add(product => product.Name);
                     fields
                         .Add(product => product.CategoryId)
-                        .UseLookupSheetEditor(options => ConfigureItems(options, _ => { }));
+                        .UseLookupSelectEditor(options => ConfigureItems(options, _ => { }));
                 });
             })
         );
@@ -217,11 +216,15 @@ public class ResourceLookupTests
         // Assert
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
         await Assert
-            .That(document.QuerySelector("#Entity_CategoryId-selected")!.HasAttribute("hidden"))
-            .IsTrue();
+            .That(document.QuerySelectorAll("admin-lookup-select ui-select-item"))
+            .IsEmpty();
         await Assert
-            .That(document.QuerySelector("#Entity_CategoryId-empty")!.HasAttribute("hidden"))
-            .IsFalse();
+            .That(
+                document
+                    .QuerySelector("admin-lookup-select ui-select")
+                    ?.GetAttribute("placeholder")
+            )
+            .IsEqualTo("Choose category Id");
     }
 
     [Test]
@@ -235,7 +238,7 @@ public class ResourceLookupTests
 
         // Act
         using var response = await client.GetAsync(
-            "/stellaradmin/products/lookup?form=edit&field=CategoryId&term=OFF"
+            "/stellaradmin/products/lookupselect?form=edit&field=CategoryId&term=OFF"
         );
         var document = await response.ReadDocumentAsync();
 
@@ -254,10 +257,10 @@ public class ResourceLookupTests
         );
         using var client = sut.CreateClient();
         using var first = await client.GetAsync(
-            "/stellaradmin/products/lookup?form=edit&field=CategoryId"
+            "/stellaradmin/products/lookupselect?form=edit&field=CategoryId"
         );
         var firstPage = await first.ReadDocumentAsync();
-        var more = firstPage.QuerySelector("[data-lookup='more']")?.GetAttribute("hx-get");
+        var more = first.Headers.GetValues("X-Lookup-Next-Url").Single();
 
         // Act
         using var second = await client.GetAsync(more);
@@ -266,7 +269,7 @@ public class ResourceLookupTests
         // Assert
         await Assert.That(string.Join(',', ResultTexts(firstPage))).IsEqualTo("Beverage,Office");
         await Assert.That(ResultTexts(secondPage)).IsEquivalentTo(["Technology"]);
-        await Assert.That(secondPage.QuerySelector("[data-lookup='more']")).IsNull();
+        await Assert.That(second.Headers.Contains("X-Lookup-Next-Url")).IsFalse();
     }
 
     [Test]
@@ -285,13 +288,13 @@ public class ResourceLookupTests
         );
         using var client = sut.CreateClient();
         using var byText = await client.GetAsync(
-            "/stellaradmin/products/lookup?form=edit&field=CategoryId&term=office"
+            "/stellaradmin/products/lookupselect?form=edit&field=CategoryId&term=office"
         );
         var byTextPage = await byText.ReadDocumentAsync();
 
         // Act
         using var response = await client.GetAsync(
-            "/stellaradmin/products/lookup?form=edit&field=CategoryId&term=code"
+            "/stellaradmin/products/lookupselect?form=edit&field=CategoryId&term=code"
         );
         var document = await response.ReadDocumentAsync();
 
@@ -305,7 +308,7 @@ public class ResourceLookupTests
                 string.Join(
                     ',',
                     document
-                        .QuerySelectorAll("[data-lookup='item-description']")
+                        .QuerySelectorAll(".sa-select-item-description")
                         .Select(element => element.TextContent.Trim())
                 )
             )
@@ -331,7 +334,7 @@ public class ResourceLookupTests
 
         // Act
         using var response = await client.GetAsync(
-            "/stellaradmin/products/lookup?form=edit&field=CategoryId"
+            "/stellaradmin/products/lookupselect?form=edit&field=CategoryId"
         );
         var document = await response.ReadDocumentAsync();
 
@@ -339,7 +342,7 @@ public class ResourceLookupTests
         await Assert
             .That(
                 document
-                    .QuerySelectorAll("[data-lookup='item'] > img[data-media='image']")
+                    .QuerySelectorAll("ui-select-item img[data-media='image']")
                     .Select(image => image.GetAttribute("src"))
             )
             .IsEquivalentTo(["/images/2.png", "/images/3.png"]);
@@ -360,7 +363,7 @@ public class ResourceLookupTests
 
         // Assert
         await Assert
-            .That(document.QuerySelector("[data-lookup='selected'] svg[data-media='icon']"))
+            .That(document.QuerySelector("admin-lookup-select ui-select-item svg[data-media='icon']"))
             .IsNotNull();
     }
 
@@ -374,7 +377,7 @@ public class ResourceLookupTests
                     edit.Fields(fields =>
                         fields
                             .Add(product => product.CategoryId)
-                            .UseLookupSheetEditor(options =>
+                            .UseLookupSelectEditor(options =>
                             {
                                 ConfigureItems(options, _ => { });
                                 options.EnableCreate();
@@ -390,9 +393,9 @@ public class ResourceLookupTests
         );
         using var client = sut.CreateClient();
         var page = await client.GetDocumentAsync("/stellaradmin/products/edit/1");
-        var createUrl = page.QuerySelector("[data-lookup='create']")!
+        var createUrl = page.QuerySelector("[data-lookup-select='create']")!
             .GetAttribute("data-sheet-open")!;
-        var selectionUrl = page.QuerySelector("admin-lookup-sheet-editor")!
+        var selectionUrl = page.QuerySelector("admin-lookup-select")!
             .GetAttribute("selection-url")!;
         var values = await PrepareForm(client, createUrl);
         values["Sheet.Name"] = "Garden";
@@ -407,13 +410,14 @@ public class ResourceLookupTests
         // Assert
         await Assert
             .That(createUrl)
-            .IsEqualTo("/stellaradmin/categories/createsheet?for=Entity_CategoryId&level=1");
+            .IsEqualTo(
+                "/stellaradmin/categories/createsheet?for=Entity_CategoryId-lookup&level=1"
+            );
         await Assert.That(key).IsEqualTo("4");
-        var template = (IHtmlTemplateElement)
-            selection.QuerySelector("template[data-lookup='selection']")!;
-        await Assert.That(template.GetAttribute("data-value")).IsEqualTo("4");
+        var item = selection.QuerySelector("ui-select-item")!;
+        await Assert.That(item.GetAttribute("value")).IsEqualTo("4");
         await Assert
-            .That(template.Content.QuerySelector("[data-lookup='title']")?.TextContent)
+            .That(item.QuerySelector("ui-select-item-text")?.TextContent)
             .IsEqualTo("Garden");
     }
 
@@ -428,36 +432,40 @@ public class ResourceLookupTests
                 fields.Add(product => product.Price);
                 fields
                     .Add(product => product.CategoryId)
-                    .UseLookupSheetEditor(options =>
+                    .UseLookupSelectEditor(options =>
                     {
-                        options.Sheet(sheet => sheet.PageSize = pageSize);
+                        options.PageSize = pageSize;
                         ConfigureItems(options, configure);
                     });
             })
         );
 
     private static void ConfigureItems(
-        LookupSheetEditor options,
+        LookupSelectEditor options,
         Action<EfCoreLookupItemsBuilder<Category>> configure
     ) => options.UseItems<Category>(category => category.Id, category => category.Name, configure);
 
     private static string? DescriptionText(IDocument document) =>
-        document.QuerySelector("[id$='-selected'] [data-slot='item-description']")?.TextContent;
+        document
+            .QuerySelector("admin-lookup-select ui-select-item .sa-select-item-description")
+            ?.TextContent;
 
     private static string Describe(Category category) => category.Name.ToUpperInvariant();
 
     private static string? DisplayText(IDocument document) =>
-        document.QuerySelector("[id$='-selected'] [data-lookup='title']")?.TextContent;
+        document
+            .QuerySelector("admin-lookup-select ui-select-item ui-select-item-text")
+            ?.TextContent;
 
     private static string[] ResultTexts(IDocument document) =>
         document
-            .QuerySelectorAll("[data-lookup='item-title']")
+            .QuerySelectorAll("ui-select-item-text")
             .Select(element => element.TextContent.Trim())
             .ToArray();
 
     private static string[] ResultValues(IDocument document) =>
         document
-            .QuerySelectorAll("[data-lookup='item']")
+            .QuerySelectorAll("ui-select-item")
             .Select(element => element.GetAttribute("value") ?? "")
             .ToArray();
 }

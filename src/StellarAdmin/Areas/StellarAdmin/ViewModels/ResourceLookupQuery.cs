@@ -12,8 +12,6 @@ internal sealed class ResourceLookupQuery
 
     public string[] Selected { get; set; } = [];
 
-    public bool SelectedOnly { get; set; }
-
     public int Skip { get; set; }
 
     public string? Term { get; set; }

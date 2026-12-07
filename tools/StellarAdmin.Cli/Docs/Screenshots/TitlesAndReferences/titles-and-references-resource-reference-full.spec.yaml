@@ -1,10 +1,11 @@
-# A trip's edit page with the lead guide's title, email and photo in a card, the field boxed, in light and dark
+# A trip's edit page with the lead guide lookup popup open, displaying each guide's avatar, title and email address, in light and dark
 scenario: titles-and-references-resource-reference-full
 steps:
-  - viewport: { width: 1280, height: 420 }
+  - viewport: { width: 1280, height: 640 }
   - goto: /stellaradmin/trips/edit/1
-  - expectVisible: { selector: "img[src='/images/avatars/guides/guide-15.webp']" }
-  - annotate: { locator: ":has(> [data-lookup='media'])" }
+  - expectVisible: { selector: "[data-slot='select-trigger'] img[src='/images/avatars/guides/guide-15.webp']" }
+  - click: { role: combobox, name: Lead guide }
+  - expectVisible: { selector: "[data-slot='select-content'] [role='option'] >> nth=0", timeout: 5000 }
   - screenshot: titles-and-references-resource-reference-full
   - colorScheme: dark
   - screenshot: titles-and-references-resource-reference-full-dark

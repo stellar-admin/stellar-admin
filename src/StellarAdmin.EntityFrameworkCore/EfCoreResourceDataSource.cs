@@ -410,22 +410,14 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             var editFields = editEntity is null ? [] : edit!.Fields;
             var lookupIncludes = editFields.SelectMany(field =>
                 (
-                    field.Editor switch
-                    {
-                        LookupSheetEditor lookup => lookup.Items
-                            ?? (
-                                lookup.Resource is { } resource
-                                    ? references.GetItems(resource)
-                                    : null
-                            ),
-                        LookupSelectEditor lookupSelect => lookupSelect.Items
+                    field.Editor is LookupSelectEditor lookupSelect
+                        ? lookupSelect.Items
                             ?? (
                                 lookupSelect.Resource is { } resource
                                     ? references.GetItems(resource)
                                     : null
-                            ),
-                        _ => null,
-                    }
+                            )
+                        : null
                 )
                     is IEfCoreLookupReference reference
                 && editEntity!.FindEntityFieldName(field) is { } fieldName

@@ -16,1764 +16,1756 @@
 @source "../../Areas/StellarAdmin/Views";
 
 @layer components {
-    .sa-resource-index-grid .sa-data-grid-footer {
-        flex-wrap: wrap;
-    }
+  .sa-resource-index-grid .sa-data-grid-footer {
+    flex-wrap: wrap;
+  }
 
-    .sa-resource-index-grid .sa-data-grid-range {
-        white-space: nowrap;
-    }
+  .sa-resource-index-grid .sa-data-grid-range {
+    white-space: nowrap;
+  }
 
-    /* The index page's list as one card: the scopes and the search in a row above the grid, which drops its own card
+  /* The index page's list as one card: the scopes and the search in a row above the grid, which drops its own card
        frame. The scopes' indicator sits on the row's divider. A narrow card puts the search under the scopes; the
        card's width alone decides, so pages with different scopes look the same at a given width. */
-    .sa-card.sa-resource-index-list {
-        container: sa-resource-index-list / inline-size;
-        gap: 0;
-        padding-block: 0;
+  .sa-card.sa-resource-index-list {
+    container: sa-resource-index-list / inline-size;
+    gap: 0;
+    padding-block: 0;
 
-        & .sa-card.sa-data-grid {
-            border: 0;
-            border-radius: 0;
-            box-shadow: none;
-        }
+    & .sa-card.sa-data-grid {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  .sa-resource-index-controls {
+    display: flex;
+    align-items: center;
+    gap: calc(3 * var(--sa-unit)) calc(4 * var(--sa-unit));
+    padding: calc(3 * var(--sa-unit)) var(--_card-p);
+    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+
+    &:has(> .sa-resource-index-scopes) {
+      padding-block: 0;
     }
 
-    .sa-resource-index-controls {
-        display: flex;
-        align-items: center;
-        gap: calc(3 * var(--sa-unit)) calc(4 * var(--sa-unit));
-        padding: calc(3 * var(--sa-unit)) var(--_card-p);
-        border-bottom: var(--sa-border-width) solid var(--sa-color-line);
-
-        &:has(> .sa-resource-index-scopes) {
-            padding-block: 0;
-        }
-
-        & > .sa-resource-index-scopes {
-            display: flex;
-            flex: 1;
-            flex-direction: column;
-            align-self: stretch;
-            min-width: 0;
-        }
-
-        /* The 3px padding keeps the focus rings and indicator inside the scrolling list; the margin keeps its place */
-        & .sa-tabs-list {
-            height: auto;
-            margin: -3px;
-            padding: 3px;
-            gap: calc(6 * var(--sa-unit));
-        }
-
-        & .sa-tabs-trigger {
-            height: auto;
-            padding: calc(3.5 * var(--sa-unit)) 0 calc(3 * var(--sa-unit));
-            border: 0;
-        }
+    & > .sa-resource-index-scopes {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-self: stretch;
+      min-width: 0;
     }
 
-    .sa-resource-index-controls .sa-tabs-list[data-orientation="horizontal"] .sa-tabs-trigger::after {
-        bottom: calc(-1 * var(--sa-border-width));
+    /* The 3px padding keeps the focus rings and indicator inside the scrolling list; the margin keeps its place */
+    & .sa-tabs-list {
+      height: auto;
+      margin: -3px;
+      padding: 3px;
+      gap: calc(6 * var(--sa-unit));
     }
 
-    .sa-resource-index-search {
-        flex: none;
-        width: 16rem;
-        margin-inline-start: auto;
+    & .sa-tabs-trigger {
+      height: auto;
+      padding: calc(3.5 * var(--sa-unit)) 0 calc(3 * var(--sa-unit));
+      border: 0;
     }
+  }
 
-    /* The layout switcher on its own row just above the list card, right-aligned. The row and the card stay together,
+  .sa-resource-index-controls .sa-tabs-list[data-orientation="horizontal"] .sa-tabs-trigger::after {
+    bottom: calc(-1 * var(--sa-border-width));
+  }
+
+  .sa-resource-index-search {
+    flex: none;
+    width: 16rem;
+    margin-inline-start: auto;
+  }
+
+  /* The layout switcher on its own row just above the list card, right-aligned. The row and the card stay together,
        so an aside column of widgets sits beside both. A segment with an icon only is as narrow as its icon */
-    .sa-resource-index-list-stack {
-        display: grid;
-        gap: calc(2 * var(--sa-unit));
-        min-width: 0;
+  .sa-resource-index-list-stack {
+    display: grid;
+    gap: calc(2 * var(--sa-unit));
+    min-width: 0;
+  }
+
+  .sa-resource-index-layouts-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .sa-resource-index-layouts {
+    flex: none;
+
+    & .sa-segmented-control-item:has(> .sr-only) {
+      padding-inline: calc(2 * var(--sa-unit));
     }
+  }
 
-    .sa-resource-index-layouts-row {
-        display: flex;
-        justify-content: flex-end;
-    }
+  /* A partial layout in place of the grid, inset like the card's content */
+  .sa-resource-index-partial {
+    padding: var(--_card-p);
+  }
 
-    .sa-resource-index-layouts {
-        flex: none;
-
-        & .sa-segmented-control-item:has(> .sr-only) {
-            padding-inline: calc(2 * var(--sa-unit));
-        }
-    }
-
-    /* A partial layout in place of the grid, inset like the card's content */
-    .sa-resource-index-partial {
-        padding: var(--_card-p);
-    }
-
-    /* A cards layout in place of the grid: columns that fill from a minimum width, wider for horizontal cards. The
+  /* A cards layout in place of the grid: columns that fill from a minimum width, wider for horizontal cards. The
        grid is a container, so horizontal cards stack when it is narrow, in a narrow panel as on a phone */
-    .sa-resource-cards {
-        --_min: 16rem;
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(var(--_min), 100%), 1fr));
-        gap: calc(4 * var(--sa-unit));
-        padding: var(--_card-p);
-        container-type: inline-size;
+  .sa-resource-cards {
+    --_min: 16rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--_min), 100%), 1fr));
+    gap: calc(4 * var(--sa-unit));
+    padding: var(--_card-p);
+    container-type: inline-size;
 
-        &[data-arrangement="horizontal"] {
-            --_min: 22rem;
-        }
+    &[data-arrangement="horizontal"] {
+      --_min: 22rem;
     }
+  }
 
-    .sa-resource-cards-empty {
-        padding: var(--_card-p);
-    }
+  .sa-resource-cards-empty {
+    padding: var(--_card-p);
+  }
 
-    .sa-resource-cards-pager {
-        padding: 0 var(--_card-p) var(--_card-p);
-    }
+  .sa-resource-cards-pager {
+    padding: 0 var(--_card-p) var(--_card-p);
+  }
 
-    .sa-resource-cards-pager-status {
-        padding-inline: calc(2 * var(--sa-unit));
-        color: var(--sa-color-ink-muted);
-        font-size: var(--sa-text-sm);
-    }
+  .sa-resource-cards-pager-status {
+    padding-inline: calc(2 * var(--sa-unit));
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-sm);
+  }
 
-    /* One card. The title's link covers the card and opens the view page; the menus and buttons sit above it.
+  /* One card. The title's link covers the card and opens the view page; the menus and buttons sit above it.
        Keyboard focus on the link rings the whole card, as a focused button is ringed */
-    .sa-resource-card {
-        --_card-p: var(--sa-space-container-sm);
-        --_card-gap: calc(3 * var(--sa-unit));
-        --_ratio: 16 / 9;
-        position: relative;
-        transition:
-            border-color var(--sa-motion-fast, 0.15s),
-            box-shadow var(--sa-motion-fast, 0.15s);
+  .sa-resource-card {
+    --_card-p: var(--sa-space-container-sm);
+    --_card-gap: calc(3 * var(--sa-unit));
+    --_ratio: 16 / 9;
+    position: relative;
+    transition:
+      border-color var(--sa-motion-fast, 0.15s),
+      box-shadow var(--sa-motion-fast, 0.15s);
 
-        &:has(> .sa-resource-card-media:first-child) {
-            padding-top: 0;
-        }
-
-        & .sa-card-header,
-        & .sa-card-header > * {
-            min-width: 0;
-        }
-
-        & .sa-card-title {
-            display: flex;
-            align-items: center;
-            gap: calc(2 * var(--sa-unit));
-            min-width: 0;
-
-            & > :is(a, span[title]) {
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-                color: inherit;
-                text-decoration: none;
-            }
-
-            & > a::after {
-                content: "";
-                position: absolute;
-                inset: 0;
-            }
-
-            & > a:focus-visible {
-                outline: none;
-            }
-        }
-
-        & .sa-card-description {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        & :is(.sa-card-action, .sa-resource-card-actions > *) {
-            position: relative;
-            z-index: 1;
-        }
-
-        &:has(.sa-card-title > a:hover) {
-            border-color: var(--sa-color-line-control);
-            box-shadow: var(--sa-shadow-raised);
-        }
-
-        &:has(.sa-card-title > a:focus-visible) {
-            border-color: var(--sa-focus-border);
-            box-shadow: var(--sa-focus-shadow);
-        }
-
-        &:has(> .sa-card-footer) {
-            padding-bottom: 0;
-        }
-
-        &[data-shape="banner"] {
-            --_ratio: 21 / 9;
-        }
-
-        &[data-shape="landscape"] {
-            --_ratio: 4 / 3;
-        }
-
-        &[data-shape="square"] {
-            --_ratio: 1;
-        }
+    &:has(> .sa-resource-card-media:first-child) {
+      padding-top: 0;
     }
 
-    .sa-resource-card-badge {
-        display: inline-flex;
-        flex: none;
-        max-width: 100%;
+    & .sa-card-header,
+    & .sa-card-header > * {
+      min-width: 0;
     }
 
-    /* The image, or a placeholder for a record without one */
-    .sa-resource-card-media {
-        position: relative;
-        flex: none;
-        aspect-ratio: var(--_ratio);
+    & .sa-card-title {
+      display: flex;
+      align-items: center;
+      gap: calc(2 * var(--sa-unit));
+      min-width: 0;
+
+      & > :is(a, span[title]) {
         overflow: hidden;
-        background: var(--sa-color-tint);
-
-        & > img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-    }
-
-    .sa-resource-card-placeholder {
-        display: grid;
-        place-items: center;
-        height: 100%;
-        color: var(--sa-color-ink-muted);
-
-        & svg {
-            width: 1.75rem;
-            height: 1.75rem;
-            opacity: 0.6;
-        }
-    }
-
-    /* What sits on the image, at its top end: the badge, and the menu when the title is over the image. The badge
-       keeps its variant's colours with a shadow; the variants without a fill get the surface's */
-    .sa-resource-card-on-image {
-        position: absolute;
-        z-index: 1;
-        inset: calc(2 * var(--sa-unit)) calc(2 * var(--sa-unit)) auto;
-        display: flex;
-        justify-content: flex-end;
-        pointer-events: none;
-
-        & > * {
-            pointer-events: auto;
-        }
-
-        & .sa-resource-card-on-image-end {
-            display: flex;
-            align-items: center;
-            gap: var(--sa-unit);
-            min-width: 0;
-        }
-
-        & .sa-badge {
-            box-shadow: var(--sa-shadow-control);
-        }
-
-        & .sa-badge:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]) {
-            background: var(--sa-color-surface);
-            border-color: transparent;
-        }
-
-        & .sa-button {
-            background: color-mix(in oklab, var(--sa-color-surface) 92%, transparent);
-            box-shadow: var(--sa-shadow-control);
-        }
-    }
-
-    /* The title over the bottom of the image, on a shade that keeps it readable */
-    .sa-resource-card[data-arrangement="overlay"] > .sa-resource-card-media > .sa-card-header {
-        position: absolute;
-        inset: auto 0 0;
-        padding: calc(10 * var(--sa-unit)) var(--_card-p) var(--_card-p);
-        background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.35) 60%, transparent);
-        color: white;
-
-        & .sa-card-description {
-            color: rgb(255 255 255 / 0.8);
-        }
-    }
-
-    /* Horizontal: the image beside the content */
-    .sa-resource-card[data-arrangement="horizontal"] {
-        display: grid;
-        grid-template-columns: 7.5rem minmax(0, 1fr);
-        gap: 0;
-        padding: 0;
-
-        & > .sa-resource-card-media {
-            aspect-ratio: auto;
-            height: 100%;
-        }
-
-        & .sa-card-footer {
-            margin-top: auto;
-        }
-    }
-
-    .sa-resource-card-body {
-        display: flex;
-        flex-direction: column;
-        gap: var(--_card-gap);
-        min-width: 0;
-        padding-block: var(--_card-p);
-
-        &:has(> .sa-card-footer) {
-            padding-bottom: 0;
-        }
-    }
-
-    .sa-resource-card[data-arrangement="horizontal"]:not(:has(> .sa-resource-card-media)) {
-        display: flex;
-    }
-
-    @container (width < 30rem) {
-        .sa-resource-card[data-arrangement="horizontal"] {
-            display: flex;
-            flex-direction: column;
-
-            & > .sa-resource-card-media {
-                aspect-ratio: var(--_ratio);
-                height: auto;
-            }
-
-            & > .sa-resource-card-body {
-                padding-block-start: var(--_card-gap);
-            }
-        }
-    }
-
-    /* Stats: a strip of short values, each over its label, above the fields */
-    .sa-resource-card-stats {
-        display: flex;
-        margin: 0;
-
-        & > div {
-            flex: 1 1 auto;
-            display: flex;
-            flex-direction: column-reverse;
-            gap: 1px;
-            min-width: 0;
-            padding-inline: calc(3 * var(--sa-unit));
-            border-inline-start: var(--sa-border-width) solid var(--sa-color-line);
-        }
-
-        & > div:first-child {
-            padding-inline-start: 0;
-            border-inline-start: 0;
-        }
-
-        & dd {
-            margin: 0;
-            overflow: hidden;
-            font-size: calc(1.25 * var(--sa-text-base));
-            font-weight: 600;
-            line-height: 1.2;
-            font-variant-numeric: tabular-nums;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        & dt {
-            overflow: hidden;
-            font-size: var(--sa-text-xs);
-            color: var(--sa-color-ink-muted);
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-    }
-
-    /* Fields: a label and value per row, or two columns with each label over its value */
-    .sa-resource-card-fields {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        gap: calc(1.5 * var(--sa-unit)) calc(4 * var(--sa-unit));
-        margin: 0;
-        font-size: var(--sa-text-sm);
-
-        & > div {
-            display: contents;
-        }
-
-        & dt {
-            color: var(--sa-color-ink-muted);
-            white-space: nowrap;
-        }
-
-        & dd {
-            margin: 0;
-            overflow: hidden;
-            text-align: end;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        &[data-layout="grid"] {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: calc(2.5 * var(--sa-unit)) calc(4 * var(--sa-unit));
-
-            & > div {
-                display: grid;
-                gap: 1px;
-                min-width: 0;
-            }
-
-            & dt {
-                font-size: var(--sa-text-xs);
-            }
-
-            & dd {
-                text-align: start;
-            }
-        }
-    }
-
-    :is(.sa-resource-card-stats, .sa-resource-card-fields) dd[data-empty] {
-        color: var(--sa-color-ink-muted);
-    }
-
-    /* Footer actions: the edit button, and the other actions in a menu at the end */
-    .sa-resource-card-actions-menu {
-        margin-inline-start: auto;
-    }
-
-    @container sa-resource-index-list (width < 44rem) {
-        .sa-resource-index-controls:has(> .sa-resource-index-scopes) {
-            flex-wrap: wrap;
-            padding-bottom: calc(3 * var(--sa-unit));
-
-            /* The scopes run edge to edge with their own divider */
-            & > .sa-resource-index-scopes {
-                flex-basis: calc(100% + 2 * var(--_card-p));
-                margin-inline: calc(-1 * var(--_card-p));
-                padding-inline: var(--_card-p);
-                border-bottom: var(--sa-border-width) solid var(--sa-color-line);
-            }
-        }
-
-        .sa-resource-index-search {
-            width: 100%;
-        }
-    }
-
-    /* The view page's display fields are details, not values beside inputs: muted labels, values at their own
-       height, the weight details give them. */
-    .sa-resource-view .sa-field.sa-display-field {
-        row-gap: calc(1 * var(--sa-unit));
-
-        & > .sa-display-field-label {
-            color: var(--sa-color-ink-muted);
-            font-weight: 400;
-        }
-
-        & > .sa-display-field-value {
-            min-height: 0;
-        }
-
-        & > .sa-display-field-value:not([data-empty], [data-kind="text"]) {
-            font-weight: var(--sa-weight-control);
-        }
-    }
-
-    /* Toggle group editors wrap their separate toggles, and chips take the theme's chip radius, with a check that
-       shows while on. Their avatars, images and codes follow the chip's shape, inset by the toggle's padding. */
-    .sa-toggle-group.sa-toggle-group-wrap {
-        flex-wrap: wrap;
-    }
-
-    .sa-toggle-group.sa-toggle-chips > .sa-toggle-group-item {
-        border-radius: var(--sa-radius-tag);
-    }
-
-    .sa-toggle-chips .sa-toggle-group-item > .sa-choice-media:is([data-media="avatar"], [data-media="image"], [data-media="code"]) {
-        border-radius: max(0px, calc(var(--sa-radius-tag) - 4px));
-
-        & > *,
-        &::after {
-            border-radius: inherit;
-        }
-    }
-
-    .sa-toggle-chips .sa-toggle-chip-check {
-        display: none;
-    }
-
-    .sa-toggle-chips .sa-toggle-group-item:has(:checked) .sa-toggle-chip-check {
-        display: block;
-    }
-
-    /* A chip's check mark takes its media's place while on by default, or sits after the text. */
-    .sa-toggle-chips.sa-toggle-chips-check-replace .sa-toggle-group-item:has(:checked) .sa-choice-media {
-        display: none;
-    }
-
-    .sa-toggle-chips.sa-toggle-chips-check-end .sa-toggle-chip-check {
-        order: 1;
-    }
-
-    /* Item media: the icon, avatar, image or code beside a choice's or lookup item's text. Inline media sits before
-       the text, card media leads a choice card, and lookups size it by whether their items have descriptions. These
-       are component rules, so utilities from ClassNames.Media replace the sizes. */
-    .sa-choice-media {
-        flex-shrink: 0;
-        align-self: center;
-    }
-
-    .sa-choice-media[data-media="icon"] {
-        @apply size-4;
-    }
-
-    .sa-choice-media[data-media="icon"]:is([data-placement="card"], [data-placement="lookup-lg"]) {
-        @apply size-5;
-    }
-
-    .sa-choice-media[data-media="avatar"][data-placement="inline"],
-    .sa-choice-media[data-media="image"][data-placement="inline"] {
-        @apply size-5;
-    }
-
-    .sa-choice-media[data-media="avatar"][data-placement="inline"] .sa-avatar-fallback {
-        @apply text-[0.55rem];
-    }
-
-    .sa-choice-media[data-media="avatar"][data-placement="lookup"],
-    .sa-choice-media[data-media="image"][data-placement="lookup"] {
-        @apply size-6;
-    }
-
-    .sa-choice-media[data-media="avatar"]:is([data-placement="card"], [data-placement="lookup-lg"]),
-    .sa-choice-media[data-media="image"]:is([data-placement="card"], [data-placement="lookup-lg"]) {
-        @apply size-8;
-    }
-
-    .sa-choice-media[data-media="image"] {
-        @apply rounded-sm object-cover;
-    }
-
-    .sa-choice-media[data-media="image"]:is([data-placement="card"], [data-placement="lookup-lg"]) {
-        @apply rounded-md;
-    }
-
-    .sa-choice-media[data-media="code"] {
-        @apply bg-muted text-foreground inline-flex items-center justify-center rounded-sm font-mono text-[0.65rem] font-medium;
-    }
-
-    .sa-choice-media[data-media="code"][data-placement="inline"] {
-        @apply h-5 px-1.5;
-    }
-
-    .sa-choice-media[data-media="code"][data-placement="lookup"] {
-        @apply px-1.5 py-0.5 text-[0.7rem];
-    }
-
-    .sa-choice-media[data-media="code"]:is([data-placement="card"], [data-placement="lookup-lg"]) {
-        @apply rounded-md;
-    }
-
-    .sa-choice-media[data-media="code"][data-placement="card"] {
-        @apply size-8;
-    }
-
-    .sa-choice-media[data-media="code"][data-placement="lookup-lg"] {
-        @apply size-7;
-    }
-
-    /* Select editor: inline cell editors keep flex layout so the trigger fills the cell, and
-       options with descriptions stack the description under the title, aligned with any leading media. */
-    .sa-select.sa-cell-editor {
-        display: flex;
-    }
-
-    .sa-select-item-content {
-        display: flex;
-        flex-direction: column;
-        gap: calc(0.5 * var(--sa-unit));
-        min-width: 0;
-    }
-
-    .sa-select-item-description {
-        color: var(--sa-color-ink-muted);
-        font-size: var(--sa-text-xs);
-        line-height: 1.35;
-
-        .sa-select-item[data-highlighted] & {
-            color: color-mix(in oklab, currentColor 75%, transparent);
-        }
-    }
-
-    .sa-select-item:has(> .sa-select-item-content) > .sa-select-item-icon {
-        align-self: flex-start;
-        translate: 0 calc(0.5 * var(--sa-unit));
-    }
-
-    /* The sheet stack: each level nests in the one below, and ui-sdk sets data-nested-open on a level while another
-       is open above it, and --dialog-stack to the number of levels above it, capped at 3 here so deep stacks stop
-       moving. Covered levels recede like a card deck and peek out on the left, dimmed; only the bottom level's backdrop
-       shows. */
-    .sa-sheet-stack-level {
-        --_shift: min(var(--dialog-stack, 0), 3);
-        transform-origin: right center;
-        transition:
-            translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-            scale 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-            border-radius 0.35s,
-            opacity 0.3s;
-    }
-
-    .sa-sheet-stack-level[data-nested-open] {
-        translate: calc(var(--_shift) * -40px) 0;
-        scale: calc(1 - var(--_shift) * 0.045);
-        border-radius: var(--sa-radius-container);
-        overflow: hidden;
-    }
-
-    .sa-sheet-stack-level::after {
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      & > a::after {
         content: "";
         position: absolute;
         inset: 0;
-        z-index: 50;
-        pointer-events: none;
-        background: oklch(0 0 0 / 0.16);
-        opacity: 0;
-        transition: opacity 0.3s;
+      }
+
+      & > a:focus-visible {
+        outline: none;
+      }
     }
 
-    @scope (.dark) to (.light) {
-        :scope .sa-sheet-stack-level::after {
-            background: oklch(0 0 0 / 0.4);
-        }
+    & .sa-card-description {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    /* The top level's ::backdrop doesn't take the pointer, so a covered level's own overlay does, keeping its
-       content out of reach; a click on it goes back to that level */
-    .sa-sheet-stack-level[data-nested-open]::after {
-        opacity: 1;
-        pointer-events: auto;
-        cursor: pointer;
+    & :is(.sa-card-action, .sa-resource-card-actions > *) {
+      position: relative;
+      z-index: 1;
     }
 
-    .sa-sheet-stack-level[data-nested-open][data-hover]::after {
-        opacity: 0.4;
+    &:has(.sa-card-title > a:hover) {
+      border-color: var(--sa-color-line-control);
+      box-shadow: var(--sa-shadow-raised);
     }
 
-    .sa-sheet-stack-level[data-nested]::backdrop {
-        background: transparent;
+    &:has(.sa-card-title > a:focus-visible) {
+      border-color: var(--sa-focus-border);
+      box-shadow: var(--sa-focus-shadow);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .sa-sheet-stack-level,
-        .sa-sheet-stack-level::after {
-            transition: none;
-        }
+    &:has(> .sa-card-footer) {
+      padding-bottom: 0;
     }
 
-    /* Phones: the levels above the first fill the width, and covered levels hide */
-    @media (width < 40rem) {
-        .sa-sheet-stack-level[data-nested][data-side] {
-            width: 100%;
-            max-width: none;
-        }
-
-        .sa-sheet-stack-level[data-nested-open] {
-            translate: none;
-            scale: none;
-            opacity: 0;
-        }
+    &[data-shape="banner"] {
+      --_ratio: 21 / 9;
     }
 
-    /* Field displays render inside the display field's value, which lays its content out in a row */
-    .sa-text-display {
-        min-width: 0;
-
-        &[data-multiline="true"] {
-            flex-basis: 100%;
-            font-weight: 400;
-            white-space: pre-line;
-        }
-
-        &[data-line-clamp] {
-            display: -webkit-box;
-            overflow: hidden;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: var(--_line-clamp);
-        }
+    &[data-shape="landscape"] {
+      --_ratio: 4 / 3;
     }
 
-    .sa-number-display {
-        font-variant-numeric: tabular-nums;
+    &[data-shape="square"] {
+      --_ratio: 1;
+    }
+  }
+
+  .sa-resource-card-badge {
+    display: inline-flex;
+    flex: none;
+    max-width: 100%;
+  }
+
+  /* The image, or a placeholder for a record without one */
+  .sa-resource-card-media {
+    position: relative;
+    flex: none;
+    aspect-ratio: var(--_ratio);
+    overflow: hidden;
+    background: var(--sa-color-tint);
+
+    & > img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .sa-resource-card-placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--sa-color-ink-muted);
+
+    & svg {
+      width: 1.75rem;
+      height: 1.75rem;
+      opacity: 0.6;
+    }
+  }
+
+  /* What sits on the image, at its top end: the badge, and the menu when the title is over the image. The badge
+       keeps its variant's colours with a shadow; the variants without a fill get the surface's */
+  .sa-resource-card-on-image {
+    position: absolute;
+    z-index: 1;
+    inset: calc(2 * var(--sa-unit)) calc(2 * var(--sa-unit)) auto;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+
+    & > * {
+      pointer-events: auto;
     }
 
-    /* In a cell, clamped text wraps at a readable width instead of widening its column */
-    [data-slot="table-cell"] > .sa-text-display[data-line-clamp] {
-        max-width: calc(80 * var(--sa-unit));
+    & .sa-resource-card-on-image-end {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-unit);
+      min-width: 0;
     }
 
-    .sa-cell-segmented {
-        margin-block: calc(-0.5 * var(--sa-unit));
+    & .sa-badge {
+      box-shadow: var(--sa-shadow-control);
     }
 
-    /* A lookup's trigger reads as a field: the selection or the empty text, and an icon at the end */
-    .sa-lookup-trigger {
-        justify-content: space-between;
-        border-color: var(--sa-color-line-control);
-        background: var(--sa-color-field);
-        font-weight: inherit;
-
-        & [data-lookup="text"],
-        & > .truncate {
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        &[data-empty] > span {
-            color: var(--sa-color-ink-placeholder);
-        }
-
-        & svg {
-            color: var(--sa-color-ink-muted);
-        }
-
-        &[aria-invalid="true"] {
-            border-color: var(--sa-color-danger);
-            box-shadow: var(--sa-invalid-shadow);
-        }
+    & .sa-badge:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]) {
+      background: var(--sa-color-surface);
+      border-color: transparent;
     }
 
-    /* The other rows and the page's controls step back while a row is edited or added, when the grid dims them for
-       that operation; the script marks them and makes them inert */
-    [data-inline-locked] {
-        opacity: 0.55;
-        transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+    & .sa-button {
+      background: color-mix(in oklab, var(--sa-color-surface) 92%, transparent);
+      box-shadow: var(--sa-shadow-control);
+    }
+  }
+
+  /* The title over the bottom of the image, on a shade that keeps it readable */
+  .sa-resource-card[data-arrangement="overlay"] > .sa-resource-card-media > .sa-card-header {
+    position: absolute;
+    inset: auto 0 0;
+    padding: calc(10 * var(--sa-unit)) var(--_card-p) var(--_card-p);
+    background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.35) 60%, transparent);
+    color: white;
+
+    & .sa-card-description {
+      color: rgb(255 255 255 / 0.8);
+    }
+  }
+
+  /* Horizontal: the image beside the content */
+  .sa-resource-card[data-arrangement="horizontal"] {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+
+    & > .sa-resource-card-media {
+      aspect-ratio: auto;
+      height: 100%;
     }
 
-    /* The actions column of a grid with inline rows has room for Save and Cancel, as its width stays while a row is
-       edited */
-    .sa-inline-row-actions {
-        min-width: calc(2 * var(--sa-control-h-sm) + var(--sa-unit) + 2 * var(--sa-space-cell-x));
+    & .sa-card-footer {
+      margin-top: auto;
     }
+  }
 
-    /* With add another, it has room for a third button in the new row. Without it, the grid's attribute is empty */
-    .sa-resource-index-grid:is([data-add-another="reload"], [data-add-another="keep"]) .sa-inline-row-actions {
-        min-width: calc(3 * var(--sa-control-h-sm) + 2 * var(--sa-unit) + 2 * var(--sa-space-cell-x));
+  .sa-resource-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_card-gap);
+    min-width: 0;
+    padding-block: var(--_card-p);
+
+    &:has(> .sa-card-footer) {
+      padding-bottom: 0;
     }
+  }
 
-    /* While adding another, a row under the new row counts the rows added and tells how to go on or stop; the rows
-       added stay next to it, marked */
-    .sa-add-another-status > td {
-        padding-block: var(--sa-unit) calc(1.5 * var(--sa-unit));
-        background: var(--sa-color-surface-subtle);
-    }
+  .sa-resource-card[data-arrangement="horizontal"]:not(:has(> .sa-resource-card-media)) {
+    display: flex;
+  }
 
-    .sa-table-row.sa-add-another-status:hover {
-        background: transparent;
-    }
+  @container (width < 30rem) {
+    .sa-resource-card[data-arrangement="horizontal"] {
+      display: flex;
+      flex-direction: column;
 
-    .sa-table-row:has(+ .sa-add-another-status) {
-        border-bottom-color: transparent;
-    }
-
-    .sa-add-another-status-body {
-        display: inline-flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: calc(2 * var(--sa-unit));
-        color: var(--sa-color-ink-muted);
-        font-size: var(--sa-text-sm);
-        white-space: normal;
-    }
-
-    .sa-add-another-status-body strong {
-        color: var(--sa-color-ink);
-        font-weight: var(--sa-weight-control);
-    }
-
-    .sa-table-row[data-added] > td:first-child {
-        box-shadow: inset 2px 0 0 var(--sa-color-success);
-    }
-
-    /* A message under the row for errors no cell can show (the cell editors and their errors are styled by
-       StellarAdmin.UI) */
-    .sa-row-message > td {
-        padding-top: 0;
-        background: var(--sa-color-surface-subtle);
-        box-shadow: inset 2px 0 0 var(--sa-color-accent-fill);
-    }
-
-    .sa-row-message-body {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--sa-unit) calc(2 * var(--sa-unit));
-        color: var(--sa-color-danger-text);
-        font-size: var(--sa-text-sm);
-        white-space: normal;
-    }
-
-    .sa-table-row:has(+ .sa-row-message) {
-        border-bottom-color: transparent;
-    }
-
-    /* A saved row flashes briefly */
-    .sa-table-row[data-saved] > td {
-        animation: sa-row-saved 1.4s var(--sa-motion-ease);
-    }
-
-    @keyframes sa-row-saved {
-        0%,
-        30% {
-            background: color-mix(in oklab, var(--sa-color-success) 16%, transparent);
-        }
-
-        100% {
-            background: transparent;
-        }
-    }
-
-    /* Links in cells, styled as a display field's links */
-    .sa-display-link {
-        color: var(--sa-color-accent-text);
-        text-underline-offset: 4px;
-
-        &:hover {
-            text-decoration: underline;
-        }
-    }
-
-    .sa-boolean-display {
-        display: inline-flex;
-        align-items: center;
-        gap: calc(1.5 * var(--sa-unit));
-
-        & > svg {
-            flex-shrink: 0;
-        }
-
-        &[data-value="true"] > svg {
-            color: var(--sa-color-success);
-        }
-
-        &[data-value="false"] > svg {
-            color: var(--sa-color-ink-muted);
-        }
-    }
-
-    /* An icon field: the icon, or a dashed box for a name that isn't an icon, with the name beside it in the
-       muted colour when it isn't one */
-    .sa-icon-display {
-        display: inline-flex;
-        align-items: center;
-        vertical-align: middle;
-        gap: calc(1.5 * var(--sa-unit));
-        min-width: 0;
-
-        & > svg {
-            flex-shrink: 0;
-            width: var(--sa-control-icon);
-            height: var(--sa-control-icon);
-        }
-
-        & > .sa-icon-missing + span {
-            color: var(--sa-color-ink-muted);
-        }
-    }
-
-    /* In an inline row, the picker's button shows the icon and the chevron; the name stays for screen readers */
-    .sa-input.sa-icon-picker-trigger.sa-icon-picker-cell-trigger {
-        --_input-h: var(--sa-control-h-sm);
-        position: relative;
-        width: auto;
-        gap: var(--sa-unit);
-        padding-inline: calc(2 * var(--sa-unit)) calc(1.5 * var(--sa-unit));
-
-        & [data-slot="icon-picker-text"] {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-        }
-    }
-
-    /* The sidebar header: an icon in an accent tile or a square image beside the title and subtitle, or a wordmark
-       that replaces them. */
-    .sa-sidebar-brand-mark {
-        display: flex;
-        flex-shrink: 0;
-        align-items: center;
-        justify-content: center;
-        width: calc(8 * var(--sa-unit));
-        aspect-ratio: 1;
-        border-radius: var(--sa-radius-item);
-        background: var(--sa-color-accent-fill);
-        color: var(--sa-color-on-accent);
-
-        & > svg {
-            width: calc(4 * var(--sa-unit));
-            height: calc(4 * var(--sa-unit));
-        }
-    }
-
-    .sa-sidebar-brand-logo {
-        flex-shrink: 0;
-        width: calc(8 * var(--sa-unit));
-        height: calc(8 * var(--sa-unit));
-        object-fit: contain;
-    }
-
-    .sa-sidebar-brand-text {
-        display: grid;
-        flex: 1;
-        min-width: 0;
-        line-height: 1.25;
-        text-align: start;
-    }
-
-    .sa-sidebar-brand-title {
-        overflow: hidden;
-        font-weight: 600;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .sa-sidebar-brand-subtitle {
-        overflow: hidden;
-        color: color-mix(in oklab, currentColor 62%, transparent);
-        font-size: var(--sa-text-xs);
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    /* A wordmark is centered by default, can align with the start of the header, or can fill the header's width up to
-       twice the standard height, which grows the header link to fit. */
-    .sa-sidebar-brand-wordmark {
-        display: block;
-        width: auto;
-        max-width: 100%;
-        height: calc(7 * var(--sa-unit));
-        margin-inline: auto;
-        object-fit: contain;
-
-        &[data-layout="start"] {
-            margin-inline: 0 auto;
-            object-position: left center;
-        }
-
-        &[data-layout="fill"] {
-            width: 100%;
-            height: auto;
-            max-height: calc(14 * var(--sa-unit));
-        }
-    }
-
-    .sa-sidebar-menu-button:has(> .sa-sidebar-brand-wordmark[data-layout="fill"]) {
+      & > .sa-resource-card-media {
+        aspect-ratio: var(--_ratio);
         height: auto;
+      }
+
+      & > .sa-resource-card-body {
+        padding-block-start: var(--_card-gap);
+      }
+    }
+  }
+
+  /* Stats: a strip of short values, each over its label, above the fields */
+  .sa-resource-card-stats {
+    display: flex;
+    margin: 0;
+
+    & > div {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 1px;
+      min-width: 0;
+      padding-inline: calc(3 * var(--sa-unit));
+      border-inline-start: var(--sa-border-width) solid var(--sa-color-line);
     }
 
-    /* Dark mode is a class, which a picture element's media queries cannot follow, so a logo with a dark variant
-       renders both images and shows one. */
-    :is(.sa-sidebar-brand-logo, .sa-sidebar-brand-wordmark) {
-        &[data-scheme="dark"] {
-            display: none;
-        }
-
-        .dark &[data-scheme="light"] {
-            display: none;
-        }
-
-        .dark &[data-scheme="dark"] {
-            display: block;
-        }
+    & > div:first-child {
+      padding-inline-start: 0;
+      border-inline-start: 0;
     }
 
-    /* The home page's setup checklist: a block of code, or of instructions for a coding agent, with a copy button in
-       its corner. */
-    .sa-setup-code {
-        position: relative;
+    & dd {
+      margin: 0;
+      overflow: hidden;
+      font-size: calc(1.25 * var(--sa-text-base));
+      font-weight: 600;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & dt {
+      overflow: hidden;
+      font-size: var(--sa-text-xs);
+      color: var(--sa-color-ink-muted);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  /* Fields: a label and value per row, or two columns with each label over its value */
+  .sa-resource-card-fields {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: calc(1.5 * var(--sa-unit)) calc(4 * var(--sa-unit));
+    margin: 0;
+    font-size: var(--sa-text-sm);
+
+    & > div {
+      display: contents;
+    }
+
+    & dt {
+      color: var(--sa-color-ink-muted);
+      white-space: nowrap;
+    }
+
+    & dd {
+      margin: 0;
+      overflow: hidden;
+      text-align: end;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &[data-layout="grid"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(2.5 * var(--sa-unit)) calc(4 * var(--sa-unit));
+
+      & > div {
+        display: grid;
+        gap: 1px;
         min-width: 0;
-        border: var(--sa-border-width) solid var(--sa-color-line);
-        border-radius: var(--sa-radius-box);
-        background: var(--sa-color-surface-sunken);
-        color: var(--sa-color-ink);
-        font-family: var(--sa-font-mono);
+      }
+
+      & dt {
         font-size: var(--sa-text-xs);
-        font-variant-ligatures: none;
-        line-height: 1.6;
+      }
+
+      & dd {
         text-align: start;
-
-        & pre {
-            margin: 0;
-            font: inherit;
-            padding: calc(3 * var(--sa-unit)) calc(4 * var(--sa-unit));
-            padding-inline-end: calc(10 * var(--sa-unit));
-            overflow-x: auto;
-            white-space: pre;
-        }
-
-        & pre code {
-            font: inherit;
-        }
-
-        & .sa-setup-code-copy {
-            position: absolute;
-            inset-block-start: calc(1.5 * var(--sa-unit));
-            inset-inline-end: calc(1.5 * var(--sa-unit));
-        }
-
-        &[data-kind="prompt"] {
-            font-family: var(--sa-font-sans);
-            font-size: var(--sa-text-sm);
-            line-height: 1.5;
-
-            & pre {
-                white-space: pre-wrap;
-            }
-        }
+      }
     }
+  }
 
-    /* A copy button shows a check mark for a moment after copying */
-    .sa-setup-copy:not([data-copied]) .sa-setup-copy-done,
-    .sa-setup-copy[data-copied] .sa-setup-copy-idle {
-        display: none;
-    }
+  :is(.sa-resource-card-stats, .sa-resource-card-fields) dd[data-empty] {
+    color: var(--sa-color-ink-muted);
+  }
 
-    /* A step's toggle turns its chevron while the step is open */
-    .sa-setup-toggle {
-        & svg {
-            transition: transform 150ms;
-        }
+  /* Footer actions: the edit button, and the other actions in a menu at the end */
+  .sa-resource-card-actions-menu {
+    margin-inline-start: auto;
+  }
 
-        &[aria-expanded="true"] svg {
-            transform: rotate(180deg);
-        }
-    }
+  @container sa-resource-index-list (width < 44rem) {
+    .sa-resource-index-controls:has(> .sa-resource-index-scopes) {
+      flex-wrap: wrap;
+      padding-bottom: calc(3 * var(--sa-unit));
 
-    /* The configuration problems indicator: an ink pill fixed at the bottom centre of the main area, clear of the
-       sidebar and of the environment frame's border. It counts each level, most severe first. */
-    .sa-configuration-problems {
-        --_inset: calc(4 * var(--sa-unit));
-        --_sidebar: var(--sidebar-width);
-        position: fixed;
-        inset-block-end: var(--_inset);
-        left: calc(var(--_sidebar) + (100vw - var(--_sidebar)) / 2);
-        translate: -50% 0;
-        z-index: 35;
-    }
-
-    /* An open sheet or dialog covers the page, the indicator included */
-    body:has(ui-dialog-content[data-open][aria-modal="true"]) .sa-configuration-problems {
-        display: none;
-    }
-
-    body:has(.sa-environment-frame) .sa-configuration-problems {
-        --_inset: calc(4 * var(--sa-unit) + 3px);
-    }
-
-    body:has(.sa-sidebar[data-state="collapsed"][data-collapsible="offcanvas"]) .sa-configuration-problems {
-        --_sidebar: 0px;
-    }
-
-    body:has(.sa-sidebar[data-state="collapsed"][data-collapsible="icon"]) .sa-configuration-problems {
-        --_sidebar: var(--sidebar-width-icon);
-    }
-
-    @media (width < 48rem) {
-        .sa-configuration-problems {
-            --_sidebar: 0px;
-        }
-    }
-
-    .sa-configuration-problems-trigger {
-        all: unset;
-        box-sizing: border-box;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: calc(2 * var(--sa-unit));
-        padding: calc(1.5 * var(--sa-unit)) calc(3.5 * var(--sa-unit)) calc(1.5 * var(--sa-unit)) calc(1.5 * var(--sa-unit));
-        border-radius: 999px;
-        background: var(--sa-color-ink);
-        color: var(--sa-color-surface);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.18);
-        font-family: var(--sa-font-sans);
-        font-size: var(--sa-text-sm);
-        font-weight: 500;
-        line-height: 1.2;
-        white-space: nowrap;
-        transition: translate 150ms;
-
-        &:hover {
-            translate: 0 -1px;
-        }
-
-        &:focus-visible {
-            outline: 2px solid var(--sa-color-ring, var(--sa-color-ink));
-            outline-offset: 2px;
-        }
-    }
-
-    /* A count per level, most severe first, each in its level's colour */
-    .sa-configuration-problems-counts {
-        display: inline-flex;
-        gap: calc(1 * var(--sa-unit));
-    }
-
-    .sa-configuration-problems-count {
-        --_level: var(--sa-color-warning);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        min-width: 20px;
-        height: 20px;
-        padding-inline: 6px;
-        border-radius: 999px;
-        background: var(--_level);
-        color: oklch(from var(--_level) clamp(0.15, (0.66 - l) * 1000, 1) 0 0);
-        font-size: var(--sa-text-xs);
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-
-        & svg {
-            width: 12px;
-            height: 12px;
-            stroke-width: 2.5;
-        }
-
-        &[data-level="error"] {
-            --_level: var(--sa-color-danger);
-        }
-
-        &[data-level="info"] {
-            --_level: var(--sa-color-info);
-        }
-    }
-
-    .sa-configuration-problems-list {
-        flex: 1;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        grid-auto-rows: max-content;
-        align-content: start;
-        gap: calc(4 * var(--sa-unit));
-        padding: 0 var(--sa-space-container) var(--sa-space-container);
-        overflow-y: auto;
-    }
-
-    /* A file that configured problems: the lines around each problem, with the problems under their lines */
-    .sa-configuration-problems-file {
-        overflow: hidden;
-        border: var(--sa-border-width) solid var(--sa-color-line);
-        border-radius: var(--sa-radius-box);
-        background: var(--sa-color-surface);
-        font-family: var(--sa-font-mono);
-        font-size: var(--sa-text-xs);
-        font-variant-ligatures: none;
-    }
-
-    .sa-configuration-problems-file-head {
-        display: flex;
-        align-items: center;
-        gap: calc(2 * var(--sa-unit));
-        padding: calc(2 * var(--sa-unit)) calc(1 * var(--sa-unit)) calc(2 * var(--sa-unit)) calc(3 * var(--sa-unit));
+      /* The scopes run edge to edge with their own divider */
+      & > .sa-resource-index-scopes {
+        flex-basis: calc(100% + 2 * var(--_card-p));
+        margin-inline: calc(-1 * var(--_card-p));
+        padding-inline: var(--_card-p);
         border-bottom: var(--sa-border-width) solid var(--sa-color-line);
-        background: var(--sa-color-surface-subtle);
+      }
     }
 
-    /* The file name in ink, the folders muted and shortened first */
-    .sa-configuration-problems-location {
-        display: flex;
-        align-items: center;
-        gap: calc(1.5 * var(--sa-unit));
-        min-width: 0;
-        margin: 0;
-        color: var(--sa-color-ink-muted);
-        font-family: var(--sa-font-mono);
-        font-size: var(--sa-text-xs);
-        font-weight: 400;
+    .sa-resource-index-search {
+      width: 100%;
+    }
+  }
 
-        & svg {
-            flex-shrink: 0;
-            width: 14px;
-            height: 14px;
-        }
+  /* The view page's display fields are details, not values beside inputs: muted labels, values at their own
+       height, the weight details give them. */
+  .sa-resource-view .sa-field.sa-display-field {
+    row-gap: calc(1 * var(--sa-unit));
+
+    & > .sa-display-field-label {
+      color: var(--sa-color-ink-muted);
+      font-weight: 400;
     }
 
-    .sa-configuration-problems-path {
-        display: flex;
-        min-width: 0;
-        white-space: nowrap;
+    & > .sa-display-field-value {
+      min-height: 0;
     }
 
-    .sa-configuration-problems-directory {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        direction: rtl;
-        text-align: left;
+    & > .sa-display-field-value:not([data-empty], [data-kind="text"]) {
+      font-weight: var(--sa-weight-control);
+    }
+  }
+
+  /* Toggle group editors wrap their separate toggles, and chips take the theme's chip radius, with a check that
+       shows while on. Their avatars, images and codes follow the chip's shape, inset by the toggle's padding. */
+  .sa-toggle-group.sa-toggle-group-wrap {
+    flex-wrap: wrap;
+  }
+
+  .sa-toggle-group.sa-toggle-chips > .sa-toggle-group-item {
+    border-radius: var(--sa-radius-tag);
+  }
+
+  .sa-toggle-chips
+    .sa-toggle-group-item
+    > .sa-choice-media:is([data-media="avatar"], [data-media="image"], [data-media="code"]) {
+    border-radius: max(0px, calc(var(--sa-radius-tag) - 4px));
+
+    & > *,
+    &::after {
+      border-radius: inherit;
+    }
+  }
+
+  .sa-toggle-chips .sa-toggle-chip-check {
+    display: none;
+  }
+
+  .sa-toggle-chips .sa-toggle-group-item:has(:checked) .sa-toggle-chip-check {
+    display: block;
+  }
+
+  /* A chip's check mark takes its media's place while on by default, or sits after the text. */
+  .sa-toggle-chips.sa-toggle-chips-check-replace
+    .sa-toggle-group-item:has(:checked)
+    .sa-choice-media {
+    display: none;
+  }
+
+  .sa-toggle-chips.sa-toggle-chips-check-end .sa-toggle-chip-check {
+    order: 1;
+  }
+
+  /* Item media: the icon, avatar, image or code beside a choice's or lookup item's text. Inline media sits before
+       the text, and card media leads a choice card. These are component rules, so utilities from ClassNames.Media
+       replace the sizes. */
+  .sa-choice-media {
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  .sa-choice-media[data-media="icon"] {
+    @apply size-4;
+  }
+
+  .sa-choice-media[data-media="icon"][data-placement="card"] {
+    @apply size-5;
+  }
+
+  .sa-choice-media[data-media="avatar"][data-placement="inline"],
+  .sa-choice-media[data-media="image"][data-placement="inline"] {
+    @apply size-5;
+  }
+
+  .sa-choice-media[data-media="avatar"][data-placement="inline"] .sa-avatar-fallback {
+    @apply text-[0.55rem];
+  }
+
+  .sa-choice-media[data-media="avatar"][data-placement="card"],
+  .sa-choice-media[data-media="image"][data-placement="card"] {
+    @apply size-8;
+  }
+
+  .sa-choice-media[data-media="image"] {
+    @apply rounded-sm object-cover;
+  }
+
+  .sa-choice-media[data-media="image"][data-placement="card"] {
+    @apply rounded-md;
+  }
+
+  .sa-choice-media[data-media="code"] {
+    @apply bg-muted text-foreground inline-flex items-center justify-center rounded-sm font-mono text-[0.65rem] font-medium;
+  }
+
+  .sa-choice-media[data-media="code"][data-placement="inline"] {
+    @apply h-5 px-1.5;
+  }
+
+  .sa-choice-media[data-media="code"][data-placement="card"] {
+    @apply size-8 rounded-md;
+  }
+
+  /* Select editor: inline cell editors keep flex layout so the trigger fills the cell, and
+       options with descriptions stack the description under the title, aligned with any leading media. */
+  .sa-select.sa-cell-editor {
+    display: flex;
+  }
+
+  .sa-select-item-content {
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.5 * var(--sa-unit));
+    min-width: 0;
+  }
+
+  .sa-select-item-description {
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+    line-height: 1.35;
+
+    .sa-select-item[data-highlighted] & {
+      color: color-mix(in oklab, currentColor 75%, transparent);
+    }
+  }
+
+  .sa-select-item:has(> .sa-select-item-content) > .sa-select-item-icon {
+    align-self: flex-start;
+    translate: 0 calc(0.5 * var(--sa-unit));
+  }
+
+  /* The sheet stack: each level nests in the one below, and ui-sdk sets data-nested-open on a level while another
+       is open above it, and --dialog-stack to the number of levels above it, capped at 3 here so deep stacks stop
+       moving. Covered levels recede like a card deck and peek out on the left, dimmed; only the bottom level's backdrop
+       shows. */
+  .sa-sheet-stack-level {
+    --_shift: min(var(--dialog-stack, 0), 3);
+    transform-origin: right center;
+    transition:
+      translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      border-radius 0.35s,
+      opacity 0.3s;
+  }
+
+  .sa-sheet-stack-level[data-nested-open] {
+    translate: calc(var(--_shift) * -40px) 0;
+    scale: calc(1 - var(--_shift) * 0.045);
+    border-radius: var(--sa-radius-container);
+    overflow: hidden;
+  }
+
+  .sa-sheet-stack-level::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    background: oklch(0 0 0 / 0.16);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  @scope (.dark) to (.light) {
+    :scope .sa-sheet-stack-level::after {
+      background: oklch(0 0 0 / 0.4);
+    }
+  }
+
+  /* The top level's ::backdrop doesn't take the pointer, so a covered level's own overlay does, keeping its
+       content out of reach; a click on it goes back to that level */
+  .sa-sheet-stack-level[data-nested-open]::after {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .sa-sheet-stack-level[data-nested-open][data-hover]::after {
+    opacity: 0.4;
+  }
+
+  .sa-sheet-stack-level[data-nested]::backdrop {
+    background: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sa-sheet-stack-level,
+    .sa-sheet-stack-level::after {
+      transition: none;
+    }
+  }
+
+  /* Phones: the levels above the first fill the width, and covered levels hide */
+  @media (width < 40rem) {
+    .sa-sheet-stack-level[data-nested][data-side] {
+      width: 100%;
+      max-width: none;
     }
 
-    .sa-configuration-problems-file-name,
-    .sa-configuration-problems-resource {
-        color: var(--sa-color-ink);
+    .sa-sheet-stack-level[data-nested-open] {
+      translate: none;
+      scale: none;
+      opacity: 0;
+    }
+  }
+
+  /* Field displays render inside the display field's value, which lays its content out in a row */
+  .sa-text-display {
+    min-width: 0;
+
+    &[data-multiline="true"] {
+      flex-basis: 100%;
+      font-weight: 400;
+      white-space: pre-line;
     }
 
-    .sa-configuration-problems-resource {
-        font-family: var(--sa-font-sans);
-        font-size: var(--sa-text-sm);
-        font-weight: 500;
+    &[data-line-clamp] {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: var(--_line-clamp);
+    }
+  }
+
+  .sa-number-display {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* In a cell, clamped text wraps at a readable width instead of widening its column */
+  [data-slot="table-cell"] > .sa-text-display[data-line-clamp] {
+    max-width: calc(80 * var(--sa-unit));
+  }
+
+  .sa-cell-segmented {
+    margin-block: calc(-0.5 * var(--sa-unit));
+  }
+
+  /* The other rows and the page's controls step back while a row is edited or added, when the grid dims them for
+       that operation; the script marks them and makes them inert */
+  [data-inline-locked] {
+    opacity: 0.55;
+    transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+  }
+
+  /* The actions column of a grid with inline rows has room for Save and Cancel, as its width stays while a row is
+       edited */
+  .sa-inline-row-actions {
+    min-width: calc(2 * var(--sa-control-h-sm) + var(--sa-unit) + 2 * var(--sa-space-cell-x));
+  }
+
+  /* With add another, it has room for a third button in the new row. Without it, the grid's attribute is empty */
+  .sa-resource-index-grid:is([data-add-another="reload"], [data-add-another="keep"])
+    .sa-inline-row-actions {
+    min-width: calc(3 * var(--sa-control-h-sm) + 2 * var(--sa-unit) + 2 * var(--sa-space-cell-x));
+  }
+
+  /* While adding another, a row under the new row counts the rows added and tells how to go on or stop; the rows
+       added stay next to it, marked */
+  .sa-add-another-status > td {
+    padding-block: var(--sa-unit) calc(1.5 * var(--sa-unit));
+    background: var(--sa-color-surface-subtle);
+  }
+
+  .sa-table-row.sa-add-another-status:hover {
+    background: transparent;
+  }
+
+  .sa-table-row:has(+ .sa-add-another-status) {
+    border-bottom-color: transparent;
+  }
+
+  .sa-add-another-status-body {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(2 * var(--sa-unit));
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-sm);
+    white-space: normal;
+  }
+
+  .sa-add-another-status-body strong {
+    color: var(--sa-color-ink);
+    font-weight: var(--sa-weight-control);
+  }
+
+  .sa-table-row[data-added] > td:first-child {
+    box-shadow: inset 2px 0 0 var(--sa-color-success);
+  }
+
+  /* A message under the row for errors no cell can show (the cell editors and their errors are styled by
+       StellarAdmin.UI) */
+  .sa-row-message > td {
+    padding-top: 0;
+    background: var(--sa-color-surface-subtle);
+    box-shadow: inset 2px 0 0 var(--sa-color-accent-fill);
+  }
+
+  .sa-row-message-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sa-unit) calc(2 * var(--sa-unit));
+    color: var(--sa-color-danger-text);
+    font-size: var(--sa-text-sm);
+    white-space: normal;
+  }
+
+  .sa-table-row:has(+ .sa-row-message) {
+    border-bottom-color: transparent;
+  }
+
+  /* A saved row flashes briefly */
+  .sa-table-row[data-saved] > td {
+    animation: sa-row-saved 1.4s var(--sa-motion-ease);
+  }
+
+  @keyframes sa-row-saved {
+    0%,
+    30% {
+      background: color-mix(in oklab, var(--sa-color-success) 16%, transparent);
     }
 
-    .sa-configuration-problems-badges {
-        display: flex;
-        gap: calc(1 * var(--sa-unit));
-        margin-inline-start: auto;
+    100% {
+      background: transparent;
+    }
+  }
+
+  /* Links in cells, styled as a display field's links */
+  .sa-display-link {
+    color: var(--sa-color-accent-text);
+    text-underline-offset: 4px;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .sa-boolean-display {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(1.5 * var(--sa-unit));
+
+    & > svg {
+      flex-shrink: 0;
     }
 
-    .sa-configuration-problems-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: calc(1 * var(--sa-unit));
-        height: calc(5 * var(--sa-unit));
-        padding-inline: calc(2 * var(--sa-unit));
-        border-radius: var(--sa-radius-round);
-        background: color-mix(in oklab, var(--sa-color-warning) 16%, transparent);
-        color: var(--sa-color-ink);
-        font-family: var(--sa-font-sans);
-        font-size: var(--sa-text-xs);
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-
-        & svg {
-            width: 12px;
-            height: 12px;
-        }
-
-        &[data-level="error"] {
-            background: var(--sa-color-danger-soft);
-            color: var(--sa-color-danger-text);
-        }
-
-        &[data-level="info"] {
-            background: color-mix(in oklab, var(--sa-color-info) 16%, transparent);
-        }
+    &[data-value="true"] > svg {
+      color: var(--sa-color-success);
     }
 
-    .sa-configuration-problems-lines {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        line-height: 1.7;
+    &[data-value="false"] > svg {
+      color: var(--sa-color-ink-muted);
+    }
+  }
+
+  /* An icon field: the icon, or a dashed box for a name that isn't an icon, with the name beside it in the
+       muted colour when it isn't one */
+  .sa-icon-display {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    gap: calc(1.5 * var(--sa-unit));
+    min-width: 0;
+
+    & > svg {
+      flex-shrink: 0;
+      width: var(--sa-control-icon);
+      height: var(--sa-control-icon);
     }
 
-    .sa-configuration-problems-number {
-        padding-inline: calc(3 * var(--sa-unit)) calc(2 * var(--sa-unit));
-        color: var(--sa-color-ink-placeholder);
-        text-align: right;
-        user-select: none;
-        font-variant-numeric: tabular-nums;
+    & > .sa-icon-missing + span {
+      color: var(--sa-color-ink-muted);
+    }
+  }
+
+  /* In an inline row, the picker's button shows the icon and the chevron; the name stays for screen readers */
+  .sa-input.sa-icon-picker-trigger.sa-icon-picker-cell-trigger {
+    --_input-h: var(--sa-control-h-sm);
+    position: relative;
+    width: auto;
+    gap: var(--sa-unit);
+    padding-inline: calc(2 * var(--sa-unit)) calc(1.5 * var(--sa-unit));
+
+    & [data-slot="icon-picker-text"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* The sidebar header: an icon in an accent tile or a square image beside the title and subtitle, or a wordmark
+       that replaces them. */
+  .sa-sidebar-brand-mark {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: calc(8 * var(--sa-unit));
+    aspect-ratio: 1;
+    border-radius: var(--sa-radius-item);
+    background: var(--sa-color-accent-fill);
+    color: var(--sa-color-on-accent);
+
+    & > svg {
+      width: calc(4 * var(--sa-unit));
+      height: calc(4 * var(--sa-unit));
+    }
+  }
+
+  .sa-sidebar-brand-logo {
+    flex-shrink: 0;
+    width: calc(8 * var(--sa-unit));
+    height: calc(8 * var(--sa-unit));
+    object-fit: contain;
+  }
+
+  .sa-sidebar-brand-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+    text-align: start;
+  }
+
+  .sa-sidebar-brand-title {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sa-sidebar-brand-subtitle {
+    overflow: hidden;
+    color: color-mix(in oklab, currentColor 62%, transparent);
+    font-size: var(--sa-text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A wordmark is centered by default, can align with the start of the header, or can fill the header's width up to
+       twice the standard height, which grows the header link to fit. */
+  .sa-sidebar-brand-wordmark {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: calc(7 * var(--sa-unit));
+    margin-inline: auto;
+    object-fit: contain;
+
+    &[data-layout="start"] {
+      margin-inline: 0 auto;
+      object-position: left center;
     }
 
-    .sa-configuration-problems-code {
-        padding-inline-end: calc(3 * var(--sa-unit));
-        color: var(--sa-color-ink);
+    &[data-layout="fill"] {
+      width: 100%;
+      height: auto;
+      max-height: calc(14 * var(--sa-unit));
+    }
+  }
+
+  .sa-sidebar-menu-button:has(> .sa-sidebar-brand-wordmark[data-layout="fill"]) {
+    height: auto;
+  }
+
+  /* Dark mode is a class, which a picture element's media queries cannot follow, so a logo with a dark variant
+       renders both images and shows one. */
+  :is(.sa-sidebar-brand-logo, .sa-sidebar-brand-wordmark) {
+    &[data-scheme="dark"] {
+      display: none;
+    }
+
+    .dark &[data-scheme="light"] {
+      display: none;
+    }
+
+    .dark &[data-scheme="dark"] {
+      display: block;
+    }
+  }
+
+  /* The home page's setup checklist: a block of code, or of instructions for a coding agent, with a copy button in
+       its corner. */
+  .sa-setup-code {
+    position: relative;
+    min-width: 0;
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-box);
+    background: var(--sa-color-surface-sunken);
+    color: var(--sa-color-ink);
+    font-family: var(--sa-font-mono);
+    font-size: var(--sa-text-xs);
+    font-variant-ligatures: none;
+    line-height: 1.6;
+    text-align: start;
+
+    & pre {
+      margin: 0;
+      font: inherit;
+      padding: calc(3 * var(--sa-unit)) calc(4 * var(--sa-unit));
+      padding-inline-end: calc(10 * var(--sa-unit));
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    & pre code {
+      font: inherit;
+    }
+
+    & .sa-setup-code-copy {
+      position: absolute;
+      inset-block-start: calc(1.5 * var(--sa-unit));
+      inset-inline-end: calc(1.5 * var(--sa-unit));
+    }
+
+    &[data-kind="prompt"] {
+      font-family: var(--sa-font-sans);
+      font-size: var(--sa-text-sm);
+      line-height: 1.5;
+
+      & pre {
         white-space: pre-wrap;
-        overflow-wrap: anywhere;
+      }
+    }
+  }
+
+  /* A copy button shows a check mark for a moment after copying */
+  .sa-setup-copy:not([data-copied]) .sa-setup-copy-done,
+  .sa-setup-copy[data-copied] .sa-setup-copy-idle {
+    display: none;
+  }
+
+  /* A step's toggle turns its chevron while the step is open */
+  .sa-setup-toggle {
+    & svg {
+      transition: transform 150ms;
     }
 
-    .sa-configuration-problems-comment {
-        color: var(--sa-color-ink-placeholder);
-        font-style: italic;
+    &[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  /* The configuration problems indicator: an ink pill fixed at the bottom centre of the main area, clear of the
+       sidebar and of the environment frame's border. It counts each level, most severe first. */
+  .sa-configuration-problems {
+    --_inset: calc(4 * var(--sa-unit));
+    --_sidebar: var(--sidebar-width);
+    position: fixed;
+    inset-block-end: var(--_inset);
+    left: calc(var(--_sidebar) + (100vw - var(--_sidebar)) / 2);
+    translate: -50% 0;
+    z-index: 35;
+  }
+
+  /* An open sheet or dialog covers the page, the indicator included */
+  body:has(ui-dialog-content[data-open][aria-modal="true"]) .sa-configuration-problems {
+    display: none;
+  }
+
+  body:has(.sa-environment-frame) .sa-configuration-problems {
+    --_inset: calc(4 * var(--sa-unit) + 3px);
+  }
+
+  body:has(.sa-sidebar[data-state="collapsed"][data-collapsible="offcanvas"])
+    .sa-configuration-problems {
+    --_sidebar: 0px;
+  }
+
+  body:has(.sa-sidebar[data-state="collapsed"][data-collapsible="icon"])
+    .sa-configuration-problems {
+    --_sidebar: var(--sidebar-width-icon);
+  }
+
+  @media (width < 48rem) {
+    .sa-configuration-problems {
+      --_sidebar: 0px;
+    }
+  }
+
+  .sa-configuration-problems-trigger {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(2 * var(--sa-unit));
+    padding: calc(1.5 * var(--sa-unit)) calc(3.5 * var(--sa-unit)) calc(1.5 * var(--sa-unit))
+      calc(1.5 * var(--sa-unit));
+    border-radius: 999px;
+    background: var(--sa-color-ink);
+    color: var(--sa-color-surface);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.12),
+      0 8px 24px rgb(0 0 0 / 0.18);
+    font-family: var(--sa-font-sans);
+    font-size: var(--sa-text-sm);
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: translate 150ms;
+
+    &:hover {
+      translate: 0 -1px;
     }
 
-    .sa-configuration-problems-string {
-        color: var(--sa-color-accent-text);
+    &:focus-visible {
+      outline: 2px solid var(--sa-color-ring, var(--sa-color-ink));
+      outline-offset: 2px;
+    }
+  }
+
+  /* A count per level, most severe first, each in its level's colour */
+  .sa-configuration-problems-counts {
+    display: inline-flex;
+    gap: calc(1 * var(--sa-unit));
+  }
+
+  .sa-configuration-problems-count {
+    --_level: var(--sa-color-warning);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 20px;
+    height: 20px;
+    padding-inline: 6px;
+    border-radius: 999px;
+    background: var(--_level);
+    color: oklch(from var(--_level) clamp(0.15, (0.66 - l) * 1000, 1) 0 0);
+    font-size: var(--sa-text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    & svg {
+      width: 12px;
+      height: 12px;
+      stroke-width: 2.5;
     }
 
-    .sa-configuration-problems-gap {
-        grid-column: 1 / -1;
-        padding: calc(1 * var(--sa-unit)) calc(3 * var(--sa-unit));
-        border-block: var(--sa-border-width) solid var(--sa-color-line);
-        background: var(--sa-color-surface-subtle);
-        color: var(--sa-color-ink-placeholder);
+    &[data-level="error"] {
+      --_level: var(--sa-color-danger);
     }
 
-    /* A line that configured a problem, in its most severe problem's colour */
-    :is(.sa-configuration-problems-number, .sa-configuration-problems-code)[data-level] {
-        --_level: var(--sa-color-warning);
-        background: color-mix(in oklab, var(--_level) 14%, transparent);
+    &[data-level="info"] {
+      --_level: var(--sa-color-info);
+    }
+  }
 
-        &[data-level="error"] {
-            --_level: var(--sa-color-danger);
-        }
+  .sa-configuration-problems-list {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: calc(4 * var(--sa-unit));
+    padding: 0 var(--sa-space-container) var(--sa-space-container);
+    overflow-y: auto;
+  }
 
-        &[data-level="info"] {
-            --_level: var(--sa-color-info);
-        }
+  /* A file that configured problems: the lines around each problem, with the problems under their lines */
+  .sa-configuration-problems-file {
+    overflow: hidden;
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-box);
+    background: var(--sa-color-surface);
+    font-family: var(--sa-font-mono);
+    font-size: var(--sa-text-xs);
+    font-variant-ligatures: none;
+  }
+
+  .sa-configuration-problems-file-head {
+    display: flex;
+    align-items: center;
+    gap: calc(2 * var(--sa-unit));
+    padding: calc(2 * var(--sa-unit)) calc(1 * var(--sa-unit)) calc(2 * var(--sa-unit))
+      calc(3 * var(--sa-unit));
+    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+    background: var(--sa-color-surface-subtle);
+  }
+
+  /* The file name in ink, the folders muted and shortened first */
+  .sa-configuration-problems-location {
+    display: flex;
+    align-items: center;
+    gap: calc(1.5 * var(--sa-unit));
+    min-width: 0;
+    margin: 0;
+    color: var(--sa-color-ink-muted);
+    font-family: var(--sa-font-mono);
+    font-size: var(--sa-text-xs);
+    font-weight: 400;
+
+    & svg {
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .sa-configuration-problems-path {
+    display: flex;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .sa-configuration-problems-directory {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    direction: rtl;
+    text-align: left;
+  }
+
+  .sa-configuration-problems-file-name,
+  .sa-configuration-problems-resource {
+    color: var(--sa-color-ink);
+  }
+
+  .sa-configuration-problems-resource {
+    font-family: var(--sa-font-sans);
+    font-size: var(--sa-text-sm);
+    font-weight: 500;
+  }
+
+  .sa-configuration-problems-badges {
+    display: flex;
+    gap: calc(1 * var(--sa-unit));
+    margin-inline-start: auto;
+  }
+
+  .sa-configuration-problems-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(1 * var(--sa-unit));
+    height: calc(5 * var(--sa-unit));
+    padding-inline: calc(2 * var(--sa-unit));
+    border-radius: var(--sa-radius-round);
+    background: color-mix(in oklab, var(--sa-color-warning) 16%, transparent);
+    color: var(--sa-color-ink);
+    font-family: var(--sa-font-sans);
+    font-size: var(--sa-text-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    & svg {
+      width: 12px;
+      height: 12px;
     }
 
-    .sa-configuration-problems-number[data-level] {
-        box-shadow: inset 2px 0 0 var(--_level);
-        color: var(--sa-color-ink);
-        font-weight: 600;
+    &[data-level="error"] {
+      background: var(--sa-color-danger-soft);
+      color: var(--sa-color-danger-text);
     }
 
-    /* A problem under its line: what is wrong, then the fix. The stripe gives its level. */
-    .sa-configuration-problem {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: calc(1 * var(--sa-unit));
-        margin: calc(1 * var(--sa-unit)) calc(3 * var(--sa-unit)) calc(2.5 * var(--sa-unit));
-        padding: calc(2.5 * var(--sa-unit)) calc(3 * var(--sa-unit));
-        border: var(--sa-border-width) solid var(--sa-color-line);
-        border-inline-start: 3px solid var(--sa-color-warning);
-        border-radius: var(--sa-radius-item);
-        background: var(--sa-color-surface-raised);
-        box-shadow: var(--sa-shadow-control);
-        font-family: var(--sa-font-sans);
-        font-size: var(--sa-text-sm);
-        line-height: 1.5;
-        white-space: normal;
+    &[data-level="info"] {
+      background: color-mix(in oklab, var(--sa-color-info) 16%, transparent);
+    }
+  }
 
-        &[data-level="error"] {
-            border-inline-start-color: var(--sa-color-danger);
-        }
+  .sa-configuration-problems-lines {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    line-height: 1.7;
+  }
 
-        &[data-level="info"] {
-            border-inline-start-color: var(--sa-color-info);
-        }
+  .sa-configuration-problems-number {
+    padding-inline: calc(3 * var(--sa-unit)) calc(2 * var(--sa-unit));
+    color: var(--sa-color-ink-placeholder);
+    text-align: right;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
 
-        /* Problems without a line sit straight in their resource's block */
-        .sa-configuration-problems-file > & {
-            margin-block-start: calc(2.5 * var(--sa-unit));
-        }
+  .sa-configuration-problems-code {
+    padding-inline-end: calc(3 * var(--sa-unit));
+    color: var(--sa-color-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .sa-configuration-problems-comment {
+    color: var(--sa-color-ink-placeholder);
+    font-style: italic;
+  }
+
+  .sa-configuration-problems-string {
+    color: var(--sa-color-accent-text);
+  }
+
+  .sa-configuration-problems-gap {
+    grid-column: 1 / -1;
+    padding: calc(1 * var(--sa-unit)) calc(3 * var(--sa-unit));
+    border-block: var(--sa-border-width) solid var(--sa-color-line);
+    background: var(--sa-color-surface-subtle);
+    color: var(--sa-color-ink-placeholder);
+  }
+
+  /* A line that configured a problem, in its most severe problem's colour */
+  :is(.sa-configuration-problems-number, .sa-configuration-problems-code)[data-level] {
+    --_level: var(--sa-color-warning);
+    background: color-mix(in oklab, var(--_level) 14%, transparent);
+
+    &[data-level="error"] {
+      --_level: var(--sa-color-danger);
     }
 
-    .sa-configuration-problem-message {
-        margin: 0;
-        color: var(--sa-color-ink);
+    &[data-level="info"] {
+      --_level: var(--sa-color-info);
+    }
+  }
+
+  .sa-configuration-problems-number[data-level] {
+    box-shadow: inset 2px 0 0 var(--_level);
+    color: var(--sa-color-ink);
+    font-weight: 600;
+  }
+
+  /* A problem under its line: what is wrong, then the fix. The stripe gives its level. */
+  .sa-configuration-problem {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(1 * var(--sa-unit));
+    margin: calc(1 * var(--sa-unit)) calc(3 * var(--sa-unit)) calc(2.5 * var(--sa-unit));
+    padding: calc(2.5 * var(--sa-unit)) calc(3 * var(--sa-unit));
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-inline-start: 3px solid var(--sa-color-warning);
+    border-radius: var(--sa-radius-item);
+    background: var(--sa-color-surface-raised);
+    box-shadow: var(--sa-shadow-control);
+    font-family: var(--sa-font-sans);
+    font-size: var(--sa-text-sm);
+    line-height: 1.5;
+    white-space: normal;
+
+    &[data-level="error"] {
+      border-inline-start-color: var(--sa-color-danger);
     }
 
-    .sa-configuration-problem-fix {
-        display: flex;
-        gap: calc(1.5 * var(--sa-unit));
-        margin: 0;
-        color: var(--sa-color-ink);
-        font-weight: 500;
-
-        & svg {
-            flex-shrink: 0;
-            width: 14px;
-            height: 14px;
-            margin-top: 3px;
-            color: var(--sa-color-success);
-        }
+    &[data-level="info"] {
+      border-inline-start-color: var(--sa-color-info);
     }
 
-    /* Code named in a message, such as a type or a lambda */
-    :is(.sa-configuration-problem-message, .sa-configuration-problem-fix) code {
-        padding: 0.05em 0.35em;
-        border-radius: var(--sa-radius-tag);
-        background: var(--sa-color-tint);
-        font-family: var(--sa-font-mono);
-        font-size: 0.875em;
-        font-variant-ligatures: none;
-        overflow-wrap: anywhere;
+    /* Problems without a line sit straight in their resource's block */
+    .sa-configuration-problems-file > & {
+      margin-block-start: calc(2.5 * var(--sa-unit));
     }
+  }
 
-    .sa-configuration-problems-footnote {
-        margin: 0;
-        color: var(--sa-color-ink-muted);
-        font-size: var(--sa-text-xs);
+  .sa-configuration-problem-message {
+    margin: 0;
+    color: var(--sa-color-ink);
+  }
 
-        & code {
-            font-family: var(--sa-font-mono);
-        }
+  .sa-configuration-problem-fix {
+    display: flex;
+    gap: calc(1.5 * var(--sa-unit));
+    margin: 0;
+    color: var(--sa-color-ink);
+    font-weight: 500;
+
+    & svg {
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+      margin-top: 3px;
+      color: var(--sa-color-success);
     }
+  }
+
+  /* Code named in a message, such as a type or a lambda */
+  :is(.sa-configuration-problem-message, .sa-configuration-problem-fix) code {
+    padding: 0.05em 0.35em;
+    border-radius: var(--sa-radius-tag);
+    background: var(--sa-color-tint);
+    font-family: var(--sa-font-mono);
+    font-size: 0.875em;
+    font-variant-ligatures: none;
+    overflow-wrap: anywhere;
+  }
+
+  .sa-configuration-problems-footnote {
+    margin: 0;
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+
+    & code {
+      font-family: var(--sa-font-mono);
+    }
+  }
 }
 
 /* Dependent fields: a choice group waiting for a field its choices depend on shows why in a box the size of a control,
    and a field refreshing after such a field changed keeps its control, under a pulsing skeleton of the same size */
 @layer components {
-    .sa-dependent-empty {
-        display: flex;
-        align-items: center;
-        min-height: calc(9 * var(--sa-unit));
-        padding-inline: calc(3 * var(--sa-unit));
-        border: var(--sa-border-width) dashed var(--sa-color-line-control);
-        border-radius: var(--sa-radius-control);
-        background: var(--sa-color-field-disabled);
-        color: var(--sa-color-ink-muted);
-        font-size: var(--sa-text-sm);
-    }
+  .sa-dependent-empty {
+    display: flex;
+    align-items: center;
+    min-height: calc(9 * var(--sa-unit));
+    padding-inline: calc(3 * var(--sa-unit));
+    border: var(--sa-border-width) dashed var(--sa-color-line-control);
+    border-radius: var(--sa-radius-control);
+    background: var(--sa-color-field-disabled);
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-sm);
+  }
 
-    .sa-dependent-empty.sa-cell-editor {
-        min-height: calc(8 * var(--sa-unit));
-        padding-inline: calc(2.5 * var(--sa-unit));
-        white-space: nowrap;
-    }
+  .sa-dependent-empty.sa-cell-editor {
+    min-height: calc(8 * var(--sa-unit));
+    padding-inline: calc(2.5 * var(--sa-unit));
+    white-space: nowrap;
+  }
 
-    admin-dependent-field [data-lookup="open"]:disabled {
-        cursor: not-allowed;
+  @keyframes sa-dependent-skeleton-pulse {
+    50% {
+      background-color: color-mix(in oklab, var(--sa-color-surface), var(--sa-color-ink) 4%);
     }
+  }
 
-    @keyframes sa-dependent-skeleton-pulse {
-        50% {
-            background-color: color-mix(in oklab, var(--sa-color-surface), var(--sa-color-ink) 4%);
-        }
-    }
-
-    /* The control's wrapper takes the skeleton, so it has the control's exact size in every editor, theme and density.
-       Lookup wrappers are display: contents, so their children take it */
-    admin-dependent-field[data-dependent="refreshing"] :where(
-        .sa-native-select-wrapper,
-        [data-slot="select"],
-        .sa-lookup-select-row,
-        admin-lookup-sheet-editor > :not([hidden], input):not(:has(> .sa-cell-editor)),
-        admin-lookup-sheet-editor > :not([hidden]) > .sa-cell-editor,
-        admin-multi-lookup-sheet-editor > :not([hidden], input, [data-lookup="values"]),
-        [data-slot="toggle-group"],
-        [data-slot="checkbox-group"],
-        [data-slot="radio-group"],
-        [data-slot="segmented-control"],
-        .sa-dependent-empty
+  /* The control's wrapper takes the skeleton, so it has the control's exact size in every editor, theme and density. */
+  admin-dependent-field[data-dependent="refreshing"]
+    :where(
+      .sa-native-select-wrapper,
+      [data-slot="select"],
+      .sa-lookup-select-row,
+      [data-slot="toggle-group"],
+      [data-slot="checkbox-group"],
+      [data-slot="radio-group"],
+      [data-slot="segmented-control"],
+      .sa-dependent-empty
     ) {
-        position: relative;
-        pointer-events: none;
+    position: relative;
+    pointer-events: none;
 
-        &::after {
-            content: "";
-            position: absolute;
-            inset: calc(-1 * var(--sa-border-width));
-            z-index: 1;
-            border-radius: var(--sa-radius-control);
-            background-color: color-mix(in oklab, var(--sa-color-surface), var(--sa-color-ink) 8%);
-            animation: sa-dependent-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--sa-border-width));
+      z-index: 1;
+      border-radius: var(--sa-radius-control);
+      background-color: color-mix(in oklab, var(--sa-color-surface), var(--sa-color-ink) 8%);
+      animation: sa-dependent-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
+  }
 
-    /* Groups have no border of their own, so the skeleton reaches past their items' corners. Controls that can grow
+  /* Groups have no border of their own, so the skeleton reaches past their items' corners. Controls that can grow
        taller than one line take the box radius, so pill themes don't make ellipses */
-    admin-dependent-field[data-dependent="refreshing"] :is([data-slot="toggle-group"], [data-slot="checkbox-group"], [data-slot="radio-group"])::after {
-        inset: calc(-1.5 * var(--sa-unit));
-    }
-
-    admin-dependent-field[data-dependent="refreshing"] :is(
-        [data-slot="toggle-group"],
-        [data-slot="checkbox-group"],
-        [data-slot="radio-group"],
-        admin-multi-lookup-sheet-editor > *,
-        admin-lookup-sheet-editor > :has(.sa-item, .h-12)
+  admin-dependent-field[data-dependent="refreshing"]
+    :is(
+      [data-slot="toggle-group"],
+      [data-slot="checkbox-group"],
+      [data-slot="radio-group"]
     )::after {
-        border-radius: var(--sa-radius-box);
-    }
+    inset: calc(-1.5 * var(--sa-unit));
+  }
 
-    @media (prefers-reduced-motion: reduce) {
-        admin-dependent-field[data-dependent="refreshing"] *::after {
-            animation: none;
-        }
-    }
+  admin-dependent-field[data-dependent="refreshing"]
+    :is(
+      [data-slot="toggle-group"],
+      [data-slot="checkbox-group"],
+      [data-slot="radio-group"]
+    )::after {
+    border-radius: var(--sa-radius-box);
+  }
 
-    /* Widgets: a 12-column grid that collapses with the width it has, not the window's. A widget spans all of a
+  @media (prefers-reduced-motion: reduce) {
+    admin-dependent-field[data-dependent="refreshing"] *::after {
+      animation: none;
+    }
+  }
+
+  /* Widgets: a 12-column grid that collapses with the width it has, not the window's. A widget spans all of a
        narrow grid, half of a medium one for spans up to 6, and its own span from 56rem. Widgets in a row share its
        height, so their cards line up. */
-    .sa-widgets {
-        container-type: inline-size;
-        container-name: sa-widgets;
+  .sa-widgets {
+    container-type: inline-size;
+    container-name: sa-widgets;
+  }
+
+  .sa-widgets-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: calc(4 * var(--sa-unit));
+
+    & > .sa-widget {
+      grid-column: span 12;
+      min-width: 0;
     }
+  }
 
-    .sa-widgets-grid {
-        display: grid;
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        gap: calc(4 * var(--sa-unit));
-
-        & > .sa-widget {
-            grid-column: span 12;
-            min-width: 0;
-        }
+  @container sa-widgets (min-width: 34rem) {
+    .sa-widgets-grid
+      > .sa-widget:is(
+        [data-span="1"],
+        [data-span="2"],
+        [data-span="3"],
+        [data-span="4"],
+        [data-span="5"],
+        [data-span="6"]
+      ) {
+      grid-column: span 6;
     }
+  }
 
-    @container sa-widgets (min-width: 34rem) {
-        .sa-widgets-grid > .sa-widget:is([data-span="1"], [data-span="2"], [data-span="3"], [data-span="4"], [data-span="5"], [data-span="6"]) {
-            grid-column: span 6;
-        }
+  @container sa-widgets (min-width: 56rem) {
+    .sa-widgets-grid > .sa-widget[data-span="1"] {
+      grid-column: span 1;
     }
-
-    @container sa-widgets (min-width: 56rem) {
-        .sa-widgets-grid > .sa-widget[data-span="1"] { grid-column: span 1; }
-        .sa-widgets-grid > .sa-widget[data-span="2"] { grid-column: span 2; }
-        .sa-widgets-grid > .sa-widget[data-span="3"] { grid-column: span 3; }
-        .sa-widgets-grid > .sa-widget[data-span="4"] { grid-column: span 4; }
-        .sa-widgets-grid > .sa-widget[data-span="5"] { grid-column: span 5; }
-        .sa-widgets-grid > .sa-widget[data-span="7"] { grid-column: span 7; }
-        .sa-widgets-grid > .sa-widget[data-span="8"] { grid-column: span 8; }
-        .sa-widgets-grid > .sa-widget[data-span="9"] { grid-column: span 9; }
-        .sa-widgets-grid > .sa-widget[data-span="10"] { grid-column: span 10; }
-        .sa-widgets-grid > .sa-widget[data-span="11"] { grid-column: span 11; }
+    .sa-widgets-grid > .sa-widget[data-span="2"] {
+      grid-column: span 2;
     }
-
-    /* A widget renders its own surface; the cell only stacks what the partial view renders */
-    .sa-widget {
-        display: grid;
-        gap: calc(4 * var(--sa-unit));
+    .sa-widgets-grid > .sa-widget[data-span="3"] {
+      grid-column: span 3;
     }
-
-    .sa-widget-skeleton {
-        display: grid;
-        gap: calc(3 * var(--sa-unit));
+    .sa-widgets-grid > .sa-widget[data-span="4"] {
+      grid-column: span 4;
     }
-
-    .sa-widget-error .sa-empty {
-        padding: 0;
+    .sa-widgets-grid > .sa-widget[data-span="5"] {
+      grid-column: span 5;
     }
+    .sa-widgets-grid > .sa-widget[data-span="7"] {
+      grid-column: span 7;
+    }
+    .sa-widgets-grid > .sa-widget[data-span="8"] {
+      grid-column: span 8;
+    }
+    .sa-widgets-grid > .sa-widget[data-span="9"] {
+      grid-column: span 9;
+    }
+    .sa-widgets-grid > .sa-widget[data-span="10"] {
+      grid-column: span 10;
+    }
+    .sa-widgets-grid > .sa-widget[data-span="11"] {
+      grid-column: span 11;
+    }
+  }
 
-    /* A view or edit page's record summary under its title: one row of compact displays, text and separators that
+  /* A widget renders its own surface; the cell only stacks what the partial view renders */
+  .sa-widget {
+    display: grid;
+    gap: calc(4 * var(--sa-unit));
+  }
+
+  .sa-widget-skeleton {
+    display: grid;
+    gap: calc(3 * var(--sa-unit));
+  }
+
+  .sa-widget-error .sa-empty {
+    padding: 0;
+  }
+
+  /* A view or edit page's record summary under its title: one row of compact displays, text and separators that
        wraps, beside the actions from the sm breakpoint. It shows at every width. */
-    .sa-page-summary {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--sa-unit) calc(2 * var(--sa-unit));
-        min-width: 0;
-        color: var(--sa-color-ink-muted);
-        font-size: var(--sa-text-sm);
-        line-height: var(--sa-leading-ui);
+  .sa-page-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sa-unit) calc(2 * var(--sa-unit));
+    min-width: 0;
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-sm);
+    line-height: var(--sa-leading-ui);
+  }
+
+  .sa-page-summary-field {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sa-unit);
+    min-width: 0;
+  }
+
+  .sa-page-summary-separator {
+    opacity: 0.6;
+  }
+
+  @media (width >= 40rem) {
+    .sa-page-header > .sa-page-summary {
+      grid-column-start: 1;
     }
 
-    .sa-page-summary-field {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--sa-unit);
-        min-width: 0;
+    .sa-page-header:has(> .sa-page-summary) > .sa-page-header-actions {
+      grid-row: 1 / span 2;
     }
+  }
 
-    .sa-page-summary-separator {
-        opacity: 0.6;
-    }
-
-    @media (width >= 40rem) {
-        .sa-page-header > .sa-page-summary {
-            grid-column-start: 1;
-        }
-
-        .sa-page-header:has(> .sa-page-summary) > .sa-page-header-actions {
-            grid-row: 1 / span 2;
-        }
-    }
-
-    /* A column of widgets beside a page's content, once the page is wide enough for both; below it otherwise. A
+  /* A column of widgets beside a page's content, once the page is wide enough for both; below it otherwise. A
        column whose widgets the user doesn't see is hidden, and the content takes the whole width. */
-    .sa-widgets-aside {
-        container-type: inline-size;
-        container-name: sa-widgets-aside;
+  .sa-widgets-aside {
+    container-type: inline-size;
+    container-name: sa-widgets-aside;
+  }
+
+  .sa-widgets-aside-grid {
+    display: grid;
+    gap: calc(4 * var(--sa-unit));
+    align-items: start;
+
+    & > * {
+      min-width: 0;
+    }
+  }
+
+  @container sa-widgets-aside (min-width: 56rem) {
+    .sa-widgets-aside-grid:has(> .sa-widgets-column:not([hidden])) {
+      grid-template-columns: minmax(0, 1fr) 20rem;
     }
 
-    .sa-widgets-aside-grid {
-        display: grid;
-        gap: calc(4 * var(--sa-unit));
-        align-items: start;
-
-        & > * {
-            min-width: 0;
-        }
-    }
-
-    @container sa-widgets-aside (min-width: 56rem) {
-        .sa-widgets-aside-grid:has(> .sa-widgets-column:not([hidden])) {
-            grid-template-columns: minmax(0, 1fr) 20rem;
-        }
-
-        /* Beside a form, the column stays in view as the form scrolls, under the page's sticky header, whose height
+    /* Beside a form, the column stays in view as the form scrolls, under the page's sticky header, whose height
            stellar-admin-panel.js measures */
-        .sa-widgets-aside-grid > .sa-widgets-column[data-sticky] {
-            position: sticky;
-            top: calc(var(--_page-header-height, 0px) + 4 * var(--sa-unit));
-        }
+    .sa-widgets-aside-grid > .sa-widgets-column[data-sticky] {
+      position: sticky;
+      top: calc(var(--_page-header-height, 0px) + 4 * var(--sa-unit));
     }
+  }
 
-    /* LookupSelectEditor: server-backed searchable/paged select with optional trigger-side and popup-footer create */
-    admin-lookup-select .sa-select-content:not([data-presentation="sheet"]) {
-        --_list-height: 18rem;
+  /* LookupSelectEditor: server-backed searchable/paged select with optional trigger-side and popup-footer create */
+  admin-lookup-select .sa-select-content:not([data-presentation="sheet"]) {
+    --_list-height: 18rem;
+  }
+
+  admin-lookup-select[data-searching] :is(.sa-select-list, .sa-lookup-select-state) {
+    opacity: 0.6;
+    transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+  }
+
+  .sa-lookup-select-row {
+    display: flex;
+    align-items: center;
+    gap: calc(2 * var(--sa-unit));
+    min-width: 0;
+
+    & > .sa-select {
+      display: flex;
+      flex: 1;
+      min-width: 0;
     }
+  }
 
-    admin-lookup-select[data-searching] :is(.sa-select-list, .sa-lookup-select-state) {
-        opacity: 0.6;
-        transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+  .sa-lookup-select-row.sa-cell-editor {
+    display: flex;
+    gap: var(--sa-unit);
+  }
+
+  .sa-lookup-select-trigger-create {
+    flex-shrink: 0;
+  }
+
+  .sa-lookup-select-filter {
+    flex-shrink: 0;
+    padding: calc(1.5 * var(--sa-unit)) calc(2.5 * var(--sa-unit));
+    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+    line-height: var(--sa-leading-ui);
+  }
+
+  .sa-lookup-select-state {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+  }
+
+  .sa-lookup-select-loading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-unit);
+    padding: var(--sa-space-overlay);
+  }
+
+  .sa-lookup-select-skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-item-gap);
+    padding: var(--sa-space-item-y) var(--sa-space-item-x);
+  }
+
+  .sa-lookup-select-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(1.5 * var(--sa-unit));
+    padding: calc(5 * var(--sa-unit)) calc(3 * var(--sa-unit));
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-sm);
+    text-align: center;
+  }
+
+  .sa-lookup-select-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sa-unit);
+    padding: calc(5 * var(--sa-unit)) calc(3 * var(--sa-unit));
+    text-align: center;
+  }
+
+  .sa-lookup-select-empty-title {
+    margin: 0;
+    color: var(--sa-color-ink);
+    font-size: var(--sa-text-sm);
+    font-weight: 500;
+  }
+
+  .sa-lookup-select-empty-description {
+    margin: 0;
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+  }
+
+  .sa-lookup-select-footer {
+    flex-shrink: 0;
+    padding: var(--sa-space-overlay);
+    border-top: var(--sa-border-width) solid var(--sa-color-line);
+  }
+
+  .sa-button.sa-lookup-select-create-btn {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .sa-lookup-select-more {
+    margin-top: var(--sa-space-overlay);
+    padding-top: var(--sa-space-overlay);
+    border-top: var(--sa-border-width) solid var(--sa-color-line);
+  }
+
+  .sa-lookup-select-more-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 2rem;
+    padding: var(--sa-space-item-y) var(--sa-space-item-x);
+    border: 0;
+    border-radius: var(--sa-radius-item);
+    background: transparent;
+    color: var(--sa-color-ink-muted);
+    font: inherit;
+    font-size: var(--sa-text-xs);
+    font-weight: 500;
+    line-height: var(--sa-leading-ui);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--_highlight-bg);
+      color: var(--_highlight-fg);
+      outline: none;
     }
+  }
 
-    .sa-lookup-select-row {
-        display: flex;
-        align-items: center;
-        gap: calc(2 * var(--sa-unit));
-        min-width: 0;
+  .sa-lookup-select-more-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(1.5 * var(--sa-unit));
+    min-height: 2rem;
+    padding: var(--sa-space-item-y) var(--sa-space-item-x);
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+    line-height: var(--sa-leading-ui);
+  }
 
-        & > .sa-select {
-            display: flex;
-            flex: 1;
-            min-width: 0;
-        }
-    }
+  .sa-lookup-select-status-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(2 * var(--sa-unit));
+    min-height: 2rem;
+    padding: var(--sa-space-item-y) var(--sa-space-item-x);
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+    line-height: var(--sa-leading-ui);
+  }
 
-    .sa-lookup-select-row.sa-cell-editor {
-        display: flex;
-        gap: var(--sa-unit);
-    }
-
-    .sa-lookup-select-trigger-create {
-        flex-shrink: 0;
-    }
-
-    .sa-lookup-select-filter {
-        flex-shrink: 0;
-        padding: calc(1.5 * var(--sa-unit)) calc(2.5 * var(--sa-unit));
-        border-bottom: var(--sa-border-width) solid var(--sa-color-line);
-        color: var(--sa-color-ink-muted);
-        font-size: var(--sa-text-xs);
-        line-height: var(--sa-leading-ui);
-    }
-
-    .sa-lookup-select-state {
-        flex: 1;
-        min-height: 0;
-        overflow: hidden auto;
-    }
-
-    .sa-lookup-select-loading {
-        display: flex;
-        flex-direction: column;
-        gap: var(--sa-unit);
-        padding: var(--sa-space-overlay);
-    }
-
-    .sa-lookup-select-skeleton-row {
-        display: flex;
-        align-items: center;
-        gap: var(--sa-space-item-gap);
-        padding: var(--sa-space-item-y) var(--sa-space-item-x);
-    }
-
-    .sa-lookup-select-message {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: calc(1.5 * var(--sa-unit));
-        padding: calc(5 * var(--sa-unit)) calc(3 * var(--sa-unit));
-        color: var(--sa-color-ink-muted);
-        font-size: var(--sa-text-sm);
-        text-align: center;
-    }
-
-    .sa-lookup-select-empty {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: var(--sa-unit);
-        padding: calc(5 * var(--sa-unit)) calc(3 * var(--sa-unit));
-        text-align: center;
-    }
-
-    .sa-lookup-select-empty-title {
-        margin: 0;
-        color: var(--sa-color-ink);
-        font-size: var(--sa-text-sm);
-        font-weight: 500;
-    }
-
-    .sa-lookup-select-empty-description {
-        margin: 0;
-        color: var(--sa-color-ink-muted);
-        font-size: var(--sa-text-xs);
-    }
-
-    .sa-lookup-select-footer {
-        flex-shrink: 0;
-        padding: var(--sa-space-overlay);
-        border-top: var(--sa-border-width) solid var(--sa-color-line);
-    }
-
-    .sa-button.sa-lookup-select-create-btn {
-        width: 100%;
-        justify-content: flex-start;
-    }
-
-    .sa-lookup-select-more {
-        margin-top: var(--sa-space-overlay);
-        padding-top: var(--sa-space-overlay);
-        border-top: var(--sa-border-width) solid var(--sa-color-line);
-    }
-
-    .sa-lookup-select-more-btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        min-height: 2rem;
-        padding: var(--sa-space-item-y) var(--sa-space-item-x);
-        border: 0;
-        border-radius: var(--sa-radius-item);
-        background: transparent;
-        color: var(--sa-color-ink-muted);
-        font: inherit;
-        font-size: var(--sa-text-xs);
-        font-weight: 500;
-        line-height: var(--sa-leading-ui);
-        cursor: pointer;
-
-        &:hover,
-        &:focus-visible {
-            background: var(--_highlight-bg);
-            color: var(--_highlight-fg);
-            outline: none;
-        }
-    }
-
-    .sa-lookup-select-more-loading {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: calc(1.5 * var(--sa-unit));
-        min-height: 2rem;
-        padding: var(--sa-space-item-y) var(--sa-space-item-x);
-        color: var(--sa-color-ink-muted);
-        font-size: var(--sa-text-xs);
-        line-height: var(--sa-leading-ui);
-    }
-
-    .sa-lookup-select-status-error {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: calc(2 * var(--sa-unit));
-        min-height: 2rem;
-        padding: var(--sa-space-item-y) var(--sa-space-item-x);
-        color: var(--sa-color-ink-muted);
-        font-size: var(--sa-text-xs);
-        line-height: var(--sa-leading-ui);
-    }
-
-    .sa-lookup-select-status-retry {
-        flex-shrink: 0;
-        padding: 0;
-        border: 0;
-        background: transparent;
-        color: var(--sa-color-ink);
-        font: inherit;
-        font-weight: 500;
-        text-decoration: underline;
-        text-underline-offset: 2px;
-        cursor: pointer;
-    }
+  .sa-lookup-select-status-retry {
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sa-color-ink);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
 }

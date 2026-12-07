@@ -128,7 +128,7 @@ internal static class TripResourceRegistration
         fields
             .Add(trip => trip.ArrivalAirport)
             .DependsOn(trip => trip.CountryId)
-            .UseLookupSheetEditor(lookup =>
+            .UseLookupSelectEditor(lookup =>
                 lookup.UseSource<TripAirportSource>(trip => trip.CountryId!.Value)
             );
     }

@@ -1,13 +1,12 @@
-using System.Collections;
 using StellarAdmin.Diagnostics;
 using StellarAdmin.Resources.Editors;
 
 namespace StellarAdmin.Resources.Options;
 
-// A field an integration inferred a resource for, such as a foreign key, gets a lookup sheet for it, or a multi-lookup
-// sheet for a collection, when no editor was configured. Integrations run before the registered resources are known,
-// so the editor is chosen here. A field without a registered resource keeps its property's default editor, or is left
-// out when a binder binds it, since its value needs an editor.
+// A field an integration inferred a resource for, such as a foreign key or many-to-many navigation, gets a lookup
+// select editor for it when no editor was configured. Integrations run before the registered resources are known, so
+// the editor is chosen here. A field without a registered resource keeps its property's default editor, or is left out
+// when a binder binds it, since its value needs an editor.
 internal static class InferredEditorCheck
 {
     public static void Run<TResource>(
@@ -33,30 +32,9 @@ internal static class InferredEditorCheck
                 continue;
             }
 
-            var propertyType = field.PropertyPath[^1].PropertyType;
-            var isCollection =
-                propertyType != typeof(string)
-                && typeof(IEnumerable).IsAssignableFrom(propertyType);
-            var isRegistered = resourceTypes.Contains(resource.ResourceType);
-            if (isRegistered && !isCollection)
+            if (resourceTypes.Contains(resource.ResourceType))
             {
-                var lookup = new LookupSheetEditor<TResource>();
-                lookup.UseResource(resource);
-                Use(field, lookup);
-                continue;
-            }
-
-            // The grid has no editor that selects several items
-            if (
-                isRegistered
-                && !options.Index.RecordTables.Any(table =>
-                    formOptions is ResourceCreateOptions
-                        ? table.InlineCreate is not null
-                        : table.InlineEditing is not null
-                )
-            )
-            {
-                var lookup = new MultiLookupSheetEditor<TResource>();
+                var lookup = new LookupSelectEditor<TResource>();
                 lookup.UseResource(resource);
                 Use(field, lookup);
                 continue;
@@ -68,19 +46,10 @@ internal static class InferredEditorCheck
                 FormItems.Remove(formOptions!, field);
                 options.Report(
                     ConfigurationProblemKind.InferredEditorUnavailable,
-                    isRegistered
-                        ? $"The `{field.FieldName}` field isn't on the {form} form because it has no editor, and the inline row has no editor that selects several `{name}` records."
-                        : $"The `{field.FieldName}` field isn't on the {form} form because it has no editor, and no resource is registered for `{name}`.",
-                    isRegistered
-                        ? "Remove the field from the inline row."
-                        : $"Add a resource for `{name}`, or configure the field's editor with its items.",
+                    $"The `{field.FieldName}` field isn't on the {form} form because it has no editor, and no resource is registered for `{name}`.",
+                    $"Add a resource for `{name}`, or configure the field's editor with its items.",
                     field.Source
                 );
-                continue;
-            }
-
-            if (isRegistered)
-            {
                 continue;
             }
 

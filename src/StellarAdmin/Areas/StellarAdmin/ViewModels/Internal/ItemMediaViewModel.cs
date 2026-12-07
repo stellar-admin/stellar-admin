@@ -21,7 +21,4 @@ internal enum ItemMediaPlacement
 {
     Inline,
     Card,
-    Lookup,
-    LookupLarge,
-    Chip,
 }

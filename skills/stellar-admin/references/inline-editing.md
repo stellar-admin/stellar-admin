@@ -46,7 +46,7 @@ admin.AddEfCoreResource<Destination>(resource =>
     resource.AllowEdit(edit => edit.Fields(fields =>
     {
         fields.Add(destination => destination.Name);
-        fields.Add(destination => destination.CountryId).UseLookupSheetEditor(/* see relationships.md */);
+        fields.Add(destination => destination.CountryId).UseLookupSelectEditor(/* see relationships.md */);
         fields.Add(destination => destination.BestSeason);
         fields.Add(destination => destination.Active);
     }));
@@ -111,12 +111,12 @@ resource.AllowCreate(create =>
 - Enter in a text field, or Ctrl+Enter or Cmd+Enter in any field, saves and Escape cancels. Cancel restores the row without a request.
 - On success the row comes back as it displays, through the index query ([after a save](#after-a-save)). Field errors appear under their cells. Errors the row can't place, such as a `ResourceOperationResult` error without a field, appear in a message under the row.
 - While dimming is on, paging, sorting, search and scopes are locked until the row is saved or cancelled; with it off, they discard an unsaved row without asking.
-- A lookup column opens the lookup sheet from the row. Row details stay in place while their row is edited.
+- A lookup column opens the lookup select popup from the row (for both single and multi-select fields). Row details stay in place while their row is edited.
 - On narrow screens the grid scrolls sideways; rows stay editable.
 
 ## Editors in cells
 
-A cell renders the field's editor through a compact editor template, resolved in `EditorTemplates/Compact/` instead of `EditorTemplates/`. These editors have one: text input (including number, email, URL and the other text types), native select, select, checkbox, toggle, date, time and date-time inputs, segmented control, lookup sheet, image (a thumbnail button) and icon (a small button that opens the picker). Textarea, rich text, radio group, checkbox group, toggle group, slider, one-time code and multi-lookup sheet do not.
+A cell renders the field's editor through a compact editor template, resolved in `EditorTemplates/Compact/` instead of `EditorTemplates/`. These editors have one: text input (including number, email, URL and the other text types), native select, select, lookup select (single and multi-select, including many-to-many), checkbox, toggle, date, time and date-time inputs, segmented control, image (a thumbnail button) and icon (a small button that opens the picker). Textarea, rich text, radio group, checkbox group, toggle group, slider and one-time code do not.
 
 A field whose editor has no compact template does not fail at startup: in development its cell shows an error naming the missing template, and in production the cell is empty. Saving binds only the fields whose cells rendered an editor, so it never overwrites a value; on create, a required field without an editor fails validation in the row message.
 

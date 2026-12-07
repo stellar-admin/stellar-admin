@@ -28,21 +28,7 @@ public class ResourceOverloadTests
     public async Task LookupUseItems_WithNullConfigure_ThrowsArgumentNullException()
     {
         // Arrange
-        var sut = TestEditors.Create<LookupSheetEditor<Product>>();
-
-        // Act
-        Action act = () =>
-            sut.UseItems<Category>(category => category.Id, category => category.Name, null!);
-
-        // Assert
-        await Assert.That(act).Throws<ArgumentNullException>();
-    }
-
-    [Test]
-    public async Task MultiLookupUseItems_WithNullConfigure_ThrowsArgumentNullException()
-    {
-        // Arrange
-        var sut = TestEditors.Create<MultiLookupSheetEditor<Product>>();
+        var sut = TestEditors.Create<LookupSelectEditor<Product>>();
 
         // Act
         Action act = () =>
@@ -56,7 +42,7 @@ public class ResourceOverloadTests
     public async Task SearchOn_WithNullInMoreSelectors_ThrowsArgumentException()
     {
         // Arrange
-        var sut = TestEditors.Create<LookupSheetEditor<Product>>();
+        var sut = TestEditors.Create<LookupSelectEditor<Product>>();
 
         // Act
         Action act = () =>
@@ -74,7 +60,7 @@ public class ResourceOverloadTests
     public async Task SearchOn_WithNullSelector_ThrowsArgumentNullException()
     {
         // Arrange
-        var sut = TestEditors.Create<LookupSheetEditor<Product>>();
+        var sut = TestEditors.Create<LookupSelectEditor<Product>>();
 
         // Act
         Action act = () =>

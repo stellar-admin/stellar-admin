@@ -27,7 +27,7 @@ resource.AllowCreate(create => create.Fields(fields =>
 ```
 
 - Fields start empty; only configured fields are shown and bound. Other properties keep their values (the factory's on create, the stored values on edit).
-- A field selects a direct property with a public getter and setter. An EF Core many-to-many navigation is the exception: it needs no setter ([relationships](relationships.md#many-to-many-with-multilookupsheeteditor)). Paths through references (`b => b.Customer.Name`) are only for display fields.
+- A field selects a direct property with a public getter and setter. An EF Core many-to-many navigation is the exception: it needs no setter ([relationships](relationships.md#many-to-many-with-lookupselecteditor)). Paths through references (`b => b.Customer.Name`) are only for display fields.
 - The input comes from the property's type and data annotations unless an editor method such as `UseTextareaEditor()` chooses one ([editors](editors.md)).
 - Label: `field.Title`, else `[Display(Name)]`, else the property name split into words (`DepartureDate` reads "Departure Date"), as index headers show it.
 - Validation and binding messages name a field by its label, `Title` included ("The Departure Date field is required.").

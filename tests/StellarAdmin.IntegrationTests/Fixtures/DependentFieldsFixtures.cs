@@ -86,12 +86,11 @@ public sealed class PlaceLookupSource : LookupSource<Place, int, int>
     )
     {
         SearchedCountries.Add(countryId);
+        var matching = Places.Where(place => place.CountryId == countryId).ToArray();
+        var items = matching.Skip(query.Skip).Take(query.Take).ToArray();
 
         return Task.FromResult(
-            new LookupPage<Place>(
-                Places.Where(place => place.CountryId == countryId).ToArray(),
-                false
-            )
+            new LookupPage<Place>(items, query.Skip + items.Length < matching.Length)
         );
     }
 }

@@ -70,7 +70,7 @@ public class ResourceReferenceTests
             fields =>
                 fields
                     .Add(model => model.SupplierId)
-                    .UseLookupSheetEditor(lookup => lookup.UseResource<Supplier>()),
+                    .UseLookupSelectEditor(lookup => lookup.UseResource<Supplier>()),
             new() { SupplierId = 4 },
             supplier =>
                 supplier.Reference(reference => reference.UseDescription(item => item.Country))
@@ -85,12 +85,12 @@ public class ResourceReferenceTests
         await Assert
             .That(dataSource.Requests.Last().Fields.Select(field => field.ToString()))
             .Contains("item => item.Country");
-        var selected = document.RequiredElement("#Entity_SupplierId-selected");
+        var selected = document.RequiredElement("admin-lookup-select ui-select-item");
         await Assert
-            .That(selected.RequiredElement("[data-slot='item-title']").TextContent.Trim())
+            .That(selected.RequiredElement("ui-select-item-text").TextContent.Trim())
             .IsEqualTo("Supplier 04");
         await Assert
-            .That(selected.RequiredElement("[data-slot='item-description']").TextContent)
+            .That(selected.RequiredElement(".sa-select-item-description").TextContent)
             .IsEqualTo("Japan");
     }
 
@@ -101,15 +101,16 @@ public class ResourceReferenceTests
         await using var sut = await CreateHost(fields =>
             fields
                 .Add(model => model.SupplierId)
-                .UseLookupSheetEditor(lookup => lookup.UseResource<Supplier>())
+                .UseLookupSelectEditor(lookup => lookup.UseResource<Supplier>())
         );
         using var client = sut.GetTestClient();
         var dataSource = sut.Services.GetRequiredService<SupplierDataSource>();
 
         // Act
-        var document = await client.GetDocumentAsync(
-            "/stellaradmin/products/lookup?form=create&field=SupplierId&term=supplier"
+        using var response = await client.GetAsync(
+            "/stellaradmin/products/lookupselect?form=create&field=SupplierId&term=supplier"
         );
+        var document = await response.ReadDocumentAsync();
 
         // Assert
         var request = dataSource.Requests.Last();
@@ -121,12 +122,12 @@ public class ResourceReferenceTests
         await Assert.That(request.Sort!.Selector?.ToString()).IsEqualTo("item => item.Name");
         await Assert.That(request.Fields.Count).IsEqualTo(1);
         var values = document
-            .QuerySelectorAll("[data-lookup='item']")
+            .QuerySelectorAll("ui-select-item")
             .Select(item => item.GetAttribute("value"))
             .ToArray();
         await Assert.That(values.Length).IsEqualTo(20);
         await Assert.That(values[0]).IsEqualTo("1");
-        await Assert.That(document.QuerySelector("[data-lookup='more']")).IsNotNull();
+        await Assert.That(response.Headers.Contains("X-Lookup-Next-Url")).IsTrue();
     }
 
     [Test]
@@ -136,18 +137,19 @@ public class ResourceReferenceTests
         await using var sut = await CreateHost(fields =>
             fields
                 .Add(model => model.SupplierId)
-                .UseLookupSheetEditor(lookup => lookup.UseResource<Supplier>())
+                .UseLookupSelectEditor(lookup => lookup.UseResource<Supplier>())
         );
         using var client = sut.GetTestClient();
 
         // Act
-        var document = await client.GetDocumentAsync(
-            "/stellaradmin/products/lookup?form=create&field=SupplierId&skip=20"
+        using var response = await client.GetAsync(
+            "/stellaradmin/products/lookupselect?form=create&field=SupplierId&skip=20"
         );
+        var document = await response.ReadDocumentAsync();
 
         // Assert
-        await Assert.That(document.QuerySelectorAll("[data-lookup='item']").Length).IsEqualTo(5);
-        await Assert.That(document.QuerySelector("[data-lookup='more']")).IsNull();
+        await Assert.That(document.QuerySelectorAll("ui-select-item").Length).IsEqualTo(5);
+        await Assert.That(response.Headers.Contains("X-Lookup-Next-Url")).IsFalse();
     }
 
     [Test]
@@ -158,7 +160,7 @@ public class ResourceReferenceTests
             fields =>
                 fields
                     .Add(model => model.SupplierIds)
-                    .UseMultiLookupSheetEditor(lookup => lookup.UseResource<Supplier>()),
+                    .UseLookupSelectEditor(lookup => lookup.UseResource<Supplier>()),
             new() { SupplierIds = [3, 12] }
         );
         using var client = sut.GetTestClient();
@@ -170,8 +172,8 @@ public class ResourceReferenceTests
         await Assert
             .That(
                 document
-                    .QuerySelectorAll("#Entity_SupplierIds-selected [data-lookup='item']")
-                    .Select(chip => chip.TextContent.Trim())
+                    .QuerySelectorAll("admin-lookup-select ui-select-item ui-select-item-text")
+                    .Select(item => item.TextContent.Trim())
             )
             .IsEquivalentTo(["Supplier 03", "Supplier 12"], CollectionOrdering.Matching);
     }
@@ -292,7 +294,7 @@ public class ResourceReferenceTests
             fields =>
                 fields
                     .Add(model => model.CarrierId)
-                    .UseLookupSheetEditor(lookup => lookup.UseResource<Carrier>()),
+                    .UseLookupSelectEditor(lookup => lookup.UseResource<Carrier>()),
             new() { CarrierId = 1 },
             configureAdmin: admin =>
                 admin.AddResource<Carrier>(carrier => carrier.UseDataSource<CarrierDataSource>())

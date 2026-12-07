@@ -189,7 +189,7 @@ public class GridEditorTests
     }
 
     [Test]
-    public async Task LookupSheetEditor_RendersTriggerThatOpensTheFormsSheet()
+    public async Task LookupSelectEditor_RendersCompactSelectInCell()
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(
@@ -203,7 +203,7 @@ public class GridEditorTests
                             create.Fields(fields =>
                                 fields
                                     .Add(model => model.CategoryId)
-                                    .UseLookupSheetEditor(lookup =>
+                                    .UseLookupSelectEditor(lookup =>
                                         lookup.UseSource<CategoryLookupSource>()
                                     )
                             );
@@ -219,22 +219,19 @@ public class GridEditorTests
 
         // Assert
         var cell = Cell(document, "CategoryId");
+        var editor = cell.RequiredElement("admin-lookup-select");
         await Assert
-            .That(cell.RequiredElement("[data-lookup='value']").GetAttribute("value"))
-            .IsEqualTo("2");
-        var selected = cell.RequiredElement("[data-lookup='selected']");
-        await Assert.That(selected.HasAttribute("hidden")).IsFalse();
+            .That(editor.GetAttribute("results-url"))
+            .Contains("/stellaradmin/grid-cells/lookupselect?form=create&field=CategoryId");
+        var select = editor.RequiredElement("ui-select[name='Entity.CategoryId']");
+        await Assert.That(select.GetAttribute("default-value")).IsEqualTo("2");
         await Assert
-            .That(selected.RequiredElement("[data-lookup='title']").TextContent)
+            .That(select.RequiredElement("ui-select-trigger button").GetAttribute("aria-label"))
+            .IsEqualTo("Category Id");
+        await Assert.That(select.ClassList.Contains("sa-cell-editor")).IsTrue();
+        await Assert
+            .That(select.RequiredElement("ui-select-item-text").TextContent.Trim())
             .IsEqualTo("Notebooks");
-        var open = selected.RequiredElement("[data-lookup='open']");
-        await Assert.That(open.ClassList.Contains("sa-lookup-trigger")).IsTrue();
-        await Assert
-            .That(open.GetAttribute("data-sheet-open"))
-            .Contains("form=create&field=CategoryId");
-        await Assert
-            .That(cell.RequiredElement("[data-lookup='empty']").HasAttribute("hidden"))
-            .IsTrue();
     }
 
     private static void AddGridCells(

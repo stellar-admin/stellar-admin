@@ -196,11 +196,11 @@ public class ResourceManyToManyTests
     }
 
     [Test]
-    public async Task MultiLookupSheet_Edit_PostsTheRelatedKeysAndShowsTheirTitles()
+    public async Task LookupSelect_Edit_PostsTheRelatedKeysAndShowsTheirTitles()
     {
         // Arrange
         await using var sut = await EfCoreTestHost.CreateAsync(resource =>
-            resource.AllowEdit(edit => edit.Fields(UseMultiLookupSheet))
+            resource.AllowEdit(edit => edit.Fields(UseLookupSelect))
         );
         using var client = sut.CreateClient();
 
@@ -209,12 +209,15 @@ public class ResourceManyToManyTests
         var document = await response.ReadDocumentAsync();
 
         // Assert
-        var editor = document.QuerySelector("admin-multi-lookup-sheet-editor")!;
+        var editor = document.QuerySelector("admin-lookup-select")!;
+        var select = editor.QuerySelector("ui-select[name='Entity.Tags']")!;
+        await Assert.That(select.HasAttribute("multiple")).IsTrue();
+        await Assert.That(select.GetAttribute("default-value")).IsEqualTo("1, 2");
         await Assert
             .That(
                 editor
-                    .QuerySelectorAll("[data-lookup='values'] input[type='hidden']")
-                    .Select(input => input.GetAttribute("value"))
+                    .QuerySelectorAll("ui-select-item")
+                    .Select(item => item.GetAttribute("value"))
             )
             .IsEquivalentTo(["1", "2"]);
         await Assert.That(editor.TextContent).Contains("Sale");
@@ -249,36 +252,36 @@ public class ResourceManyToManyTests
     }
 
     [Test]
-    public async Task MultiLookupSelection_ConvertsTheKeysToTheRelatedKeyType()
+    public async Task LookupSelect_PinnedSelected_ConvertsTheKeysToTheRelatedKeyType()
     {
         // Arrange
         await using var sut = await EfCoreTestHost.CreateAsync(resource =>
-            resource.AllowEdit(edit => edit.Fields(UseMultiLookupSheet))
+            resource.AllowEdit(edit => edit.Fields(UseLookupSelect))
         );
         using var client = sut.CreateClient();
 
         // Act
         using var response = await client.GetAsync(
-            "/stellaradmin/products/multilookupselection?form=edit&field=Tags&selected=3&selected=1"
+            "/stellaradmin/products/lookupselect?form=edit&field=Tags&selected=3&selected=1"
         );
+        var document = await response.ReadDocumentAsync();
 
         // Assert
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
-        var content = await response.Content.ReadAsStringAsync();
-        await Assert.That(content).Contains("Organic");
-        await Assert.That(content).Contains("Sale");
+        var pinned = document.QuerySelector("ui-select-group[data-lookup-select='pinned']")!;
+        await Assert.That(pinned.TextContent).Contains("Organic");
+        await Assert.That(pinned.TextContent).Contains("Sale");
     }
 
     [Test]
-    public async Task MultiLookupSheet_EditPost_ReplacesTheRelatedEntities()
+    public async Task LookupSelect_EditPost_ReplacesTheRelatedEntities()
     {
         // Arrange
         await using var sut = await EfCoreTestHost.CreateAsync(resource =>
-            resource.AllowEdit(edit => edit.Fields(UseMultiLookupSheet))
+            resource.AllowEdit(edit => edit.Fields(UseLookupSelect))
         );
         using var client = sut.CreateClient();
         var values = (await PrepareForm(client, "/stellaradmin/products/edit/2")).ToList();
-        values.Add(new("Entity.Tags", ""));
         values.Add(new("Entity.Tags", "3"));
 
         // Act
@@ -408,7 +411,7 @@ public class ResourceManyToManyTests
     }
 
     [Test]
-    public async Task Edit_WithoutEditor_UsesMultiLookupSheetOfTagResource()
+    public async Task Edit_WithoutEditor_UsesLookupSelectOfTagResource()
     {
         // Arrange
         await using var sut = await EfCoreTestHost.CreateAsync(
@@ -425,13 +428,14 @@ public class ResourceManyToManyTests
         var document = await response.ReadDocumentAsync();
 
         // Assert
+        var select = document.QuerySelector("admin-lookup-select ui-select[name='Entity.Tags']")!;
+        await Assert.That(select.HasAttribute("multiple")).IsTrue();
+        await Assert.That(select.GetAttribute("default-value")).IsEqualTo("1, 2");
         await Assert
             .That(
-                document
-                    .QuerySelectorAll(
-                        "admin-multi-lookup-sheet-editor input[type='hidden'][name='Entity.Tags']"
-                    )
-                    .Select(input => input.GetAttribute("value"))
+                select
+                    .QuerySelectorAll("ui-select-item")
+                    .Select(item => item.GetAttribute("value"))
             )
             .IsEquivalentTo(["1", "2"]);
     }
@@ -489,11 +493,9 @@ public class ResourceManyToManyTests
     }
 
     [Test]
-    public async Task InlineEditRow_WithoutEditor_LeavesFieldOutAndLogsProblem()
+    public async Task InlineEditRow_WithoutEditor_UsesLookupSelectOfTagResource()
     {
         // Arrange
-
-        // Act
         await using var sut = await EfCoreTestHost.CreateAsync(
             resource =>
             {
@@ -502,7 +504,17 @@ public class ResourceManyToManyTests
                         "table",
                         table =>
                         {
-                            table.Columns(columns => columns.Add(product => product.Name));
+                            table.Columns(columns =>
+                            {
+                                columns.Add(product => product.Name);
+                                columns.Add(
+                                    product => product.Tags,
+                                    column =>
+                                        column.UseDisplay<BadgeDisplay>(badge =>
+                                            badge.UseText<Tag>(tag => tag.Name)
+                                        )
+                                );
+                            });
                             table.EnableInlineEditing();
                         }
                     )
@@ -518,22 +530,24 @@ public class ResourceManyToManyTests
             },
             configureAdmin: admin => admin.AddEfCoreResource<Tag>()
         );
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products/editrow/2");
 
         // Assert
         var logs = sut.Services.GetRequiredService<RecordingLoggerProvider>();
         var options = sut.Services.GetRequiredService<IOptions<ResourceOptions<Product>>>().Value;
+        await Assert.That(logs.ConfigurationProblems).IsEmpty();
         await Assert
             .That(options.Edit?.Fields.Select(field => field.FieldName))
-            .IsEquivalentTo(["Name"]);
+            .IsEquivalentTo(["Name", "Tags"]);
         await Assert
-            .That(
-                logs.ConfigurationProblems.Any(log =>
-                    log.Message.Contains(
-                        "the inline row has no editor that selects several Tag records."
-                    )
-                )
-            )
-            .IsTrue();
+            .That(options.Edit!.Fields.Single(field => field.FieldName == "Tags").Editor)
+            .IsTypeOf<LookupSelectEditor<Product>>();
+        var select = document.QuerySelector("admin-lookup-select ui-select[name='rows[2].Tags']")!;
+        await Assert.That(select.HasAttribute("multiple")).IsTrue();
+        await Assert.That(select.GetAttribute("default-value")).IsEqualTo("1, 2");
     }
 
     [Test]
@@ -597,10 +611,10 @@ public class ResourceManyToManyTests
             .Add(product => product.Tags)
             .UseToggleGroupEditor(editor => editor.UseItems<Tag>(tag => tag.Id, tag => tag.Name));
 
-    private static void UseMultiLookupSheet(ResourceFieldsBuilder<Product> fields) =>
+    private static void UseLookupSelect(ResourceFieldsBuilder<Product> fields) =>
         fields
             .Add(product => product.Tags)
-            .UseMultiLookupSheetEditor(editor =>
+            .UseLookupSelectEditor(editor =>
                 editor.UseItems<Tag>(tag => tag.Id, tag => tag.Name)
             );
 

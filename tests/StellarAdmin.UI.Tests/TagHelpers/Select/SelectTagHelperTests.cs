@@ -490,4 +490,39 @@ public sealed class SelectTagHelperTests
         await Assert.That(root?.HasAttribute("default-value")).IsFalse();
         await Assert.That(html.QuerySelector("ui-select-item[data-selected]")).IsNull();
     }
+
+    [Test]
+    public async Task ProcessAsync_ModelBoundUnmatchedDefaultInteger_OmitsDefaultValue()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var model = new ForeignKeyModel { TravellerId = 0 };
+        var containerExplorer = context.Metadata.GetModelExplorerForType(
+            typeof(ForeignKeyModel),
+            model
+        );
+        var sut = new SelectTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            For = new ModelExpression(
+                nameof(ForeignKeyModel.TravellerId),
+                containerExplorer.GetExplorerForProperty(nameof(ForeignKeyModel.TravellerId))
+            ),
+            Placeholder = "Choose traveller",
+            Items = [new("Alice", "1"), new("Bob", "2")],
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var root = html.QuerySelector("ui-select");
+        await Assert.That(root?.HasAttribute("default-value")).IsFalse();
+        await Assert.That(html.QuerySelector("ui-select-item[data-selected]")).IsNull();
+    }
+
+    private sealed class ForeignKeyModel
+    {
+        public int TravellerId { get; set; }
+    }
 }

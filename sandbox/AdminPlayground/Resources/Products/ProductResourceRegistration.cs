@@ -45,8 +45,8 @@ internal static class ProductResourceRegistration
                         fields.Add(product => product.Details.Sku);
                         fields
                             .Add(product => product.CategoryId)
-                            .UseLookupSheetEditor(UseCategories);
-                        fields.Add(product => product.Tags).UseMultiLookupSheetEditor(UseTags);
+                            .UseLookupSelectEditor(UseCategories);
+                        fields.Add(product => product.Tags).UseLookupSelectEditor(UseTags);
                     })
                     // A tip above the form, which has no handler, so it renders with the page
                     .Widgets(widgets => widgets.Add("Category tip", "_ProductCreateTipWidget"))
@@ -100,7 +100,7 @@ internal static class ProductResourceRegistration
                             fields.Add(model => model.Product.Name);
                             fields.Add(model => model.Product.Price);
                             fields.Add(model => model.Product.Details.Sku);
-                            // No editor: the foreign key gets a lookup sheet of the category resource
+                            // No editor: the foreign key gets a lookup select of the category resource
                             fields.Add(model => model.Product.CategoryId);
                             fields.AddDisplayField(
                                 model => string.Join(", ", model.Product.Tags.Select(t => t.Name)),
@@ -538,26 +538,17 @@ internal static class ProductResourceRegistration
 
     // The items come from the category resource, which the foreign key names. New opens its create form, and selects
     // the category it creates
-    private static void UseCategories(LookupSheetEditor lookup)
+    private static void UseCategories(LookupSelectEditor lookup)
     {
-        lookup.Sheet(sheet =>
-        {
-            sheet.Title = "Select category";
-            sheet.SearchPlaceholder = "Search categories...";
-        });
+        lookup.SearchPlaceholder = "Search categories...";
         lookup.EnableCreate();
     }
 
     // The items come from the tag resource, which the many-to-many navigation names. New opens its create form, and
     // adds the tag it creates to the selection
-    private static void UseTags(MultiLookupSheetEditor lookup)
+    private static void UseTags(LookupSelectEditor lookup)
     {
-        lookup.Sheet(sheet =>
-        {
-            sheet.Title = "Select tags";
-            sheet.SearchPlaceholder = "Search tags...";
-        });
-        lookup.Field(field => field.Layout = MultiLookupSheetEditorLayout.Chips);
+        lookup.SearchPlaceholder = "Search tags...";
         lookup.EnableCreate();
     }
 }

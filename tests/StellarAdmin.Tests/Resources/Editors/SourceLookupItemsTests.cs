@@ -13,7 +13,11 @@ public class SourceLookupItemsTests
         Expression<Func<Trip, object?>> argument = trip => trip.CountryId;
 
         // Act
-        var sut = SourceLookupItems.Create(typeof(CountryAirportSource), argument, "LookupSheetEditor");
+        var sut = SourceLookupItems.Create(
+            typeof(CountryAirportSource),
+            argument,
+            "LookupSelectEditor"
+        );
 
         // Assert
         await Assert.That(sut.ArgumentType).IsEqualTo(typeof(int?));
@@ -27,7 +31,7 @@ public class SourceLookupItemsTests
         var sourceType = typeof(CodedAirportSource);
 
         // Act
-        var sut = SourceLookupItems.Create<Trip>(sourceType, null, "LookupSheetEditor");
+        var sut = SourceLookupItems.Create<Trip>(sourceType, null, "LookupSelectEditor");
 
         // Assert
         await Assert.That(sut.HasDescription).IsTrue();
@@ -45,7 +49,7 @@ public class SourceLookupItemsTests
         var sut = SourceLookupItems.Create<Trip>(
             typeof(CountryAirportSource),
             trip => trip.CountryId,
-            "LookupSheetEditor"
+            "LookupSelectEditor"
         );
         var query = new LookupQuery(null, 0, 10) { Model = new Trip() };
 

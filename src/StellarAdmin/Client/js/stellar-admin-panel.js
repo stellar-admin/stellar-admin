@@ -1,7 +1,5 @@
-// Lookup editors: the lookup picker loads into a sheet, and the server renders search results with htmx into its
-// sa-command, which handles the keyboard; selecting or clearing an item only updates the field's hidden values and
-// shows either the selection or the empty buttons. New loads the referenced resource's create form into a sheet, and
-// a created item is selected like a search result.
+// Remote sheets and lookup editors: a button with data-sheet-open loads a form (such as a lookup's create form) into
+// a sheet, and a created item is passed back to its lookup select editor via lookupcreated.
 
 // A level of the sheet stack. A button with data-sheet-open adds a level from the layout's template and loads the URL
 // it names into the level with htmx; a create form's lookups open further levels in turn. A level opened from inside
@@ -286,7 +284,7 @@ document.addEventListener("htmx:load", (event) => measureStickyHeaders(event.tar
 document
   .querySelector("form[data-focus-first-field='true']")
   ?.querySelector(
-    "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *), [data-lookup='open']:not([hidden] *)",
+    "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *)",
   )
   ?.focus();
 
@@ -317,7 +315,7 @@ function focusRow(row, { invalid = false, select = false } = {}) {
   const field =
     (invalid ? row.querySelector("[aria-invalid='true']:not([hidden] *)") : null) ??
     row.querySelector(
-      "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *), ui-segmented-control-item[tabindex='0']:not([hidden] *), [data-lookup='open']:not([hidden] *)",
+      "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *), ui-segmented-control-item[tabindex='0']:not([hidden] *)",
     );
   field?.focus({ preventScroll: true });
   if (select && field instanceof HTMLInputElement) {
@@ -741,320 +739,6 @@ document.addEventListener("mousemove", (event) => {
 
 customElements.define("admin-remote-sheet", AdminRemoteSheet);
 
-// A lookup's picker in a sheet: a search and the results to choose from; for names the editor that results belong to,
-// its hidden input for a single-select lookup. It only handles events from its own elements, so htmx events dispatched
-// on the document for elements already removed from the page never reach it, and removing it cancels its requests.
-// A multi-select picker toggles items in its editor and stays open: All | Selected switches to searching only the
-// selected items, where an unchecked item leaves the list, and Done or Ctrl+Enter (⌘↵ on a Mac) closes the sheet.
-// New, or Alt+N (⌥N), opens the create form as the next level, and the created item comes back checked at the top of
-// the results, with the search kept.
-class AdminLookupPicker extends HTMLElement {
-  static #mac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform ?? navigator.platform);
-  #enter = false;
-
-  constructor() {
-    super();
-
-    // Selecting a result closes the sheet, then passes the selection to the editor. ui-sdk's action doesn't bubble, so
-    // it's caught on the way down; Load more has no value, so it matches no result.
-    this.addEventListener(
-      "action",
-      (event) => {
-        const item = this.#item(event.detail.value);
-        if (!item) {
-          return;
-        }
-
-        if (this.#multiple) {
-          this.#toggle(item);
-          return;
-        }
-
-        const selection = item.querySelector("template[data-lookup='selection']");
-        closeSheet(this);
-        this.#editor.dispatchEvent(
-          new CustomEvent("lookupselect", {
-            bubbles: true,
-            detail: { value: event.detail.value, selection },
-          }),
-        );
-      },
-      { capture: true },
-    );
-
-    // Searches send the editor's current values, so the server marks the selected results
-    this.addEventListener("htmx:config:request", (event) => {
-      const body = event.detail.ctx.request.body;
-      body.delete("selected");
-      for (const value of this.#selected) {
-        body.append("selected", value);
-      }
-
-      if (this.#selectedOnly) {
-        body.set("selectedOnly", "true");
-      }
-    });
-
-    // Load more swaps itself out, which sends ui-sdk's highlight back to the first result, so the first result it loaded
-    // takes the highlight
-    this.addEventListener("htmx:before:swap", (event) => {
-      if (!event.target.matches?.("[data-lookup='more']")) {
-        return;
-      }
-
-      const previous = event.target.previousElementSibling;
-      const command = event.target.closest("ui-command");
-      rowSwaps.set(event.detail.ctx, () => {
-        const first = previous?.nextElementSibling;
-        if (first?.matches("[data-lookup='item']")) {
-          command.value = first.getAttribute("value");
-        }
-      });
-    });
-
-    // A failed search shows the error in the results, and a failed Load more in its place; cancelled requests show nothing
-    for (const name of ["htmx:response:error", "htmx:error"]) {
-      this.addEventListener(name, (event) => {
-        if (event.detail.error?.name === "AbortError") {
-          return;
-        }
-
-        event.detail.ctx.swap = "none";
-        const error = this.#template("error");
-        if (event.target.matches("[data-lookup='more']")) {
-          event.target.replaceWith(error);
-        } else {
-          this.querySelector("[data-lookup='results']").replaceChildren(error);
-        }
-      });
-    }
-
-    // Retry shows the loading rows again and repeats the search; typing keeps the current results until the new ones arrive
-    this.addEventListener("click", (event) => {
-      if (event.target.closest("[data-lookup='retry']")) {
-        this.#search();
-      } else if (event.target.closest("[data-lookup='clear-all']")) {
-        this.#clearAll();
-      }
-    });
-
-    this.addEventListener(
-      "valuechange",
-      (event) => {
-        if (event.target instanceof Element && event.target.matches("[data-lookup='view']")) {
-          queueMicrotask(() => {
-            if (event.defaultPrevented) {
-              return;
-            }
-            this.querySelector("[data-lookup='clear-all']").hidden = !this.#selectedOnly;
-            this.#update();
-            this.#search();
-          });
-        }
-      },
-      { capture: true },
-    );
-
-    // Ctrl+Enter presses Done, a close part, before the command list sees the Enter; a plain Enter marks the toggle as made from the
-    // keyboard, so the search text is selected for the next search. Alt+N is matched by its key's position, since ⌥N
-    // types a character on a Mac.
-    this.addEventListener(
-      "keydown",
-      (event) => {
-        if (!this.#multiple || event.isComposing) {
-          return;
-        }
-
-        const create = this.querySelector("[data-sheet-open][data-lookup='create']");
-        if (event.altKey && event.code === "KeyN" && !event.ctrlKey && !event.metaKey && create) {
-          event.preventDefault();
-          event.stopPropagation();
-          create.click();
-          return;
-        }
-
-        if (event.key !== "Enter") {
-          return;
-        }
-
-        if (AdminLookupPicker.#mac ? event.metaKey : event.ctrlKey) {
-          event.preventDefault();
-          event.stopPropagation();
-          this.querySelector("[data-lookup='done']").click();
-        } else {
-          this.#enter = true;
-          setTimeout(() => (this.#enter = false));
-        }
-      },
-      { capture: true },
-    );
-  }
-
-  // A multi-select editor sends one change when the sheet closes, if its values changed. A lookup whose items depend
-  // on other fields names their values under the title
-  connectedCallback() {
-    showDependentFilter(this, this.#editor);
-    if (!this.#multiple) {
-      return;
-    }
-
-    const editor = this.#editor;
-    editor.beginEdit();
-    editor.addEventListener("lookupcreated", this.#onCreated);
-    const dialog = this.closest("ui-dialog");
-    const onClose = (event) => {
-      if (event.target !== dialog || event.detail.value) {
-        return;
-      }
-
-      dialog.removeEventListener("openchange", onClose);
-      editor.removeEventListener("lookupcreated", this.#onCreated);
-      editor.endEdit();
-    };
-    dialog?.addEventListener("openchange", onClose);
-
-    if (AdminLookupPicker.#mac) {
-      this.querySelector("[data-lookup='done-key'] kbd").textContent = "⌘";
-      this.querySelector("[data-lookup='done']").setAttribute("aria-keyshortcuts", "Meta+Enter");
-      const newKey = this.querySelector("[data-lookup='new-key'] kbd");
-      if (newKey) {
-        newKey.textContent = "⌥";
-      }
-    }
-
-    this.#update();
-  }
-
-  disconnectedCallback() {
-    for (const element of this.querySelectorAll("[data-htmx-powered]")) {
-      element.dispatchEvent(new Event("htmx:abort"));
-    }
-  }
-
-  get #editor() {
-    return document.getElementById(this.getAttribute("for"));
-  }
-
-  // The server renders the created item's row, checked, as the Selected view does, along with the value the form
-  // posts for it. If that fails, the key is selected without a row.
-  #onCreated = async (event) => {
-    const key = event.detail.key;
-    const search = this.querySelector("[data-lookup='search']");
-    const url = new URL(search.getAttribute("hx-get"), document.baseURI);
-    url.searchParams.set("selectedOnly", "true");
-    url.searchParams.append("selected", key);
-
-    let row = null;
-    try {
-      const response = await fetch(url);
-      if (response.ok) {
-        const parsed = document.createElement("template");
-        parsed.innerHTML = await response.text();
-        row = parsed.content.querySelector("[data-lookup='item']");
-      }
-    } catch {
-      // The key is selected below
-    }
-
-    const value = row?.getAttribute("value") ?? key;
-    if (!this.#selected.includes(value)) {
-      this.#editor.toggle(value);
-    }
-
-    if (row) {
-      for (const element of this.#results.querySelectorAll(
-        `[data-lookup='message'], [data-lookup='item'][value="${CSS.escape(value)}"]`,
-      )) {
-        element.remove();
-      }
-
-      this.#results.prepend(row);
-    }
-
-    this.#update();
-    search.focus();
-    search.select();
-  };
-
-  get #multiple() {
-    return this.hasAttribute("multiple");
-  }
-
-  get #selected() {
-    return this.#multiple ? this.#editor.values : [this.#editor.value];
-  }
-
-  get #selectedOnly() {
-    return this.querySelector("[data-lookup='view']")?.value === "selected";
-  }
-
-  get #results() {
-    return this.querySelector("[data-lookup='results']");
-  }
-
-  #item(value) {
-    return this.#results.querySelector(`[data-lookup='item'][value="${CSS.escape(value)}"]`);
-  }
-
-  #toggle(item) {
-    const checked = this.#editor.toggle(item.getAttribute("value"));
-    if (checked) {
-      item.setAttribute("data-checked", "true");
-    } else {
-      item.removeAttribute("data-checked");
-    }
-
-    if (!checked && this.#selectedOnly) {
-      item.remove();
-      if (!this.#results.querySelector("[data-lookup='item']")) {
-        this.#search();
-      }
-    }
-
-    this.#update();
-    if (this.#enter) {
-      this.querySelector("[data-lookup='search']").select();
-    }
-  }
-
-  // No undo: the Selected view empties, and searches again to show that nothing is selected
-  #clearAll() {
-    this.#editor.clearAll();
-    for (const item of this.#results.querySelectorAll("[data-lookup='item']")) {
-      item.removeAttribute("data-checked");
-    }
-
-    this.#update();
-    if (this.#selectedOnly) {
-      this.#search();
-    }
-
-    this.querySelector("[data-lookup='search']").focus();
-  }
-
-  #search() {
-    this.#results.replaceChildren(this.#template("loading"));
-    this.querySelector("[data-lookup='search']").dispatchEvent(new Event("lookupretry"));
-  }
-
-  // The count, and the Selected view and Clear all are only enabled with a selection, though the Selected view stays
-  // reachable while it shows
-  #update() {
-    const count = this.#selected.length;
-    this.querySelector("[data-lookup='count']").textContent = count;
-    this.querySelector(
-      "[data-lookup='view'] ui-segmented-control-item[value='selected']",
-    ).disabled = count === 0 && !this.#selectedOnly;
-    this.querySelector("[data-lookup='clear-all']").disabled = count === 0;
-  }
-
-  #template(name) {
-    return this.querySelector(`template[data-lookup='${name}']`).content.cloneNode(true);
-  }
-}
-
-customElements.define("admin-lookup-picker", AdminLookupPicker);
-
 // A resource's create form in a sheet, for a lookup editor's New button. It posts with htmx into the sheet, so a
 // rejected form comes back with its errors and a created item comes back as admin-lookup-created. A post that
 // fails shows the form's error and keeps what was typed.
@@ -1085,7 +769,7 @@ class AdminCreateSheet extends HTMLElement {
       const field =
         this.querySelector("[aria-invalid='true'], .input-validation-error") ??
         this.querySelector(
-          "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *), [data-lookup='open']:not([hidden] *)",
+          "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *)",
         );
       field?.focus();
     });
@@ -1095,8 +779,8 @@ class AdminCreateSheet extends HTMLElement {
 customElements.define("admin-create-sheet", AdminCreateSheet);
 
 // Replaces the create form once the item is created: it closes its level and sends lookupcreated with the new
-// item's key from the hidden input it names, in the level below. The editor that owns the input decides what to do
-// with it; a single-select editor selects it in place of its value. Without a key, the level only closes.
+// item's key from the element it names, in the level below. The lookup editor selects the created item. Without a key,
+// the level only closes.
 class AdminLookupCreated extends HTMLElement {
   connectedCallback() {
     const input = document.getElementById(this.getAttribute("for"));
@@ -1110,252 +794,6 @@ class AdminLookupCreated extends HTMLElement {
 }
 
 customElements.define("admin-lookup-created", AdminLookupCreated);
-
-// A lookup editor: the picker sends a selection to its hidden input as lookupselect, a create form sends a created
-// item's key as lookupcreated, and Clear empties it. It shows either the selection or the empty buttons, and moves
-// focus to the button that is still shown.
-class AdminLookupSheetEditor extends HTMLElement {
-  constructor() {
-    super();
-
-    this.addEventListener("lookupselect", (event) => {
-      this.#setValue(event.detail.value, event.detail.selection);
-      this.querySelector("[data-lookup='selected'] [data-lookup='open']").focus();
-    });
-
-    this.addEventListener("lookupcreated", (event) => this.#selectCreated(event.detail.key));
-
-    this.addEventListener("click", (event) => {
-      if (event.target.closest("[data-lookup='clear']")) {
-        this.#setValue("", null);
-        this.querySelector("[data-lookup='empty'] [data-lookup='open']").focus();
-      }
-    });
-  }
-
-  // The server renders the created item's display from the field's settings, and the value the form posts for it.
-  // If that fails, the key stands in for the title, as it does for a value the items no longer have.
-  async #selectCreated(key) {
-    const url = new URL(this.getAttribute("selection-url"), document.baseURI);
-    url.searchParams.set("value", key);
-
-    let selection = null;
-    try {
-      const response = await fetch(url);
-      if (response.ok) {
-        const parsed = document.createElement("template");
-        parsed.innerHTML = await response.text();
-        selection = parsed.content.querySelector("template[data-lookup='selection']");
-      }
-    } catch {
-      // The fallback below shows the key
-    }
-
-    this.dispatchEvent(
-      new CustomEvent("lookupselect", {
-        detail: {
-          value: selection?.dataset.value ?? key,
-          selection: selection ?? this.#keySelection(key),
-        },
-      }),
-    );
-  }
-
-  #keySelection(key) {
-    const selected = this.querySelector("[data-lookup='selected']");
-    const media = selected.querySelector("[data-lookup='media']").cloneNode(false);
-    const text = selected.querySelector("[data-lookup='text']").cloneNode(true);
-    media.hidden = true;
-    text.querySelector("[data-slot='item-description']")?.remove();
-    text.querySelector("[data-lookup='title']").textContent = key;
-
-    const template = document.createElement("template");
-    template.content.append(media, text);
-    return template;
-  }
-
-  #setValue(value, template) {
-    const input = this.querySelector("[data-lookup='value']");
-    const selected = this.querySelector("[data-lookup='selected']");
-    if (template) {
-      for (const part of [...template.content.cloneNode(true).children]) {
-        selected.querySelector(`[data-lookup='${part.dataset.lookup}']`).replaceWith(part);
-      }
-    }
-
-    selected.hidden = value === "";
-    this.querySelector("[data-lookup='empty']").hidden = value !== "";
-
-    if (input.value !== value) {
-      input.value = value;
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
-}
-
-customElements.define("admin-lookup-sheet-editor", AdminLookupSheetEditor);
-
-// A multi-select lookup editor: a hidden input per selected value, and the items that display them. The picker toggles
-// values and clears them all, and the server renders the items again from the values, the latest request winning.
-// Remove takes an item and its value out, and Clear takes them all. It shows either the selection or the empty
-// buttons, and moves focus to a button that is still shown. It fires change on itself when Remove or Clear changes
-// the value, and once when the sheet closes if the value changed while it was open.
-class AdminMultiLookupSheetEditor extends HTMLElement {
-  #initial = null;
-  #request = null;
-
-  constructor() {
-    super();
-
-    this.addEventListener("click", (event) => {
-      const remove = event.target.closest("[data-lookup='remove']");
-      if (remove) {
-        this.#remove(remove.closest("[data-lookup='item']"));
-      } else if (event.target.closest("[data-lookup='clear']")) {
-        this.#clear();
-      }
-    });
-  }
-
-  get values() {
-    return this.#values.map((input) => input.value);
-  }
-
-  beginEdit() {
-    this.#initial = this.values.join("\n");
-  }
-
-  clearAll() {
-    for (const input of this.#values) {
-      input.remove();
-    }
-
-    this.#show();
-    this.#render();
-  }
-
-  endEdit() {
-    const changed = this.#initial !== null && this.#initial !== this.values.join("\n");
-    this.#initial = null;
-    this.#openButton()?.focus();
-    if (changed) {
-      this.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
-
-  // Adds a value at the end, or removes it, and returns whether it is selected
-  toggle(value) {
-    const input = this.#values.find((element) => element.value === value);
-    if (input) {
-      input.remove();
-    } else {
-      const added = document.createElement("input");
-      added.type = "hidden";
-      added.name = this.getAttribute("name");
-      added.value = value;
-      this.querySelector("[data-lookup='values']").append(added);
-    }
-
-    this.#show();
-    this.#render();
-    return !input;
-  }
-
-  get #items() {
-    return [...this.querySelectorAll("[data-lookup='item']")];
-  }
-
-  get #values() {
-    return [...this.querySelectorAll("[data-lookup='values'] input")];
-  }
-
-  // Focus moves to the next item's Remove, or the previous one's after the last item, or else the add button
-  #remove(item) {
-    const items = this.#items;
-    const index = items.indexOf(item);
-    const next = items[index + 1] ?? items[index - 1];
-
-    this.#values.find((input) => input.value === item.dataset.value)?.remove();
-    item.remove();
-    this.#changed();
-    (next?.querySelector("[data-lookup='remove']") ?? this.#openButton())?.focus();
-  }
-
-  #clear() {
-    for (const element of [...this.#values, ...this.#items]) {
-      element.remove();
-    }
-
-    this.#changed();
-    this.#openButton()?.focus();
-  }
-
-  // A rendering still on its way has older values, so it is replaced
-  #changed() {
-    this.#show();
-    if (this.#request) {
-      this.#render();
-    }
-
-    this.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-
-  #openButton() {
-    return this.querySelector("[data-lookup='open']:not([hidden] *)");
-  }
-
-  // Removed items leave straight away; if the rendering fails, added items show when the form is next rendered
-  async #render() {
-    const values = this.values;
-    for (const item of this.#items) {
-      if (!values.includes(item.dataset.value)) {
-        item.remove();
-      }
-    }
-
-    this.#request?.abort();
-    const request = new AbortController();
-    this.#request = request;
-
-    const url = new URL(this.getAttribute("selection-url"), document.baseURI);
-    for (const value of values) {
-      url.searchParams.append("selected", value);
-    }
-
-    try {
-      const response = await fetch(url, { signal: request.signal });
-      if (!response.ok) {
-        return;
-      }
-
-      const html = await response.text();
-      if (this.#request !== request) {
-        return;
-      }
-
-      const container = this.querySelector("[data-lookup='items']");
-      const focused = container.contains(document.activeElement);
-      container.innerHTML = html;
-      if (focused) {
-        this.#openButton()?.focus();
-      }
-    } catch {
-      // A cancelled or failed rendering keeps the items shown
-    } finally {
-      if (this.#request === request) {
-        this.#request = null;
-      }
-    }
-  }
-
-  #show() {
-    const empty = this.#values.length === 0;
-    this.querySelector("[data-lookup='selected']").hidden = empty;
-    this.querySelector("[data-lookup='empty']").hidden = !empty;
-  }
-}
-
-customElements.define("admin-multi-lookup-sheet-editor", AdminMultiLookupSheetEditor);
 
 // A server-backed lookup select editor built on ui-select (filter="false"). Lazily loads pages on open, debounces
 // server search on querychange, appends pages via an in-list Load more button, scrolling when the list overflows, or
@@ -2078,23 +1516,6 @@ function displayedValue(scope, name) {
           .filter((option) => option.value)
           .map((option) => option.text.trim()),
       );
-    } else if (input.matches("[data-lookup='value']")) {
-      const title = input
-        .closest("admin-lookup-sheet-editor")
-        ?.querySelector("[data-lookup='selected'] [data-lookup='title']");
-      if (input.value && title) {
-        titles.push(title.textContent.trim());
-      }
-    } else if (input.matches("admin-multi-lookup-sheet-editor")) {
-      const items = [...input.querySelectorAll("[data-lookup='items'] [data-lookup='item']")];
-      const shown = items.length > 0 ? items : [...input.querySelectorAll("[data-lookup='items']")];
-      titles.push(
-        ...shown.map((item) =>
-          (item.querySelector("[data-lookup='title']") ?? item).textContent
-            .trim()
-            .replace(/\s+/g, " "),
-        ),
-      );
     } else if (input.matches("ui-segmented-control")) {
       if (input.value) {
         const selected = input.querySelector("ui-segmented-control-item[data-checked]");
@@ -2129,27 +1550,6 @@ function displayedValue(scope, name) {
   }
 
   return titles.filter(Boolean).join(", ");
-}
-
-// Under a lookup sheet's title: "Filtered by Country: Japan, Star rating: 4"
-function showDependentFilter(picker, editor) {
-  const field = editor?.closest("admin-dependent-field");
-  const description = picker
-    .closest("[data-sheet='content']")
-    ?.querySelector("[data-lookup='filter']");
-  if (!field || !description) {
-    return;
-  }
-
-  const scope = dependentScope(field);
-  const values = field.parents
-    .map((parent) => [parent.label, displayedValue(scope, parent.name)])
-    .filter(([, value]) => value)
-    .map(([label, value]) => `${label}: ${value}`);
-  if (values.length > 0) {
-    description.textContent = `${description.dataset.prefix} ${values.join(", ")}`;
-    description.hidden = false;
-  }
 }
 
 async function refreshDependents(scope, name) {
@@ -2237,8 +1637,7 @@ async function refreshDependents(scope, name) {
   }
 }
 
-// A change of a field that others depend on, whether a native input or an editor that names its field, such as the
-// multi-select lookup
+// A change of a field that others depend on, whether a native input or an editor that names its field
 document.addEventListener("change", (event) => {
   const target = event.target;
   const name = target instanceof Element ? (target.getAttribute("name") ?? "") : "";
@@ -2247,12 +1646,12 @@ document.addEventListener("change", (event) => {
   }
 });
 
-// ui-segmented-control emits non-bubbling valuechange rather than change
+// ui-segmented-control and ui-select emit non-bubbling valuechange rather than change
 document.addEventListener(
   "valuechange",
   (event) => {
     const target = event.target;
-    if (!(target instanceof Element) || !target.matches("ui-segmented-control")) {
+    if (!(target instanceof Element) || !target.matches("ui-segmented-control, ui-select")) {
       return;
     }
 

@@ -37,7 +37,6 @@ internal static class FieldLabels
         var resource = field.Editor switch
         {
             ChoiceEditor choice => choice.Resource,
-            LookupSheetEditorBase lookup => lookup.Resource,
             LookupSelectEditor lookupSelect => lookupSelect.Resource,
             _ => null,
         };

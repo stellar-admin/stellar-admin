@@ -452,9 +452,15 @@ public sealed class SelectTagHelper : FieldInputBaseTagHelper<SelectClassNames>
             renderedContent.AppendHtml(RenderItemsContent(selectContext, Items));
         }
 
-        // Write default-value after children and shorthand items have resolved exact wire values
+        // Write default-value after children and shorthand items have resolved exact wire values.
+        // Model-bound selects emit default-value only when a rendered item matched so an unassigned
+        // value type (such as 0 for an int foreign key) displays the placeholder instead.
         var defaultValues =
-            selectContext.MatchedValues.Count > 0 ? selectContext.MatchedValues : rawFallbackValues;
+            selectContext.MatchedValues.Count > 0
+                ? selectContext.MatchedValues
+                : For == null && !selectContext.HasContent && Items == null
+                    ? rawFallbackValues
+                    : [];
         if (defaultValues.Count > 0)
         {
             var defaultValue = effectiveMultiple

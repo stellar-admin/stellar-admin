@@ -1,6 +1,5 @@
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
-using StellarAdmin.Resources.Editors;
 using StellarAdmin.ScenarioTesting.Hosting;
 using VoyagerTravel.Models;
 
@@ -9,9 +8,9 @@ namespace StellarAdmin.Cli.Docs.Screenshots.ForeignKeys;
 public sealed class ForeignKeysConfigureScenario : Scenario
 {
     public override string Description =>
-        "The booking edit page with a traveller lookup that displays the selected traveller in a single row, and sets the sheet's title and search hint.";
+        "The booking create page with a traveller lookup using custom placeholders, hidden avatars and ten travellers per page.";
 
-    public override string StartPath => "/stellaradmin/bookings/edit/1";
+    public override string StartPath => "/stellaradmin/bookings/create";
 
     public override void ConfigureAdmin(StellarAdminBuilder admin)
     {
@@ -19,7 +18,11 @@ public sealed class ForeignKeysConfigureScenario : Scenario
         admin.AddEfCoreResource<Traveller>(resource =>
         {
             resource.UseTitle(traveller => traveller.FirstName + " " + traveller.LastName);
-            resource.Reference(reference => reference.UseDescription(traveller => traveller.Email));
+            resource.Reference(reference =>
+                reference
+                    .UseDescription(traveller => traveller.Email)
+                    .UseAvatar(traveller => traveller.AvatarUrl)
+            );
             resource.Index(index => index.AddTable("travellers", table => table.EnablePaging()));
         });
         admin.AddEfCoreResource<Booking>(resource =>
@@ -34,21 +37,19 @@ public sealed class ForeignKeysConfigureScenario : Scenario
                     }
                 )
             );
-            resource.AllowEdit(edit =>
-                edit.Fields(fields =>
+            resource.AllowCreate(create =>
+                create.Fields(fields =>
                 {
                     // Two columns, so the lookup takes only half the form's width
                     fields.Columns(2);
                     fields
                         .Add(booking => booking.TravellerId)
-                        .UseLookupSheetEditor(lookup =>
+                        .UseLookupSelectEditor(lookup =>
                         {
-                            lookup.Field(field => field.Layout = LookupSheetEditorLayout.Input);
-                            lookup.Sheet(sheet =>
-                            {
-                                sheet.Title = "Choose a traveller";
-                                sheet.SearchPlaceholder = "Name or email";
-                            });
+                            lookup.Placeholder = "Select a traveller";
+                            lookup.SearchPlaceholder = "Name or email";
+                            lookup.ShowMedia = false;
+                            lookup.PageSize = 10;
                         });
                 })
             );

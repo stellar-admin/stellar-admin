@@ -192,7 +192,7 @@ public abstract class LookupSource<TItem, TValue, TArgument> : LookupSourceBase<
         CancellationToken cancellationToken
     )
     {
-        // The sheet doesn't search while a field the argument depends on is empty, so a missing value means the field
+        // The lookup doesn't search while a field the argument depends on is empty, so a missing value means the field
         // doesn't declare it
         if (argument is not TArgument typed)
         {

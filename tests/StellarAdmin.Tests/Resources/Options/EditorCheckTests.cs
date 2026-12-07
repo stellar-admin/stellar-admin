@@ -86,6 +86,92 @@ public class EditorCheckTests
     }
 
     [Test]
+    [Arguments(0)]
+    [Arguments(-2)]
+    public async Task Run_WithLookupSelectEditorInvalidMaxLabels_ReportsInvalidNumberAndKeepsValue(
+        int maxLabels
+    )
+    {
+        // Arrange
+        using var provider = CreateProvider(fields =>
+            fields
+                .Add(tour => tour.Airport)
+                .UseLookupSelectEditor(lookup =>
+                {
+                    lookup.UseSource<AirportSource>();
+                    lookup.MaxLabels = 3;
+                    lookup.MaxLabels = maxLabels;
+                })
+        );
+
+        // Act
+        var options = GetOptions(provider);
+
+        // Assert
+        var problem = options.Problems.Single();
+        var editor = (LookupSelectEditor)options.Create!.Fields.Single().Editor!;
+        await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.InvalidValue);
+        await Assert.That(problem.Message).Contains("MaxLabels");
+        await Assert.That(editor.MaxLabels).IsEqualTo(3);
+    }
+
+    [Test]
+    [Arguments(0)]
+    [Arguments(-5)]
+    public async Task Run_WithLookupSelectEditorInvalidPageSize_ReportsInvalidNumberAndKeepsValue(
+        int pageSize
+    )
+    {
+        // Arrange
+        using var provider = CreateProvider(fields =>
+            fields
+                .Add(tour => tour.Airport)
+                .UseLookupSelectEditor(lookup =>
+                {
+                    lookup.UseSource<AirportSource>();
+                    lookup.PageSize = 15;
+                    lookup.PageSize = pageSize;
+                })
+        );
+
+        // Act
+        var options = GetOptions(provider);
+
+        // Assert
+        var problem = options.Problems.Single();
+        var editor = (LookupSelectEditor)options.Create!.Fields.Single().Editor!;
+        await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.InvalidValue);
+        await Assert.That(problem.Message).Contains("PageSize");
+        await Assert.That(editor.PageSize).IsEqualTo(15);
+    }
+
+    [Test]
+    public async Task Run_WithLookupSelectEditorNegativeMinimumSearchLength_ReportsInvalidNumberAndKeepsValue()
+    {
+        // Arrange
+        using var provider = CreateProvider(fields =>
+            fields
+                .Add(tour => tour.Airport)
+                .UseLookupSelectEditor(lookup =>
+                {
+                    lookup.UseSource<AirportSource>();
+                    lookup.MinimumSearchLength = 2;
+                    lookup.MinimumSearchLength = -1;
+                })
+        );
+
+        // Act
+        var options = GetOptions(provider);
+
+        // Assert
+        var problem = options.Problems.Single();
+        var editor = (LookupSelectEditor)options.Create!.Fields.Single().Editor!;
+        await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.InvalidValue);
+        await Assert.That(problem.Message).Contains("MinimumSearchLength");
+        await Assert.That(editor.MinimumSearchLength).IsEqualTo(2);
+    }
+
+    [Test]
     public async Task Run_WithSelectEditorItemsOfAnotherValueType_UsesDefaultEditor()
     {
         // Arrange
@@ -176,7 +262,7 @@ public class EditorCheckTests
         using var provider = CreateProvider(fields =>
             fields
                 .Add(tour => tour.Airport)
-                .UseLookupSheetEditor(lookup =>
+                .UseLookupSelectEditor(lookup =>
                     lookup.UseSource<CountryAirportSource>(tour => tour.GuideCode)
                 )
         );
@@ -199,7 +285,7 @@ public class EditorCheckTests
         using var provider = CreateProvider(fields =>
             fields
                 .Add(tour => tour.Airport)
-                .UseLookupSheetEditor(lookup => lookup.UseSource<CountryAirportSource>())
+                .UseLookupSelectEditor(lookup => lookup.UseSource<CountryAirportSource>())
         );
 
         // Act
@@ -218,7 +304,7 @@ public class EditorCheckTests
         using var provider = CreateProvider(fields =>
             fields
                 .Add(tour => tour.Airport)
-                .UseLookupSheetEditor(lookup =>
+                .UseLookupSelectEditor(lookup =>
                     lookup.UseSource<AirportSource>(tour => tour.GuideId)
                 )
         );
@@ -239,7 +325,7 @@ public class EditorCheckTests
         using var provider = CreateProvider(fields =>
             fields
                 .Add(tour => tour.GuideId)
-                .UseLookupSheetEditor(lookup => lookup.UseSource<AirportSource>())
+                .UseLookupSelectEditor(lookup => lookup.UseSource<AirportSource>())
         );
 
         // Act
@@ -258,7 +344,7 @@ public class EditorCheckTests
         using var provider = CreateProvider(fields =>
             fields
                 .Add(tour => tour.Airport)
-                .UseLookupSheetEditor(lookup => lookup.UseSource<IconAndCodeAirportSource>())
+                .UseLookupSelectEditor(lookup => lookup.UseSource<IconAndCodeAirportSource>())
         );
 
         // Act
@@ -280,7 +366,7 @@ public class EditorCheckTests
             fields.Add(tour => tour.Level).UseNativeSelectEditor();
             fields
                 .Add(tour => tour.Airport)
-                .UseLookupSheetEditor(lookup =>
+                .UseLookupSelectEditor(lookup =>
                     lookup.UseSource<CountryAirportSource>(tour => tour.GuideId)
                 );
         });

@@ -50,7 +50,7 @@ public class ResourceRelatedResourceTests
             resource =>
                 resource.AllowEdit(edit =>
                     edit.Fields(fields =>
-                        fields.Add(product => product.CategoryId).UseLookupSheetEditor()
+                        fields.Add(product => product.CategoryId).UseLookupSelectEditor()
                     )
                 ),
             commands,
@@ -67,12 +67,12 @@ public class ResourceRelatedResourceTests
         var document = await client.GetDocumentAsync("/stellaradmin/products/edit/1");
 
         // Assert
-        var selected = document.QuerySelector("#Entity_CategoryId-selected")!;
+        var selected = document.QuerySelector("admin-lookup-select ui-select-item")!;
         await Assert
-            .That(selected.QuerySelector("[data-slot='item-title']")!.TextContent.Trim())
+            .That(selected.QuerySelector("ui-select-item-text")!.TextContent.Trim())
             .IsEqualTo("Office");
         await Assert
-            .That(selected.QuerySelector("[data-slot='item-description']")!.TextContent)
+            .That(selected.QuerySelector(".sa-select-item-description")!.TextContent)
             .IsEqualTo("Category #1");
         await Assert.That(commands.Count).IsEqualTo(1);
         await Assert.That(commands.Single()).Contains("JOIN \"Category\"");
@@ -88,7 +88,7 @@ public class ResourceRelatedResourceTests
                     create.Fields(fields =>
                         fields
                             .Add(product => product.CategoryId)
-                            .UseLookupSheetEditor(lookup => lookup.EnableCreate())
+                            .UseLookupSelectEditor(lookup => lookup.EnableCreate())
                     )
                 ),
             configureAdmin: admin =>
@@ -102,9 +102,13 @@ public class ResourceRelatedResourceTests
         // Assert
         await Assert
             .That(
-                document.QuerySelector("#Entity_CategoryId-create")?.GetAttribute("data-sheet-open")
+                document
+                    .QuerySelector("[data-lookup-select='create']")
+                    ?.GetAttribute("data-sheet-open")
             )
-            .IsEqualTo("/stellaradmin/categories/createsheet?for=Entity_CategoryId&level=1");
+            .IsEqualTo(
+                "/stellaradmin/categories/createsheet?for=Entity_CategoryId-lookup&level=1"
+            );
     }
 
     [Test]
@@ -153,7 +157,7 @@ public class ResourceRelatedResourceTests
         await using var sut = await EfCoreTestHost.CreateAsync(resource =>
             resource.AllowEdit(edit =>
                 edit.Fields(fields =>
-                    fields.Add(product => product.CategoryId).UseLookupSheetEditor()
+                    fields.Add(product => product.CategoryId).UseLookupSelectEditor()
                 )
             )
         );
@@ -175,7 +179,7 @@ public class ResourceRelatedResourceTests
     }
 
     [Test]
-    public async Task ForeignKey_WithoutEditor_UsesLookupSheetOfCategoryResource()
+    public async Task ForeignKey_WithoutEditor_UsesLookupSelectOfCategoryResource()
     {
         // Arrange
         await using var sut = await EfCoreTestHost.CreateAsync(
@@ -194,7 +198,7 @@ public class ResourceRelatedResourceTests
         await Assert
             .That(
                 document
-                    .QuerySelector("#Entity_CategoryId-selected [data-lookup='title']")
+                    .QuerySelector("admin-lookup-select ui-select-item ui-select-item-text")
                     ?.TextContent.Trim()
             )
             .IsEqualTo("Office");
@@ -254,7 +258,7 @@ public class ResourceRelatedResourceTests
 
         // Act
         var document = await client.GetDocumentAsync(
-            "/stellaradmin/products/lookup?form=create&field=CategoryId&term=E"
+            "/stellaradmin/products/lookupselect?form=create&field=CategoryId&term=E"
         );
 
         // Assert
@@ -287,10 +291,10 @@ public class ResourceRelatedResourceTests
 
         // Act
         var search = await client.GetDocumentAsync(
-            "/stellaradmin/products/lookup?form=create&field=CategoryId&term=e"
+            "/stellaradmin/products/lookupselect?form=create&field=CategoryId&term=e"
         );
         var all = await client.GetDocumentAsync(
-            "/stellaradmin/products/lookup?form=create&field=CategoryId"
+            "/stellaradmin/products/lookupselect?form=create&field=CategoryId"
         );
 
         // Assert
@@ -312,7 +316,7 @@ public class ResourceRelatedResourceTests
                     edit.Fields(fields =>
                         fields
                             .Add(item => item.ParentId)
-                            .UseLookupSheetEditor(lookup =>
+                            .UseLookupSelectEditor(lookup =>
                                 lookup.UseResource<Category>(items =>
                                     items.Where((item, form) => item.Id != form.Id)
                                 )
@@ -325,7 +329,7 @@ public class ResourceRelatedResourceTests
 
         // Act
         var document = await client.GetDocumentAsync(
-            "/stellaradmin/categories/lookup/1?form=edit&field=ParentId"
+            "/stellaradmin/categories/lookupselect/1?form=edit&field=ParentId"
         );
 
         // Assert
@@ -597,7 +601,7 @@ public class ResourceRelatedResourceTests
             resource =>
                 resource.AllowCreate(create =>
                     create.Fields(fields =>
-                        fields.Add(product => product.CategoryId).UseLookupSheetEditor()
+                        fields.Add(product => product.CategoryId).UseLookupSelectEditor()
                     )
                 ),
             configureAdmin: admin => admin.AddEfCoreResource<Category>(configureCategories)
@@ -605,7 +609,7 @@ public class ResourceRelatedResourceTests
 
     private static string?[] ItemValues(IDocument document) =>
         document
-            .QuerySelectorAll("[data-lookup='item']")
+            .QuerySelectorAll("ui-select-item")
             .Select(item => item.GetAttribute("value"))
             .ToArray();
 

@@ -83,12 +83,6 @@ override StellarAdmin.Resources.Editors.LookupQuery.ToString() -> string!
 override StellarAdmin.Resources.Editors.LookupResults.Equals(object? obj) -> bool
 override StellarAdmin.Resources.Editors.LookupResults.GetHashCode() -> int
 override StellarAdmin.Resources.Editors.LookupResults.ToString() -> string!
-override StellarAdmin.Resources.Editors.LookupSheetEditor.ClassNames.get -> StellarAdmin.Resources.Editors.LookupSheetEditorClassNames!
-override StellarAdmin.Resources.Editors.LookupSheetEditor.TemplateName.get -> string!
-override StellarAdmin.Resources.Editors.LookupSheetEditorHandler.PrepareAsync(StellarAdmin.Resources.Editors.FieldEditorContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<object?>!
-override StellarAdmin.Resources.Editors.MultiLookupSheetEditor.ClassNames.get -> StellarAdmin.Resources.Editors.MultiLookupSheetEditorClassNames!
-override StellarAdmin.Resources.Editors.MultiLookupSheetEditor.TemplateName.get -> string!
-override StellarAdmin.Resources.Editors.MultiLookupSheetEditorHandler.PrepareAsync(StellarAdmin.Resources.Editors.FieldEditorContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<object?>!
 override StellarAdmin.Resources.Editors.OneTimeCodeEditor.TemplateName.get -> string!
 override StellarAdmin.Resources.Editors.RadioGroupEditor.ClassNames.get -> StellarAdmin.Resources.Editors.RadioGroupEditorClassNames!
 override StellarAdmin.Resources.Editors.RadioGroupEditor.TemplateName.get -> string!
@@ -457,31 +451,18 @@ StellarAdmin.Resources.Builders.LookupItemsBuilder<TEntity>.UseDescription(Syste
 StellarAdmin.Resources.Builders.LookupItemsBuilder<TEntity>.UseIcon(System.Func<TEntity, string?>! iconName) -> StellarAdmin.Resources.Builders.LookupItemsBuilder<TEntity>!
 StellarAdmin.Resources.Builders.LookupItemsBuilder<TEntity>.UseImage(System.Func<TEntity, string?>! imageUrl) -> StellarAdmin.Resources.Builders.LookupItemsBuilder<TEntity>!
 StellarAdmin.Resources.Builders.LookupLabelsBuilder
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.AddLabel.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.AllLabel.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.ChangeLabel.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.ChooseLabel.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.ClearAllLabel.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.ClearLabel.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.CreateLabel.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.DoneHint.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.DoneLabel.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.ErrorDescription.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.ErrorTitle.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.LoadMoreLabel.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.MinimumSearchLengthMessage.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.MoreText.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.NewHint.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.NoneText.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.NoResultsDescription.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.NoResultsTitle.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.NoSelectedTitle.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.RemoveLabel.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.RetryLabel.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.SearchLabel.set -> void
 StellarAdmin.Resources.Builders.LookupLabelsBuilder.SelectedLabel.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.ToggleHint.set -> void
-StellarAdmin.Resources.Builders.LookupLabelsBuilder.ViewLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>
 StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>.KeepForNext<TProperty>(System.Linq.Expressions.Expression<System.Func<TModel, TProperty>!>! property) -> StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>.Label.set -> void
@@ -1080,16 +1061,6 @@ StellarAdmin.Resources.Editors.ListEditor.Suffix.get -> string?
 StellarAdmin.Resources.Editors.ListEditor.Suffix.set -> void
 StellarAdmin.Resources.Editors.ListEditor.Unique.get -> bool
 StellarAdmin.Resources.Editors.ListEditor.Unique.set -> void
-StellarAdmin.Resources.Editors.LookupFieldOptions
-StellarAdmin.Resources.Editors.LookupFieldOptions.AllowClear.get -> bool?
-StellarAdmin.Resources.Editors.LookupFieldOptions.AllowClear.set -> void
-StellarAdmin.Resources.Editors.LookupFieldOptions.EmptyText.get -> string?
-StellarAdmin.Resources.Editors.LookupFieldOptions.EmptyText.set -> void
-StellarAdmin.Resources.Editors.LookupFieldOptions.Layout.get -> StellarAdmin.Resources.Editors.LookupSheetEditorLayout?
-StellarAdmin.Resources.Editors.LookupFieldOptions.Layout.set -> void
-StellarAdmin.Resources.Editors.LookupFieldOptions.LookupFieldOptions() -> void
-StellarAdmin.Resources.Editors.LookupFieldOptions.ShowMedia.get -> bool
-StellarAdmin.Resources.Editors.LookupFieldOptions.ShowMedia.set -> void
 StellarAdmin.Resources.Editors.LookupItems
 StellarAdmin.Resources.Editors.LookupItems.LookupItems() -> void
 StellarAdmin.Resources.Editors.LookupPage<TEntity>
@@ -1121,49 +1092,6 @@ StellarAdmin.Resources.Editors.LookupResults.HasMore.init -> void
 StellarAdmin.Resources.Editors.LookupResults.Items.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Editors.ChoiceItem!>!
 StellarAdmin.Resources.Editors.LookupResults.Items.init -> void
 StellarAdmin.Resources.Editors.LookupResults.LookupResults(System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Editors.ChoiceItem!>! Items, bool HasMore) -> void
-StellarAdmin.Resources.Editors.LookupSheetEditor
-StellarAdmin.Resources.Editors.LookupSheetEditor.Field(System.Action<StellarAdmin.Resources.Editors.LookupFieldOptions!>! configure) -> void
-StellarAdmin.Resources.Editors.LookupSheetEditorClassNames
-StellarAdmin.Resources.Editors.LookupSheetEditorClassNames.LookupSheetEditorClassNames() -> void
-StellarAdmin.Resources.Editors.LookupSheetEditorClassNames.Media.get -> string?
-StellarAdmin.Resources.Editors.LookupSheetEditorClassNames.Media.set -> void
-StellarAdmin.Resources.Editors.LookupSheetEditorHandler
-StellarAdmin.Resources.Editors.LookupSheetEditorHandler.LookupSheetEditorHandler(StellarAdmin.Resources.Editors.LookupSheetEditor! editor, System.IServiceProvider! services) -> void
-StellarAdmin.Resources.Editors.LookupSheetEditorLayout
-StellarAdmin.Resources.Editors.LookupSheetEditorLayout.Card = 1 -> StellarAdmin.Resources.Editors.LookupSheetEditorLayout
-StellarAdmin.Resources.Editors.LookupSheetEditorLayout.Input = 0 -> StellarAdmin.Resources.Editors.LookupSheetEditorLayout
-StellarAdmin.Resources.Editors.LookupSheetOptions
-StellarAdmin.Resources.Editors.LookupSheetOptions.LookupSheetOptions() -> void
-StellarAdmin.Resources.Editors.LookupSheetOptions.MinimumSearchLength.get -> int
-StellarAdmin.Resources.Editors.LookupSheetOptions.MinimumSearchLength.set -> void
-StellarAdmin.Resources.Editors.LookupSheetOptions.PageSize.get -> int
-StellarAdmin.Resources.Editors.LookupSheetOptions.PageSize.set -> void
-StellarAdmin.Resources.Editors.LookupSheetOptions.SearchPlaceholder.get -> string?
-StellarAdmin.Resources.Editors.LookupSheetOptions.SearchPlaceholder.set -> void
-StellarAdmin.Resources.Editors.LookupSheetOptions.ShowMedia.get -> bool
-StellarAdmin.Resources.Editors.LookupSheetOptions.ShowMedia.set -> void
-StellarAdmin.Resources.Editors.LookupSheetOptions.Title.get -> string?
-StellarAdmin.Resources.Editors.LookupSheetOptions.Title.set -> void
-StellarAdmin.Resources.Editors.MultiLookupFieldOptions
-StellarAdmin.Resources.Editors.MultiLookupFieldOptions.EmptyText.get -> string?
-StellarAdmin.Resources.Editors.MultiLookupFieldOptions.EmptyText.set -> void
-StellarAdmin.Resources.Editors.MultiLookupFieldOptions.Layout.get -> StellarAdmin.Resources.Editors.MultiLookupSheetEditorLayout
-StellarAdmin.Resources.Editors.MultiLookupFieldOptions.Layout.set -> void
-StellarAdmin.Resources.Editors.MultiLookupFieldOptions.MultiLookupFieldOptions() -> void
-StellarAdmin.Resources.Editors.MultiLookupFieldOptions.ShowMedia.get -> bool
-StellarAdmin.Resources.Editors.MultiLookupFieldOptions.ShowMedia.set -> void
-StellarAdmin.Resources.Editors.MultiLookupSheetEditor
-StellarAdmin.Resources.Editors.MultiLookupSheetEditor.Field(System.Action<StellarAdmin.Resources.Editors.MultiLookupFieldOptions!>! configure) -> void
-StellarAdmin.Resources.Editors.MultiLookupSheetEditorClassNames
-StellarAdmin.Resources.Editors.MultiLookupSheetEditorClassNames.Media.get -> string?
-StellarAdmin.Resources.Editors.MultiLookupSheetEditorClassNames.Media.set -> void
-StellarAdmin.Resources.Editors.MultiLookupSheetEditorClassNames.MultiLookupSheetEditorClassNames() -> void
-StellarAdmin.Resources.Editors.MultiLookupSheetEditorHandler
-StellarAdmin.Resources.Editors.MultiLookupSheetEditorHandler.MultiLookupSheetEditorHandler(StellarAdmin.Resources.Editors.MultiLookupSheetEditor! editor, System.IServiceProvider! services) -> void
-StellarAdmin.Resources.Editors.MultiLookupSheetEditorLayout
-StellarAdmin.Resources.Editors.MultiLookupSheetEditorLayout.Chips = 1 -> StellarAdmin.Resources.Editors.MultiLookupSheetEditorLayout
-StellarAdmin.Resources.Editors.MultiLookupSheetEditorLayout.List = 0 -> StellarAdmin.Resources.Editors.MultiLookupSheetEditorLayout
-StellarAdmin.Resources.Editors.MultiLookupSheetEditorLayout.Summary = 2 -> StellarAdmin.Resources.Editors.MultiLookupSheetEditorLayout
 StellarAdmin.Resources.Editors.OneTimeCodeEditor
 StellarAdmin.Resources.Editors.OneTimeCodeEditor.Length.get -> int?
 StellarAdmin.Resources.Editors.OneTimeCodeEditor.Length.set -> void
@@ -1299,8 +1227,6 @@ StellarAdmin.Resources.ListEditorLabelContext.Min.init -> void
 StellarAdmin.Resources.ListEditorLabelContext.MinItems.get -> int?
 StellarAdmin.Resources.ListEditorLabelContext.MinItems.init -> void
 StellarAdmin.Resources.LookupLabelContext
-StellarAdmin.Resources.LookupLabelContext.Count.get -> int
-StellarAdmin.Resources.LookupLabelContext.Count.init -> void
 StellarAdmin.Resources.LookupLabelContext.FieldLabel.get -> string!
 StellarAdmin.Resources.LookupLabelContext.LookupLabelContext(string! fieldLabel, int minimumSearchLength, string? term) -> void
 StellarAdmin.Resources.LookupLabelContext.MinimumSearchLength.get -> int
@@ -1408,24 +1334,12 @@ StellarAdmin.Resources.Options.ListEditorLabelOptions.RemoveLabel.set -> void
 StellarAdmin.Resources.Options.ListEditorLabelOptions.TooFewText.get -> System.Func<StellarAdmin.Resources.ListEditorLabelContext!, string!>!
 StellarAdmin.Resources.Options.ListEditorLabelOptions.TooFewText.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions
-StellarAdmin.Resources.Options.LookupLabelOptions.AddLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.AddLabel.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.AllLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.AllLabel.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.ChangeLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.ChangeLabel.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.ChooseLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
 StellarAdmin.Resources.Options.LookupLabelOptions.ChooseLabel.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.ClearAllLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.ClearAllLabel.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.ClearLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
 StellarAdmin.Resources.Options.LookupLabelOptions.ClearLabel.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.CreateLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
 StellarAdmin.Resources.Options.LookupLabelOptions.CreateLabel.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.DoneHint.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.DoneHint.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.DoneLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.DoneLabel.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.ErrorDescription.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
 StellarAdmin.Resources.Options.LookupLabelOptions.ErrorDescription.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.ErrorTitle.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
@@ -1435,30 +1349,16 @@ StellarAdmin.Resources.Options.LookupLabelOptions.LoadMoreLabel.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.LookupLabelOptions() -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.MinimumSearchLengthMessage.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
 StellarAdmin.Resources.Options.LookupLabelOptions.MinimumSearchLengthMessage.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.MoreText.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.MoreText.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.NewHint.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.NewHint.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.NoneText.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.NoneText.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.NoResultsDescription.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
 StellarAdmin.Resources.Options.LookupLabelOptions.NoResultsDescription.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.NoResultsTitle.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
 StellarAdmin.Resources.Options.LookupLabelOptions.NoResultsTitle.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.NoSelectedTitle.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.NoSelectedTitle.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.RemoveLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.RemoveLabel.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.RetryLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
 StellarAdmin.Resources.Options.LookupLabelOptions.RetryLabel.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.SearchLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
 StellarAdmin.Resources.Options.LookupLabelOptions.SearchLabel.set -> void
 StellarAdmin.Resources.Options.LookupLabelOptions.SelectedLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
 StellarAdmin.Resources.Options.LookupLabelOptions.SelectedLabel.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.ToggleHint.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.ToggleHint.set -> void
-StellarAdmin.Resources.Options.LookupLabelOptions.ViewLabel.get -> System.Func<StellarAdmin.Resources.LookupLabelContext!, string!>!
-StellarAdmin.Resources.Options.LookupLabelOptions.ViewLabel.set -> void
 StellarAdmin.Resources.Options.ResourceAddAnotherOptions
 StellarAdmin.Resources.Options.ResourceAddAnotherOptions.KeptFields.get -> System.Collections.Generic.IReadOnlyList<string!>!
 StellarAdmin.Resources.Options.ResourceAddAnotherOptions.Label.get -> string?
@@ -2021,10 +1921,6 @@ StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseIconEditor() 
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseIconEditor(System.Action<StellarAdmin.Resources.Editors.IconEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseImageEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseImageEditor(System.Action<StellarAdmin.Resources.Editors.ImageEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseLookupSheetEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseLookupSheetEditor(System.Action<StellarAdmin.Resources.Editors.LookupSheetEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseMultiLookupSheetEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseMultiLookupSheetEditor(System.Action<StellarAdmin.Resources.Editors.MultiLookupSheetEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseOneTimeCodeEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseOneTimeCodeEditor(System.Action<StellarAdmin.Resources.Editors.OneTimeCodeEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseRadioGroupEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
@@ -2055,19 +1951,11 @@ StellarAdmin.Resources.Editors.CheckboxGroupEditor<TModel>.UseResource<TResource
 StellarAdmin.Resources.Editors.ChoiceEditor.UseItems(StellarAdmin.Resources.Editors.ChoiceItems! items) -> void
 StellarAdmin.Resources.Editors.ChoiceItems
 StellarAdmin.Resources.Editors.ChoiceItems.ChoiceItems() -> void
-StellarAdmin.Resources.Editors.LookupSheetEditor<TModel>
-StellarAdmin.Resources.Editors.LookupSheetEditor<TModel>.UseResource<TResource>(System.Action<StellarAdmin.Resources.Builders.ResourceItemsBuilder<TModel, TResource>!>! configure) -> void
-StellarAdmin.Resources.Editors.LookupSheetEditor<TModel>.UseSource<TSource>() -> void
-StellarAdmin.Resources.Editors.LookupSheetEditor<TModel>.UseSource<TSource>(System.Linq.Expressions.Expression<System.Func<TModel, object?>!>! argument) -> void
 StellarAdmin.Resources.Editors.LookupSource
 StellarAdmin.Resources.Editors.LookupSource<TItem, TValue, TArgument>
 StellarAdmin.Resources.Editors.LookupSource<TItem, TValue, TArgument>.LookupSource() -> void
 StellarAdmin.Resources.Editors.LookupSource<TItem, TValue>
 StellarAdmin.Resources.Editors.LookupSource<TItem, TValue>.LookupSource() -> void
-StellarAdmin.Resources.Editors.MultiLookupSheetEditor<TModel>
-StellarAdmin.Resources.Editors.MultiLookupSheetEditor<TModel>.UseResource<TResource>(System.Action<StellarAdmin.Resources.Builders.ResourceItemsBuilder<TModel, TResource>!>! configure) -> void
-StellarAdmin.Resources.Editors.MultiLookupSheetEditor<TModel>.UseSource<TSource>() -> void
-StellarAdmin.Resources.Editors.MultiLookupSheetEditor<TModel>.UseSource<TSource>(System.Linq.Expressions.Expression<System.Func<TModel, object?>!>! argument) -> void
 StellarAdmin.Resources.Editors.RadioGroupEditor<TModel>
 StellarAdmin.Resources.Editors.RadioGroupEditor<TModel>.UseItems(System.Func<TModel, System.IServiceProvider!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Editors.ChoiceItem!>!>!>! itemsLoader) -> void
 StellarAdmin.Resources.Editors.RadioGroupEditor<TModel>.UseResource<TResource>(System.Action<StellarAdmin.Resources.Builders.ResourceItemsBuilder<TModel, TResource>!>! configure) -> void
@@ -2114,23 +2002,15 @@ StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.UseResourcePropert
 StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.ResourceEditBuilder(StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>! builder) -> void
 StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.UseResourceProperty(string! propertyName) -> void
 StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>
-StellarAdmin.Resources.Editors.LookupSheetEditorBase
-StellarAdmin.Resources.Editors.LookupSheetEditorBase.Items.get -> StellarAdmin.Resources.Editors.LookupItems?
-StellarAdmin.Resources.Editors.LookupSheetEditorBase.Resource.get -> StellarAdmin.Resources.Editors.ReferencedResource?
-StellarAdmin.Resources.Editors.LookupSheetEditorBase.EnableCreate() -> void
-StellarAdmin.Resources.Editors.LookupSheetEditorBase.Sheet(System.Action<StellarAdmin.Resources.Editors.LookupSheetOptions!>! configure) -> void
 StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.LookupSourceBase() -> void
 virtual StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetAvatar(TItem item) -> string?
 abstract StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.FindAsync(System.Collections.Generic.IReadOnlyCollection<TValue>! values, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyCollection<TItem>!>!
-StellarAdmin.Resources.Editors.LookupSheetEditorBase.UseItems(StellarAdmin.Resources.Editors.LookupItems! items) -> void
 virtual StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetCode(TItem item) -> string?
 virtual StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetDescription(TItem item) -> string?
 virtual StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetIcon(TItem item) -> string?
-StellarAdmin.Resources.Editors.LookupSheetEditorBase.UseResource<TResource>() -> void
 virtual StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetImage(TItem item) -> string?
 abstract StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetValue(TItem item) -> TValue
 abstract StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetTitle(TItem item) -> string!
-StellarAdmin.Resources.Editors.LookupSheetEditorBase.EnableCreate<TResource>() -> void
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.Summary(System.Action<StellarAdmin.Resources.Builders.ResourceSummaryBuilder<TResource>!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.Summary(System.Action<StellarAdmin.Resources.Builders.ResourceSummaryBuilder<TModel>!>! configure) -> StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceSummaryBuilder<TModel>

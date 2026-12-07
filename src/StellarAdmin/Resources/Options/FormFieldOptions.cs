@@ -76,8 +76,8 @@ public sealed class FormFieldOptions : FormItemOptions
     // Decides for each record whether the field is read-only, or null when only IsAlwaysReadOnly does
     internal Func<object, bool>? ReadOnlyWhen { get; set; }
 
-    // The resource an integration inferred for the field while it had no editor. The field gets a sheet editor for it
-    // once the registered resources are known.
+    // The resource an integration inferred for the field while it had no editor. The field gets a lookup select editor
+    // for it once the registered resources are known.
     internal ReferencedResource? InferredResource { get; set; }
 
     internal FormFieldOptions(
@@ -102,8 +102,7 @@ public sealed class FormFieldOptions : FormItemOptions
     /// <remarks>
     ///     Integrations call it from a post-configuration callback for a field whose related records
     ///     they know, such as from a foreign key. An editor with items keeps them. A field with no
-    ///     editor gets a lookup sheet, or a multi-lookup sheet for a collection, when the resource is
-    ///     registered.
+    ///     editor gets a lookup select editor when the resource is registered.
     /// </remarks>
     public void InferResource(Type resourceType)
     {
@@ -114,9 +113,6 @@ public sealed class FormFieldOptions : FormItemOptions
         {
             case ChoiceEditor { ItemsLoader: null } choice:
                 choice.UseResource(resource);
-                break;
-            case LookupSheetEditorBase { Items: null, Resource: null } lookup:
-                lookup.UseResource(resource);
                 break;
             case LookupSelectEditor { Items: null, Resource: null } lookupSelect:
                 lookupSelect.UseResource(resource);

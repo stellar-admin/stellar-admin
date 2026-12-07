@@ -13,12 +13,6 @@ namespace StellarAdmin.Resources;
 public sealed class LookupLabelContext(string fieldLabel, int minimumSearchLength, string? term)
 {
     /// <summary>
-    ///     Gets the number of items the text counts, such as the selected items a summary doesn't
-    ///     name.
-    /// </summary>
-    public int Count { get; init; }
-
-    /// <summary>
     ///     Gets the field's label.
     /// </summary>
     public string FieldLabel { get; } = fieldLabel;

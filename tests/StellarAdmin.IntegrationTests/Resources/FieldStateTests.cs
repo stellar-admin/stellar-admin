@@ -338,7 +338,7 @@ public class FieldStateTests
     }
 
     [Test]
-    public async Task DisabledLookupField_DisablesItsControlsAndValue()
+    public async Task DisabledLookupField_DisablesSelectAndOmitsLookupEndpoints()
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(
@@ -349,7 +349,7 @@ public class FieldStateTests
                     create.Fields(fields =>
                         fields
                             .Add(model => model.CategoryId)
-                            .UseLookupSheetEditor(lookup =>
+                            .UseLookupSelectEditor(lookup =>
                                 lookup.UseSource<CategoryLookupSource>()
                             )
                             .Disabled()
@@ -364,13 +364,16 @@ public class FieldStateTests
         var document = await client.GetDocumentAsync("/stellaradmin/products/create");
 
         // Assert
-        var fieldset = document.RequiredElement("admin-lookup-sheet-editor").ParentElement!;
-        await Assert.That(fieldset.LocalName).IsEqualTo("fieldset");
-        await Assert.That(fieldset.HasAttribute("disabled")).IsTrue();
+        var editor = document.RequiredElement("admin-lookup-select");
+        await Assert.That(editor.HasAttribute("results-url")).IsFalse();
+        await Assert.That(editor.HasAttribute("selection-url")).IsFalse();
+        var select = editor.RequiredElement("ui-select[name='Entity.CategoryId']");
+        await Assert.That(select.HasAttribute("disabled")).IsTrue();
+        await Assert.That(select.GetAttribute("default-value")).IsEqualTo("2");
+        await Assert.That(select.QuerySelector("ui-select-clear")).IsNull();
         await Assert
-            .That(fieldset.RequiredElement("[data-lookup='value']").GetAttribute("value"))
-            .IsEqualTo("2");
-        await Assert.That(fieldset.QuerySelector("[data-lookup='open']")).IsNotNull();
+            .That(select.RequiredElement("ui-select-item-text").TextContent.Trim())
+            .IsEqualTo("Notebooks");
     }
 
     [Test]

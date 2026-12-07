@@ -8,34 +8,8 @@ namespace StellarAdmin.Resources.Options;
 public sealed class LookupLabelOptions
 {
     /// <summary>
-    ///     Gets or sets the callback that generates the multi-select lookup's add button label.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>Add</c> followed by the field label, such as <c>Add tags</c>
-    ///     for a field labelled <c>Tags</c>.
-    /// </value>
-    public Func<LookupLabelContext, string> AddLabel { get; set; } =
-        context => $"Add {SentenceCase(context.FieldLabel)}";
-
-    /// <summary>
-    ///     Gets or sets the callback that generates the multi-select lookup sheet's label for
-    ///     showing every item.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>All</c>.
-    /// </value>
-    public Func<LookupLabelContext, string> AllLabel { get; set; } = context => "All";
-
-    /// <summary>
-    ///     Gets or sets the callback that generates the lookup's change button label.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>Change</c>.
-    /// </value>
-    public Func<LookupLabelContext, string> ChangeLabel { get; set; } = context => "Change";
-
-    /// <summary>
-    ///     Gets or sets the callback that generates the empty lookup's choose button label.
+    ///     Gets or sets the callback that generates the lookup's placeholder text when nothing is
+    ///     selected.
     /// </summary>
     /// <value>
     ///     The default returns <c>Choose</c> followed by the field label, such as <c>Choose
@@ -43,15 +17,6 @@ public sealed class LookupLabelOptions
     /// </value>
     public Func<LookupLabelContext, string> ChooseLabel { get; set; } =
         context => $"Choose {SentenceCase(context.FieldLabel)}";
-
-    /// <summary>
-    ///     Gets or sets the callback that generates the multi-select lookup sheet's clear all
-    ///     button label.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>Clear all</c>.
-    /// </value>
-    public Func<LookupLabelContext, string> ClearAllLabel { get; set; } = context => "Clear all";
 
     /// <summary>
     ///     Gets or sets the callback that generates the lookup's clear button label for screen
@@ -64,30 +29,12 @@ public sealed class LookupLabelOptions
         context => $"Clear {context.FieldLabel}";
 
     /// <summary>
-    ///     Gets or sets the callback that generates the empty lookup's create button label.
+    ///     Gets or sets the callback that generates the lookup's create button label.
     /// </summary>
     /// <value>
     ///     The default returns <c>New</c>.
     /// </value>
     public Func<LookupLabelContext, string> CreateLabel { get; set; } = context => "New";
-
-    /// <summary>
-    ///     Gets or sets the callback that generates the multi-select lookup sheet's key hint for
-    ///     closing the sheet.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>done</c>.
-    /// </value>
-    public Func<LookupLabelContext, string> DoneHint { get; set; } = context => "done";
-
-    /// <summary>
-    ///     Gets or sets the callback that generates the multi-select lookup sheet's done button
-    ///     label.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>Done</c>.
-    /// </value>
-    public Func<LookupLabelContext, string> DoneLabel { get; set; } = context => "Done";
 
     /// <summary>
     ///     Gets or sets the callback that generates the lookup's failed search description.
@@ -126,34 +73,6 @@ public sealed class LookupLabelOptions
         context => $"Type at least {context.MinimumSearchLength} characters to search.";
 
     /// <summary>
-    ///     Gets or sets the callback that generates the end of a multi-select lookup's summary, for
-    ///     the items it doesn't name.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>and 2 more</c>, with the number of items not named.
-    /// </value>
-    public Func<LookupLabelContext, string> MoreText { get; set; } =
-        context => $"and {context.Count} more";
-
-    /// <summary>
-    ///     Gets or sets the callback that generates the multi-select lookup sheet's key hint for
-    ///     creating an item.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>new</c>.
-    /// </value>
-    public Func<LookupLabelContext, string> NewHint { get; set; } = context => "new";
-
-    /// <summary>
-    ///     Gets or sets the callback that generates the read-only lookup's text when nothing is
-    ///     selected.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>None</c>.
-    /// </value>
-    public Func<LookupLabelContext, string> NoneText { get; set; } = context => "None";
-
-    /// <summary>
     ///     Gets or sets the callback that generates the lookup's no-results description for a
     ///     search term.
     /// </summary>
@@ -173,32 +92,6 @@ public sealed class LookupLabelOptions
         context => "No results found";
 
     /// <summary>
-    ///     Gets or sets the callback that generates the multi-select lookup sheet's title when no
-    ///     selected item matches the search.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>No tags selected</c> for a field labelled <c>Tags</c>, or
-    ///     <c>No selected tags match “term”</c> when there is a search term.
-    /// </value>
-    public Func<LookupLabelContext, string> NoSelectedTitle { get; set; } =
-        context =>
-            context.Term is null
-                ? $"No {SentenceCase(context.FieldLabel)} selected"
-                : $"No selected {SentenceCase(context.FieldLabel)} match “{context.Term}”";
-
-    /// <summary>
-    ///     Gets or sets the callback that generates the multi-select lookup's remove button label
-    ///     for screen readers.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>Remove</c>.
-    /// </value>
-    /// <remarks>
-    ///     The item's title follows the label.
-    /// </remarks>
-    public Func<LookupLabelContext, string> RemoveLabel { get; set; } = context => "Remove";
-
-    /// <summary>
     ///     Gets or sets the callback that generates the lookup's retry button label after a failed
     ///     search.
     /// </summary>
@@ -208,8 +101,8 @@ public sealed class LookupLabelOptions
     public Func<LookupLabelContext, string> RetryLabel { get; set; } = context => "Try again";
 
     /// <summary>
-    ///     Gets or sets the callback that generates the lookup's search input label for screen
-    ///     readers when it has no placeholder.
+    ///     Gets or sets the callback that generates the lookup's search input label when it has no
+    ///     placeholder.
     /// </summary>
     /// <value>
     ///     The default returns <c>Search</c>.
@@ -217,31 +110,13 @@ public sealed class LookupLabelOptions
     public Func<LookupLabelContext, string> SearchLabel { get; set; } = context => "Search";
 
     /// <summary>
-    ///     Gets or sets the callback that generates the multi-select lookup sheet's label for
-    ///     showing the selected items.
+    ///     Gets or sets the callback that generates the multi-select lookup's group title for
+    ///     pinned selected items.
     /// </summary>
     /// <value>
     ///     The default returns <c>Selected</c>.
     /// </value>
     public Func<LookupLabelContext, string> SelectedLabel { get; set; } = context => "Selected";
-
-    /// <summary>
-    ///     Gets or sets the callback that generates the multi-select lookup sheet's key hint for
-    ///     selecting or deselecting an item.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>toggle</c>.
-    /// </value>
-    public Func<LookupLabelContext, string> ToggleHint { get; set; } = context => "toggle";
-
-    /// <summary>
-    ///     Gets or sets the callback that generates the screen reader label for the multi-select
-    ///     lookup sheet's choice between all items and the selected items.
-    /// </summary>
-    /// <value>
-    ///     The default returns <c>Show</c>.
-    /// </value>
-    public Func<LookupLabelContext, string> ViewLabel { get; set; } = context => "Show";
 
     // Labels are usually sentence case, so they continue a sentence unless they start with an acronym
     private static string SentenceCase(string label)

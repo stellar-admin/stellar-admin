@@ -31,7 +31,7 @@ public sealed class DependentFieldsCitiesScenario : Scenario
                     fields
                         .Add(destination => destination.CityId)
                         .DependsOn(destination => destination.CountryId)
-                        .UseLookupSheetEditor(lookup =>
+                        .UseLookupSelectEditor(lookup =>
                             lookup.UseResource<City>(items =>
                                 items.Where(
                                     (city, destination) => city.CountryId == destination.CountryId

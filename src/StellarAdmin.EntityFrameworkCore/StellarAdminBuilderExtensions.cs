@@ -286,7 +286,7 @@ public static class StellarAdminBuilderExtensions
 
     // A many-to-many navigation without an entity type for its join table binds as the keys of its related entities.
     // A navigation that can't be bound, or an editor that selects one item, leaves the field out. A field with no
-    // editor gets a multi-lookup sheet once its related entity's resource is found.
+    // editor gets a lookup select editor once its related entity's resource is found.
     private static void UseManyToManyBinders<TEntity>(
         ResourceOptions<TEntity> options,
         IEntityType entity,
@@ -331,7 +331,6 @@ public static class StellarAdminBuilderExtensions
                         or LookupSelectEditor
                         or SelectEditor
                         or ToggleGroupEditor
-                        or MultiLookupSheetEditor
                     )
             )
             {
@@ -339,7 +338,7 @@ public static class StellarAdminBuilderExtensions
                 options.ReportProblem(
                     EfCoreConfigurationEvents.SingleValueManyToManyEditor,
                     $"The `{field.FieldName}` field isn't on the {FormName(options, form)} form because `{typeof(TEntity).Name}.{segment.Name}` is a many-to-many field, and its editor selects one item.",
-                    "Call `UseCheckboxGroupEditor`, `UseSelectEditor`, `UseToggleGroupEditor` or `UseMultiLookupSheetEditor` on the field.",
+                    "Call `UseCheckboxGroupEditor`, `UseSelectEditor`, `UseToggleGroupEditor` or `UseLookupSelectEditor` on the field.",
                     field
                 );
                 continue;
@@ -363,7 +362,7 @@ public static class StellarAdminBuilderExtensions
     }
 
     // A choice or lookup editor without items on a foreign key or many-to-many field takes them from the related
-    // entity's resource, and a field with no editor gets a lookup sheet for it
+    // entity's resource, and a field with no editor gets a lookup select editor for it
     private static void InferReferencedResources(
         IEntityType entity,
         ResourceFormOptions form,

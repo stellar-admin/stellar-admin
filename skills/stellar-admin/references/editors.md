@@ -56,8 +56,8 @@ fields.Add(booking => booking.Notes, field =>
 | Whole number in a range | `SliderEditor` |
 | Verification or PIN code | `OneTimeCodeEditor` |
 | Foreign key with few related rows | `NativeSelectEditor` or `SelectEditor`, with items from the related resource ([relationships](relationships.md)) |
-| Foreign key with many related rows, searchable, create new | `LookupSheetEditor` ([relationships](relationships.md)) |
-| Several keys from a long list (many-to-many) | `MultiLookupSheetEditor` ([relationships](relationships.md)) |
+| Foreign key with many related rows, searchable, create new | `LookupSelectEditor` ([relationships](relationships.md)) |
+| Several keys from a long list (many-to-many) | `LookupSelectEditor` on a collection property ([relationships](relationships.md)) |
 | Image stored as a file name, key or URL | `ImageEditor` ([images](#images)) |
 | Name of an icon (an amenity's or a category's icon) | `IconEditor` ([icons](#icons)) |
 
@@ -81,9 +81,9 @@ A `string` without `[DataType]` gets a single-line text input, however long its 
 | Flags enum | Text input; use `CheckboxGroupEditor` or `ToggleGroupEditor` on a collection instead |
 | Array or list of strings or numbers (`List<string>`, `int[]`, `IReadOnlyList<decimal>`) | List editor |
 | `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` with a string or enum key and a string, number or enum value | Dictionary editor |
-| Foreign key (`int CustomerId`) on an EF Core entity form, `Customer` a registered resource | `LookupSheetEditor` of customers |
-| Many-to-many navigation on an EF Core entity form, related type a registered resource | `MultiLookupSheetEditor` |
-| Any other foreign key | **Number input**: configure `NativeSelectEditor` or `LookupSheetEditor` |
+| Foreign key (`int CustomerId`) on an EF Core entity form, `Customer` a registered resource | `LookupSelectEditor` of customers |
+| Many-to-many navigation on an EF Core entity form, related type a registered resource | `LookupSelectEditor` |
+| Any other foreign key | **Number input**: configure `NativeSelectEditor`, `SelectEditor` or `LookupSelectEditor` |
 
 Settings left unset are inferred from the property (for example, `SliderEditor` takes `Min`/`Max` from `[Range]`, `OneTimeCodeEditor` takes `Length` from the property's maximum length); explicit settings win.
 
@@ -107,11 +107,11 @@ Settings left unset are inferred from the property (for example, `SliderEditor` 
 | `OneTimeCodeEditor` | `Length` (from max length, else 6) |
 | `ListEditor` | `MinItems`, `MaxItems` (from `[MinLength]`, `[MaxLength]`, `[Length]`), `Sortable`, `Numbered`, `Unique`, `Pattern`, `PatternMessage`, `MaxLength`, `Min`, `Max`, `Step`, `Casing` (`ListEditorCasing.None`, `Upper`, `Lower`), `Align` (`ListEditorAlign.Start`, `End`; numbers default to `End`), `Prefix`, `Suffix`, `Placeholder`, `AddText`, `EmptyText`; see [lists and dictionaries](#lists-and-dictionaries) |
 | `DictionaryEditor` | `MinItems`, `MaxItems`, `Numbered`, `AddText`, `EmptyText`, `Key(...)` and `Value(...)` with `Label`, `Placeholder`, `Pattern`, `PatternMessage`, `MaxLength`, `Casing` (`DictionaryEditorCasing`) and `UseItems(...)` or `UseResource<T>()`; `Value(...)` also has `Min`, `Max`, `Step`, `Prefix`, `Suffix` and `Align` (`DictionaryEditorAlign`); see [lists and dictionaries](#lists-and-dictionaries) |
-| `LookupSheetEditor`, `MultiLookupSheetEditor` | See [relationships](relationships.md#lookup-sheet-settings) |
+| `LookupSelectEditor` | See [relationships](relationships.md#lookup-select-settings) |
 | `ImageEditor` | `StoreImage(...)` (required), `ResolveUrl(...)`, `Layout` (`ImageEditorLayout.Dropzone`, `Compact`, `Attachment`), `MaxFileSize` (bytes, default 5 MB), `AcceptedTypes` (default JPEG, PNG, WebP, GIF, AVIF); see [images](#images) |
 | `IconEditor` | `Icons` (the names offered; default every registered icon), `Layout` (`IconEditorLayout.Auto`, `Picker`, `Inline`); see [icons](#icons) |
 
-Every editor also has `ClassNames` for extra CSS classes on its parts (`ClassNames.Media` on choice editors, `ClassNames.Trigger`, `ClassNames.Popover` and `ClassNames.Item` on `SelectEditor`, `ClassNames.Image` and `ClassNames.Note` on `ImageEditor`). `RadioGroupFlow`, `CheckboxGroupFlow`, `SelectPresentation`, `SelectFilter`, `SliderMarkLabels` and the list and dictionary editors' casing and alignment enums are in `StellarAdmin.UI`; the appearance enums are in `StellarAdmin.Resources.Editors`.
+Every editor also has `ClassNames` for extra CSS classes on its parts (`ClassNames.Media` on choice editors, `ClassNames.Trigger`, `ClassNames.Popover`, `ClassNames.Item` and `ClassNames.Media` on `SelectEditor` and `LookupSelectEditor`, `ClassNames.Image` and `ClassNames.Note` on `ImageEditor`). `RadioGroupFlow`, `CheckboxGroupFlow`, `SelectPresentation`, `SelectFilter`, `SliderMarkLabels` and the list and dictionary editors' casing and alignment enums are in `StellarAdmin.UI`; the appearance enums are in `StellarAdmin.Resources.Editors`.
 
 ```csharp
 fields.Add(booking => booking.Travellers).UseSliderEditor(slider =>
@@ -233,7 +233,7 @@ fields.Add(tour => tour.GuidesByLanguage).UseDictionaryEditor(dictionary =>
 ```
 
 - An enum key or value is a select of its members; `UseItems` and `UseResource<T>` take the same sources as `NativeSelectEditor` ([choices](#choices)). Keys are unique, so with a select key the dictionary has at most one entry per item.
-- Lists hold text and numbers only. A list of enum members is a `CheckboxGroupEditor`, `ToggleGroupEditor` or `SelectEditor`, and a list of related records a `MultiLookupSheetEditor`.
+- Lists hold text and numbers only. A list of enum members is a `CheckboxGroupEditor`, `ToggleGroupEditor` or `SelectEditor`, and a list of related records a `LookupSelectEditor`.
 - The browser checks each row, and the panel checks the posted rows again on save: the number of items, duplicates, a dictionary row's missing key or value, and each item's pattern, length and range. A row's error shows under the row and the number of items under the field.
 - A handler's `ResourceValidationError` for an item goes under that row: `new ResourceValidationError("Highlights[2]", "...")`, or `"LocalNames[1].Key"` for a dictionary's key.
 - Removing every row saves an empty collection. Rows left blank are dropped.

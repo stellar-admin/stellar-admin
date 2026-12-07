@@ -122,7 +122,7 @@ public class DependentFieldTests
     }
 
     [Test]
-    public async Task EditForm_ParentEmpty_DisablesLookupButton()
+    public async Task EditForm_ParentEmpty_DisablesLookupSelectAndClearsValue()
     {
         // Arrange
         await using var sut = await CreateHost(new());
@@ -132,9 +132,19 @@ public class DependentFieldTests
         var document = await client.GetDocumentAsync(EditUrl);
 
         // Assert
-        var choose = document.RequiredElement("#Entity_PlaceId-choose");
-        await Assert.That(choose.HasAttribute("disabled")).IsTrue();
-        await Assert.That(choose.TextContent.Trim()).IsEqualTo("Select Country first");
+        var field = document.RequiredElement("admin-dependent-field[field='Entity.PlaceId']");
+        var select = field.RequiredElement("ui-select");
+        await Assert.That(select.HasAttribute("disabled")).IsTrue();
+        await Assert
+            .That(select.RequiredElement("ui-select-value").GetAttribute("placeholder"))
+            .IsEqualTo("Select Country first");
+        await Assert
+            .That(
+                field
+                    .RequiredElement("input[type='hidden'][name='Entity.PlaceId']")
+                    .GetAttribute("value")
+            )
+            .IsEqualTo("");
     }
 
     [Test]
@@ -199,25 +209,42 @@ public class DependentFieldTests
     }
 
     [Test]
-    public async Task LookupSheet_ParentValues_PassToTheSearch()
+    public async Task LookupSelect_ParentValues_PassToNextPageUrl()
     {
         // Arrange
-        await using var sut = await CreateHost(new());
+        await using var sut = await CreateHost(
+            new(),
+            fields =>
+            {
+                fields.Add(trip => trip.CountryId).UseNativeSelectEditor(UseCountries);
+                fields
+                    .Add(trip => trip.PlaceId)
+                    .DependsOn(trip => trip.CountryId)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.PageSize = 1;
+                        lookup.UseSource<PlaceLookupSource>(trip => trip.CountryId!.Value);
+                    });
+            }
+        );
         using var client = sut.CreateClient();
 
         // Act
-        var document = await client.GetDocumentAsync(
-            "/stellaradmin/products/lookupsheet/7?form=edit&field=PlaceId&for=Entity_PlaceId&Model.CountryId=2"
+        using var response = await client.GetAsync(
+            "/stellaradmin/products/lookupselect/7?form=edit&field=PlaceId&Model.CountryId=1"
         );
 
         // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
         await Assert
-            .That(document.RequiredElement("[data-lookup='search']").GetAttribute("hx-get"))
-            .IsEqualTo("/stellaradmin/products/lookup/7?form=edit&field=PlaceId&Model.CountryId=2");
+            .That(response.Headers.GetValues("X-Lookup-Next-Url").Single())
+            .IsEqualTo(
+                "/stellaradmin/products/lookupselect/7?form=edit&field=PlaceId&skip=1&Model.CountryId=1"
+            );
     }
 
     [Test]
-    public async Task Lookup_ParentValues_SearchWithTheArgument()
+    public async Task LookupSelect_ParentValues_SearchWithTheArgument()
     {
         // Arrange
         await using var sut = await CreateHost(new());
@@ -226,7 +253,7 @@ public class DependentFieldTests
 
         // Act
         var document = await client.GetDocumentAsync(
-            "/stellaradmin/products/lookup/7?form=edit&field=PlaceId&Model.CountryId=1"
+            "/stellaradmin/products/lookupselect/7?form=edit&field=PlaceId&Model.CountryId=1"
         );
 
         // Assert
@@ -234,14 +261,14 @@ public class DependentFieldTests
         await Assert
             .That(
                 document
-                    .QuerySelectorAll("[data-lookup='item']")
+                    .QuerySelectorAll("ui-select-item")
                     .Select(item => item.GetAttribute("value")!)
             )
             .IsEquivalentTo(["1", "2"], CollectionOrdering.Matching);
     }
 
     [Test]
-    public async Task Lookup_ParentEmpty_ReturnsNotFound()
+    public async Task LookupSelect_ParentEmpty_ReturnsNotFound()
     {
         // Arrange
         await using var sut = await CreateHost(new());
@@ -249,7 +276,7 @@ public class DependentFieldTests
 
         // Act
         using var response = await client.GetAsync(
-            "/stellaradmin/products/lookup/7?form=edit&field=PlaceId"
+            "/stellaradmin/products/lookupselect/7?form=edit&field=PlaceId"
         );
 
         // Assert
@@ -383,7 +410,7 @@ public class DependentFieldTests
         fields
             .Add(trip => trip.PlaceId)
             .DependsOn(trip => trip.CountryId)
-            .UseLookupSheetEditor(lookup =>
+            .UseLookupSelectEditor(lookup =>
                 lookup.UseSource<PlaceLookupSource>(trip => trip.CountryId!.Value)
             );
         fields
