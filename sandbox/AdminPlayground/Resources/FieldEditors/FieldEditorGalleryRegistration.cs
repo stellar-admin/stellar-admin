@@ -161,7 +161,7 @@ internal static class FieldEditorGalleryRegistration
                             fields.Add(model => model.Country);
                             fields
                                 .Add(model => model.HubCode)
-                                .UseLookupSheetEditor(lookup =>
+                                .UseLookupSelectEditor(lookup =>
                                 {
                                     lookup.UseResource<GalleryAirport>();
                                     lookup.EnableCreate();
