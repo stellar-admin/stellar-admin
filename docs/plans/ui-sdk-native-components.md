@@ -14,7 +14,7 @@ Agreed with Jerrie (2026-12-05): move Accordion, Avatar, Segmented Control, Sele
 | 2 | Avatar | `TagHelpers/Avatar/`, `avatar.css` | Adopt `@ui-sdk/web/avatar` when `src` is present so broken/slow images show initials fallback | Done (2026-12-05) |
 | 3 | Segmented Control | `TagHelpers/SegmentedControl/`, `segmented-control.css` | Replace hidden radios with `@ui-sdk/web/segmented-control` for sliding indicator and real `read-only` | Done (2026-12-06) |
 | 4 | Select | `TagHelpers/NativeSelect/`, `TagHelpers/Select/`, `native-select.css`, `select.css` | Renamed native `<sa-select>` to `<sa-native-select>` (and admin `SelectEditor` to `NativeSelectEditor`); added composable `@ui-sdk/web/select` `<sa-select>` with `asp-items` shorthand | Done (2026-12-06) |
-| 5 | Toggle & Toggle Group | `TagHelpers/Toggle/`, `TagHelpers/ToggleGroup/`, `toggle.css`, `toggle-group.css` | Build on `@ui-sdk/web/toggle` with a thin form-sync and `read-only` wrapper (or agree form-binding split) | Planned |
+| 5 | Toggle & Toggle Group | `TagHelpers/Toggle/`, `TagHelpers/ToggleGroup/`, `toggle.css`, `toggle-group.css` | Keep native HTML/CSS (`@ui-sdk/web/toggle` is not form-associated and has no `read-only`) | Kept native (2026-12-07) |
 | 6 | Progress | `TagHelpers/Progress/`, `progress.css` | Adopt `@ui-sdk/web/progress` to fix missing `progressbar` ARIA, add indeterminate state and support live client `.value` updates | Planned |
 
 ## Stages
@@ -74,6 +74,7 @@ Adopt `@ui-sdk/web/progress` (`<ui-progress>`, `<ui-progress-label>`, `<ui-progr
 
 Agreed with Jerrie (2026-12-05) to keep on native HTML and CSS:
 
+- **Toggle & Toggle Group (`<sa-toggle>`, `<sa-toggle-group>`):** Re-evaluated in Stage 5 (2026-12-07) and kept on native checkboxes/radios. `@ui-sdk/web/toggle` is not form-associated and has no `read-only` option, whereas StellarAdmin's toggle controls must participate natively in forms (`asp-for`, `FormData`, `form`, `<fieldset disabled>`, `form.reset()`, `CheckboxHiddenInput`, `CheckboxGroupModelBinderProvider`, Admin Panel `ToggleGroupEditor`, and bubbling `change` events for htmx and dependent fields).
 - **Textarea (`<sa-textarea>`):** Already uses native `<textarea>` with CSS `field-sizing: content` (and `field-sizing: fixed` when `rows` is set). `@ui-sdk/web/textarea` only adds a JS resize fallback for browsers without `field-sizing: content`, which is too little value for loading JS on every textarea.
 - **Switch (`<sa-switch>`):** Native `<input type="checkbox" role="switch">` with `CheckboxHiddenInput` already provides proper ARIA, zero-JS `bool` binding, and bubbling `change`.
 - **Checkbox & Checkbox Group (`<sa-input type="checkbox">`, `<sa-checkbox-group>`):** Native checkboxes preserve zero-JS form submission, `CheckboxHiddenInput`, `CheckboxGroupModelBinderProvider` and native `change` events. Revisit only if a declarative parent "Select all" checkbox becomes a requested feature.
@@ -85,7 +86,7 @@ Agreed with Jerrie (2026-12-05) to keep on native HTML and CSS:
 - **Timeline (`<sa-timeline>`):** Presentational `<ol role="list">` does not need keyboard roving focus.
 - **Separator (`<sa-separator>`):** Static ARIA already emitted by `SeparatorRenderingHelper`.
 
-Note on `ReadOnlyHandlers.cs`: Stages 3, 4 and 5 remove inline `onclick` / `onmousedown` / `onkeydown` handlers from Segmented Control, custom Select and Toggle / Toggle Group. For the native form controls kept above (Switch, Checkbox, Radio, native Select), if strict CSP without `'unsafe-inline'` becomes a requirement later, handle it separately with a small opt-in `readonly-guard.js` module emitted only when `readonly` is present.
+Note on `ReadOnlyHandlers.cs`: Stages 3 and 4 remove inline `onclick` / `onmousedown` / `onkeydown` handlers from Segmented Control and custom Select. For the native form controls kept above (Switch, Checkbox, Radio, Toggle / Toggle Group, native Select), if strict CSP without `'unsafe-inline'` becomes a requirement later, handle it separately with a small opt-in `readonly-guard.js` module emitted only when `readonly` is present.
 
 ## Checklist per completed stage
 
@@ -210,3 +211,14 @@ Verified:
 - Website (`../website`): exported demos and snippets with `docs generate demos` (adding `native-select-*`, new `select-*`, and fingerprinted `select.oyuvu612br.js`), added `content/docs/ui/components/native-select.mdx` and `meta.json` entry, rewrote `content/docs/ui/components/select.mdx` (`uiSdk: select`, `## Built on ui-sdk`, `## JavaScript API`, `## Accessibility`, `## Part classes`, `## API Reference`), added `<sa-select>` to `content/docs/ui/javascript.mdx`, and updated admin/UI pages referencing `UseNativeSelectEditor` / `<sa-native-select>`. `oxlint` (0 warnings/errors), `pnpm types:check` and `pnpm build` (client, SSR and full prerender) pass.
 
 Not checked: screen reader output, virtualized/async `loadmore` client integration, and live visual review of the built website pages.
+
+### Stage 5: Toggle & Toggle Group — Kept native (2026-12-07)
+
+Agreed with Jerrie (2026-12-07) to keep `<sa-toggle>` and `<sa-toggle-group>` on their existing native HTML/CSS implementation rather than migrating to `@ui-sdk/web/toggle`.
+
+Reasoning:
+
+- **Not form-associated and no `read-only`:** Unlike `@ui-sdk/web/segmented-control` and `@ui-sdk/web/select` (both form-associated via `ElementInternals` with native `read-only`), `@ui-sdk/web/toggle` explicitly does not participate in forms and has no `read-only` mode (its own documentation recommends Checkbox or Radio for form choices). In StellarAdmin, `<sa-toggle>` and `<sa-toggle-group>` are first-class form controls and back the Admin Panel's `ToggleGroupEditor`.
+- **Custom sync glue and edge-case risk:** Maintaining form association on top of `@ui-sdk/web/toggle` would require owning custom hidden-input synchronization, `form="..."`, `<fieldset disabled>`, `form.reset()`, `read-only` event cancellation, empty-string values (`""` used by nullable boolean choices in `ToggleGroupEditor`) and comma-containing values against `ui-toggle-group`'s comma-separated `default-value`, and would still risk hidden inputs drifting out of sync when callers mutate `el.pressed` or `el.value` directly (which commits quietly without firing events).
+- **Zero-JS and native events preserved:** The existing implementation works with 0 B of JavaScript and provides native `FormData`, `form.reset()`, `CheckboxHiddenInput`, `CheckboxGroupModelBinderProvider`, and bubbling `change` events (used by htmx `hx-trigger="change"` and `stellar-admin-panel.js` dependent fields) — the same reasons Switch, Checkbox Group and Radio Group were kept native.
+- **Limited upside:** Roving arrow-key focus in multi-select groups and `deselectable` in single-select groups are toolbar conveniences rather than compelling wins for form controls, and inline `ReadOnlyHandlers` are already deferred to a shared opt-in `readonly-guard.js` across all native form controls if strict CSP is ever required.
