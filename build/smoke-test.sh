@@ -109,7 +109,6 @@ cat > "$APP/Pages/Shared/_Layout.cshtml" <<'RAZOR'
     <title>Smoke</title>
     <link rel="stylesheet" href="/_content/StellarAdmin.UI/stellar-admin.css" />
     <link rel="stylesheet" href="/_content/StellarAdmin/stellar-admin-panel.css" />
-    <script type="module" src="/_content/StellarAdmin.UI/stellar-admin.js"></script>
 </head>
 <body>
     @RenderBody()
@@ -128,6 +127,12 @@ cat > "$APP/Pages/Index.cshtml" <<'RAZOR'
 <sa-data-grid items='@(new[] { new { Name = "Smoke row" } })'>
     <sa-data-grid-column title="Name" field="Name" />
 </sa-data-grid>
+<sa-accordion id="smoke-accordion">
+    <sa-accordion-item value="item-1">
+        <sa-accordion-trigger>Smoke accordion</sa-accordion-trigger>
+        <sa-accordion-panel>Smoke accordion content</sa-accordion-panel>
+    </sa-accordion-item>
+</sa-accordion>
 RAZOR
 
 step "Restoring and building"
@@ -164,6 +169,13 @@ echo "$PAGE" | grep -q '<sa-button' && fail "raw <sa-button> left in output (tag
 echo "$PAGE" | grep -q 'Smoke row' || fail "data grid did not render its row"
 echo "$PAGE" | grep -q '<sa-data-grid' && fail "raw data grid tags left in output"
 
+echo "$PAGE" | grep -q 'id="smoke-accordion"' || fail "accordion tag helper did not render"
+echo "$PAGE" | grep -q '<sa-accordion' && fail "raw <sa-accordion> left in output"
+ACCORDION_SCRIPT="$(echo "$PAGE" | grep -oE '<script[^>]*src="/_content/StellarAdmin\.UI/js/accordion\.js\?v=[^"]+"[^>]*>' | head -n 1 || true)"
+[[ -n "$ACCORDION_SCRIPT" ]] || fail "accordion tag helper did not emit a versioned module script"
+echo "$ACCORDION_SCRIPT" | grep -q 'type="module"' || fail "accordion script tag missing type=\"module\""
+ACCORDION_SCRIPT_URL="$(echo "$ACCORDION_SCRIPT" | sed -E 's/.*src="([^"]+)".*/\1/')"
+
 step "Asserting static web assets from the package"
 assert_asset() {
   local path="$1" needle="$2"
@@ -181,8 +193,8 @@ assert_asset() {
 }
 assert_asset /_content/StellarAdmin.UI/stellar-admin.css "--sa-color-"
 assert_asset /_content/StellarAdmin.UI/stellar-admin.theme-variables.json "--sa-accent"
-assert_asset /_content/StellarAdmin.UI/stellar-admin.js "customElements.define"
-assert_asset /_content/StellarAdmin.UI/rich-text-editor.js "sel-rich-text-editor"
+assert_asset "$ACCORDION_SCRIPT_URL" "ui-accordion-trigger"
+assert_asset /_content/StellarAdmin.UI/js/rich-text-editor.js "ui-sa-rich-text-editor"
 assert_asset /_content/StellarAdmin/stellar-admin-panel.css "sa-resource-view"
 assert_asset /_content/StellarAdmin/htmx.min.js "htmx"
 
