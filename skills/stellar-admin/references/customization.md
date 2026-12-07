@@ -11,6 +11,7 @@ Add to or replace generated pages with Razor views in the app, change labels for
 - [Add content to a generated page](#add-content-to-a-generated-page)
 - [Page tag helpers and slots](#page-tag-helpers-and-slots)
 - [Global labels](#global-labels)
+- [Configure StellarAdmin.UI](#configure-stellaradminui)
 - [Template overrides](#template-overrides)
 
 ## View imports
@@ -44,7 +45,7 @@ Add a view named after the action in a folder named by the resource's **slug**: 
 
 - Models are in `StellarAdmin.Areas.StellarAdmin.ViewModels`. Use these public types, not the interfaces in `.Internal`.
 - Lookup is normal MVC view lookup, so `Areas/StellarAdmin/Views/Shared/ResourceIndex.cshtml` overrides the index of every resource.
-- Override to add to a page; keep `<sa-index-page>`, `<sa-form-page>` or `<sa-view-page>` to render the standard content rather than rebuilding grids and forms.
+- Override to add to a page. Keep `<sa-index-page>`, `<sa-form-page>` or `<sa-view-page>` to render the standard content rather than rebuilding grids and forms.
 
 ## Home page
 
@@ -59,11 +60,11 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-To replace the home page in every environment, add `Areas/StellarAdmin/Views/Home/Index.cshtml` to the app. Its model is internal, so don't declare `@model`; inject services or use a view component for the page's data. It needs the [view imports](#view-imports) like any other override.
+To replace the home page in every environment, add `Areas/StellarAdmin/Views/Home/Index.cshtml` to the app. Its model is internal, so don't declare `@model`. Inject services or use a view component for the page's data. It needs the [view imports](#view-imports) like any other override.
 
 ## Environment indicator
 
-Show which environment the app runs in on every panel page: a stripe, a frame or a banner across the top of the window. There is one indicator; call `EnableEnvironmentIndicator` only in the environments that should show it, however the app determines its environment. Not calling it shows nothing.
+Show which environment the app runs in on every panel page: a stripe, a frame or a banner across the top of the window. There is one indicator. Call `EnableEnvironmentIndicator` only in the environments that should show it, however the app determines its environment. Not calling it shows nothing.
 
 ```csharp
 var environment = builder.Configuration["Deployment:Environment"];
@@ -93,13 +94,15 @@ builder.Services.AddStellarAdmin(admin =>
 | --- | --- | --- |
 | `EnvironmentIndicator.Stripe(label)` | A thin bar across the top, with the label on a tab | `Color`, `TabSize` |
 | `EnvironmentIndicator.Frame(label)` | A border around the window, with the label on a tab at the top | `Color`, `TabSize` |
-| `EnvironmentIndicator.Banner(label)` | A bar across the top with the label and an optional `Description`; the page and sidebar move down | `Color`, `Description` |
+| `EnvironmentIndicator.Banner(label)` | A bar across the top with the label and an optional `Description`. The page and sidebar move down | `Color`, `Description` |
 
 - `Color` is `EnvironmentColor.Neutral` (the default), `Info`, `Success`, `Warning` or `Danger`, which follow the theme and dark mode, or `EnvironmentColor.Custom("#7c3aed")` and `EnvironmentColor.Custom("#7c3aed", "#c4b5fd")` with a second colour for dark mode. The text colour is chosen automatically.
 - `TabSize` is `EnvironmentIndicatorTabSize.Small`, `Medium` (the default), `Large` or `ExtraLarge`.
-- The types are in the `StellarAdmin` namespace. Pages outside the panel, such as the app's sign-in pages, don't get the indicator; add `<sa-environment-stripe>`, `<sa-environment-frame>` or `<sa-environment-banner>` from StellarAdmin.UI to their layout.
+- The types are in the `StellarAdmin` namespace. Pages outside the panel, such as the app's sign-in pages, don't get the indicator. Add `<sa-environment-stripe>`, `<sa-environment-frame>` or `<sa-environment-banner>` from StellarAdmin.UI to their layout.
 
 ## Add content to a generated page
+
+For summaries, stats or panels above, beside or below a list, prefer [widgets](widgets.md#index-pages) (such as `WidgetPlacement.Top`). Use a page override for custom markup outside widget slots or for custom header actions.
 
 A summary above the Bookings list:
 
@@ -123,18 +126,18 @@ A summary above the Bookings list:
 ```
 
 - `Model.Items` holds only the current page of rows, so compute totals with your own query, as above.
-- `sa-index-page` has no slot between its header and the grid; content goes above or below the whole page, or into the header action slots.
-- Set `ViewData["Title"]` yourself; the built-in view sets it to `Model.Title`.
+- `sa-index-page` has no slot between its header and the grid. Content goes above or below the whole page, or into the header action slots.
+- Set `ViewData["Title"]` yourself. The built-in view sets it to `Model.Title`.
 - Search, scopes, sorting and paging keep working: they replace only the grid.
-- Don't put page-level content in row details; those render once per row.
+- Don't put page-level content in row details, because those render once per row.
 
 ## Page tag helpers and slots
 
 | Tag | Attributes | Slots |
 | --- | --- | --- |
-| `<sa-index-page>` | `model`, `view`, `class` | `pre-page-actions`, `post-page-actions` (beside the Create button) |
-| `<sa-form-page>` | `model`, `view`, `class` | `pre-form-fields`, `post-form-fields`, `form-leading-actions`, `pre-form-actions`, `post-form-actions` (in the page header, beside Cancel and the submit button, which belong to the form through its `form` attribute) |
-| `<sa-view-page>` | `model`, `view`, `class` | `pre-page-actions`, `post-page-actions`, `pre-view-fields`, `post-view-fields` |
+| `<sa-index-page>` | `model`, `view` | `pre-page-actions`, `post-page-actions` (beside the Create button) |
+| `<sa-form-page>` | `model`, `view` | `pre-form-fields`, `post-form-fields`, `form-leading-actions`, `pre-form-actions`, `post-form-actions` (in the page header, beside Cancel and the submit button, which belong to the form through its `form` attribute) |
+| `<sa-view-page>` | `model`, `view` | `pre-page-actions`, `post-page-actions`, `pre-view-fields`, `post-view-fields` |
 
 Fill a slot with `<sa-slot-content>` inside the tag:
 
@@ -152,11 +155,11 @@ Fill a slot with `<sa-slot-content>` inside the tag:
 </sa-view-page>
 ```
 
-The edit page has no Delete button; to add one, override Edit and put a `ButtonVariant.OutlineDestructive` button inside `<sa-alert-dialog-trigger for="delete-confirm-dialog">` in `form-leading-actions`, then render `<partial name="_FormDeleteDialog" model="Model.Delete" />` after `<sa-form-page>` (both only when `Model.Delete` isn't null). `view="_MyIndexPage"` renders the tag through your own partial instead of the built-in one; in a view or form page partial, keep `<partial name="_PageSummary" />` after the title to show the [record summary](view-pages.md#record-summary).
+The edit page has no Delete button. To add one, override Edit and put a `ButtonVariant.OutlineDestructive` button inside `<sa-alert-dialog-trigger for="delete-confirm-dialog">` in `form-leading-actions`, then render `<partial name="_FormDeleteDialog" model="Model.Delete" />` after `<sa-form-page>` (both only when `Model.Delete` isn't null). `view="_MyIndexPage"` renders the tag through your own partial instead of the built-in one. In a view or form page partial, keep `<partial name="_PageSummary" />` after the title to show the [record summary](view-pages.md#record-summary).
 
 ## Global labels
 
-Change label patterns for every resource with `ConfigureResourceLabels`; each callback receives a `ResourceLabelContext` with `SingularLabel` and `PluralLabel`. Page-level settings (`create.Title`, `index.Title`) still win.
+Change label patterns for every resource with `ConfigureResourceLabels`. Each callback receives a `ResourceLabelContext` with `SingularLabel` and `PluralLabel`. Page-level settings (`create.Title`, `index.Title`) still win.
 
 ```csharp
 admin.ConfigureResourceLabels(labels =>
@@ -176,15 +179,35 @@ admin.ConfigureResourceLabels(labels =>
 
 | Group | Labels |
 | --- | --- |
-| `Index` | `Title`, `CreateLabel`, `EditLabel`, `ViewLabel`, `DeleteLabel`, `SearchPlaceholder` |
-| `Create`, `Edit` | `Title`, `SubmitLabel`; `Create` also has `AddAnotherLabel` |
+| `Index` | `Title`, `CreateLabel`, `EditLabel`, `ViewLabel`, `DeleteLabel`, `SearchPlaceholder`, `SaveLabel`, `CancelLabel`, `SavedMessage`, `CreatedMessage`, `NotShownMessage` |
+| `Create`, `Edit` | `Title`, `SubmitLabel`. `Create` also has `AddAnotherLabel` |
 | `View` | `Title` |
 | `Delete` | `Title`, `Message`, `ConfirmLabel`, `CancelLabel`, `PendingAnnouncement` (what screen readers hear while a delete from the index page runs) |
 | `Lookup` | `ChooseLabel`, `ClearLabel`, `CreateLabel`, `SearchLabel`, `SelectedLabel`, `LoadMoreLabel`, `MinimumSearchLengthMessage`, `NoResultsTitle`, `NoResultsDescription`, `ErrorTitle`, `ErrorDescription`, `RetryLabel` (`LookupLabelContext`) |
-| `ListEditor`, `DictionaryEditor` | `AddText`, `EmptyText`, `NoneText`, `CountText`, `FullText`, `TooFewText`, `DuplicateText`, `PatternText`, `MaxLengthText`, `RangeText`, `RemoveLabel`; `ListEditor` also has `ItemLabel` and `MoveLabel`, and `DictionaryEditor` `KeyLabel`, `ValueLabel` and `RequiredText` (`ListEditorLabelContext`, `DictionaryEditorLabelContext`). `{n}`, `{count}` and `{value}` in a text are filled in as rows change |
+| `ListEditor`, `DictionaryEditor` | `AddText`, `EmptyText`, `NoneText`, `CountText`, `FullText`, `TooFewText`, `DuplicateText`, `PatternText`, `MaxLengthText`, `RangeText`, `RemoveLabel`. `ListEditor` also has `ItemLabel` and `MoveLabel`, and `DictionaryEditor` `KeyLabel`, `ValueLabel` and `RequiredText` (`ListEditorLabelContext`, `DictionaryEditorLabelContext`). `{n}`, `{count}` and `{value}` in a text are filled in as rows change |
 | `Sheet` | `SaveErrorDescription`, `ErrorTitle`, `ErrorDescription`, `RetryLabel` (plain strings) |
 
-This is the only localization mechanism; there is no `IStringLocalizer` integration. Field labels come from `[Display(Name)]`, which supports resource types.
+This is the only localization mechanism, and there is no `IStringLocalizer` integration. Field labels come from `[Display(Name)]`, which supports resource types.
+
+## Configure StellarAdmin.UI
+
+`AddStellarAdmin()` registers `StellarAdmin.UI` automatically, so configure UI services through `admin.ConfigureUI(ui => ...)` instead of calling `AddStellarAdminUI()` separately:
+
+```csharp
+using StellarAdmin.UI;
+
+builder.Services.AddStellarAdmin(admin =>
+{
+    admin.ConfigureUI(ui =>
+    {
+        ui.AddIconPack<MyIconPack>();
+        ui.ConfigureForms(forms => forms.SectionLayout = FormSectionLayout.Split);
+    });
+});
+```
+
+- Icons: `ui.AddIcon(name, iconDefinition)` adds or replaces a single icon, `ui.AddIconPack<TIconPack>()` (with an optional `IconPackOptions` callback) registers an icon pack and its semantic mappings, and `ui.ClearIcons()` removes previously registered icons so a replacement pack can replace the default Lucide set.
+- Form defaults: `ui.ConfigureForms(forms => forms.SectionLayout = ...)` sets the default `FormSectionLayout` (`Stacked`, `Split` or `Card`) for form sections that don't specify their own.
 
 ## Template overrides
 
@@ -192,10 +215,11 @@ Add a view at the same path to replace the panel's markup everywhere:
 
 | What | Path |
 | --- | --- |
-| A built-in editor | `Areas/StellarAdmin/Views/Shared/EditorTemplates/Editors/{Name}.cshtml` (`TextInput`, `Select`, `RadioGroup`, ...) |
+| A built-in editor, in forms | `Areas/StellarAdmin/Views/Shared/EditorTemplates/Editors/{Name}.cshtml` (`TextInput`, `Select`, `RadioGroup`, ...) |
+| A built-in editor, in inline grid rows | `Areas/StellarAdmin/Views/Shared/EditorTemplates/Compact/Editors/{Name}.cshtml` |
 | A built-in display, in forms and view pages | `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Displays/{Name}.cshtml` |
 | A built-in display, in index cells | `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/Displays/{Name}.cshtml` |
 | The environment indicator | `Areas/StellarAdmin/Views/Shared/_EnvironmentIndicator.cshtml` (model: `EnvironmentIndicator`) |
 | A row details partial | `Areas/StellarAdmin/Views/{slug}/_Name.cshtml` or `Shared/` |
 
-Start from the behaviour you need rather than copying internals; the built-in templates use internal view data that may change between versions. The sidebar's view is not a supported extension point.
+Start from the behaviour you need rather than copying internals, because the built-in templates use internal view data that may change between versions. The sidebar's view is not a supported extension point.

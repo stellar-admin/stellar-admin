@@ -6,8 +6,6 @@ generated: true
 
 # PageHeader
 
-Renders a header at the top of a page's content.
-
 ## Tags
 
 | Tag | Description |
@@ -25,7 +23,6 @@ Renders a header at the top of a page's content.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `sticky` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

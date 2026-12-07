@@ -6,8 +6,6 @@ generated: true
 
 # AppHeader
 
-Renders the bar at the top of the application, as a `<header>` element.
-
 ## Tags
 
 | Tag | Description |

@@ -13,7 +13,6 @@ Renders a registered icon as an `<svg>` element.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `name` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

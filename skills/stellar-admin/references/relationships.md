@@ -35,14 +35,14 @@ admin.AddEfCoreResource<Customer>(resource =>
 ```
 
 - **Title.** `UseTitle` sits on the resource builder next to `UseKey`. Without it, the title is the `string` property the class's `[DisplayColumn]` names, then a `string` property called `Name` or `Title`, then the key. An empty title shows the key.
-- **Look.** `Reference(...)` has `UseDescription` and one kind of media: `UseIcon`, `UseAvatar`, `UseImage` or `UseCode`. Descriptions and media appear in `SelectEditor` and `LookupSelectEditor` options, and media also shows in the single-select trigger.
+- **Look.** `Reference(...)` has `UseDescription` and one kind of media: `UseIcon`, `UseAvatar`, `UseImage` or `UseCode`. Descriptions and media appear in `LookupSelectEditor`, `SelectEditor` and the other choice editors that support them (`RadioGroupEditor`, `CheckboxGroupEditor`, `ToggleGroupEditor` and `SegmentedControlEditor`), and media also shows in single-select triggers.
 - **EF Core resources** also have `SearchOn` (default: the index's `EnableSearch`, then the title), `OrderBy` (default: the index's `DefaultSortBy`, then the title) and `Where`, which limits the records any field may pick. Global query filters apply.
-- **Keep the title to the record's own properties,** and to something EF Core can translate to SQL. A title EF Core can't translate (one that calls your own method) still shows, but the items are ordered by key and searches don't match it, and a configuration problem is logged; set `SearchOn` and `OrderBy` then.
+- **Keep `UseTitle` translatable to SQL.** EF Core resources automatically include navigations that a related resource's `UseTitle` reads (such as `Category.Parent`) for index columns, display fields and record summaries, though a navigation in `UseTitle` is not automatically included for the resource's own view or edit page title unless a field or summary on that page reads it. A title EF Core can't translate (such as one calling a custom method) still shows, but items order by key, searches don't match it and a configuration problem is logged. Set `SearchOn` and `OrderBy` in that case.
 - **A custom data source** needs nothing new: the items load through `ListAsync`, selected records by `ResourceListRequest.Keys`, lookup searches with `Search` and `Paging`, and every request sorted by the index's default sort. Give it a `UseKey`.
 - **Values** are the related resource's key, so the field's type must match it.
 - **Access.** Picking a related record doesn't need access to its resource: someone who edits bookings can pick a customer without managing customers.
 
-Fields then refer to the resource. On an EF Core entity form, a foreign key or a many-to-many navigation takes its items from the related entity's resource: with no editor it gets `LookupSelectEditor`, and a choice or lookup editor without items takes them from there too. A form model, or a resource with a custom data source, names the resource with `UseResource<T>()`:
+On an EF Core entity form, a foreign key or many-to-many navigation automatically takes its items from the related entity's resource (defaulting to `LookupSelectEditor`, or supplying any configured choice or lookup editor that has no explicit items). A form model or custom data source names the resource with `UseResource<T>()`:
 
 ```csharp
 // EF Core entity form: the foreign key names the Customer resource
@@ -164,9 +164,9 @@ fields.Add(trip => trip.CountryId).UseNativeSelectEditor(select =>
 ```
 
 - The value must have the field's type (`int` for an `int` or `int?` foreign key), or its element type for a collection. Otherwise the field keeps its default editor, and a configuration problem is logged.
-- The query projects only value, title and the configured extras; it honours global query filters.
-- The choice items builder: `OrderBy`, `UseDescription`, `UseGroup` (option groups in a select), `Where<TForm>` ([below](#items-that-depend-on-another-field)), and media with `UseIcon`, `UseAvatar`, `UseImage` or `UseCode`.
-- The lookup items builder adds `SearchOn(...)` (the title by default) and `ReferenceFrom<TModel>(model => model.Navigation)`, which names the navigation that loads the selection on an edit page when the foreign key doesn't.
+- The query projects only value, title and the configured extras, and honours global query filters.
+- The choice items builder (`EfCoreChoiceItemsBuilder`) has `OrderBy`, `UseDescription`, `UseGroup` (option groups in a select), `Where<TForm>` ([below](#items-that-depend-on-another-field)), and media with `UseIcon`, `UseAvatar`, `UseImage` or `UseCode`.
+- The lookup items builder (`EfCoreLookupItemsBuilder`) has the same methods except `UseGroup`, and adds `SearchOn(...)` (the title by default) and `ReferenceFrom<TModel>(model => model.Navigation)`, which names the navigation that loads the selection on an edit page when the foreign key doesn't.
 - Title, description and media selectors can read through references and combine values, for example `UseDescription(city => city.Country.Name)`. Don't add null checks for references: the edit page loads the references a selector reads, and a selector that reads a collection or passes the entity to a method gets a separate query instead.
 
 ## Lookups without EF Core
@@ -193,7 +193,7 @@ public sealed class AirportSource(AirportClient client) : LookupSource<Airport, 
 
 - The source is resolved from the request's services, or created with them when the app didn't register it, so its constructor can take services.
 - Media: override one of `GetAvatar` (initials when it returns null), `GetCode`, `GetIcon` or `GetImage`. A source that overrides more than one, or whose value type isn't the field's, makes the field keep its default editor, and a configuration problem is logged.
-- What a source shows is the same on every field that uses it; a field that needs another description or media uses another source, which can derive from the first and override only that.
+- A source shows the same presentation on every field that uses it. For a different description or media, use another source (which can derive from the first and override only that).
 - With a source, `EnableCreate()` needs `EnableCreate<TResource>()` when the item type isn't a registered resource.
 
 ## Items that depend on another field
@@ -213,11 +213,11 @@ fields.Add(trip => trip.CityId)
             items => items.Where<Trip>((city, trip) => city.CountryId == trip.CountryId)));
 ```
 
-- When the country changes, the city field reloads its items and its value is cleared. While the country is empty, the city field is disabled and shows "Select Country first"; set other text with `.DependsOn(trip => trip.CountryId, country => country.EmptyText = "Choose a country to see its cities")`.
-- The form a filter or loader receives holds only the fields named in `DependsOn` (and the key on an edit page); every other property has its default value. A filter that reads `trip.Region` needs `.DependsOn(trip => trip.Region)` too.
+- When the country changes, the city field reloads its items and clears its value. While the country is empty, the city field is disabled and shows "Select Country first". Override this with `.DependsOn(trip => trip.CountryId, country => country.EmptyText = "Choose a country to see its cities")`.
+- The form a filter or loader receives holds only the fields named in `DependsOn` (and the key on an edit page), while every other property has its default value. A filter that reads `trip.Region` needs `.DependsOn(trip => trip.Region)` too.
 - EF `Where<TForm>` is available on the choice and lookup items builders, with the form's type as the type argument. A related EF Core resource is filtered without it, because the editor knows the form: `select.UseResource<City>(items => items.Where((city, trip) => city.CountryId == trip.CountryId))`. A resource with a custom data source can't apply the filter: it is ignored, and a configuration problem is logged.
 - The lookup select popup names its filter ("Filtered by Country: Japan").
-- Saving doesn't check that the city belongs to the country; validate that in the app (a custom handler, or `IValidatableObject` on the model) when it matters.
+- Saving doesn't check that the city belongs to the country. Validate that in the app (a custom handler or `IValidatableObject` on the model) when it matters.
 - A `DependsOn` field that isn't an editable field of the same form, or that makes a cycle, is ignored and reported as a configuration problem.
 
 Choice editors without EF Core take a loader whose first parameter is the form, typed by the editor:
@@ -256,7 +256,7 @@ public sealed class CountryAirportSource(AirportClient client) : LookupSource<Ai
 
 ## Showing related values
 
-A related record of a registered resource shows its title. Columns and display fields read through navigations; EF Core resources load them in the same query:
+A related record of a registered resource shows its title. Columns and display fields read through navigations, and EF Core resources load them in the same query:
 
 ```csharp
 columns.Add(booking => booking.Customer);   // header "Customer", the customer's title
@@ -270,7 +270,7 @@ view.Fields(fields =>
 
 - Sort a navigation column by one of the record's properties: `column.Sortable(booking => booking.Customer!.Name)`. On an EF Core resource, `Sortable()` without one is turned off, and a configuration problem is logged.
 - A related entity whose type isn't a registered resource is left out, with a configuration problem logged, since it would show its type name. Show one of its properties instead (`booking => booking.Agent!.Name`), and set `Title`, because the default label comes from the last property's name ("Name").
-- A title that reads through another navigation isn't loaded for a column or display field; keep it to the record's own properties.
+- EF Core resources automatically include navigations read by a related resource's `UseTitle` (such as `Category.Parent`) for index columns, display fields and record summaries. Keep `UseTitle` translatable to SQL, and note that a navigation in `UseTitle` isn't automatically included for the resource's own view or edit page title unless a field or summary on that page reads it.
 
 A collection or many-to-many navigation shows as one badge per related record, named by its title:
 
@@ -280,7 +280,7 @@ columns.Add(tour => tour.Destinations, column => column.UseDisplay<BadgeDisplay>
 view.Fields(fields => fields.Add(tour => tour.Destinations).UseDisplay<BadgeDisplay>());
 ```
 
-Without `BadgeDisplay`, a collection of related records is left out and a configuration problem is logged. For a related type that isn't a resource, `UseText<TItem>` picks each badge's text; the type argument is the related entity, and with a mismatch the column or field is left out: `badge.UseText<Destination>(destination => destination.Name)`.
+Without `BadgeDisplay`, a collection of related records is left out and a configuration problem is logged. For a related type that isn't a resource, `UseText<TItem>` picks each badge's text, where the type argument is the related entity (a mismatch leaves the column or field out): `badge.UseText<Destination>(destination => destination.Name)`.
 
 For one line of text instead of badges, use a computed column or field such as `columns.Add(tour => string.Join(", ", tour.Destinations.Select(destination => destination.Name)), column => column.Title = "Destinations")` ([columns](columns.md#computed-values), [fields](fields.md#computed-values)).
 

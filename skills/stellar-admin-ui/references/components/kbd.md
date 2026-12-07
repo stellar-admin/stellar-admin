@@ -6,8 +6,6 @@ generated: true
 
 # Kbd
 
-Renders a keyboard key or keystroke.
-
 ## Tags
 
 | Tag | Description |

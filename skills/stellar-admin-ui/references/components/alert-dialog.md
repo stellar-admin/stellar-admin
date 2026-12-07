@@ -6,8 +6,6 @@ generated: true
 
 # AlertDialog
 
-Renders a modal dialog that asks the user to confirm an important action.
-
 ## Tags
 
 | Tag | Description |
@@ -30,9 +28,6 @@ Renders a modal dialog that asks the user to confirm an important action.
 |-----------|------|---------|--------|
 | `dismissible` | `bool` | `true` | `true`, `false` |
 | `pending-announcement` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
-
-> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-alert-dialog-close>`
 
@@ -40,14 +35,14 @@ Renders a modal dialog that asks the user to confirm an important action.
 |-----------|------|---------|--------|
 | `action` | `bool` | `false` | `true`, `false` |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-alert-dialog-content>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `size` | `AlertDialogSize` | `Default` | `Default`, `Small` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-alert-dialog-trigger>`
 
@@ -55,7 +50,6 @@ Renders a modal dialog that asks the user to confirm an important action.
 |-----------|------|---------|--------|
 | `for` | `string` | — | — |
 | `shortcut` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

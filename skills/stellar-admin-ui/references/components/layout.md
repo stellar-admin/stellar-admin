@@ -41,7 +41,6 @@ Renders a layout that arranges its children in a row.
 | `align` | `GroupAlign` | `Start` | `Stretch`, `Center`, `Start`, `End`, `Baseline` |
 | `gap` | `GroupGap` | `Default` | `Default`, `ExtraSmall`, `Small`, `Large`, `ExtraLarge` |
 | `justify` | `GroupJustify` | `Start` | `Center`, `Start`, `End`, `SpaceBetween`, `SpaceAround` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -50,7 +49,6 @@ Renders a layout that arranges its children in a row.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `width` | `PageContainerWidth` | `Full` | `Full`, `Large`, `Medium`, `Small` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-stack>`
 
@@ -59,7 +57,6 @@ Renders a layout that arranges its children in a row.
 | `align` | `StackAlign` | `Stretch` | `Stretch`, `Center`, `Start`, `End` |
 | `gap` | `StackGap` | `Default` | `Default`, `ExtraSmall`, `Small`, `Large`, `ExtraLarge` |
 | `justify` | `StackJustify` | `Start` | `Center`, `Start`, `End`, `SpaceBetween`, `SpaceAround` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

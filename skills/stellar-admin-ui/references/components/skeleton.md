@@ -8,12 +8,6 @@ generated: true
 
 Renders a pulsing placeholder shape to show while content loads.
 
-## Attributes
-
-| Attribute | Type | Default | Values |
-|-----------|------|---------|--------|
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
-
 ## Example
 
 *From `Pages/Skeleton/_Form.cshtml`*

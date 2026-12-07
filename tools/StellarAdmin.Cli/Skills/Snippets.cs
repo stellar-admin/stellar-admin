@@ -10,6 +10,23 @@ namespace StellarAdmin.Cli.Skills;
 /// </summary>
 internal static class Snippets
 {
+    private static readonly string[] RazorDirectives =
+    [
+        "@page",
+        "@model",
+        "@using",
+        "@inject",
+        "@addTagHelper",
+        "@removeTagHelper",
+        "@tagHelperPrefix",
+        "@namespace",
+        "@layout",
+        "@attribute",
+        "@inherits",
+        "@implements",
+        "@typeparam",
+    ];
+
     private static readonly Dictionary<string, string> DemoFolderAlias = new(StringComparer.Ordinal)
     {
         ["Layout"] = "Group",
@@ -43,8 +60,9 @@ internal static class Snippets
 
     /// <summary>
     /// Resolves the ordered examples for a component folder. When the manifest lists the folder, each
-    /// listed demo-partial path is extracted (missing files are skipped). Otherwise it falls back to
-    /// a single example: the folder's <c>_Intro</c> partial, or the first partial alphabetically.
+    /// listed demo-partial path is extracted (throws if a listed file does not exist). Otherwise it
+    /// falls back to a single example: the folder's <c>_Intro</c> partial, or the first partial
+    /// alphabetically.
     /// </summary>
     public static IReadOnlyList<ExampleInfo> ForComponent(
         string pagesRoot,
@@ -62,7 +80,12 @@ internal static class Snippets
                     path.Replace('/', Path.DirectorySeparatorChar) + ".cshtml"
                 );
                 if (!File.Exists(file))
-                    continue;
+                {
+                    throw new FileNotFoundException(
+                        $"Example partial '{path}' listed for '{folderName}' in skills.examples.json was not found at '{file}'.",
+                        file
+                    );
+                }
 
                 examples.Add(
                     new ExampleInfo(Extract(File.ReadAllLines(file)), $"Pages/{path}.cshtml")
@@ -109,9 +132,11 @@ internal static class Snippets
         {
             if (
                 !hasProcessedDirectives
-                && (sourceLine.StartsWith('@') || string.IsNullOrEmpty(sourceLine))
+                && (IsRazorDirective(sourceLine) || string.IsNullOrWhiteSpace(sourceLine))
             )
+            {
                 continue;
+            }
 
             if (isProcessingStripSection)
             {
@@ -163,5 +188,21 @@ internal static class Snippets
         }
 
         return string.Join("\n", cleanedLines).TrimEnd('\n');
+    }
+
+    private static bool IsRazorDirective(string line)
+    {
+        foreach (var directive in RazorDirectives)
+        {
+            if (
+                line.StartsWith(directive, StringComparison.Ordinal)
+                && (line.Length == directive.Length || char.IsWhiteSpace(line[directive.Length]))
+            )
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

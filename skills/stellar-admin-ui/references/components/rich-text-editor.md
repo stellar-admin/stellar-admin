@@ -38,23 +38,12 @@ Use it for long text that staff format: a guide's bio, a tour's itinerary, an em
 | `upload-url` | `string` | `null` | — |
 | `value` | `string` | — | — |
 | `class-names` | `RichTextEditorClassNames` | — | — |
-| `column-span` | `string` | `1` | — |
-| `column-span-lg` | `string` | — | — |
-| `column-span-md` | `string` | — | — |
-| `column-span-sm` | `string` | — | — |
-| `column-start` | `string` | `auto` | — |
-| `column-start-lg` | `string` | — | — |
-| `column-start-md` | `string` | — | — |
-| `column-start-sm` | `string` | — | — |
-| `description` | `string` | — | — |
-| `error` | `string` | — | — |
-| `asp-for` | `ModelExpression` | — | — |
-| `label` | `string` | — | — |
-| `name` | `string` | — | — |
-| `wrap-in-field` | `bool` | — | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
-## Example
+Also accepts `<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).
+
+Also accepts implicit field attributes (`asp-for`, `label`, `description`, `error`, `name`, `wrap-in-field`). See [forms](../forms.md).
+
+## Examples
 
 *From `Pages/RichTextEditor/_Intro.cshtml`*
 
@@ -62,4 +51,20 @@ Use it for long text that staff format: a guide's bio, a tour's itinerary, an em
 <sa-rich-text-editor name="Bio" label="Guide bio" description="Shown on the guide's public profile."
                      placeholder="Tell travellers about this guide…"
                      value="<h2>Meet Amara</h2><p>Amara has led <strong>small-group walking tours</strong> through Cape Town for twelve years. She grew up in Bo-Kaap and knows every <em>spice merchant</em> by name.</p><ul><li><p>Table Mountain sunrise hikes</p></li><li><p>Bo-Kaap food walks</p></li></ul>" />
+```
+
+*From `Pages/RichTextEditor/_ModelBinding.cshtml`*
+
+```razor
+<div class="w-full max-w-2xl">
+    <sa-rich-text-editor asp-for="Highlights"/>
+</div>
+```
+
+*From `Pages/RichTextEditor/_Images.cshtml`*
+
+```razor
+<sa-rich-text-editor name="Itinerary" label="Itinerary" upload-url="/ImageUpload?handler=Upload" max-file-size="2097152"
+                     description="Paste, drop or insert photos of each stop. Up to 2 MB each."
+                     value="<h3>Day 1: Lisbon</h3><p>Arrive in Lisbon and take the tram up to Alfama for dinner.</p>" />
 ```

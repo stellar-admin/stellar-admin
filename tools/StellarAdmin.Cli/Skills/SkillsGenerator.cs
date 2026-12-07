@@ -94,6 +94,20 @@ internal static class SkillsGenerator
             );
         }
 
+        var knownComponents = components
+            .Select(component => component.FolderName)
+            .ToHashSet(StringComparer.Ordinal);
+        var unknownKeys = examples
+            .Keys.Where(key => !knownComponents.Contains(key))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        if (unknownKeys.Count > 0)
+        {
+            throw new InvalidOperationException(
+                $"Unknown component folder(s) in skills.examples.json: {string.Join(", ", unknownKeys)}."
+            );
+        }
+
         return new References(components, files);
     }
 
@@ -105,13 +119,22 @@ internal static class SkillsGenerator
             File.WriteAllText(path, content);
         }
 
+        var orphaned = FindOrphanedFiles(references);
+        foreach (var path in orphaned)
+        {
+            File.Delete(path);
+            step.Log($"Removed orphaned reference: {Path.GetRelativePath(RepoPaths.Root, path)}");
+        }
+
         var withoutExample = references
             .Components.Where(component => component.Examples.Count == 0)
             .Select(component => component.FolderName)
             .Order(StringComparer.Ordinal)
             .ToList();
         if (withoutExample.Count > 0)
+        {
             step.Warn($"No example for {string.Join(", ", withoutExample)}");
+        }
 
         step.Log(
             $"{references.Components.Count} component references and {Products.Length} index written"
@@ -132,15 +155,63 @@ internal static class SkillsGenerator
             .Order(StringComparer.Ordinal)
             .ToList();
 
-        foreach (var file in stale)
-            step.Warn($"Out of date: {file}");
+        var orphaned = FindOrphanedFiles(references)
+            .Select(path => Path.GetRelativePath(RepoPaths.Root, path))
+            .Order(StringComparer.Ordinal)
+            .ToList();
 
-        if (stale.Count > 0)
+        foreach (var file in stale)
+        {
+            step.Warn($"Out of date: {file}");
+        }
+
+        foreach (var file in orphaned)
+        {
+            step.Warn($"Orphaned reference: {file}");
+        }
+
+        if (stale.Count > 0 || orphaned.Count > 0)
+        {
             throw new InvalidOperationException(
-                $"{stale.Count} of {references.Files.Count} references are out of date. Run skills generate to update them."
+                $"{stale.Count} of {references.Files.Count} references are out of date and {orphaned.Count} orphaned reference(s) found. Run skills generate to update them."
             );
+        }
 
         step.Log($"{references.Files.Count} references are up to date");
+    }
+
+    private static List<string> FindOrphanedFiles(References references)
+    {
+        var expected = references
+            .Files.Keys.Select(path => Path.GetFullPath(path))
+            .ToHashSet(StringComparer.Ordinal);
+        var orphaned = new List<string>();
+
+        foreach (var (_, skill, _) in Products)
+        {
+            var componentsFolder = Path.Combine(
+                RepoPaths.Root,
+                "skills",
+                skill,
+                "references",
+                "components"
+            );
+            if (!Directory.Exists(componentsFolder))
+            {
+                continue;
+            }
+
+            foreach (var path in Directory.GetFiles(componentsFolder, "*.md"))
+            {
+                if (!expected.Contains(Path.GetFullPath(path)))
+                {
+                    orphaned.Add(path);
+                }
+            }
+        }
+
+        orphaned.Sort(StringComparer.Ordinal);
+        return orphaned;
     }
 
     private sealed record References(

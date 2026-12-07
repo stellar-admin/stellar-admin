@@ -6,8 +6,6 @@ generated: true
 
 # Card
 
-Renders a container that groups related content.
-
 ## Tags
 
 | Tag | Description |
@@ -27,7 +25,6 @@ Renders a container that groups related content.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `size` | `CardSize` | `Default` | `Default`, `Small` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 

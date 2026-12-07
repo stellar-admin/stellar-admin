@@ -6,8 +6,6 @@ generated: true
 
 # Bubble
 
-Renders a message in a conversation, with its content and any reactions.
-
 ## Tags
 
 | Tag | Description |
@@ -27,26 +25,12 @@ Renders a message in a conversation, with its content and any reactions.
 |-----------|------|---------|--------|
 | `align` | `BubbleAlign` | `Start` | `Start`, `End` |
 | `variant` | `BubbleVariant` | `Default` | `Default`, `Secondary`, `Muted`, `Tinted`, `Outline`, `Ghost`, `Destructive` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-bubble-content-link>`
 
-| Attribute | Type | Default | Values |
-|-----------|------|---------|--------|
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+Accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ### `<sa-bubble-reactions>`
 
@@ -54,7 +38,6 @@ Renders a message in a conversation, with its content and any reactions.
 |-----------|------|---------|--------|
 | `align` | `BubbleReactionsAlign` | `End` | `Start`, `End` |
 | `side` | `BubbleReactionsSide` | `Bottom` | `Top`, `Bottom` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

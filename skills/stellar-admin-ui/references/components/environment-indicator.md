@@ -48,7 +48,6 @@ Each is fixed to the window, so it can go anywhere in the page, typically the la
 | `custom-dark-color` | `string` | `null` | — |
 | `label` | `string` | — | — |
 | `tab-size` | `EnvironmentFrameTabSize` | `Medium` | `Small`, `Medium`, `Large`, `ExtraLarge` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -61,7 +60,6 @@ Each is fixed to the window, so it can go anywhere in the page, typically the la
 | `custom-dark-color` | `string` | `null` | — |
 | `description` | `string` | `null` | — |
 | `label` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-environment-stripe>`
 
@@ -72,7 +70,6 @@ Each is fixed to the window, so it can go anywhere in the page, typically the la
 | `custom-dark-color` | `string` | `null` | — |
 | `label` | `string` | — | — |
 | `tab-size` | `EnvironmentStripeTabSize` | `Medium` | `Small`, `Medium`, `Large`, `ExtraLarge` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

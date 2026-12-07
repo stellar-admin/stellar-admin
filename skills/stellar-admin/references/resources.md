@@ -12,10 +12,11 @@ A resource is one entity type exposed in the admin panel, with its own index pag
 - [Custom data sources](#custom-data-sources)
 - [Operation results](#operation-results)
 - [How configuration composes](#how-configuration-composes)
+- [Organising the configuration](#organising-the-configuration)
 
 ## EF Core resources
 
-Use `AddEfCoreResource<TEntity>` from `StellarAdmin.EntityFrameworkCore` for any entity in a registered DbContext. The registered context whose model maps the entity is used; when more than one does, pick one with `resource.UseDbContext<TContext>()`, or the resource is unavailable.
+Use `AddEfCoreResource<TEntity>` from `StellarAdmin.EntityFrameworkCore` for any entity in a registered DbContext. The registered context whose model maps the entity is used. When more than one does, pick one with `resource.UseDbContext<TContext>()`, or the resource is unavailable.
 
 ```csharp
 using StellarAdmin.EntityFrameworkCore;
@@ -43,10 +44,10 @@ admin.AddEfCoreResource<Customer>(resource =>
 
 - The key comes from EF metadata: a single public `int`, `long`, `Guid` or `string` property. EF resources have no `UseKey` or `UseDataSource`.
 - Queries honour global query filters, count before paging and add primary-key ordering so pages are stable.
-- References on a column's or display field's path (`booking => booking.Customer!.Name`, or `booking => booking.Customer` for the customer's title) are loaded in the same query; no `Include` is needed.
+- References on a column's or display field's path (`booking => booking.Customer!.Name`, or `booking => booking.Customer` for the customer's title) are loaded in the same query, so no `Include` is needed.
 - Create builds the entity with its parameterless constructor or `create.UseFactory(...)`, binds the configured fields and saves. Edit loads the entity, copies only the configured editable fields onto the tracked entity and saves.
 - Form fields must be mapped scalar properties that are not keys, generated values or concurrency tokens, or many-to-many navigations whose join has no columns of its own ([relationships](relationships.md#many-to-many-with-lookupselecteditor)). Other collections and navigations need a custom model and handler ([forms](forms.md#custom-create-and-edit-models)).
-- A concurrency conflict on save shows a general error (or not found if the record was deleted). A delete the database refuses, such as one that other records still refer to, shows a general error and logs the exception as a warning; the record stays. Other database errors on save, such as a unique index violation, show a general error (see [delete](#delete)).
+- A concurrency conflict on save shows a general error (or not found if the record was deleted). A delete the database refuses, such as one that other records still refer to, shows a general error and logs the exception as a warning. The record stays. Other database errors on save, such as a unique index violation, show a general error (see [delete](#delete)).
 - Search and scope predicates and sort selectors must translate through the provider.
 
 ## Slugs and labels
@@ -58,7 +59,7 @@ admin.AddEfCoreResource<Customer>(resource =>
 | Plural label | English plural of the singular label | `resource.PluralLabel = "Reservations";` |
 | Sidebar label | Plural label | `resource.SidebarItem(item => item.Label = "...")` |
 
-Slugs are lowercase letters and digits separated by single hyphens and must be unique. Setting only `SingularLabel` also changes the inferred plural; an explicit `PluralLabel` always wins. Page titles and button labels ("Create booking", "Save booking") derive from the labels, except that the view and edit pages are titled with the record's title unless it's only the key; change their patterns for every resource with `ConfigureResourceLabels` ([customization](customization.md#global-labels)).
+Slugs are lowercase letters and digits separated by single hyphens and must be unique. Setting only `SingularLabel` also changes the inferred plural, while an explicit `PluralLabel` always wins. Page titles and button labels ("Create booking", "Save booking") derive from the labels, except that the view and edit pages are titled with the record's title unless it's only the key. Change their patterns for every resource with `ConfigureResourceLabels` ([customization](customization.md#global-labels)).
 
 ## Record title and references
 
@@ -107,7 +108,7 @@ resource.AllowDelete(delete =>
 });
 ```
 
-Delete posts with an antiforgery token after a confirmation dialog. A rejected delete (validation errors from the data source) redisplays the page it came from with the errors. When a data source or handler throws on create, edit or delete, the page shows "This record couldn't be saved. Try again." (or "couldn't be deleted") and the exception is logged as an error; return `ResourceOperationResult.ValidationFailed` for a specific message. There is no delete hook; to block with a specific message or to cascade, use a custom data source or a database constraint.
+Delete posts with an antiforgery token after a confirmation dialog. A rejected delete (validation errors from the data source) redisplays the page it came from with the errors. When a data source or handler throws on create, edit or delete, the page shows "This record couldn't be saved. Try again." (or "couldn't be deleted") and the exception is logged as an error. Return `ResourceOperationResult.ValidationFailed` for a specific message. There is no delete hook. To block with a specific message or to cascade, use a custom data source or a database constraint.
 
 ## Custom data sources
 
@@ -147,7 +148,7 @@ The data source implements `IResourceCrudDataSource<T>`, or only the interfaces 
 
 `ListAsync` receives a `ResourceListRequest` with `Search` (trimmed text or null), `Scope` (the selected scope id or null), `Sort` (`Field`, `Direction` and `Selector`, the column's sort expression, or null), `Paging` (`Page`, `PageSize`, or null) and `Fields` (the expressions the panel reads from each item, such as `p => p.Category.Name`, for loading related data). Apply search, scope and sort before paging, and return `new ResourceListResult<T>(items, totalCount)` where `totalCount` counts all matching records. The panel does not sort or filter returned rows itself. With inline rows, `Keys` is set after a save to reload only those records ([inline editing](inline-editing.md#custom-data-sources)).
 
-`UseDataSource<TDataSource>()` registers the source as scoped unless the app already registered it, so it can take services such as a DbContext or an HTTP client in its constructor. Configuring a page whose interface the source doesn't implement fails options validation.
+`UseDataSource<TDataSource>()` registers the source as scoped unless the app already registered it, so it can take services such as a DbContext or an HTTP client in its constructor. Configuring a page or action whose interface the data source doesn't implement (without an explicit handler) reports a configuration problem and disables that page or action, leaving no button or link and returning 404 for create, edit or view pages ([configuration problems](configuration-problems.md)).
 
 ## Operation results
 
@@ -155,13 +156,47 @@ Write methods return a `ResourceOperationResult`:
 
 | Result | Meaning |
 | --- | --- |
-| `ResourceOperationResult.Success()` | Saved; redirects to the index. |
-| `ResourceOperationResult.Success(key)` | Saved, reporting the new record's key; lets a lookup select a record created from it ([relationships](relationships.md#creating-from-a-lookup)). |
+| `ResourceOperationResult.Success()` | Saved. Redirects to the index. |
+| `ResourceOperationResult.Success(key)` | Saved, reporting the new record's key, which lets a lookup select a record created from it ([relationships](relationships.md#creating-from-a-lookup)). |
 | `ResourceOperationResult.NotFound()` | The record no longer exists. |
-| `ResourceOperationResult.ValidationFailed(nameof(Booking.Reference), "Reference is already in use.")` | Redisplays the form with the error on that field; pass `null` as the field for a summary error. |
+| `ResourceOperationResult.ValidationFailed(nameof(Booking.Reference), "Reference is already in use.")` | Redisplays the form with the error on that field. Pass `null` as the field for a summary error. |
 
 Field names are unprefixed model property names. Rejected writes must not persist anything. Unexpected failures should throw.
 
 ## How configuration composes
 
-Builder property setters register options configuration that runs when options resolve, so registering the same resource type again adds to the earlier configuration, and later assignments win. This lets a shared extension method set defaults and the app override them. Registering the same type under a different slug throws. The resolved `ResourceOptions<T>` (`StellarAdmin.Resources.Options`) is read-only: a custom data source can read it through `IOptions<ResourceOptions<T>>`, but configuration goes through the builders.
+Builder property setters register options configuration that runs when options resolve, so registering the same resource type again adds to the earlier configuration, and later assignments win. This lets a shared extension method set defaults and the app override them. Registering the same type under a different slug reports a configuration problem, ignores the second slug and keeps the first. The resolved `ResourceOptions<T>` (`StellarAdmin.Resources.Options`) is read-only: a custom data source can read it through `IOptions<ResourceOptions<T>>`, but configuration goes through the builders.
+
+## Organising the configuration
+
+Start in `Program.cs`. When it grows past a few resources, move each resource into an extension method in its own file under `Admin/`, next to that resource's form models and handlers, and have one `AddResources` method call them. `Program.cs` keeps the panel-wide settings: authorization, branding, stylesheets and sidebar. Plain extension methods are all this needs. There is no resource configuration interface or assembly scanning.
+
+```csharp
+// Program.cs
+builder.Services.AddStellarAdmin(admin =>
+{
+    admin.RequireAuthorization(policy => policy.RequireRole("Admin"));
+    admin.ConfigureBranding(branding => branding.Title = "Voyager Travel");
+    admin.AddResources();
+});
+
+// Admin/AdminResources.cs
+public static class AdminResources
+{
+    public static StellarAdminBuilder AddResources(this StellarAdminBuilder admin) =>
+        admin.AddGuides().AddTrips().AddBookings();
+}
+
+// Admin/GuidesAdmin.cs
+public static class GuidesAdmin
+{
+    public static StellarAdminBuilder AddGuides(this StellarAdminBuilder admin) =>
+        admin.AddEfCoreResource<Guide>(resource =>
+        {
+            resource.SidebarItem(item => item.Group = "Operations");
+            // index, forms, view and delete as above
+        });
+}
+```
+
+Resources and sidebar links without an `Order` appear in the sidebar in the order they're registered, so the order of the calls in `AddResources` is the sidebar order. Moving a resource keeps its configuration unchanged. Don't rewrite it while moving it.

@@ -6,8 +6,6 @@ generated: true
 
 # Menu
 
-Renders a menu, which pairs a trigger with its content.
-
 ## Tags
 
 | Tag | Description |
@@ -33,12 +31,11 @@ Renders a menu, which pairs a trigger with its content.
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
-| `delay` | `int` | — | — |
+| `delay` | `int` | `100` | — |
 | `dismissible` | `bool` | `true` | `true`, `false` |
 | `loop` | `bool` | `true` | `true`, `false` |
 | `modal` | `MenuModal` | `Pointer` | `Pointer`, `Modal`, `NonModal` |
 | `presentation` | `MenuPresentation` | `Popover` | `Popover`, `Sheet`, `Auto` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -51,26 +48,23 @@ Renders a menu, which pairs a trigger with its content.
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `inset` | `bool` | `false` | `true`, `false` |
 | `label` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-menu-content>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `align` | `MenuAlign` | `Start` | `Start`, `Center`, `End` |
-| `align-offset` | `int` | — | — |
-| `collision-padding` | `int` | — | — |
+| `align-offset` | `int` | `0` | — |
+| `collision-padding` | `int` | `8` | — |
 | `final-focus` | `string` | — | — |
 | `side` | `MenuSide` | `Bottom` | `Top`, `Right`, `Bottom`, `Left` |
-| `side-offset` | `int` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+| `side-offset` | `int` | `8` | — |
 
 ### `<sa-menu-context-trigger>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `disabled` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-menu-item>`
 
@@ -84,21 +78,18 @@ Renders a menu, which pairs a trigger with its content.
 | `shortcut` | `string` | — | — |
 | `value` | `string` | — | — |
 | `variant` | `MenuItemVariant` | `Default` | `Default`, `Destructive` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-menu-label>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `inset` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-menu-radio-group>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-menu-radio-item>`
 
@@ -108,14 +99,12 @@ Renders a menu, which pairs a trigger with its content.
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `label` | `string` | — | — |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-menu-sub>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `delay` | `int` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-menu-sub-content>`
 
@@ -123,14 +112,12 @@ Renders a menu, which pairs a trigger with its content.
 |-----------|------|---------|--------|
 | `align` | `MenuAlign` | `Start` | `Start`, `Center`, `End` |
 | `side` | `MenuSide` | `Right` | `Top`, `Right`, `Bottom`, `Left` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-menu-sub-trigger>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `inset` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-menu-trigger>`
 
@@ -141,7 +128,6 @@ Renders a menu, which pairs a trigger with its content.
 | `shortcut` | `string` | — | — |
 | `size` | `ButtonSize` | `Default` | `Default`, `ExtraSmall`, `Small`, `Large`, `Icon`, `IconExtraSmall`, `IconSmall`, `IconLarge` |
 | `variant` | `ButtonVariant` | `Outline` | `Default`, `Destructive`, `Outline`, `Secondary`, `Ghost`, `Link`, `OutlineDestructive` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

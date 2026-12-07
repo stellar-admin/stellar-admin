@@ -1,6 +1,15 @@
 # Composing layouts with StellarAdmin
 
-Patterns for page structure. For a component's attributes and values, open its file under `components/` — for example `components/sidebar.md`, `.../app-header.md`, `.../page-header.md`, `.../layout.md`, `.../card.md`. For cross-cutting rules see `conventions.md`.
+Patterns for page structure. For a component's attributes and values, open its file under `components/` — for example [sidebar.md](components/sidebar.md), [app-header.md](components/app-header.md), [page-header.md](components/page-header.md), [layout.md](components/layout.md), or [card.md](components/card.md). For cross-cutting rules see [conventions.md](conventions.md).
+
+## Contents
+
+- [The pieces, and where each belongs](#the-pieces-and-where-each-belongs)
+- [The sidebar app shell (dashboard)](#the-sidebar-app-shell-dashboard)
+- [The app header](#the-app-header)
+- [The page header](#the-page-header)
+- [Spacing primitives: Page Container / Stack / Group](#spacing-primitives-page-container--stack--group)
+- [Card composition](#card-composition)
 
 ## The pieces, and where each belongs
 
@@ -17,7 +26,7 @@ Patterns for page structure. For a component's attributes and values, open its f
 
 ## The sidebar app shell (dashboard)
 
-`<sa-sidebar-wrapper>` is the shell; it contains exactly two children — the `<sa-sidebar>` and the `<sa-sidebar-inset>` (your main content).
+`<sa-sidebar-wrapper>` is the shell. It contains exactly two children — the `<sa-sidebar>` and the `<sa-sidebar-inset>` (your main content).
 
 ```razor
 <sa-sidebar-wrapper>
@@ -96,10 +105,10 @@ Patterns for page structure. For a component's attributes and values, open its f
 
 Rules:
 - Body order inside `<sa-sidebar>`: header → content (groups) → footer.
-- Follow the menu hierarchy exactly — `sa-sidebar-menu` › `sa-sidebar-menu-item` › `sa-sidebar-menu-link` (or `-menu-button`); optional `-menu-badge`; nested submenus are `-menu-sub` › `-menu-sub-item` › `-menu-sub-link`. Don't flatten it.
+- Follow the menu hierarchy exactly — `sa-sidebar-menu` › `sa-sidebar-menu-item` › `sa-sidebar-menu-link` (or `-menu-button`), with an optional `-menu-badge`. Nested submenus are `-menu-sub` › `-menu-sub-item` › `-menu-sub-link`. Don't flatten it.
 - `<sa-sidebar-trigger>` is a real toggle — place it inside `<sa-sidebar-wrapper>`, or set `for="<wrapper-id>"` when placing it outside. Don't add `onclick`.
 - `<sa-sidebar-wrapper>` accepts `open="false"` to start collapsed on desktop and `cookie="<name>"` to persist the desktop state across requests (read on the server during SSR to prevent layout shift).
-- Variants on `<sa-sidebar>`: `variant="SidebarVariant.Inset"` (main content as a floating card) or `SidebarVariant.Floating`; `side="SidebarSide.Right"`; `collapsible="SidebarCollapsible.Icon"` or `SidebarCollapsible.None`.
+- Variants on `<sa-sidebar>`: `variant="SidebarVariant.Inset"` (main content as a floating card) or `SidebarVariant.Floating`, `side="SidebarSide.Right"`, and `collapsible="SidebarCollapsible.Icon"` or `SidebarCollapsible.None`.
 - `<sa-sidebar-menu-link>` supports `href` and the `asp-*` routing attributes, and marks itself active on the current route.
 
 ## The app header
@@ -129,9 +138,9 @@ It works without a sidebar too — just place it at the top of the page.
 </sa-page-header>
 ```
 
-`<sa-page-header-title>` renders the page's `<h1>`; inline trailing content such as an `<sa-badge>` goes directly after the title text.
+`<sa-page-header-title>` renders the page's `<h1>`. Inline trailing content such as an `<sa-badge>` goes directly after the title text.
 
-Don't confuse the two headers: `<sa-app-header>` is app chrome (persistent, holds the sidebar trigger); `<sa-page-header>` is page content (changes per page, holds the `<h1>`).
+Don't confuse the two headers: `<sa-app-header>` is persistent app chrome that holds the sidebar trigger, whereas `<sa-page-header>` is per-page content that holds the `<h1>`.
 
 ## Spacing primitives: Page Container / Stack / Group
 
@@ -187,16 +196,8 @@ Slots in fixed order: header (title / description / optional action) → content
 </sa-card>
 ```
 
-- **A submit button in the footer is outside the form** — the `<form>` lives in `<sa-card-content>`, so give the form an `id` and point the button at it with the native `form` attribute, as above. (It passes straight through to the `<button>`; see conventions.md §3.) The alternative is to wrap the whole card in the `<form>` instead.
-- Dividers are opt-in utilities: `<sa-card-header class="border-b">` / `<sa-card-footer class="border-t">`.
+- **A submit button in the footer is outside the form** — the `<form>` lives in `<sa-card-content>`, so give the form an `id` and point the button at it with the native `form` attribute, as above. (It passes straight through to the `<button>`. See [conventions.md §3](conventions.md#3-unlisted-attributes-pass-straight-through).) The alternative is to wrap the whole card in the `<form>` instead.
+- `<sa-card-footer>` has a theme-driven top divider controlled by `--sa-footer-rule` (on by default), whereas `<sa-card-header class="border-b">` is an opt-in header divider that requires Tailwind's `border-b` utility or custom CSS.
 - `size="CardSize.Small"` tightens the padding.
-- The `class` values above (`mx-auto`, `w-full`, `max-w-sm`, `flex-col gap-2`) are Tailwind utilities, so they only take effect if the app runs its own Tailwind build — see conventions.md §4. Without one, size and center the card with your own CSS class instead.
+- The `class` values above (`mx-auto`, `w-full`, `max-w-sm`, `flex-col gap-2`) are Tailwind utilities, so they only take effect if the app runs its own Tailwind build — see [conventions.md §4](conventions.md#4-class-is-appended-not-replaced). Without one, size and center the card with your own CSS class instead.
 - Building the form inside the card? See the [forms](forms.md) guide.
-
-## Rules
-
-1. `<sa-sidebar-wrapper>` must hold both `<sa-sidebar>` and `<sa-sidebar-inset>`; the app header, page content and the trigger all go in the inset.
-2. Respect the sidebar, page-header and card tag hierarchies; don't flatten or reorder slots.
-3. Use `<sa-page-container>` / `<sa-stack>` / `<sa-group>` and their `gap` / `align` / `justify` enums for layout rhythm rather than raw flex classes.
-4. All variant / size / width / align / gap / justify attributes take fully-qualified enum values.
-5. Utility classes you add (`w-full`, `max-w-sm`) are appended to the component's own classes — but only resolve if the app runs its own Tailwind build. See conventions.md §4.

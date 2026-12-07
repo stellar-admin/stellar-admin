@@ -6,8 +6,6 @@ generated: true
 
 # Item
 
-Renders a row that combines media, a title, a description and actions.
-
 ## Tags
 
 | Tag | Description |
@@ -32,7 +30,6 @@ Renders a row that combines media, a title, a description and actions.
 |-----------|------|---------|--------|
 | `size` | `ItemSize` | `Default` | `Default`, `ExtraSmall`, `Small` |
 | `variant` | `ItemVariant` | `Default` | `Default`, `Outline`, `Muted` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -42,25 +39,14 @@ Renders a row that combines media, a title, a description and actions.
 |-----------|------|---------|--------|
 | `size` | `ItemSize` | `Default` | `Default`, `ExtraSmall`, `Small` |
 | `variant` | `ItemVariant` | `Default` | `Default`, `Outline`, `Muted` |
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ### `<sa-item-media>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `variant` | `ItemMediaVariant` | `Default` | `Default`, `Icon`, `Image` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

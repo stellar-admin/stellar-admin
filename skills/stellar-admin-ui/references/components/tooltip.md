@@ -6,8 +6,6 @@ generated: true
 
 # Tooltip
 
-Renders a small hint that appears when the pointer rests on or keyboard focus reaches its trigger.
-
 ## Tags
 
 | Tag | Description |
@@ -24,16 +22,15 @@ Renders a small hint that appears when the pointer rests on or keyboard focus re
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
-| `close-delay` | `int` | — | — |
+| `close-delay` | `int` | `0` | — |
 | `close-on-press` | `bool` | `true` | `true`, `false` |
 | `container` | `string` | — | — |
-| `delay` | `int` | — | — |
+| `delay` | `int` | `600` | — |
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `open` | `bool` | `false` | `true`, `false` |
 | `shortcut` | `string` | — | — |
 | `toggleable` | `bool` | `false` | `true`, `false` |
 | `type` | `TooltipType` | — | `Label`, `Description` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -42,28 +39,25 @@ Renders a small hint that appears when the pointer rests on or keyboard focus re
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `align` | `TooltipAlign` | `Center` | `Start`, `Center`, `End` |
-| `align-offset` | `int` | — | — |
+| `align-offset` | `int` | `0` | — |
 | `anchor` | `string` | — | — |
-| `arrow-padding` | `int` | — | — |
-| `collision-padding` | `int` | — | — |
+| `arrow-padding` | `int` | `6` | — |
+| `collision-padding` | `int` | `8` | — |
 | `container` | `string` | — | — |
 | `side` | `TooltipSide` | `Top` | `Top`, `Right`, `Bottom`, `Left` |
-| `side-offset` | `int` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+| `side-offset` | `int` | `8` | — |
 
 ### `<sa-tooltip-shortcut>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `shortcut` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-tooltip-trigger>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `for` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

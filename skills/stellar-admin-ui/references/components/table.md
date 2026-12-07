@@ -8,6 +8,16 @@ generated: true
 
 Renders a table in a container that scrolls sideways when the table is too wide.
 
+<!-- structure:begin -->
+## Composition and behavior
+
+Compose `<sa-table>` from `<sa-table-header>`, `<sa-table-body>`, and optional `<sa-table-caption>` and `<sa-table-footer>`, using `<sa-table-row>`, `<sa-table-head>`, and `<sa-table-cell>`. `class` on `<sa-table>` applies to the inner `<table>`, while other attributes apply to the outer wrapper.
+
+For row selection, set `selection="true"` on `<sa-table>`, put `<sa-table-selection-head>` in the header row, and put `<sa-table-selection-cell>` in each body row. Selected rows receive `data-state="selected"` and post as checkbox form data. In script, read `selectedValues` on the `<sa-table>` element (`ui-sa-table`) or listen for its bubbling `rowselectionchange` event (`event.detail.values`).
+
+For expandable row details, set `row-details="true"` on `<sa-table>`, place `<sa-table-row-detail>` immediately after each expandable `<sa-table-row>`, and add `<sa-table-row-detail-toggle>` in a cell (or `all="true"` in the header). Set `row-click="true"` to toggle details by clicking anywhere in the row.
+<!-- structure:end -->
+
 ## Tags
 
 | Tag | Description |
@@ -39,7 +49,6 @@ Renders a table in a container that scrolls sideways when the table is too wide.
 | `row-detail-inset` | `TableRowDetailInset` | `Aligned` | `Bleed`, `Aligned` |
 | `row-details` | `bool` | `false` | `true`, `false` |
 | `selection` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -49,14 +58,12 @@ Renders a table in a container that scrolls sideways when the table is too wide.
 |-----------|------|---------|--------|
 | `expanded` | `bool` | `false` | `true`, `false` |
 | `colspan` | `int` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-table-row-detail-toggle>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `all` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-table-selection-cell>`
 
@@ -67,14 +74,12 @@ Renders a table in a container that scrolls sideways when the table is too wide.
 | `label` | `string` | `Select row` | — |
 | `name` | `string` | — | — |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-table-selection-head>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `label` | `string` | `Select all` | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 
@@ -300,6 +305,7 @@ Renders a table in a container that scrolls sideways when the table is too wide.
 *From `Pages/Table/_RowDetailsDivider.cshtml`*
 
 ```razor
+@{
     var dividers = new[]
     {
         (Divider: TableRowDetailDivider.Inset, Label: "Inset (default)"),

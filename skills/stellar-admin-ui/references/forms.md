@@ -1,10 +1,21 @@
 # Building forms with StellarAdmin
 
-This guide covers the *patterns* for StellarAdmin forms. For a specific component's attributes and values, open its file under `components/` — for example `components/field.md`, `.../input.md`, `.../select.md`. Read `conventions.md` for the cross-cutting rules (fully-qualified enums, attribute pass-through, model binding).
+This guide covers the *patterns* for StellarAdmin forms. Wrap fields in a standard `<form method="post">`, because StellarAdmin adds no `<form>` element of its own. For a specific component's attributes and values, open its file under `components/` — for example [field.md](components/field.md), [input.md](components/input.md), or [select.md](components/select.md). Read [conventions.md](conventions.md) for cross-cutting rules (fully-qualified enums, attribute pass-through, and model binding).
+
+## Contents
+
+- [The field is the unit of a form](#the-field-is-the-unit-of-a-form)
+- [Explicit vs implicit — prefer implicit for model-bound forms](#explicit-vs-implicit--prefer-implicit-for-model-bound-forms)
+- [Validation](#validation)
+- [Grouping: `<sa-field-group>`, `<sa-field-set>`, and `<sa-form-section>`](#grouping-sa-field-group-sa-field-set-and-sa-form-section)
+- [The input family (what tag to use)](#the-input-family-what-tag-to-use)
+- [Choice cards](#choice-cards)
+- [Your own field inputs](#your-own-field-inputs)
+- [Read-only and disabled](#read-only-and-disabled)
 
 ## The field is the unit of a form
 
-A form field is a `<sa-field>` composing, **in this order**: label → input → description → error. (Horizontal checkbox/radio/switch rows invert the first two — input first, then the label — see "Choice cards" and the implicit-field note below.)
+A form field is a `<sa-field>` composing, **in this order**: label → input → description → error. (Horizontal checkbox/radio/switch rows invert the first two — input first, then the label — see [Choice cards](#choice-cards) and the implicit-field note below.)
 
 ```razor
 <sa-field>
@@ -15,7 +26,7 @@ A form field is a `<sa-field>` composing, **in this order**: label → input →
 </sa-field>
 ```
 
-Any StellarAdmin input goes in the input slot: `<sa-input>`, `<sa-select>`, `<sa-native-select>`, `<sa-textarea>`, `<sa-switch>`, `<sa-slider>`, `<sa-toggle>`, `<sa-toggle-group>`, `<sa-input-otp>`.
+Any StellarAdmin input goes in the input slot: `<sa-input>`, `<sa-select>`, `<sa-native-select>`, `<sa-textarea>`, `<sa-switch>`, `<sa-slider>`, `<sa-toggle>`, `<sa-toggle-group>`, `<sa-segmented-control>`, `<sa-input-otp>`, `<sa-icon-picker>`, `<sa-image-upload>`, `<sa-rich-text-editor>`, `<sa-list-editor>`, or `<sa-dictionary-editor>`.
 
 ### Which label tag?
 
@@ -43,16 +54,7 @@ An input renders an implicit field when **any** of `asp-for`, `label`, `descript
 </sa-field-set>
 ```
 
-The label, description, placeholder, and input type all come from the model:
-
-```csharp
-[Display(Name = "Email address",
-         Description = "Where we send your booking confirmation",
-         Prompt = "you@example.com")]   // Prompt -> placeholder
-[DataType(DataType.EmailAddress)]        // DataType -> input type
-[Required]
-public string? Email { get; set; }
-```
+The label, description, placeholder, and input type all come from the property's `[Display]` and `[DataType]` metadata (see [conventions.md §5](conventions.md#5-model-binding)).
 
 **Implicit without a model** — supply the copy via attributes:
 
@@ -69,7 +71,7 @@ public string? Email { get; set; }
 
 The validation message element is **`<sa-field-error>`**.
 
-**Automatic (model-bound) — preferred.** With a validated model property, an implicit input renders its error on its own; there's nothing else to wire:
+**Automatic (model-bound) — preferred.** With a validated model property, an implicit input renders its error on its own. There's nothing else to wire:
 
 ```razor
 <sa-input asp-for="Email" />   @* shows the model error for Email when invalid *@
@@ -100,26 +102,25 @@ if (!ModelState.IsValid) return Page();
 <sa-field-error>Enter your email address</sa-field-error>
 ```
 
-...or implicitly via the `error` attribute:
+...or implicitly via the `error` attribute, which sets `aria-invalid="true"` automatically:
 
 ```razor
-<sa-input label="Email address" error="Enter your email address" aria-invalid="true" type="email" />
+<sa-input label="Email address" error="Enter your email address" type="email" />
 ```
 
 (jQuery-unobtrusive-validation's `input-validation-error` class also triggers the error styling.)
 
-## Grouping: `<sa-field-group>` and `<sa-field-set>`
+## Grouping: `<sa-field-group>`, `<sa-field-set>`, and `<sa-form-section>`
 
 - `<sa-field-group>` — spacing container for a set of fields (nestable).
-- [`<sa-grid>`](components/grid.md) — fields in responsive columns; fields set their own `column-span` (a number or `full`) and `column-start` (a column or `auto`), other content through `<sa-grid-item>`.
-- `<sa-field-set>` — a semantic fieldset; holds a `<sa-field-legend>` (heading) and optional `<sa-field-description>`, then a `<sa-field-group>`.
+- [`<sa-grid>`](components/grid.md) — fields in responsive columns. Fields set their own `column-span` (a number or `full`) and `column-start` (a column or `auto`), while other content uses `<sa-grid-item>`.
+- `<sa-field-set>` — a semantic fieldset holding a `<sa-field-legend>` (heading), an optional `<sa-field-description>`, and a `<sa-field-group>`.
+- [`<sa-form-section>`](components/form-section.md) — a titled form section (`title`, optional `description`, and `layout` from `FormSectionLayout`: `Split` default, `Stacked`, or `Card`). Set the application-wide default layout in `Program.cs` with `builder.Services.AddStellarAdminUI().ConfigureForms(forms => forms.SectionLayout = FormSectionLayout.Stacked)`.
 - `<sa-field-content>` — a flex column grouping label + description, for horizontal fields.
 - `<sa-field-separator />` — a horizontal divider **between fields** inside a group, optionally with content (such as a label) centered on the line.
 
 ```razor
-<sa-field-set>
-    <sa-field-legend>Address</sa-field-legend>
-    <sa-field-description>We use this to deliver your tickets.</sa-field-description>
+<sa-form-section title="Address" description="We use this to deliver your tickets.">
     <sa-field-group>
         <sa-input asp-for="Street" />
         <sa-grid columns-md="2">
@@ -127,7 +128,7 @@ if (!ModelState.IsValid) return Page();
             <sa-input asp-for="PostalCode" />
         </sa-grid>
     </sa-field-group>
-</sa-field-set>
+</sa-form-section>
 ```
 
 ## The input family (what tag to use)
@@ -144,12 +145,16 @@ if (!ModelState.IsValid) return Page();
 | Multi-line | `<sa-textarea asp-for="...">` |
 | On/off toggle | `<sa-switch asp-for="...">` |
 | Pressed-state button | `<sa-toggle asp-for="...">`, `<sa-toggle-group>` |
+| Single-choice segmented control | [`<sa-segmented-control>`](components/segmented-control.md) with `<sa-segmented-control-item>` children |
 | Numeric range | `<sa-slider asp-for="..." min="0" max="100">` |
+| Icon name | [`<sa-icon-picker asp-for="...">`](components/icon-picker.md) with child `<sa-icon>` elements or `icons-url` |
+| Image upload | [`<sa-image-upload asp-for="..." upload-url="...">`](components/image.md) |
+| Formatted HTML | [`<sa-rich-text-editor asp-for="...">`](components/rich-text-editor.md) |
 | List of text or numbers (`List<string>`, `int[]`) | [`<sa-list-editor asp-for="...">`](components/list-editor.md): a row per item, Add, remove, optional reordering |
 | Dictionary of keys and values | [`<sa-dictionary-editor asp-for="..." key-label="..." value-label="...">`](components/dictionary-editor.md) |
 | One-time code | `<sa-input-otp asp-for="..." groups="3,3">` |
 | Input with an addon | `<sa-input-group>` with `<sa-input-group-input>` + `<sa-input-group-addon>` |
-| Read-only value (no input) | [`<sa-display-field asp-for="...">`](components/details.md) among the inputs; a block of them, such as audit information, in `<sa-details>` |
+| Read-only value (no input) | [`<sa-display-field asp-for="...">`](components/details.md) among inputs, or a block of them in `<sa-details>` |
 
 Bound to a `bool`, `<sa-input asp-for="...">` renders a checkbox without an explicit `type`.
 
@@ -252,19 +257,8 @@ Register the assembly with `@addTagHelper *, MyApp` and use it like any input. `
 
 ## Read-only and disabled
 
-Every input follows the browser's own controls. **Read-only** looks like the editable input, can't be changed, can still be focused, and **posts** its value. **Disabled** fades, can't be focused, and posts **nothing**. Use read-only for a value the user should see in the form but not change; use disabled for an input that doesn't apply. Never trust either on the server: ignore fields the user may not change when saving.
+Every input follows the browser's own controls. **Read-only** looks like the editable input, can't be changed, can still be focused, and **posts** its value. **Disabled** fades, can't be focused, and posts **nothing**. Use read-only for a value the user should see in the form but not change, and use disabled for an input that doesn't apply. Never trust either on the server: ignore fields the user may not change when saving.
 
-- `<sa-input>` (including checkboxes and radios), `<sa-textarea>`, `<sa-native-select>`, `<sa-switch>` and `<sa-toggle>` pass `readonly` and `disabled` to the native element, so the bare attributes work.
-- The other inputs bind them as `bool` attributes that need a value: `readonly="true"`, `disabled="true"`. That covers `<sa-checkbox-group>`, `<sa-radio-group>`, `<sa-toggle-group>`, `<sa-segmented-control>`, `<sa-slider>`, `<sa-icon-picker>`, `<sa-image-upload>`, `<sa-input-otp>`, `<sa-rich-text-editor>`, `<sa-list-editor>` and `<sa-dictionary-editor>`.
-- Browsers ignore `readonly` on checkboxes, radios and selects, so the tag helpers add inline handlers that keep their value: `onclick="return false"` on a checkbox or radio, and `onmousedown` and `onkeydown` on a select, which shows no dropdown icon and doesn't open. A strict Content Security Policy must allow inline handlers for them to work.
-
-## Rules and gotchas
-
-1. **Prefer implicit + `asp-for`** for model-bound forms; fall back to explicit `<sa-field>` only when you need custom structure.
-2. Implicit wrapping fires on `asp-for` / `label` / `description` / `error`, but **not** inside an existing `<sa-field>`. Override with `wrap-in-field`.
-3. The error tag is `<sa-field-error>`. Bind `asp-for` for automatic validation; otherwise set `aria-invalid="true"` and supply the message.
-4. Individual checkboxes and radios use `<sa-input type="checkbox|radio">`. There is no `<sa-checkbox>` or `<sa-radio>` tag. Use `<sa-checkbox-group>` for a collection of selected values and `<sa-radio-group>` for one selected value.
-5. Explicit field order is label → input → description → error — except horizontal checkbox/radio/switch rows, which put the input first.
-6. Inside a field use `<sa-field-label>`; outside one use `<sa-label>`. Inside an explicit `<sa-field>`, an input's `label` / `description` / `error` attributes render nothing.
-7. Enum attributes are fully-qualified (`FieldOrientation.Horizontal`).
-8. Wrap the form in a standard `<form method="post">`; StellarAdmin adds no form element of its own.
+- `<sa-input>` (including checkboxes and radios), `<sa-textarea>`, `<sa-native-select>`, `<sa-switch>`, and `<sa-toggle>` pass `readonly` and `disabled` to the native element, so the bare attributes work.
+- The other inputs bind `readonly` and `disabled` as `bool` attributes that need a value (`readonly="true"`, `disabled="true"`). That covers `<sa-select>`, `<sa-checkbox-group>`, `<sa-radio-group>`, `<sa-segmented-control>`, `<sa-slider>`, `<sa-icon-picker>`, `<sa-image-upload>`, `<sa-input-otp>`, `<sa-rich-text-editor>`, `<sa-list-editor>`, and `<sa-dictionary-editor>`. `<sa-toggle-group>` binds `readonly="true"` on the group, while `disabled="true"` belongs on `<sa-toggle-group-item>`.
+- Browsers ignore `readonly` on checkboxes, radios, and native selects, so the tag helpers add inline handlers that keep their value: `onclick="return false"` on a checkbox or radio, and `onmousedown` and `onkeydown` on `<sa-native-select>`, which shows no dropdown icon and doesn't open. A strict Content Security Policy must allow inline handlers for them to work.

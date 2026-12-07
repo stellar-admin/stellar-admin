@@ -6,8 +6,6 @@ generated: true
 
 # InputGroup
 
-Renders a group that combines an input with add-ons, buttons or text into one field.
-
 ## Tags
 
 | Tag | Description |
@@ -26,7 +24,6 @@ Renders a group that combines an input with add-ons, buttons or text into one fi
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `align` | `InputGroupAddonAlign` | `Start` | `Start`, `End`, `Top`, `Bottom` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -36,7 +33,6 @@ Renders a group that combines an input with add-ons, buttons or text into one fi
 |-----------|------|---------|--------|
 | `size` | `InputGroupButtonSize` | `ExtraSmall` | `ExtraSmall`, `Small`, `IconExtraSmall`, `IconSmall` |
 | `variant` | `ButtonVariant` | `Ghost` | `Default`, `Destructive`, `Outline`, `Secondary`, `Ghost`, `Link`, `OutlineDestructive` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-input-group-input>`
 
@@ -47,14 +43,12 @@ Renders a group that combines an input with add-ons, buttons or text into one fi
 | `form` | `string` | — | — |
 | `type` | `string` | — | — |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-input-group-textarea>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `asp-for` | `ModelExpression` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

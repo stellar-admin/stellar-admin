@@ -26,30 +26,30 @@ resource.AllowCreate(create => create.Fields(fields =>
 }));
 ```
 
-- Fields start empty; only configured fields are shown and bound. Other properties keep their values (the factory's on create, the stored values on edit).
-- A field selects a direct property with a public getter and setter. An EF Core many-to-many navigation is the exception: it needs no setter ([relationships](relationships.md#many-to-many-with-lookupselecteditor)). Paths through references (`b => b.Customer.Name`) are only for display fields.
+- Fields start empty. Only configured fields are shown and bound. Other properties keep their values (the factory's on create, the stored values on edit).
+- A field selects a settable property of the model (or of a wrapped entity or EF Core owned/complex type). An EF Core many-to-many navigation is the exception: it needs no setter ([relationships](relationships.md#many-to-many-with-lookupselecteditor)). Paths through reference navigations to other entities (`b => b.Customer.Name`) are only for display fields.
 - The input comes from the property's type and data annotations unless an editor method such as `UseTextareaEditor()` chooses one ([editors](editors.md)).
 - Label: `field.Title`, else `[Display(Name)]`, else the property name split into words (`DepartureDate` reads "Departure Date"), as index headers show it.
 - Validation and binding messages name a field by its label, `Title` included ("The Departure Date field is required.").
 - Help text: `field.Description`, else `[Display(Description)]`.
-- `fields.Add(selector)` returns the field builder; `fields.Add(selector, field => ...)` returns the fields builder. `fields.Clear()` removes earlier fields.
+- `fields.Add(selector)` returns the field builder, and `fields.Add(selector, field => ...)` returns the fields builder. `fields.Clear()` removes earlier fields.
 - On edit, the key property is never bound, even if configured.
 
 ## Page settings
 
 | Property | Create default | Edit default |
 | --- | --- | --- |
-| `Title` | `Create {singular label}` | `Edit {singular label}` |
+| `Title` | `Create {singular label}` | The record's title (`UseTitle` or convention), else `Edit {singular label}` |
 | `SubmitLabel` | `Create {singular label}` | `Save {singular label}` |
 | `SectionLayout` | The app-wide forms setting | The app-wide forms setting |
 
-The edit page also shows the resource's record summary under its title; `edit.Summary(...)` replaces it and `edit.Summary(summary => summary.Clear())` hides it ([view pages](view-pages.md#record-summary)).
+The edit page also shows the resource's record summary under its title. Call `edit.Summary(...)` to replace it or `edit.Summary(summary => summary.Clear())` to hide it ([view pages](view-pages.md#record-summary)).
 
 `SectionLayout` is a `FormSectionLayout` from `StellarAdmin.UI`: `Stacked`, `Split` (title and description beside the fields) or `Card`. Set it for every form with `admin.ConfigureUI(ui => ui.ConfigureForms(forms => forms.SectionLayout = FormSectionLayout.Card))`, or per section with `section.Layout`.
 
 ## Defaults and generated values
 
-New records come from the entity's parameterless constructor. Use `UseFactory` for defaults and generated values; don't use hidden fields:
+New records come from the entity's parameterless constructor. Use `UseFactory` for defaults and generated values instead of hidden fields:
 
 ```csharp
 resource.AllowCreate(create =>
@@ -69,7 +69,7 @@ resource.AllowCreate(create =>
 
 ## Save and add another
 
-For entering several records in a row, `EnableAddAnother` adds a "Save and add another" button before the submit button. It saves, shows the "added" toast and opens a new create form with focus on its first field. `KeepForNext` carries a field's saved value into the next record; the other fields start from the factory again:
+For entering several records in a row, `EnableAddAnother` adds a "Save and add another" button before submit. It saves, shows the "added" toast and opens a fresh create form focused on its first field. `KeepForNext` carries a field's saved value into the next record while other fields reset from the factory:
 
 ```csharp
 resource.AllowCreate(create =>
@@ -90,7 +90,7 @@ resource.AllowCreate(create =>
 ```
 
 - It is off by default. One call covers the create page and, with a table's `EnableInlineCreate()`, the inline create row ([inline editing](inline-editing.md#save-and-add-another)).
-- `KeepForNext` must name an editable field of the create form; otherwise it is ignored and a configuration problem is logged.
+- `KeepForNext` must name an editable field of the create form. Otherwise it is ignored and a configuration problem is logged.
 - The toast text is `index.CreatedMessage` ([inline editing](inline-editing.md#labels)), and the default label comes from `labels.Create(create => create.AddAnotherLabel = ...)`.
 - The create sheet opened from a lookup has no such button: it closes and selects the created item.
 
@@ -98,7 +98,7 @@ Create and edit pages also take keyboard shortcuts: Ctrl+Enter or Cmd+Enter save
 
 ## Sharing fields between create and edit
 
-Create and edit have separate field lists. Share them with a helper method; the builder types are in `StellarAdmin.Resources.Builders`:
+Create and edit have separate field lists. Share them with a helper method using builder types from `StellarAdmin.Resources.Builders`:
 
 ```csharp
 using StellarAdmin.Resources.Builders;
@@ -120,7 +120,7 @@ static void BookingFields(ResourceFieldsBuilder<Booking> fields)
 
 ## Layout: columns, sections and groups
 
-Forms lay their fields out on a grid. The form, each section and each group set their own column count; each field, section and group sets how many of its parent's columns it spans.
+Forms lay out fields on a grid. The form, each section and each group set their own column count, and each field, section and group sets how many parent columns it spans.
 
 ```csharp
 edit.Fields(fields =>
@@ -156,13 +156,13 @@ edit.Fields(fields =>
 | --- | --- |
 | Form (`fields`) | `Columns`, `Add`, `AddSection`, `AddGroup`, `AddDisplayField`, `AddDetails`, `Clear` |
 | Section (`AddSection(title, ...)`) | Everything on the form, plus `Description`, `Layout`, `ColumnSpan`, `ColumnSpanFull`, `ColumnStart` |
-| Group (`AddGroup(...)`) | Everything on the form, plus `ColumnSpan`, `ColumnSpanFull`, `ColumnStart`; no title or border |
-| Field | `Title`, `Description`, `Use…Editor` methods, `UseEditor<TEditor>`, `DependsOn`, `ColumnSpan`, `ColumnSpanFull`, `ColumnStart` |
+| Group (`AddGroup(...)`) | Everything on the form, plus `ColumnSpan`, `ColumnSpanFull`, `ColumnStart` (no title or border) |
+| Field | `Title`, `Description`, `ReadOnly`, `Disabled`, `Use…Editor` methods, `UseEditor<TEditor>`, `DependsOn`, `ColumnSpan`, `ColumnSpanFull`, `ColumnStart` |
 
 - Breakpoints: `Base`, `Small` (30rem), `Medium` (40rem), `Large` (56rem). They measure the grid's own width, not the viewport, so a narrow section or the create sheet keeps fewer columns.
-- `Columns(n)` is one column below `Medium` and `n` from `Medium`. `Columns(columns => columns.Small(2).Large(3))` sets each breakpoint; unset ones inherit from the next smaller. Counts are 1 to 12; the default is 1.
+- `Columns(n)` is one column below `Medium` and `n` from `Medium`. `Columns(columns => columns.Small(2).Large(3))` sets each breakpoint, and unset ones inherit from the next smaller. Counts are 1 to 12 (default 1).
 - `ColumnSpan(n)`, `ColumnSpan(span => span.Medium(2))`, `ColumnSpanFull()` (and `BaseFull()`, `SmallFull()`, `MediumFull()`, `LargeFull()` on the span builder). A span wider than the grid is reduced.
-- `ColumnStart(n)` or `ColumnStart(start => start.Medium(1).Large(3))` places an item; a start of 1 begins a new row. `SmallAuto()`, `MediumAuto()` and `LargeAuto()` return to normal flow.
+- `ColumnStart(n)` or `ColumnStart(start => start.Medium(1).Large(3))` places an item, with 1 starting a new row. `SmallAuto()`, `MediumAuto()` and `LargeAuto()` return to normal flow.
 - Items fill the grid in configuration order, which is also the tab order.
 - Sections nest, and a section or group can hold display fields beside inputs. There are no tabs or wizard steps.
 
@@ -170,7 +170,7 @@ edit.Fields(fields =>
 
 Model validation runs on every post, including data annotations (`[Required]`, `[StringLength]`, `[Range]`, `[EmailAddress]`, `[Compare]`) and `IValidatableObject`. Invalid posts redisplay the form with the entered values and errors and don't reach the data source. Errors returned by a data source or handler through `ResourceOperationResult.ValidationFailed(field, message)` are shown the same way ([resources](resources.md#operation-results)).
 
-Inputs post as `Entity.{Property}` (with a `Sheet` prefix in a create sheet opened from a lookup); this matters only for tests that post forms directly. Every post needs the antiforgery token the page renders.
+Inputs post as `Entity.{Property}` (with a `Sheet` prefix in a lookup create sheet), which matters only for tests posting forms directly. Every post needs the page's antiforgery token.
 
 ## EF Core form events
 
@@ -207,8 +207,8 @@ resource.AllowEdit(edit =>
 
 - Every context has `Db`, `Entity`, `Model` and `Services`. With a plain form, `Model` and `Entity` are the same object.
 - The saving context adds `Entry` (original and current values), `Fail(message)` for a form error, `Fail(model => model.Property, message)` for a field error, and `Handled()` when the event saved the record itself. `Fail` rolls back everything, including what the event saved.
-- The after-save events have no `Fail` or `Handled`; the record is already saved.
-- `UseEvents<TEvents>()` takes a class derived from `EfCoreCreateEvents<TEntity, TModel>` or `EfCoreEditEvents<TEntity, TModel>` that overrides `CreatingAsync`, `UpdatingAsync` and the others. It's registered as a scoped service, so its constructor takes services. It replaces delegates set with `Events`.
+- The after-save events have no `Fail` or `Handled` because the record is already saved.
+- `UseEvents<TEvents>()` takes a class deriving from `EfCoreCreateEvents<TEntity, TModel>` or `EfCoreEditEvents<TEntity, TModel>` that overrides `CreatingAsync`, `UpdatingAsync` and the other hooks. It is registered as a scoped service (taking dependencies via its constructor) and replaces delegates set with `Events`.
 - `Fields(...)` returns the core builder, so call `Events` as its own statement rather than chained after `Fields`.
 - Events exist only on EF Core resources' create and edit forms. There are no delete or list events.
 
@@ -231,7 +231,7 @@ resource.AllowEdit<EditTourModel>(model => model.Tour, edit =>
     {
         fields.Add(model => model.Tour.Name);
         fields.Add(model => model.Tour.DestinationId);
-        fields.Add(model => model.Tour.Tags).UseCheckboxGroupEditor(_ => { });
+        fields.Add(model => model.Tour.Tags).UseCheckboxGroupEditor();
         fields.Add(model => model.Reason);
     });
     edit.Events(events =>
@@ -247,7 +247,7 @@ resource.AllowEdit<EditTourModel>(model => model.Tour, edit =>
 - Fields under the entity's property save, look up, infer their resource and bind many-to-many as they do on the entity's own form. The other fields reach the events only.
 - The create model's property must hold a new entity (`public Tour Tour { get; set; } = new();`, or `UseFactory`). The edit model is created with its parameterless constructor and holds the stored entity, which isn't tracked in `OnLoaded`.
 - In `OnUpdating`, `context.Model.Tour` is the tracked entity, the same object as `context.Entity`.
-- Labels of entity fields come from the entity's properties, not the form model's `[Display]`; set `field.Title` where needed. Validate entity fields with attributes on the entity, or with `IValidatableObject` on the form model, naming the field's path (`new ValidationResult(message, ["Tour.Name"])`).
+- Labels of entity fields come from the entity's properties, not the form model's `[Display]`. Set `field.Title` where needed. Validate entity fields with attributes on the entity, or with `IValidatableObject` on the form model using the field's path (`new ValidationResult(message, ["Tour.Name"])`).
 - Index columns match wrapped fields without the property's name, so `model.Tour.Name` is edited inline by the `Name` column. A `[Required]` form-only property needs a field and column for an inline create row.
 - Inputs post as `Entity.Tour.Name`.
 
@@ -289,10 +289,10 @@ public sealed class NewCustomerHandler(VoyagerDbContext db) : IResourceCreateHan
 }
 ```
 
-- A create handler implements `IResourceCreateHandler<TModel>`; an edit handler implements `IResourceEditHandler<TModel>` with `FindAsync(id, ...)` (return the form model, or null when missing) and `UpdateAsync(id, model, ...)`. Use the route `id`, not a key on the model.
+- A create handler implements `IResourceCreateHandler<TModel>`. An edit handler implements `IResourceEditHandler<TModel>` with `FindAsync(id, ...)` (return the form model, or null when missing) and `UpdateAsync(id, model, ...)`. Use the route `id`, not a key on the model.
 - Handlers are registered as scoped services automatically and take services through their constructors. They replace the resource's own create or edit, and work with EF Core resources too.
 - Return `Success(key)` from create so a lookup's "New" sheet can select the created record.
-- Mark passwords `[DataType(DataType.Password)]`; they are left empty when the form redisplays.
+- Mark passwords `[DataType(DataType.Password)]` so they are left empty when the form redisplays.
 - With a custom data source, the handler is also the place for save-time side effects.
 - Labels and titles still come from the resource.
 
@@ -300,4 +300,4 @@ public sealed class NewCustomerHandler(VoyagerDbContext db) : IResourceCreateHan
 
 A create or edit field's property needs a public setter. A field without one is left out, and a configuration problem is logged ([configuration problems](configuration-problems.md)). Many-to-many navigations on EF Core resources are the exception: they bind as the keys of their related entities.
 
-For a property without a setter, or one stored in another shape than its editor edits (a collection changed through a method, a JSON column edited as a list), give the form a model with a settable property in the editor's shape. On an EF Core resource, wrap the entity and convert in `OnLoaded` and `OnUpdating` ([EF Core form events](#ef-core-form-events)); otherwise convert in a handler ([custom create and edit models](#custom-create-and-edit-models)).
+For a property without a setter, or one stored in another shape than its editor edits (a collection changed through a method, a JSON column edited as a list), give the form a model with a settable property in the editor's shape. On an EF Core resource, wrap the entity and convert in `OnLoaded` and `OnUpdating` ([EF Core form events](#ef-core-form-events)). Otherwise convert in a handler ([custom create and edit models](#custom-create-and-edit-models)).

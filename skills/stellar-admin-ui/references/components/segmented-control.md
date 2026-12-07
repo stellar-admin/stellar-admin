@@ -11,13 +11,13 @@ Renders a single-choice segmented control with a sliding selection indicator.
 <!-- structure:begin -->
 ## Composition and behavior
 
-Put `asp-for` on the parent, or use `name` and optional initial `value` for an unbound group. Each child supplies a distinct `value` and label content. Binding takes precedence over the parent's `name` and `value`.
+Bind `<sa-segmented-control>` with `asp-for`, set `name` (and optional `value`) for an unbound form control, or omit both for a client-only control. Add options as `<sa-segmented-control-item value="...">` children. Each item requires a `value` and may set `selected="true"` or `selected="false"`, though a posted `ModelState` value takes precedence when bound.
 
-The outer component renders a `div` with `role="radiogroup"`; each item is a label containing a native radio. Supply `aria-label` or `aria-labelledby` for unbound groups. `aria-describedby` on the parent is also applied to each radio. Binding automatically renders the shared field label, description, and validation message. Use `label`, `description`, and `error` for explicit field text. Use `wrap-in-field="false"` or nest inside `<sa-field>` for explicit composition.
+The component renders the `<ui-segmented-control>` web component (`@ui-sdk/web/segmented-control`) with `role="radiogroup"`, a sliding selection indicator, and `<ui-segmented-control-item>` children, and loads `segmented-control.js` automatically. Supply `aria-label` or `aria-labelledby` when there is no rendered field label. Binding or setting `label`, `description`, or `error` renders an implicit field wrapper unless nested inside `<sa-field>` or `wrap-in-field="false"` is set.
 
-Attach standard `onchange` or a `change` event listener to the parent. Read `event.target.value`; `event.currentTarget` is the parent. Native changes bubble once per new selection. Initialization, reselecting the current value, reset, and programmatic `checked` assignments do not emit change events. No StellarAdmin JavaScript is required.
+Listen for the `valuechange` event on `<sa-segmented-control>` and read `event.detail.value`.
 
-Use the component for a single choice from a short list. It has one horizontal appearance matching default tabs, with native radio keyboard behavior. Parent `disabled` disables all options; `required` defaults to model metadata when bound.
+The control supports horizontal (default) and vertical (`orientation="SegmentedControlOrientation.Vertical"`) layouts, `loop` (default `true`, arrow-key wrapping), `readonly` (focusable, keeps appearance, and posts its value), `disabled` (on the parent or an individual item), `required` (defaults to bound model metadata), and `form` (associates the control with a form by `id` when placed outside the `<form>`).
 <!-- structure:end -->
 
 ## Tags
@@ -41,21 +41,10 @@ Use the component for a single choice from a short list. It has one horizontal a
 | `required` | `bool` | — | `true`, `false` |
 | `value` | `string` | — | — |
 | `class-names` | `SegmentedControlClassNames` | — | — |
-| `column-span` | `string` | `1` | — |
-| `column-span-lg` | `string` | — | — |
-| `column-span-md` | `string` | — | — |
-| `column-span-sm` | `string` | — | — |
-| `column-start` | `string` | `auto` | — |
-| `column-start-lg` | `string` | — | — |
-| `column-start-md` | `string` | — | — |
-| `column-start-sm` | `string` | — | — |
-| `description` | `string` | — | — |
-| `error` | `string` | — | — |
-| `asp-for` | `ModelExpression` | — | — |
-| `label` | `string` | — | — |
-| `name` | `string` | — | — |
-| `wrap-in-field` | `bool` | — | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts `<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).
+
+Also accepts implicit field attributes (`asp-for`, `label`, `description`, `error`, `name`, `wrap-in-field`). See [forms](../forms.md).
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -66,7 +55,6 @@ Use the component for a single choice from a short list. It has one horizontal a
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `selected` | `bool` | `null` | `true`, `false` |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

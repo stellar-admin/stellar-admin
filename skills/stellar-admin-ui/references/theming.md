@@ -1,16 +1,27 @@
 # Theming StellarAdmin
 
-**A theme is a few CSS variables.** The package ships one stylesheet, `stellar-admin.css`, which carries every component and the default theme. Any other look is a short CSS file that sets a few theme variables — CSS variables such as `--sa-accent`, `--sa-radius`, `--sa-density`, … — that the app owns and links after the stylesheet. Every colour, size and shadow is derived from the variables, so a theme changes all components at once, in light and dark mode, without touching component CSS. Dark mode is a CSS class.
+**A theme is a few CSS variables.** The package ships one stylesheet, `stellar-admin.css`, which carries every component and the default theme. Any other look is a short CSS file that sets a few theme variables — such as `--sa-accent`, `--sa-radius`, and `--sa-density` — that the app owns and links after the stylesheet. Every colour, size and shadow is derived from the variables, so a theme changes all components at once, in light and dark mode, without touching component CSS. Dark mode is a CSS class.
+
+## Contents
+
+- [The default theme](#the-default-theme)
+- [Linking a theme file](#linking-a-theme-file)
+- [Fonts](#fonts)
+- [Scoped theme variables](#scoped-theme-variables)
+- [Dark mode](#dark-mode)
+- [Use the tokens in your own CSS](#use-the-tokens-in-your-own-css)
+- [Tailwind utilities in your own markup](#tailwind-utilities-in-your-own-markup)
+- [Upgrading from theme bundles](#upgrading-from-theme-bundles)
 
 ## The default theme
 
-With no theme file, the app gets the default theme: a blue accent, near-neutral greys, 6px corners and Inter (falling back to system fonts). That is a complete, supported look; don't add a theme file unless the user wants something different.
+With no theme file, the app gets the default theme: a blue accent, near-neutral greys, 6px corners and Inter (falling back to system fonts). That is a complete, supported look. Don't add a theme file unless the user wants something different.
 
 ```razor
 <link rel="stylesheet" href="/_content/StellarAdmin.UI/stellar-admin.css" asp-append-version="true"/>
 ```
 
-## A theme file
+## Linking a theme file
 
 A theme file sets variables in the `sa.theme` cascade layer, on `:root`:
 
@@ -31,13 +42,7 @@ Save it in the app (for example `wwwroot/css/theme.css`) and link it **after** `
 <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true"/>
 ```
 
-Set only the variables that differ from the default; leave the rest out. Dark mode is derived from the same variables, so a theme normally sets nothing for `.dark` (the optional `-dark` variables exist for when it should differ). The installed package lists every variable, with its meaning and range, in `stellar-admin.theme-variables.json` (served at `/_content/StellarAdmin.UI/stellar-admin.theme-variables.json`).
-
-To switch themes, switch the theme file's `<link>`. To go back to the default, remove it.
-
-### Create or change a theme
-
-Writing a theme — from a description ("warm, editorial, dense, green accent"), brand colours or a reference look — is the separate **stellar-admin-theme** skill, with the theme variable reference, worked examples and the theme builder link. If it isn't installed, suggest `npx skills add stellar-admin/stellar-admin --skill stellar-admin-theme`, or point the user to the [theme builder](https://www.stellaradmin.com/theme-builder): they pick a starting point, adjust the variables on live components, and download the theme file.
+To switch themes, switch the theme file's `<link>`. To go back to the default, remove it. Creating or editing a CSS-variable theme file from a description or brand colours is the separate **stellar-admin-theme** skill (if it isn't installed, suggest `npx skills add stellar-admin/stellar-admin --skill stellar-admin-theme`, or use the [theme builder](https://www.stellaradmin.com/theme-builder)).
 
 ## Fonts
 
@@ -49,7 +54,7 @@ To get the intended typography, load the family from the app's layout, before th
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400..700&amp;display=swap"/>
 ```
 
-The default theme prefers Inter; load Inter too if the app wants it rather than the system font. A theme file downloaded from the theme builder may instead start with an `@import url("https://fonts.googleapis.com/…")` line. That works only as the file's first statement in a file that is linked; inside a file that is itself `@import`ed, browsers drop it silently.
+The default theme prefers Inter, so load Inter too if the app wants it rather than the system font. A theme file downloaded from the theme builder may instead start with an `@import url("https://fonts.googleapis.com/…")` line. That works only as the first statement in a linked stylesheet. Inside a file that is itself `@import`ed, browsers drop it silently.
 
 ## Scoped theme variables
 
@@ -68,7 +73,7 @@ Theme variables re-derive everything inside the element they are set on, so part
 
 ## Dark mode
 
-Dark mode is a **class**: `stellar-admin.css` already carries both modes, so there is no extra CSS and no configuration method. Put the `dark` class on a containing element, usually `<html>`; every descendant then uses the dark values:
+Dark mode is a **class**: `stellar-admin.css` already carries both modes, so there is no extra CSS and no configuration method. Put the `dark` class on a containing element, usually `<html>`. Every descendant then uses the dark values:
 
 ```razor
 <html lang="en" class="dark">
@@ -122,19 +127,19 @@ The theme variables feed **design tokens** that the components read, and the app
 | Type | `--sa-font-sans`, `--sa-font-heading`, `--sa-font-mono`, `--sa-text-xs`, `--sa-text-sm`, `--sa-text-base` |
 | Shadows | `--sa-shadow-container`, `--sa-shadow-overlay` |
 
-Read the tokens; don't set them. A theme sets the theme variables. A token name not listed here, and anything starting `--_`, is internal and may change.
+Read the tokens, and don't set them. A theme sets the theme variables. A token name not listed here, and anything starting `--_`, is internal and may change.
 
-### Tailwind utilities in your own markup
+## Tailwind utilities in your own markup
 
-`stellar-admin.css` contains no utility classes: `class="bg-primary"` or `class="mt-4"` on your own `<div>` does nothing unless the app runs its own Tailwind v4 build. If it does, import the package's Tailwind adapter after Tailwind, with StellarAdmin's layer order declared first:
+`stellar-admin.css` contains no utility classes: `class="bg-primary"` or `class="mt-4"` on your own `<div>` does nothing unless the app runs its own Tailwind v4 build. If it does, import the package's Tailwind adapter after Tailwind, with StellarAdmin's layer order declared first (`ui-sdk` first):
 
 ```css
-@layer theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;
+@layer ui-sdk, theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;
 @import "tailwindcss";
 @import "<path>/stellar-admin.tailwind.css";
 ```
 
-Copy `stellar-admin.tailwind.css` from the package's static assets (`_content/StellarAdmin.UI/stellar-admin.tailwind.css`) into the project, or reference it where the build can read it. It maps Tailwind's theme onto the tokens: spacing follows density, and the fonts, the small text sizes, the radius steps and the colours by their shadcn names (`bg-primary`, `text-muted-foreground`, `bg-card`, `border-border`, …) follow the theme and dark mode. The layer order keeps Tailwind's preflight below the components and your utilities above them. Keep linking `stellar-admin.css`; the adapter adds no rules.
+Copy `stellar-admin.tailwind.css` from the package's static assets (`_content/StellarAdmin.UI/stellar-admin.tailwind.css`) into the project, or reference it where the build can read it. It maps Tailwind's theme onto the tokens: spacing follows density, and the fonts, the small text sizes, the radius steps and the colours by their shadcn names (`bg-primary`, `text-muted-foreground`, `bg-card`, `border-border`, …) follow the theme and dark mode. The layer order keeps `ui-sdk` and Tailwind's preflight below the components and your utilities above them. Keep linking `stellar-admin.css`, because the adapter adds no rules.
 
 ```razor
 <!-- good: adapts to the theme and dark mode -->
@@ -146,13 +151,4 @@ Copy `stellar-admin.tailwind.css` from the package's static assets (`_content/St
 
 ## Upgrading from theme bundles
 
-Earlier packages shipped one bundle per theme (`stellar-admin.observatory.css`, `stellar-admin.shadcn.nova.css`, …), the admin panel's `ConfigureTheme`, and shadcn-named variables (`--primary`, `--radius`) for customization. If the installed package still has those bundles, follow that version's documentation instead of this guide. When upgrading, link `stellar-admin.css` instead, move any customization to variables in a theme file, and replace overrides of `--primary`, `--background` and the other shadcn variables, which the components no longer read, with the matching variables (`--sa-accent`, `--sa-neutral-hue`, …). The former themes are not reproduced; pick the closest look in the theme builder.
-
-## Rules
-
-1. `stellar-admin.css` alone is the default theme. Any other theme is a theme file of CSS variables the app owns, linked after it; switch themes by switching that `<link>`.
-2. Set theme variables, in `@layer sa.theme` on `:root`. Don't set design tokens, and don't write component rules to change a look a variable covers.
-3. Set only the variables that differ from the default, and let dark mode derive from them.
-4. Load web fonts from the app layout; the stylesheet never fetches them.
-5. Enable dark mode with the `dark` class on an ancestor, with `color-scheme` alongside it; don't write dark CSS of your own.
-6. In your own CSS, read the `--sa-color-*`, `--sa-radius-*` and `--sa-space-*` tokens instead of hard-coded colours and sizes. Tailwind utilities need the app's own Tailwind build plus the adapter.
+Earlier packages shipped one bundle per theme (`stellar-admin.observatory.css`, `stellar-admin.shadcn.nova.css`, …), the admin panel's `ConfigureTheme`, and shadcn-named variables (`--primary`, `--radius`) for customization. If the installed package still has those bundles, follow that version's documentation instead of this guide. When upgrading, link `stellar-admin.css` instead, move any customization to variables in a theme file, and replace overrides of `--primary`, `--background` and the other shadcn variables, which the components no longer read, with the matching variables (`--sa-accent`, `--sa-neutral-hue`, …). The former themes are not reproduced. Pick the closest look in the theme builder.

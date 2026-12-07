@@ -16,7 +16,6 @@ Renders a menubar, which joins the `sa-menu` elements inside it into one bar wit
 | `loop` | `bool` | `true` | `true`, `false` |
 | `modal` | `MenubarModal` | `Pointer` | `Pointer`, `Modal`, `NonModal` |
 | `orientation` | `MenubarOrientation` | `Horizontal` | `Horizontal`, `Vertical` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 

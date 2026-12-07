@@ -51,16 +51,12 @@ sa-sheet
 |-----------|------|---------|--------|
 | `close-on-outside-press` | `bool` | `false` | `true`, `false` |
 | `dismissible` | `bool` | `true` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
-
-> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-sheet-close>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-sheet-content>`
 
@@ -68,7 +64,8 @@ sa-sheet
 |-----------|------|---------|--------|
 | `show-close-button` | `bool` | `true` | `true`, `false` |
 | `side` | `SheetSide` | `Right` | `Top`, `Right`, `Bottom`, `Left` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-sheet-trigger>`
 
@@ -76,7 +73,6 @@ sa-sheet
 |-----------|------|---------|--------|
 | `for` | `string` | — | — |
 | `shortcut` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

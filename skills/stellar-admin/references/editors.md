@@ -43,16 +43,16 @@ fields.Add(booking => booking.Notes, field =>
 | --- | --- |
 | Short text, number, email, URL, password | `TextInputEditor` (inferred) |
 | Long text | `TextareaEditor` (inferred for `[DataType(DataType.MultilineText)]`) |
-| Formatted text stored as HTML: headings, lists, links, tables, images | `RichTextEditor` (inferred for `[DataType(DataType.Html)]`; [rich text](#rich-text)) |
+| Formatted text stored as HTML: headings, lists, links, tables, images | `RichTextEditor` (inferred for `[DataType(DataType.Html)]`, [rich text](#rich-text)) |
 | `DateOnly`, `DateTime`, `TimeOnly` | `DateInputEditor`, `DateTimeInputEditor`, `TimeInputEditor` (inferred) |
 | `bool` as a checkbox / a switch | `CheckboxEditor` (inferred) / `ToggleEditor` |
 | Enum or fixed list, compact native `<select>` | `NativeSelectEditor` (inferred for enums) |
 | Custom select with search, rich items (media, descriptions, groups) or multiple selection | `SelectEditor` (single or collection property) |
-| Enum or fixed list, all options visible, with descriptions | `RadioGroupEditor`; `Appearance = RadioGroupAppearance.Cards` for selectable cards |
+| Enum or fixed list, all options visible, with descriptions | `RadioGroupEditor` (`Appearance = RadioGroupAppearance.Cards` for selectable cards) |
 | Two to five short options in a row | `SegmentedControlEditor` |
 | Several values from a short list (collection property) | `CheckboxGroupEditor`, `ToggleGroupEditor` or `SelectEditor` |
-| A list of text or numbers the user types (`List<string>`, `int[]`) | `ListEditor` (inferred; [lists and dictionaries](#lists-and-dictionaries)) |
-| Keys and values (`Dictionary<string, string>`, `Dictionary<Season, decimal>`) | `DictionaryEditor` (inferred; [lists and dictionaries](#lists-and-dictionaries)) |
+| A list of text or numbers the user types (`List<string>`, `int[]`) | `ListEditor` (inferred, [lists and dictionaries](#lists-and-dictionaries)) |
+| Keys and values (`Dictionary<string, string>`, `Dictionary<Season, decimal>`) | `DictionaryEditor` (inferred, [lists and dictionaries](#lists-and-dictionaries)) |
 | Whole number in a range | `SliderEditor` |
 | Verification or PIN code | `OneTimeCodeEditor` |
 | Foreign key with few related rows | `NativeSelectEditor` or `SelectEditor`, with items from the related resource ([relationships](relationships.md)) |
@@ -61,15 +61,15 @@ fields.Add(booking => booking.Notes, field =>
 | Image stored as a file name, key or URL | `ImageEditor` ([images](#images)) |
 | Name of an icon (an amenity's or a category's icon) | `IconEditor` ([icons](#icons)) |
 
-The built-in editors are chosen only with their methods: `UseEditor<NativeSelectEditor>` doesn't compile. There is no general file upload, colour or tag-input editor, and no editor for a list of records or complex values.
+Use each built-in editor's `Use…Editor` method rather than `UseEditor<T>` (choice, dictionary and lookup editors have internal constructors, so `UseEditor<NativeSelectEditor>` doesn't compile). There is no general file upload, colour or tag-input editor, and no editor for a list of records or complex values.
 
-A `string` without `[DataType]` gets a single-line text input, however long its values are. Descriptions, bios, notes and other long text, often a property with no `MaxLength` or a large one, need `TextareaEditor`, or `RichTextEditor` when the values are HTML. The data shows which: seed data or stored values that contain tags, or app views that render the property with `Html.Raw`. Use `RichTextEditor` only for HTML; plain text loses its line breaks there, because HTML ignores them.
+A `string` without `[DataType]` gets a single-line text input regardless of length. Long text (descriptions, bios, notes, often with no `MaxLength` or a large one) needs `TextareaEditor`, or `RichTextEditor` when stored values contain HTML tags or app views render the property with `Html.Raw`. Use `RichTextEditor` only for HTML because plain text loses its line breaks.
 
 ## What is inferred
 
 | Property | Input |
 | --- | --- |
-| `string`, `Guid` | Text input; `[DataType]` or `[EmailAddress]`/`[Phone]`/`[Url]` pick email, tel, url or password |
+| `string`, `Guid` | Text input (`[DataType]` or `[EmailAddress]`/`[Phone]`/`[Url]` pick email, tel, url or password) |
 | Numbers | Number input: `step="1"` for whole numbers, `step="any"` for `decimal`, `double`, `float` |
 | `[DataType(DataType.MultilineText)]` | Text area |
 | `[DataType(DataType.Html)]` | Rich text editor |
@@ -78,14 +78,14 @@ A `string` without `[DataType]` gets a single-line text input, however long its 
 | `bool` | Checkbox |
 | `bool?` | Select with Yes, No and Not set |
 | Non-flags enum | Select of its members, labelled with `[Display(Name)]`, else the humanized member name (`NorthAmerica` shows as "North America") |
-| Flags enum | Text input; use `CheckboxGroupEditor` or `ToggleGroupEditor` on a collection instead |
+| Flags enum | Text input (use `CheckboxGroupEditor` or `ToggleGroupEditor` on a collection instead) |
 | Array or list of strings or numbers (`List<string>`, `int[]`, `IReadOnlyList<decimal>`) | List editor |
 | `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` with a string or enum key and a string, number or enum value | Dictionary editor |
 | Foreign key (`int CustomerId`) on an EF Core entity form, `Customer` a registered resource | `LookupSelectEditor` of customers |
 | Many-to-many navigation on an EF Core entity form, related type a registered resource | `LookupSelectEditor` |
 | Any other foreign key | **Number input**: configure `NativeSelectEditor`, `SelectEditor` or `LookupSelectEditor` |
 
-Settings left unset are inferred from the property (for example, `SliderEditor` takes `Min`/`Max` from `[Range]`, `OneTimeCodeEditor` takes `Length` from the property's maximum length); explicit settings win.
+Unset settings are inferred from the property (for example, `SliderEditor` takes `Min`/`Max` from `[Range]` and `OneTimeCodeEditor` takes `Length` from max length). Explicit settings win.
 
 ## Editor settings
 
@@ -93,25 +93,25 @@ Settings left unset are inferred from the property (for example, `SliderEditor` 
 | --- | --- |
 | `TextInputEditor` | `Type` (`TextInputType.Text`, `Email`, `Tel`, `Url`, `Password`, `Number`), `Placeholder`, `Prefix`, `Suffix`, `Min`, `Max`, `Step` |
 | `TextareaEditor` | `Placeholder`, `Rows` |
-| `RichTextEditor` | `Placeholder`, `Rows` (lines before it grows, default 8), `StoreImage(...)` (turns on images), `MaxFileSize` (bytes, default 5 MB), `AcceptedTypes` (default JPEG, PNG, WebP, GIF, AVIF); see [rich text](#rich-text) |
+| `RichTextEditor` | `Placeholder`, `Rows` (lines before it grows, default 8), `StoreImage(...)` (turns on images), `MaxFileSize` (bytes, default 5 MB), `AcceptedTypes` (default JPEG, PNG, WebP, GIF, AVIF). See [rich text](#rich-text) |
 | `DateInputEditor` | `Min`, `Max`, `Step` (days) |
 | `DateTimeInputEditor`, `TimeInputEditor` | `Min`, `Max`, `Step` (`TimeSpan`) |
 | `CheckboxEditor`, `ToggleEditor` | None |
-| `NativeSelectEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText`; choice groups render as option groups |
+| `NativeSelectEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText`. Choice groups render as option groups |
 | `SelectEditor` | `UseItems(...)`, `EmptyChoice` (controls the clear button), `EmptyChoiceText`, `Placeholder`, `EnableSearch()` / `EnableSearch(search => ...)` (`Placeholder`, `EmptyText`, `Filter` with `SelectFilter.Contains` or `StartsWith`), `ShowSelectAll`, `SelectAllText`, `MaxLabels` (collections), `Presentation` (`SelectPresentation.Popover`, `Auto`, `Sheet`). Supports single values and collections, descriptions, media and choice groups |
 | `RadioGroupEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText`, `Appearance` (`RadioGroupAppearance.Default`, `Cards`), `Columns(...)`, `Flow` (`RadioGroupFlow.Across`, `Down`) |
-| `CheckboxGroupEditor` | `UseItems(...)`, `Appearance` (`CheckboxGroupAppearance.Default`, `Cards`), `Columns(...)`, `Flow` (`CheckboxGroupFlow.Across`, `Down`); collection properties |
+| `CheckboxGroupEditor` | `UseItems(...)`, `Appearance` (`CheckboxGroupAppearance.Default`, `Cards`), `Columns(...)`, `Flow` (`CheckboxGroupFlow.Across`, `Down`). Collection properties |
 | `SegmentedControlEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText` |
-| `ToggleGroupEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText`, `Appearance` (`ToggleGroupAppearance.Chips`, `Joined`, `Buttons`), `CheckPlacement` (`ToggleGroupCheckPlacement.ReplaceMedia`, `Start`, `End`); several values on a collection property, one otherwise |
+| `ToggleGroupEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText`, `Appearance` (`ToggleGroupAppearance.Chips`, `Joined`, `Buttons`), `CheckPlacement` (`ToggleGroupCheckPlacement.ReplaceMedia`, `Start`, `End`). Selects several values on a collection property, one otherwise |
 | `SliderEditor` | `Min`, `Max` (from `[Range]`, else 0–100), `Step`, `ShowValue`, `MarkInterval`, `MarkLabels` (`SliderMarkLabels.None`, `Ends`, `All`), `AddMark(value, label)` |
 | `OneTimeCodeEditor` | `Length` (from max length, else 6) |
-| `ListEditor` | `MinItems`, `MaxItems` (from `[MinLength]`, `[MaxLength]`, `[Length]`), `Sortable`, `Numbered`, `Unique`, `Pattern`, `PatternMessage`, `MaxLength`, `Min`, `Max`, `Step`, `Casing` (`ListEditorCasing.None`, `Upper`, `Lower`), `Align` (`ListEditorAlign.Start`, `End`; numbers default to `End`), `Prefix`, `Suffix`, `Placeholder`, `AddText`, `EmptyText`; see [lists and dictionaries](#lists-and-dictionaries) |
-| `DictionaryEditor` | `MinItems`, `MaxItems`, `Numbered`, `AddText`, `EmptyText`, `Key(...)` and `Value(...)` with `Label`, `Placeholder`, `Pattern`, `PatternMessage`, `MaxLength`, `Casing` (`DictionaryEditorCasing`) and `UseItems(...)` or `UseResource<T>()`; `Value(...)` also has `Min`, `Max`, `Step`, `Prefix`, `Suffix` and `Align` (`DictionaryEditorAlign`); see [lists and dictionaries](#lists-and-dictionaries) |
+| `ListEditor` | `MinItems`, `MaxItems` (from `[MinLength]`, `[MaxLength]`, `[Length]`), `Sortable`, `Numbered`, `Unique`, `Pattern`, `PatternMessage`, `MaxLength`, `Min`, `Max`, `Step`, `Casing` (`ListEditorCasing.None`, `Upper`, `Lower`), `Align` (`ListEditorAlign.Start`, `End`, numbers default to `End`), `Prefix`, `Suffix`, `Placeholder`, `AddText`, `EmptyText`. See [lists and dictionaries](#lists-and-dictionaries) |
+| `DictionaryEditor` | `MinItems`, `MaxItems`, `Numbered`, `AddText`, `EmptyText`, `Key(...)` and `Value(...)` with `Label`, `Placeholder`, `Pattern`, `PatternMessage`, `MaxLength`, `Casing` (`DictionaryEditorCasing`) and `UseItems(...)` or `UseResource<T>()`. `Value(...)` also has `Min`, `Max`, `Step`, `Prefix`, `Suffix` and `Align` (`DictionaryEditorAlign`). See [lists and dictionaries](#lists-and-dictionaries) |
 | `LookupSelectEditor` | See [relationships](relationships.md#lookup-select-settings) |
-| `ImageEditor` | `StoreImage(...)` (required), `ResolveUrl(...)`, `Layout` (`ImageEditorLayout.Dropzone`, `Compact`, `Attachment`), `MaxFileSize` (bytes, default 5 MB), `AcceptedTypes` (default JPEG, PNG, WebP, GIF, AVIF); see [images](#images) |
-| `IconEditor` | `Icons` (the names offered; default every registered icon), `Layout` (`IconEditorLayout.Auto`, `Picker`, `Inline`); see [icons](#icons) |
+| `ImageEditor` | `StoreImage(...)` (required), `ResolveUrl(...)`, `Layout` (`ImageEditorLayout.Dropzone`, `Compact`, `Attachment`), `MaxFileSize` (bytes, default 5 MB), `AcceptedTypes` (default JPEG, PNG, WebP, GIF, AVIF). See [images](#images) |
+| `IconEditor` | `Icons` (offered names, default every registered icon), `Layout` (`IconEditorLayout.Auto`, `Picker`, `Inline`). See [icons](#icons) |
 
-Every editor also has `ClassNames` for extra CSS classes on its parts (`ClassNames.Media` on choice editors, `ClassNames.Trigger`, `ClassNames.Popover`, `ClassNames.Item` and `ClassNames.Media` on `SelectEditor` and `LookupSelectEditor`, `ClassNames.Image` and `ClassNames.Note` on `ImageEditor`). `RadioGroupFlow`, `CheckboxGroupFlow`, `SelectPresentation`, `SelectFilter`, `SliderMarkLabels` and the list and dictionary editors' casing and alignment enums are in `StellarAdmin.UI`; the appearance enums are in `StellarAdmin.Resources.Editors`.
+Every editor also has `ClassNames` for extra CSS classes on its parts (`ClassNames.Media` on choice editors, `ClassNames.Trigger`, `ClassNames.Popover`, `ClassNames.Item` and `ClassNames.Media` on `SelectEditor` and `LookupSelectEditor`, `ClassNames.Image` and `ClassNames.Note` on `ImageEditor`). `RadioGroupFlow`, `CheckboxGroupFlow`, `SelectPresentation`, `SelectFilter`, `SliderMarkLabels` and the list and dictionary editors' casing and alignment enums are in `StellarAdmin.UI`. The appearance enums are in `StellarAdmin.Resources.Editors`.
 
 ```csharp
 fields.Add(booking => booking.Travellers).UseSliderEditor(slider =>
@@ -137,9 +137,9 @@ Choice editors (`NativeSelectEditor`, `SelectEditor`, `RadioGroupEditor`, `Check
 | `UseItems(IEnumerable<SelectListItem>)` | Existing select list items |
 | `UseItems<TProvider>()` | A registered service implementing `IChoiceItemsProvider` (`GetItemsAsync(cancellationToken)`) |
 | `UseItems((services, cancellationToken) => ...)` | An inline async loader returning `IReadOnlyList<ChoiceItem>` |
-| `UseItems((form, services, cancellationToken) => ...)` | An inline loader that reads other fields of the form, with `DependsOn`; `form` is typed as the form's model ([relationships](relationships.md#items-that-depend-on-another-field)) |
+| `UseItems((form, services, cancellationToken) => ...)` | An inline loader that reads other fields of the form with `DependsOn`. `form` is typed as the form's model ([relationships](relationships.md#items-that-depend-on-another-field)) |
 | `UseResource<TResource>()` | The records of a registered resource, named by their titles ([relationships](relationships.md#the-related-resource)) |
-| `UseItems<TEntity>(value, title, items => ...)` | Rows of an EF Core entity set that isn't a resource, from the registered DbContext that maps it (`items.UseDbContext<TContext>()` picks one; namespace `StellarAdmin.EntityFrameworkCore`; [relationships](relationships.md#related-types-that-arent-resources)). The value must have the field's type, or its element type for a collection |
+| `UseItems<TEntity>(value, title, items => ...)` | Rows of a non-resource EF Core entity set from the registered DbContext mapping it (`items.UseDbContext<TContext>()` picks one, namespace `StellarAdmin.EntityFrameworkCore`, [relationships](relationships.md#related-types-that-arent-resources)). The value must match the field's type or collection element type |
 
 For an enum, describe the choices on the members instead of listing them:
 
@@ -194,7 +194,7 @@ A `ChoiceItem(Value, Title)` also takes `Description`, `Disabled`, `Group` (`new
 
 ## Lists and dictionaries
 
-A list of text or numbers and a dictionary of simple values each edit as one box with a row per item; Add is the last row. They are inferred, so configure them only to change their settings:
+A list of text or numbers and a dictionary of simple values each edit as one box with a row per item and Add as the last row. Both are inferred, so configure them only to change settings:
 
 ```csharp
 fields.Add(tour => tour.Highlights).UseListEditor(list =>
@@ -232,7 +232,7 @@ fields.Add(tour => tour.GuidesByLanguage).UseDictionaryEditor(dictionary =>
 });
 ```
 
-- An enum key or value is a select of its members; `UseItems` and `UseResource<T>` take the same sources as `NativeSelectEditor` ([choices](#choices)). Keys are unique, so with a select key the dictionary has at most one entry per item.
+- An enum key or value is a select of its members. `Key` and `Value` accept the same `UseItems` and `UseResource<T>` sources as `NativeSelectEditor` ([choices](#choices)) except the EF Core `UseItems<TEntity>(value, title)` overload (use `UseResource<T>()` for registered resources or an async `UseItems((services, ct) => ...)` loader for non-resource entities). Keys are unique, so a select key allows at most one entry per item.
 - Lists hold text and numbers only. A list of enum members is a `CheckboxGroupEditor`, `ToggleGroupEditor` or `SelectEditor`, and a list of related records a `LookupSelectEditor`.
 - The browser checks each row, and the panel checks the posted rows again on save: the number of items, duplicates, a dictionary row's missing key or value, and each item's pattern, length and range. A row's error shows under the row and the number of items under the field.
 - A handler's `ResourceValidationError` for an item goes under that row: `new ResourceValidationError("Highlights[2]", "...")`, or `"LocalNames[1].Key"` for a dictionary's key.
@@ -243,7 +243,7 @@ fields.Add(tour => tour.GuidesByLanguage).UseDictionaryEditor(dictionary =>
 
 ## Images
 
-`ImageEditor` edits a string property that stores a reference to an image: a file name, a storage key or a URL. A picked or dropped file uploads straight away, with progress, to an endpoint the panel adds to the resource; it checks the file and calls `StoreImage`, which saves it wherever the app keeps images and returns the value to store. The form then saves only that value. `ResolveUrl` turns a stored value into the image's URL for the preview; without it the value is the URL. Show the same field with `ImageDisplay` in columns and on the view page, with the same resolver.
+`ImageEditor` edits a string property storing an image reference (a file name, storage key or URL). A picked or dropped file uploads immediately with progress to a panel endpoint on the resource, which validates the file and calls `StoreImage` to persist it and return the value to store. The form saves only that returned value. `ResolveUrl` maps a stored value to its preview URL (without it, the value is the URL). Show the field with `ImageDisplay` and the same resolver in columns and on the view page.
 
 ```csharp
 using StellarAdmin.Resources.Displays;
@@ -261,10 +261,10 @@ columns.Add(destination => destination.Photo, column => column.UseDisplay<ImageD
 ```
 
 - `StoreImage` is required: an `ImageEditor` field without it is left out of its form, and a configuration problem is logged. It receives the `IFormFile`, the request's services and a cancellation token, and must return a non-empty value.
-- The upload endpoint uses the resource's authorization and antiforgery validation, and raises the request body limit to `MaxFileSize` for that request only. It checks the size and the type again: JPEG, PNG, GIF, WebP and AVIF are recognised by their content, so a renamed file is rejected; other `AcceptedTypes` go by the type the browser declares. SVG is not accepted by default.
-- `ResolveUrl` has a synchronous overload and `ResolveUrl(async (value, services, ct) => ...)`. In the grid it runs once per row, so compute the URL; don't query for it.
+- The upload endpoint uses the resource's authorization and antiforgery validation, and raises the request body limit to `MaxFileSize` for that request only. It re-checks size and type: JPEG, PNG, GIF, WebP and AVIF are verified by content (rejecting renamed files), while other `AcceptedTypes` trust the browser's declared type. SVG is not accepted by default.
+- `ResolveUrl` has a synchronous overload and `ResolveUrl(async (value, services, ct) => ...)`. In the grid it runs once per row, so compute the URL rather than querying for it.
 - Replace and remove take effect when the form saves, and can be undone until then. StellarAdmin never deletes images: replaced, removed and abandoned uploads stay where `StoreImage` put them, so clean up files no record references in the app.
-- In an inline row the editor is a thumbnail button with a remove badge, whatever its `Layout`; the row's Save waits for a running upload.
+- In an inline row the editor is a thumbnail button with a remove badge regardless of `Layout`. The row's Save waits for a running upload.
 
 ## Rich text
 
@@ -287,8 +287,8 @@ fields.Add(guide => guide.Bio).UseRichTextEditor(editor =>
 });
 ```
 
-- The form saves the HTML after sanitizing it, and `HtmlDisplay` sanitizes it again when it shows it, with `IRichTextSanitizer` (in `StellarAdmin.Resources`). The default keeps the editor's markup (headings, paragraphs, lists, quotes, code, tables, links, images, line breaks), allows http, https and mailto links and relative URLs, and removes everything else: scripts, event handlers, styles, classes and other elements. To change it, register your own: `builder.Services.AddSingleton<IRichTextSanitizer, MySanitizer>()`, which covers saving and showing. A field with another editor, such as `TextareaEditor`, isn't sanitized.
-- Images are off until `StoreImage` is set. Then staff paste, drop or insert images, which upload straight away through the same endpoint as `ImageEditor`, with the same checks of `MaxFileSize` and `AcceptedTypes`. `StoreImage` returns the URL the text shows the image from, not a value for a resolver. Such a field with no `AcceptedTypes` or a `MaxFileSize` that isn't positive uses the editor's defaults, and a configuration problem is logged. StellarAdmin never deletes images, including ones removed from the text.
+- HTML is sanitized on save and again on display by `IRichTextSanitizer` (in `StellarAdmin.Resources`). The default keeps the editor's markup (headings, paragraphs, lists, quotes, code, tables, links, images, line breaks), allows http, https, mailto and relative URLs, and strips everything else (scripts, event handlers, styles, classes and other elements). Register `builder.Services.AddSingleton<IRichTextSanitizer, MySanitizer>()` to override both save and display. Fields using another editor, such as `TextareaEditor`, aren't sanitized.
+- Images stay off until `StoreImage` is set, after which pasted, dropped or inserted images upload immediately through the same endpoint and `MaxFileSize`/`AcceptedTypes` checks as `ImageEditor`. `StoreImage` returns the image's display URL directly (no resolver). An empty `AcceptedTypes` or non-positive `MaxFileSize` falls back to defaults and logs a configuration problem. StellarAdmin never deletes images, including ones removed from the text.
 - A value without tags, such as text written before the field became rich text, opens as paragraphs, one per blank-line-separated block.
 - The editor's script is a separate file, about 120 KB compressed, which the editor loads itself, only on pages that show it.
 - There is no inline row template: don't make a rich text field editable in an inline row.
@@ -310,9 +310,9 @@ fields.Add(category => category.Icon).UseIconEditor(); // every registered icon
 columns.Add(amenity => amenity.Icon, column => column.UseDisplay<IconDisplay>());
 ```
 
-- `Layout = IconEditorLayout.Auto` (the default) shows a list of up to 24 icons as tiles, one click each, and the searchable picker otherwise. `Picker` always uses the picker; `Inline` always uses tiles and requires `Icons`.
-- An empty `Icons` offers every registered icon, names that aren't registered are dropped, and `Inline` without `Icons` uses `Auto`; each is logged as a configuration problem.
-- A newly chosen value must be a registered icon, and one of `Icons` when set; otherwise the field shows "Choose an icon from the list." A stored value that isn't offered still shows and saves unchanged, so records with old names stay editable.
+- `Layout = IconEditorLayout.Auto` (the default) shows up to 24 icons as one-click tiles and the searchable picker otherwise. `Picker` always uses the picker. `Inline` always uses tiles and requires `Icons`.
+- An empty `Icons` offers every registered icon, and `Inline` without `Icons` falls back to `Auto`. Unregistered names in `Icons` are dropped, and if none of the listed names are registered, the field is left out of the form (rather than offering every registered icon). Each case is logged as a configuration problem.
+- A newly chosen value must be a registered icon (and one of `Icons` when set), or the field shows "Choose an icon from the list." A stored value that isn't offered still shows and saves unchanged so records with old names stay editable.
 - The icons endpoint uses the panel's authorization, is cached with a version in its URL and serves Brotli or gzip itself. It sends every registered icon, so register only the packs the app uses.
 - In an inline row the editor is a small button showing the icon, whatever its `Layout`, which opens the picker.
 
@@ -334,6 +334,6 @@ public sealed class ColorEditor : FieldEditor
 }
 ```
 
-An editor that needs request data also implements `IFieldEditor<THandler>`. The handler derives from `FieldEditorHandler<TEditor>` (or implements `IFieldEditorHandler<TEditor>`), takes the editor and any services in its constructor, and returns data from `PrepareAsync(FieldEditorContext context, CancellationToken cancellationToken)`; the template reads it as `EditorData`.
+An editor that needs request data also implements `IFieldEditor<THandler>`. The handler derives from `FieldEditorHandler<TEditor>` (or implements `IFieldEditorHandler<TEditor>`), takes the editor and any services in its constructor, and returns data from `PrepareAsync(FieldEditorContext context, CancellationToken cancellationToken)`. The template reads it as `EditorData`.
 
 Write the template's markup with `sa-*` components (stellar-admin-ui skill). For the editor to work in an inline row's cell, add a second template under `EditorTemplates/Compact/` ([inline editing](inline-editing.md#editors-in-cells)).

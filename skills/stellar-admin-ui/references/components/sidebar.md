@@ -19,20 +19,23 @@ sa-sidebar-wrapper
 ├── sa-sidebar
 │   ├── sa-sidebar-header
 │   ├── sa-sidebar-content
-│   │   └── sa-sidebar-group
-│   │       ├── sa-sidebar-group-label
-│   │       └── sa-sidebar-group-content
-│   │           └── sa-sidebar-menu
-│   │               └── sa-sidebar-menu-item
-│   │                   ├── sa-sidebar-menu-link      (or sa-sidebar-menu-button)
-│   │                   ├── sa-sidebar-menu-badge     (optional)
-│   │                   └── sa-sidebar-menu-sub       (optional nested menu)
-│   │                       └── sa-sidebar-menu-sub-item
-│   │                           └── sa-sidebar-menu-sub-link
+│   │   ├── sa-sidebar-group
+│   │   │   ├── sa-sidebar-group-label
+│   │   │   └── sa-sidebar-group-content
+│   │   │       └── sa-sidebar-menu
+│   │   │           └── sa-sidebar-menu-item
+│   │   │               ├── sa-sidebar-menu-link      (or sa-sidebar-menu-button)
+│   │   │               ├── sa-sidebar-menu-badge     (optional)
+│   │   │               └── sa-sidebar-menu-sub       (optional nested menu)
+│   │   │                   └── sa-sidebar-menu-sub-item
+│   │   │                       └── sa-sidebar-menu-sub-link  (or sa-sidebar-menu-sub-button)
+│   │   └── sa-sidebar-separator                      (optional divider between groups)
 │   └── sa-sidebar-footer
 └── sa-sidebar-inset
     └── ... page content, usually starting with a header containing <sa-sidebar-trigger>
 ```
+
+Set `open="false"` on `<sa-sidebar-wrapper>` to start collapsed on desktop, and pass `cookie="..."` to remember the desktop open state across requests. Place `<sa-sidebar-trigger>` inside `<sa-sidebar-wrapper>`, or set `for="<wrapper-id>"` on `<sa-sidebar-trigger>` when placing it outside the wrapper.
 
 <!-- structure:end -->
 
@@ -70,7 +73,6 @@ sa-sidebar-wrapper
 | `variant` | `SidebarVariant` | `Default` | `Default`, `Floating`, `Inset` |
 | `side` | `SidebarSide` | `Left` | `Left`, `Right` |
 | `collapsible` | `SidebarCollapsible` | `OffCanvas` | `OffCanvas`, `Icon`, `None` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -81,7 +83,6 @@ sa-sidebar-wrapper
 | `size` | `SidebarMenuButtonSize` | `Default` | `Default`, `Small`, `Large` |
 | `variant` | `SidebarMenuButtonVariant` | `Default` | `Default`, `Outline` |
 | `active` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-sidebar-menu-link>`
 
@@ -89,18 +90,8 @@ sa-sidebar-wrapper
 |-----------|------|---------|--------|
 | `size` | `SidebarMenuLinkSize` | `Default` | `Default`, `Small`, `Large` |
 | `variant` | `SidebarMenuLinkVariant` | `Default` | `Default`, `Outline` |
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ### `<sa-sidebar-menu-sub-button>`
 
@@ -108,32 +99,20 @@ sa-sidebar-wrapper
 |-----------|------|---------|--------|
 | `size` | `SidebarMenuSubButtonSize` | `Default` | `Default`, `Small` |
 | `active` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-sidebar-menu-sub-link>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `size` | `SidebarMenuSubLinkSize` | `Default` | `Default`, `Small` |
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ### `<sa-sidebar-trigger>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `for` | `string` | `null` | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-sidebar-wrapper>`
 
@@ -141,7 +120,6 @@ sa-sidebar-wrapper
 |-----------|------|---------|--------|
 | `open` | `bool` | `true` | `true`, `false` |
 | `cookie` | `string` | `null` | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Example
 

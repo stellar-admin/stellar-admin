@@ -6,8 +6,6 @@ generated: true
 
 # Breadcrumb
 
-Renders a breadcrumb that shows the path to the current page.
-
 ## Tags
 
 | Tag | Description |
@@ -24,20 +22,7 @@ Renders a breadcrumb that shows the path to the current page.
 
 ### `<sa-breadcrumb-link>`
 
-| Attribute | Type | Default | Values |
-|-----------|------|---------|--------|
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+Accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ## Examples
 

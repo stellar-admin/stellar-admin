@@ -1,6 +1,8 @@
 ---
 name: list-plans
 description: List the outstanding (live) plans in docs/plans/, each with its title, status and a one-sentence description of what it is about. Use when a developer asks which plans are outstanding, open, proposed or in progress, or asks for an overview of the plans.
+metadata:
+  internal: true
 ---
 
 # List outstanding plans

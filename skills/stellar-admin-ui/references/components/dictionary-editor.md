@@ -35,7 +35,7 @@ An enum key or value is a select of its members (display names from `[Display]`)
 | `numbered` | `bool` | `false` | `true`, `false` |
 | `readonly` | `bool` | `false` | `true`, `false` |
 | `texts` | `DictionaryEditorTexts` | — | — |
-| `value-align` | `DictionaryEditorAlign` | `End` | `Start`, `End` |
+| `value-align` | `DictionaryEditorAlign` | — | `Start`, `End` |
 | `value-casing` | `DictionaryEditorCasing` | `None` | `None`, `Upper`, `Lower` |
 | `asp-value-items` | `IEnumerable<SelectListItem>` | — | — |
 | `value-label` | `string` | — | — |
@@ -46,24 +46,13 @@ An enum key or value is a select of its members (display names from `[Display]`)
 | `value-pattern-message` | `string` | — | — |
 | `value-placeholder` | `string` | — | — |
 | `value-prefix` | `string` | — | — |
-| `value-step` | `double` | `1` | — |
+| `value-step` | `double` | — | — |
 | `value-suffix` | `string` | — | — |
 | `class-names` | `DictionaryEditorClassNames` | — | — |
-| `column-span` | `string` | `1` | — |
-| `column-span-lg` | `string` | — | — |
-| `column-span-md` | `string` | — | — |
-| `column-span-sm` | `string` | — | — |
-| `column-start` | `string` | `auto` | — |
-| `column-start-lg` | `string` | — | — |
-| `column-start-md` | `string` | — | — |
-| `column-start-sm` | `string` | — | — |
-| `description` | `string` | — | — |
-| `error` | `string` | — | — |
-| `asp-for` | `ModelExpression` | — | — |
-| `label` | `string` | — | — |
-| `name` | `string` | — | — |
-| `wrap-in-field` | `bool` | — | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts `<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).
+
+Also accepts implicit field attributes (`asp-for`, `label`, `description`, `error`, `name`, `wrap-in-field`). See [forms](../forms.md).
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 

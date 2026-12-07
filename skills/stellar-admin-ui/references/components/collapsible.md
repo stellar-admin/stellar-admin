@@ -6,8 +6,6 @@ generated: true
 
 # Collapsible
 
-Renders a container whose panel can be expanded or collapsed.
-
 ## Tags
 
 | Tag | Description |
@@ -24,7 +22,6 @@ Renders a container whose panel can be expanded or collapsed.
 |-----------|------|---------|--------|
 | `open` | `bool` | `false` | `true`, `false` |
 | `disabled` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-collapsible-panel>`
 
@@ -32,7 +29,6 @@ Renders a container whose panel can be expanded or collapsed.
 |-----------|------|---------|--------|
 | `keep-mounted` | `bool` | `false` | `true`, `false` |
 | `hidden-until-found` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

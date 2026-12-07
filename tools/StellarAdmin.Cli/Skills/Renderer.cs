@@ -11,11 +11,54 @@ internal sealed class Renderer(Dictionary<string, EnumInfo> enums)
     private const string StructureBegin = "<!-- structure:begin -->";
     private const string StructureEnd = "<!-- structure:end -->";
 
-    private const string ClassRow =
-        "| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |";
-
     private const string EnumNote =
         "> In Razor, enum values are written fully-qualified, e.g. `variant=\"ButtonVariant.Outline\"`.";
+
+    private const string RoutingAttributesNote =
+        "standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).";
+
+    private const string GridPlacementAttributesNote =
+        "`<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).";
+
+    private const string FieldAttributesNote =
+        "implicit field attributes (`asp-for`, `label`, `description`, `error`, `name`, `wrap-in-field`). See [forms](../forms.md).";
+
+    private static readonly string[] RoutingAttributes =
+    [
+        "asp-action",
+        "asp-area",
+        "asp-controller",
+        "asp-fragment",
+        "asp-host",
+        "asp-page",
+        "asp-page-handler",
+        "asp-protocol",
+        "asp-route",
+        "asp-all-route-data",
+        "asp-route-*",
+    ];
+
+    private static readonly string[] GridPlacementAttributes =
+    [
+        "column-span",
+        "column-span-sm",
+        "column-span-md",
+        "column-span-lg",
+        "column-start",
+        "column-start-sm",
+        "column-start-md",
+        "column-start-lg",
+    ];
+
+    private static readonly string[] FieldAttributes =
+    [
+        "asp-for",
+        "label",
+        "description",
+        "error",
+        "name",
+        "wrap-in-field",
+    ];
 
     /// <summary>
     /// Renders the markdown for a component. <paramref name="existingContent"/> is the current
@@ -25,24 +68,38 @@ internal sealed class Renderer(Dictionary<string, EnumInfo> enums)
     {
         var parts = new List<string> { Frontmatter(component), "# " + component.FolderName };
 
-        if (!string.IsNullOrEmpty(component.Primary.Summary))
+        var structure = PreservedStructureRegion(existingContent);
+
+        if (
+            !string.IsNullOrEmpty(component.Primary.Summary)
+            && (component.Tags.Count == 1 || structure is not null)
+        )
+        {
             parts.Add(component.Primary.Summary);
+        }
 
         // Only carry over a hand-authored structure region if one exists with real content;
         // simple/flat components (e.g. Switch) get no empty markers.
-        var structure = PreservedStructureRegion(existingContent);
         if (structure is not null)
+        {
             parts.Add(structure);
+        }
 
         if (component.Tags.Count > 1)
+        {
             parts.Add(TagsTable(component));
+        }
 
         var attributes = AttributesSection(component);
         if (attributes is not null)
+        {
             parts.Add(attributes);
+        }
 
         if (component.Examples.Count > 0)
+        {
             parts.Add(ExamplesSection(component.Examples));
+        }
 
         return string.Join("\n\n", parts) + "\n";
     }
@@ -95,10 +152,6 @@ internal sealed class Renderer(Dictionary<string, EnumInfo> enums)
 
     private string? AttributesSection(ComponentInfo component)
     {
-        var hasEnumAttribute = component.Tags.Any(t =>
-            t.Attributes.Any(a => enums.ContainsKey(StripNullable(a.TypeText)))
-        );
-
         var builder = new StringBuilder();
         builder.Append("## Attributes\n");
 
@@ -106,31 +159,82 @@ internal sealed class Renderer(Dictionary<string, EnumInfo> enums)
 
         if (component.Tags.Count == 1)
         {
+            var tag = component.Tags[0];
+            if (tag.Attributes.Count == 0)
+            {
+                return null;
+            }
+
             builder.Append('\n');
-            builder.Append(AttributeTable(component.Tags[0].Attributes));
-            if (hasEnumAttribute)
-                builder.Append("\n\n" + EnumNote);
+            builder.Append(RenderTagAttributes(tag, ref noteWritten));
             return builder.ToString().TrimEnd('\n');
         }
 
         var tagsWithAttributes = component.Tags.Where(t => t.Attributes.Count > 0).ToList();
         if (tagsWithAttributes.Count == 0)
+        {
             return null;
+        }
 
         foreach (var tag in tagsWithAttributes)
         {
             builder.Append($"\n### `<{tag.Name}>`\n\n");
-            builder.Append(AttributeTable(tag.Attributes));
+            builder.Append(RenderTagAttributes(tag, ref noteWritten));
             builder.Append('\n');
-
-            if (hasEnumAttribute && !noteWritten)
-            {
-                builder.Append("\n" + EnumNote + "\n");
-                noteWritten = true;
-            }
         }
 
         return builder.ToString().TrimEnd('\n');
+    }
+
+    private string RenderTagAttributes(TagInfo tag, ref bool enumNoteWritten)
+    {
+        var attributeNames = tag.Attributes.Select(a => a.Name).ToHashSet(StringComparer.Ordinal);
+        var omitted = new HashSet<string>(StringComparer.Ordinal);
+        var inheritedNotes = new List<string>();
+
+        if (RoutingAttributes.All(attributeNames.Contains))
+        {
+            omitted.UnionWith(RoutingAttributes);
+            inheritedNotes.Add(RoutingAttributesNote);
+        }
+
+        if (
+            !string.Equals(tag.Name, "sa-grid-item", StringComparison.Ordinal)
+            && GridPlacementAttributes.All(attributeNames.Contains)
+        )
+        {
+            omitted.UnionWith(GridPlacementAttributes);
+            inheritedNotes.Add(GridPlacementAttributesNote);
+        }
+
+        if (FieldAttributes.All(attributeNames.Contains))
+        {
+            omitted.UnionWith(FieldAttributes);
+            inheritedNotes.Add(FieldAttributesNote);
+        }
+
+        var remaining = tag.Attributes.Where(a => !omitted.Contains(a.Name)).ToList();
+        var sections = new List<string>();
+
+        if (remaining.Count > 0)
+        {
+            sections.Add(AttributeTable(remaining));
+        }
+
+        for (var i = 0; i < inheritedNotes.Count; i++)
+        {
+            var prefix = remaining.Count == 0 && i == 0 ? "Accepts " : "Also accepts ";
+            sections.Add(prefix + inheritedNotes[i]);
+        }
+
+        var tagHasEnum = remaining.Any(a => enums.ContainsKey(StripNullable(a.TypeText)));
+        if (tagHasEnum && !enumNoteWritten)
+        {
+            sections.Add(EnumNote);
+            enumNoteWritten = true;
+        }
+
+        return string.Join("\n\n", sections);
     }
 
     private string AttributeTable(IReadOnlyList<AttributeInfo> attributes)
@@ -146,7 +250,6 @@ internal sealed class Renderer(Dictionary<string, EnumInfo> enums)
             builder.Append($"| `{attribute.Name}` | {type} | {def} | {values} |\n");
         }
 
-        builder.Append(ClassRow + "\n");
         return builder.ToString().TrimEnd('\n');
     }
 

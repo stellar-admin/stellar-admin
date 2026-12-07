@@ -6,8 +6,6 @@ generated: true
 
 # MessageScroller
 
-Renders a scrolling frame for a conversation, with its transcript and scroll-to-end button.
-
 ## Tags
 
 | Tag | Description |
@@ -25,9 +23,6 @@ Renders a scrolling frame for a conversation, with its transcript and scroll-to-
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `stick-to-end` | `bool` | `true` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
-
-> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-message-scroller-button>`
 
@@ -36,7 +31,8 @@ Renders a scrolling frame for a conversation, with its transcript and scroll-to-
 | `for` | `string` | `null` | — |
 | `size` | `ButtonSize` | `IconSmall` | `Default`, `ExtraSmall`, `Small`, `Large`, `Icon`, `IconExtraSmall`, `IconSmall`, `IconLarge` |
 | `variant` | `ButtonVariant` | `Secondary` | `Default`, `Destructive`, `Outline`, `Secondary`, `Ghost`, `Link`, `OutlineDestructive` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ## Examples
 
@@ -137,243 +133,6 @@ Renders a scrolling frame for a conversation, with its transcript and scroll-to-
         <sa-message-scroller-button/>
     </sa-message-scroller>
 </div>
-```
-
-*From `Pages/MessageScroller/_StartAtTop.cshtml`*
-
-```razor
-<div class="h-80 w-full">
-    <sa-message-scroller stick-to-end="false">
-        <sa-message-scroller-viewport aria-label="Booking history">
-            <sa-message-scroller-content class="px-1 py-2">
-                <sa-message-scroller-item>
-                    <sa-marker variant="MarkerVariant.Separator">
-                        <sa-marker-content>Where this booking started</sa-marker-content>
-                    </sa-marker>
-                </sa-message-scroller-item>
-                <sa-message-scroller-item>
-                    <sa-message>
-                        <sa-message-avatar>
-                            <sa-avatar src="/avatars/avatar-1.jpg" name="Priya Raman"/>
-                        </sa-message-avatar>
-                        <sa-message-content>
-                            <sa-bubble variant="BubbleVariant.Secondary">
-                                <sa-bubble-content>
-                                    We are two travellers looking at Kyoto in April, ideally during the blossom.
-                                </sa-bubble-content>
-                            </sa-bubble>
-                        </sa-message-content>
-                    </sa-message>
-                </sa-message-scroller-item>
-                <sa-message-scroller-item>
-                    <sa-message align="MessageAlign.End">
-                        <sa-message-avatar>
-                            <sa-avatar src="/avatars/avatar-2.jpg" name="Mika Tanaka"/>
-                        </sa-message-avatar>
-                        <sa-message-content>
-                            <sa-bubble>
-                                <sa-bubble-content>
-                                    The second week of April is the safest bet. Shall I hold two seats on NH212?
-                                </sa-bubble-content>
-                            </sa-bubble>
-                        </sa-message-content>
-                    </sa-message>
-                </sa-message-scroller-item>
-                <sa-message-scroller-item>
-                    <sa-message>
-                        <sa-message-avatar>
-                            <sa-avatar src="/avatars/avatar-1.jpg" name="Priya Raman"/>
-                        </sa-message-avatar>
-                        <sa-message-content>
-                            <sa-bubble variant="BubbleVariant.Secondary">
-                                <sa-bubble-content>
-                                    Please do. We can confirm the ryokan once the flights are held.
-                                </sa-bubble-content>
-                            </sa-bubble>
-                        </sa-message-content>
-                    </sa-message>
-                </sa-message-scroller-item>
-                <sa-message-scroller-item>
-                    <sa-marker>
-                        <sa-marker-icon>
-                            <sa-icon name="plane-takeoff"/>
-                        </sa-marker-icon>
-                        <sa-marker-content>Seats held on NH212, London to Tokyo</sa-marker-content>
-                    </sa-marker>
-                </sa-message-scroller-item>
-                <sa-message-scroller-item>
-                    <sa-message align="MessageAlign.End">
-                        <sa-message-avatar>
-                            <sa-avatar src="/avatars/avatar-2.jpg" name="Mika Tanaka"/>
-                        </sa-message-avatar>
-                        <sa-message-content>
-                            <sa-bubble>
-                                <sa-bubble-content>
-                                    Held until Friday. The Kanra Kyoto has a garden room free for the same nights.
-                                </sa-bubble-content>
-                            </sa-bubble>
-                        </sa-message-content>
-                    </sa-message>
-                </sa-message-scroller-item>
-                <sa-message-scroller-item>
-                    <sa-message>
-                        <sa-message-avatar>
-                            <sa-avatar src="/avatars/avatar-1.jpg" name="Priya Raman"/>
-                        </sa-message-avatar>
-                        <sa-message-content>
-                            <sa-bubble variant="BubbleVariant.Secondary">
-                                <sa-bubble-content>
-                                    Take it. We would rather be near the river than close to the station.
-                                </sa-bubble-content>
-                            </sa-bubble>
-                        </sa-message-content>
-                    </sa-message>
-                </sa-message-scroller-item>
-                <sa-message-scroller-item>
-                    <sa-marker>
-                        <sa-marker-icon>
-                            <sa-icon name="hotel"/>
-                        </sa-marker-icon>
-                        <sa-marker-content>Garden room confirmed, 12 to 14 April</sa-marker-content>
-                    </sa-marker>
-                </sa-message-scroller-item>
-                <sa-message-scroller-item>
-                    <sa-message align="MessageAlign.End">
-                        <sa-message-avatar>
-                            <sa-avatar src="/avatars/avatar-2.jpg" name="Mika Tanaka"/>
-                        </sa-message-avatar>
-                        <sa-message-content>
-                            <sa-bubble>
-                                <sa-bubble-content>
-                                    That is the whole trip booked. I will send the itinerary tomorrow morning.
-                                </sa-bubble-content>
-                            </sa-bubble>
-                        </sa-message-content>
-                    </sa-message>
-                </sa-message-scroller-item>
-            </sa-message-scroller-content>
-        </sa-message-scroller-viewport>
-        <sa-message-scroller-button/>
-    </sa-message-scroller>
-</div>
-```
-
-*From `Pages/MessageScroller/_Controls.cshtml`*
-
-```razor
-<div class="flex h-[24rem] w-full flex-col gap-3">
-    <div class="flex items-center justify-between gap-2">
-        <sa-button id="--message-scroller-top" variant="ButtonVariant.Outline" size="ButtonSize.Small">
-            <sa-icon name="arrow-up"/>
-            Back to top
-        </sa-button>
-        <sa-message-scroller-button for="--message-scroller-notes">
-            <sa-button variant="ButtonVariant.Outline" size="ButtonSize.Small">
-                <sa-icon name="arrow-down"/>
-                Jump to latest
-            </sa-button>
-        </sa-message-scroller-button>
-    </div>
-    <div class="min-h-0 flex-1">
-        <sa-message-scroller id="--message-scroller-notes">
-            <sa-message-scroller-viewport aria-label="Trip notes">
-                <sa-message-scroller-content class="px-1 py-2">
-                    <sa-message-scroller-item>
-                        <sa-marker variant="MarkerVariant.Separator">
-                            <sa-marker-content>Trip notes</sa-marker-content>
-                        </sa-marker>
-                    </sa-message-scroller-item>
-                    <sa-message-scroller-item>
-                        <sa-marker>
-                            <sa-marker-icon>
-                                <sa-icon name="hotel"/>
-                            </sa-marker-icon>
-                            <sa-marker-content>Two nights at the Kanra Kyoto, 12 to 14 April</sa-marker-content>
-                        </sa-marker>
-                    </sa-message-scroller-item>
-                    <sa-message-scroller-item>
-                        <sa-marker>
-                            <sa-marker-icon>
-                                <sa-icon name="map-pin"/>
-                            </sa-marker-icon>
-                            <sa-marker-content>Arashiyama bamboo grove, early morning on the 13th</sa-marker-content>
-                        </sa-marker>
-                    </sa-message-scroller-item>
-                    <sa-message-scroller-item>
-                        <sa-marker>
-                            <sa-marker-icon>
-                                <sa-icon name="ticket"/>
-                            </sa-marker-icon>
-                            <sa-marker-content>Sagano railway, 14:00 departure, carriage 3</sa-marker-content>
-                        </sa-marker>
-                    </sa-message-scroller-item>
-                    <sa-message-scroller-item>
-                        <sa-marker>
-                            <sa-marker-icon>
-                                <sa-icon name="credit-card"/>
-                            </sa-marker-icon>
-                            <sa-marker-content>Balance of EUR 1,240 due by 28 March</sa-marker-content>
-                        </sa-marker>
-                    </sa-message-scroller-item>
-                    <sa-message-scroller-item>
-                        <sa-marker>
-                            <sa-marker-icon>
-                                <sa-icon name="plane-takeoff"/>
-                            </sa-marker-icon>
-                            <sa-marker-content>Return NH211 departs Haneda 09:55 on the 19th</sa-marker-content>
-                        </sa-marker>
-                    </sa-message-scroller-item>
-                    <sa-message-scroller-item>
-                        <sa-marker>
-                            <sa-marker-icon>
-                                <sa-icon name="file-text"/>
-                            </sa-marker-icon>
-                            <sa-marker-content>Travel insurance certificate attached to the booking</sa-marker-content>
-                        </sa-marker>
-                    </sa-message-scroller-item>
-                    <sa-message-scroller-item>
-                        <sa-marker>
-                            <sa-marker-icon>
-                                <sa-icon name="map-pin"/>
-                            </sa-marker-icon>
-                            <sa-marker-content>Fushimi Inari at first light on the 15th, guide booked</sa-marker-content>
-                        </sa-marker>
-                    </sa-message-scroller-item>
-                    <sa-message-scroller-item>
-                        <sa-marker>
-                            <sa-marker-icon>
-                                <sa-icon name="user"/>
-                            </sa-marker-icon>
-                            <sa-marker-content>Vegetarian meals requested for both travellers</sa-marker-content>
-                        </sa-marker>
-                    </sa-message-scroller-item>
-                    <sa-message-scroller-item>
-                        <sa-marker>
-                            <sa-marker-icon>
-                                <sa-icon name="ticket"/>
-                            </sa-marker-icon>
-                            <sa-marker-content>Airport transfer at 09:15, driver details to follow</sa-marker-content>
-                        </sa-marker>
-                    </sa-message-scroller-item>
-                    <sa-message-scroller-item>
-                        <sa-marker variant="MarkerVariant.Separator">
-                            <sa-marker-content>End of notes</sa-marker-content>
-                        </sa-marker>
-                    </sa-message-scroller-item>
-                </sa-message-scroller-content>
-            </sa-message-scroller-viewport>
-        </sa-message-scroller>
-    </div>
-</div>
-
-<script>
-    (() => {
-        const scroller = document.getElementById("--message-scroller-notes");
-        document.getElementById("--message-scroller-top").addEventListener("click", () => {
-            scroller.api?.scrollToStart({ behavior: "smooth" });
-        });
-    })();
-</script>
 ```
 
 *From `Pages/MessageScroller/_NewMessages.cshtml`*

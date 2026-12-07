@@ -6,8 +6,6 @@ generated: true
 
 # Slider
 
-Renders an input that selects a number, or a range of numbers, by dragging thumbs along a track.
-
 ## Tags
 
 | Tag | Description |
@@ -36,21 +34,10 @@ Renders an input that selects a number, or a range of numbers, by dragging thumb
 | `thumb-labels` | `string` | — | — |
 | `form` | `string` | — | — |
 | `class-names` | `SliderClassNames` | — | — |
-| `column-span` | `string` | `1` | — |
-| `column-span-lg` | `string` | — | — |
-| `column-span-md` | `string` | — | — |
-| `column-span-sm` | `string` | — | — |
-| `column-start` | `string` | `auto` | — |
-| `column-start-lg` | `string` | — | — |
-| `column-start-md` | `string` | — | — |
-| `column-start-sm` | `string` | — | — |
-| `description` | `string` | — | — |
-| `error` | `string` | — | — |
-| `asp-for` | `ModelExpression` | — | — |
-| `label` | `string` | — | — |
-| `name` | `string` | — | — |
-| `wrap-in-field` | `bool` | — | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts `<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).
+
+Also accepts implicit field attributes (`asp-for`, `label`, `description`, `error`, `name`, `wrap-in-field`). See [forms](../forms.md).
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -59,7 +46,6 @@ Renders an input that selects a number, or a range of numbers, by dragging thumb
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `value` | `double` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-slider-marks>`
 
@@ -68,7 +54,6 @@ Renders an input that selects a number, or a range of numbers, by dragging thumb
 | `interval` | `double` | — | — |
 | `labels` | `SliderMarkLabels` | `None` | `None`, `Ends`, `All` |
 | `show-ticks` | `bool` | `true` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

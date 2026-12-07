@@ -6,8 +6,6 @@ generated: true
 
 # Accordion
 
-Renders a vertical stack of items that each expand to show their content.
-
 ## Tags
 
 | Tag | Description |
@@ -31,7 +29,6 @@ Renders a vertical stack of items that each expand to show their content.
 | `keep-mounted` | `bool` | `false` | `true`, `false` |
 | `multiple` | `bool` | `false` | `true`, `false` |
 | `variant` | `AccordionVariant` | `Default` | `Default`, `Contained` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -42,7 +39,6 @@ Renders a vertical stack of items that each expand to show their content.
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `open` | `bool` | `false` | `true`, `false` |
 | `value` | `string` | `null` | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-accordion-panel>`
 
@@ -50,7 +46,6 @@ Renders a vertical stack of items that each expand to show their content.
 |-----------|------|---------|--------|
 | `hidden-until-found` | `bool` | `null` | `true`, `false` |
 | `keep-mounted` | `bool` | `null` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-accordion-trigger>`
 
@@ -58,7 +53,6 @@ Renders a vertical stack of items that each expand to show their content.
 |-----------|------|---------|--------|
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `icon` | `string` | `null` | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

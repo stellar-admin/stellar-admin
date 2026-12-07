@@ -56,7 +56,6 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides i
 | `label` | `string` | — | — |
 | `loop` | `bool` | `true` | `true`, `false` |
 | `pending-announcement` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -67,14 +66,12 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides i
 | `description` | `string` | `Search for a command to run...` | — |
 | `show-close-button` | `bool` | `false` | `true`, `false` |
 | `title` | `string` | `Command Palette` | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-command-group>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `title` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-command-item>`
 
@@ -87,14 +84,12 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides i
 | `page` | `string` | — | — |
 | `shortcut` | `string` | — | — |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-command-item-icon>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `mirror` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-command-item-link>`
 
@@ -107,25 +102,14 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides i
 | `page` | `string` | — | — |
 | `shortcut` | `string` | — | — |
 | `value` | `string` | — | — |
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ### `<sa-command-page>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

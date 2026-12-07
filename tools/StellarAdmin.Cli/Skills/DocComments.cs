@@ -19,8 +19,20 @@ internal static partial class DocComments
     [GeneratedRegex(@"<value>(.*?)</value>", RegexOptions.Singleline)]
     private static partial Regex ValueRegex();
 
-    [GeneratedRegex(@"The default is(.*)", RegexOptions.Singleline)]
+    [GeneratedRegex(@"The default is\s+(.*)", RegexOptions.Singleline)]
     private static partial Regex DefaultSentenceRegex();
+
+    [GeneratedRegex(@"\.(?=\s|$)")]
+    private static partial Regex SentenceEndRegex();
+
+    [GeneratedRegex(@"<c>.*?</c>|<see\b[^>]*/>", RegexOptions.Singleline)]
+    private static partial Regex InlineTagRegex();
+
+    [GeneratedRegex(@"\b(?:when|for|otherwise|if|or)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex ConditionalDefaultRegex();
+
+    [GeneratedRegex(@"^(-?\d+(?:\.\d+)?)(?:\.|\s|$)")]
+    private static partial Regex PlainNumberRegex();
 
     [GeneratedRegex(@"<see\s+langword=""([^""]+)""\s*/>")]
     private static partial Regex LangwordRegex();
@@ -62,13 +74,15 @@ internal static partial class DocComments
 
     /// <summary>
     /// Converts the inline XML doc tags we use (<c>&lt;c&gt;</c>, <c>&lt;see cref&gt;</c>,
-    /// <c>&lt;paramref&gt;</c>) to their Markdown equivalents and decodes XML entities, so summary
-    /// prose renders correctly in the generated reference (e.g. <c>&lt;c&gt;&amp;lt;dialog&amp;gt;&lt;/c&gt;</c>
-    /// becomes a backticked <c>&lt;dialog&gt;</c>). This is faithful rendering, not invented prose.
+    /// <c>&lt;see langword&gt;</c>, <c>&lt;paramref&gt;</c>) to their Markdown equivalents and
+    /// decodes XML entities, so summary prose renders correctly in the generated reference (e.g.
+    /// <c>&lt;c&gt;&amp;lt;dialog&amp;gt;&lt;/c&gt;</c> becomes a backticked
+    /// <c>&lt;dialog&gt;</c>). This is faithful rendering, not invented prose.
     /// </summary>
     private static string InlineToMarkdown(string value)
     {
         value = CodeTagRegex().Replace(value, "`$1`");
+        value = LangwordRegex().Replace(value, "`$1`");
         value = SeeCrefRegex()
             .Replace(
                 value,
@@ -91,10 +105,10 @@ internal static partial class DocComments
     }
 
     /// <summary>
-    /// The default-value hint: the first <c>langword</c>, <c>cref</c> or <c>&lt;c&gt;</c> after
-    /// "The default is" in <c>&lt;value&gt;</c>, else the last segment of the first <c>cref</c> or
-    /// the inner text of the first <c>&lt;c&gt;</c> in a <c>&lt;remarks&gt;</c> that mentions a
-    /// default. Returns "—" when absent.
+    /// The default-value hint: the first <c>langword</c>, <c>cref</c>, <c>&lt;c&gt;</c>, or plain
+    /// number in an unconditional "The default is ..." sentence inside <c>&lt;value&gt;</c>, else
+    /// the last segment of the first <c>cref</c> or the inner text of the first <c>&lt;c&gt;</c>
+    /// in a <c>&lt;remarks&gt;</c> that mentions a default. Returns "—" when absent or conditional.
     /// </summary>
     public static string Default(SyntaxNode node)
     {
@@ -103,25 +117,55 @@ internal static partial class DocComments
         var value = ValueRegex().Match(doc);
         if (value.Success)
         {
-            var sentence = DefaultSentenceRegex()
+            var match = DefaultSentenceRegex()
                 .Match(Collapse(StripTripleSlash(value.Groups[1].Value)));
-            if (sentence.Success)
+            if (match.Success)
             {
-                var text = sentence.Groups[1].Value;
-                var langword = LangwordRegex().Match(text);
-                var hint = FirstCodeHint(text);
-                if (langword.Success && (hint == null || langword.Index < hint.Value.Index))
-                    return langword.Groups[1].Value;
-                if (hint != null)
-                    return hint.Value.Text;
+                return ExtractDefaultFromSentence(match.Groups[1].Value) ?? "—";
             }
         }
 
         var remarks = RemarksRegex().Match(doc);
         if (!remarks.Success || !remarks.Groups[1].Value.Contains("efault"))
+        {
             return "—";
+        }
 
         return FirstCodeHint(remarks.Groups[1].Value)?.Text ?? "—";
+    }
+
+    private static string? ExtractDefaultFromSentence(string rest)
+    {
+        var sentenceEnd = SentenceEndRegex().Match(rest);
+        var sentence = sentenceEnd.Success
+            ? rest[..(sentenceEnd.Index + sentenceEnd.Length)]
+            : rest;
+
+        var prose = InlineTagRegex().Replace(sentence, string.Empty);
+        if (ConditionalDefaultRegex().IsMatch(prose))
+        {
+            return null;
+        }
+
+        var langword = LangwordRegex().Match(sentence);
+        var hint = FirstCodeHint(sentence);
+        if (langword.Success && (hint == null || langword.Index < hint.Value.Index))
+        {
+            return langword.Groups[1].Value;
+        }
+
+        if (hint != null)
+        {
+            return hint.Value.Text;
+        }
+
+        var number = PlainNumberRegex().Match(sentence);
+        if (number.Success)
+        {
+            return number.Groups[1].Value;
+        }
+
+        return null;
     }
 
     private static (int Index, string Text)? FirstCodeHint(string body)

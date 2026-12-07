@@ -6,8 +6,6 @@ generated: true
 
 # Field
 
-Renders a field that groups a form control with its label, description and error message.
-
 ## Tags
 
 | Tag | Description |
@@ -29,16 +27,9 @@ Renders a field that groups a form control with its label, description and error
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
-| `column-span` | `string` | `1` | — |
-| `column-span-lg` | `string` | — | — |
-| `column-span-md` | `string` | — | — |
-| `column-span-sm` | `string` | — | — |
-| `column-start` | `string` | `auto` | — |
-| `column-start-lg` | `string` | — | — |
-| `column-start-md` | `string` | — | — |
-| `column-start-sm` | `string` | — | — |
 | `orientation` | `FieldOrientation` | `Vertical` | `Vertical`, `Horizontal` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts `<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -47,28 +38,24 @@ Renders a field that groups a form control with its label, description and error
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `asp-for` | `ModelExpression` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-field-error>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `asp-for` | `ModelExpression` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-field-label>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `asp-for` | `ModelExpression` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-field-legend>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `variant` | `FieldLegendVariant` | `Legend` | `Legend`, `Label` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

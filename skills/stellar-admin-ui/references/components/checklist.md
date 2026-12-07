@@ -11,9 +11,9 @@ Renders a list of steps or tasks, each with a status.
 <!-- structure:begin -->
 ## Composition and behavior
 
-Put `<sa-checklist-item>` or `<sa-checklist-item-link>` rows directly in `<sa-checklist>`. A row takes its status, title and description from the `status`, `title` and `description` attributes, or from `<sa-checklist-item-status>`, `<sa-checklist-item-title>` and `<sa-checklist-item-description>` children; using an attribute and its own child part together throws. The built-in statuses are `Todo` (the default), `InProgress` and `Done`; each draws an icon plus hidden status text ("To do", "In progress", "Done") ahead of the title. For any other status (failed, warning, optional) use `<sa-checklist-item-status label="...">` with your own `<sa-icon>`, coloured with a class; `label` is required. A done title keeps its colour unless `<sa-checklist-item-title muted="true">` is set.
+Put `<sa-checklist-item>` or `<sa-checklist-item-link>` rows directly in `<sa-checklist>`. A row takes its status, title and description from the `status`, `title` and `description` attributes, or from `<sa-checklist-item-status>`, `<sa-checklist-item-title>` and `<sa-checklist-item-description>` children. Using an attribute and its own child part together throws. The built-in statuses are `Todo` (the default), `InProgress` and `Done`. Each draws an icon plus hidden status text ("To do", "In progress", "Done") ahead of the title. For any other status (failed, warning, optional) use `<sa-checklist-item-status label="...">` with your own `<sa-icon>`, coloured with a class. `label` is required. A done title keeps its colour unless `<sa-checklist-item-title muted="true">` is set.
 
-`<sa-checklist-item-actions>` holds trailing buttons, links, dates or avatars. Any other child of a row (an `<sa-collapsible>` toggled by an `<sa-button commandfor>` in the actions, or a nested `<sa-checklist size="ChecklistSize.Small">`) lays out under the text. There is no group part: separate groups are several checklists with ordinary headings. Wrap a progress bar or card around the checklist yourself.
+`<sa-checklist-item-actions>` holds trailing buttons, links, dates or avatars. For an expandable row, wrap `<sa-collapsible>` around `<sa-checklist-item-actions>` (containing `<sa-collapsible-trigger><sa-button>...</sa-button></sa-collapsible-trigger>`) and `<sa-collapsible-panel>`. Any other child of a row, such as a nested `<sa-checklist size="ChecklistSize.Small">`, lays out under the text. There is no group part: separate groups are several checklists with ordinary headings. Wrap a progress bar or card around the checklist yourself.
 <!-- structure:end -->
 
 ## Tags
@@ -36,7 +36,6 @@ Put `<sa-checklist-item>` or `<sa-checklist-item-link>` rows directly in `<sa-ch
 |-----------|------|---------|--------|
 | `divider` | `ChecklistDivider` | `Inset` | `Inset`, `FullWidth`, `None` |
 | `size` | `ChecklistSize` | `Default` | `Default`, `Small` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -47,7 +46,6 @@ Put `<sa-checklist-item>` or `<sa-checklist-item-link>` rows directly in `<sa-ch
 | `description` | `string` | — | — |
 | `status` | `ChecklistStatus` | `Todo` | `Todo`, `InProgress`, `Done` |
 | `title` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-checklist-item-link>`
 
@@ -56,32 +54,20 @@ Put `<sa-checklist-item>` or `<sa-checklist-item-link>` rows directly in `<sa-ch
 | `description` | `string` | — | — |
 | `status` | `ChecklistStatus` | `Todo` | `Todo`, `InProgress`, `Done` |
 | `title` | `string` | — | — |
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ### `<sa-checklist-item-status>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `label` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-checklist-item-title>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `muted` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

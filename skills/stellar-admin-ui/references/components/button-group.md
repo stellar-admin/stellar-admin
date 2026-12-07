@@ -6,8 +6,6 @@ generated: true
 
 # ButtonGroup
 
-Renders related buttons as a single unit.
-
 ## Tags
 
 | Tag | Description |
@@ -23,7 +21,6 @@ Renders related buttons as a single unit.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `orientation` | `ButtonGroupOrientation` | `Horizontal` | `Horizontal`, `Vertical` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -32,7 +29,6 @@ Renders related buttons as a single unit.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `orientation` | `ButtonGroupSeparatorOrientation` | `Vertical` | `Horizontal`, `Vertical` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

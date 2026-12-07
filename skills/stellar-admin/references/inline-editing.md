@@ -60,10 +60,10 @@ admin.AddEfCoreResource<Destination>(resource =>
 ```
 
 - The table edits and adds rows in place instead of linking to the edit and create pages. The pages stay available: the view page's Edit button and other data layouts, such as cards, link to them.
-- Inline editing belongs to the table that enables it; handler tables have none.
+- Inline editing belongs to the table that enables it. Handler tables have none.
 - `DimOtherRows` (default true) dims and locks the other rows and the page's controls (Add buttons, scopes, search, sort links and pager) while a row is edited or added, until it is saved or cancelled. With `table.EnableInlineEditing(inline => inline.DimOtherRows = false)` they stay usable, and editing or adding another row cancels the first.
 - `InlineCreatePosition`, `InlineAddButton` and `InlineRowAfterSave` are in `StellarAdmin.Resources`.
-- Inline rows need a resource key. EF Core resources have one; `AddResource<T>` needs `UseKey`.
+- Inline rows need a resource key. EF Core resources have one, while `AddResource<T>` needs `UseKey`.
 
 ## Fields and columns
 
@@ -71,12 +71,12 @@ The operation's fields define what the row edits, and every field must match a c
 
 The table doesn't edit or add rows, and links to the page instead, and a configuration problem is logged ([configuration problems](configuration-problems.md)) when:
 
-- the resource has no edit or create form (`AllowEdit` or `AllowCreate`);
-- an inline field matches no column of the table;
-- a `[Required]` property of the create model has no field;
-- the resource has no key.
+- The resource has no edit or create form (`AllowEdit` or `AllowCreate`).
+- An inline field matches no column of the table.
+- A `[Required]` property of the create model has no field.
+- The resource has no key.
 
-Columns without a field keep showing their value in the editing row. Display fields (`AddDisplayField`) and fields that are always read-only (`ReadOnly()`) or disabled (`Disabled()`) don't need a column. A field read-only for the row, by a condition or its property's metadata, shows its value as the other rows do; a disabled field renders its editor disabled.
+Columns without a field keep showing their value in the editing row. Display fields (`AddDisplayField`) and fields that are always read-only (`ReadOnly()`) or disabled (`Disabled()`) don't need a column. A field read-only for the row, by a condition or its property's metadata, shows its value as the other rows do. A disabled field renders its editor disabled.
 
 ## Adding rows
 
@@ -110,17 +110,17 @@ resource.AllowCreate(create =>
 - The row's Edit action turns the row into fields, with Save and Cancel in place of the row actions. One row is edited at a time.
 - Enter in a text field, or Ctrl+Enter or Cmd+Enter in any field, saves and Escape cancels. Cancel restores the row without a request.
 - On success the row comes back as it displays, through the index query ([after a save](#after-a-save)). Field errors appear under their cells. Errors the row can't place, such as a `ResourceOperationResult` error without a field, appear in a message under the row.
-- While dimming is on, paging, sorting, search and scopes are locked until the row is saved or cancelled; with it off, they discard an unsaved row without asking.
+- While dimming is on, paging, sorting, search and scopes are locked until the row is saved or cancelled. With dimming off, they discard an unsaved row without asking.
 - A lookup column opens the lookup select popup from the row (for both single and multi-select fields). Row details stay in place while their row is edited.
-- On narrow screens the grid scrolls sideways; rows stay editable.
+- On narrow screens the grid scrolls sideways and rows stay editable.
 
 ## Editors in cells
 
-A cell renders the field's editor through a compact editor template, resolved in `EditorTemplates/Compact/` instead of `EditorTemplates/`. These editors have one: text input (including number, email, URL and the other text types), native select, select, lookup select (single and multi-select, including many-to-many), checkbox, toggle, date, time and date-time inputs, segmented control, image (a thumbnail button) and icon (a small button that opens the picker). Textarea, rich text, radio group, checkbox group, toggle group, slider and one-time code do not.
+A cell renders the field's editor through a compact editor template, resolved in `EditorTemplates/Compact/` instead of `EditorTemplates/`. These editors have one: text input (including number, email, URL and the other text types), native select, select, lookup select (single and multi-select, including many-to-many), checkbox, toggle, date, time and date-time inputs, segmented control, image (a thumbnail button) and icon (a small button that opens the picker). `ListEditor` and `DictionaryEditor` render their values as read-only badges in an editing row and keep their stored value on save. Textarea, rich text, radio group, checkbox group, toggle group, slider and one-time code have no compact template.
 
-A field whose editor has no compact template does not fail at startup: in development its cell shows an error naming the missing template, and in production the cell is empty. Saving binds only the fields whose cells rendered an editor, so it never overwrites a value; on create, a required field without an editor fails validation in the row message.
+A field whose editor has no compact template does not fail at startup: in development its cell shows an error naming the missing template, and in production the cell is empty. Saving binds only the fields whose cells rendered an editor, so it never overwrites a value. On create, a required field without an editor fails validation in the row message.
 
-A custom editor ([editors](editors.md#overriding-and-custom-editors)) works in a cell once a view with the same `TemplateName` exists under `EditorTemplates/Compact/`, for example `Areas/StellarAdmin/Views/Shared/EditorTemplates/Compact/{TemplateName}.cshtml`. Render one compact input without a label; the cell supplies the field's label as its accessible name. To change a built-in cell editor, add `EditorTemplates/Compact/Editors/{Name}.cshtml`, for example `Editors/TextInput.cshtml`.
+A custom editor ([editors](editors.md#overriding-and-custom-editors)) works in a cell once a view with the same `TemplateName` exists under `EditorTemplates/Compact/`, for example `Areas/StellarAdmin/Views/Shared/EditorTemplates/Compact/{TemplateName}.cshtml`. Render one compact input without a label because the cell supplies the field's label as its accessible name. To change a built-in cell editor, add `EditorTemplates/Compact/Editors/{Name}.cshtml`, for example `Editors/TextInput.cshtml`.
 
 ## Labels
 

@@ -6,8 +6,6 @@ generated: true
 
 # Alert
 
-Renders a callout that shows a short, important message.
-
 ## Tags
 
 | Tag | Description |
@@ -27,7 +25,6 @@ Renders a callout that shows a short, important message.
 | `icon` | `string` | — | — |
 | `title` | `string` | — | — |
 | `variant` | `AlertVariant` | `Default` | `Default`, `Destructive` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 

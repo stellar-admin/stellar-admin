@@ -6,8 +6,6 @@ generated: true
 
 # Attachment
 
-Renders a file with its media, details, upload state and actions.
-
 ## Tags
 
 | Tag | Description |
@@ -32,7 +30,6 @@ Renders a file with its media, details, upload state and actions.
 | `orientation` | `AttachmentOrientation` | `Horizontal` | `Horizontal`, `Vertical` |
 | `size` | `AttachmentSize` | `Default` | `Default`, `ExtraSmall`, `Small` |
 | `state` | `AttachmentState` | `Done` | `Idle`, `Uploading`, `Processing`, `Error`, `Done` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -42,31 +39,16 @@ Renders a file with its media, details, upload state and actions.
 |-----------|------|---------|--------|
 | `size` | `ButtonSize` | `IconExtraSmall` | `Default`, `ExtraSmall`, `Small`, `Large`, `Icon`, `IconExtraSmall`, `IconSmall`, `IconLarge` |
 | `variant` | `ButtonVariant` | `Ghost` | `Default`, `Destructive`, `Outline`, `Secondary`, `Ghost`, `Link`, `OutlineDestructive` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-attachment-media>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `variant` | `AttachmentMediaVariant` | `Icon` | `Icon`, `Image` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-attachment-trigger-link>`
 
-| Attribute | Type | Default | Values |
-|-----------|------|---------|--------|
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+Accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ## Examples
 

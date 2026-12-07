@@ -11,11 +11,11 @@ Renders an ordered list of events, each with a marker joined to the next by a ra
 <!-- structure:begin -->
 ## Composition and behavior
 
-Put `<sa-timeline-item>` elements directly in `<sa-timeline>`. An item takes its title, time and description from the `title`, `time` and `description` attributes, or from `<sa-timeline-item-title>`, `<sa-timeline-item-time>` and `<sa-timeline-item-description>` children; using an attribute and its own child part together throws. Use `<sa-timeline-item-time datetime="...">` (a `DateTimeOffset`) for a machine-readable `<time>`, and `<sa-timeline-item-title muted="true">` to quiet system events among comments. A timeline has no status: use a checklist for steps a user works through.
+Put `<sa-timeline-item>` elements directly in `<sa-timeline>`. An item takes its title, time and description from the `title`, `time` and `description` attributes, or from `<sa-timeline-item-title>`, `<sa-timeline-item-time>` and `<sa-timeline-item-description>` children. Using an attribute and its own child part together throws. Use `<sa-timeline-item-time datetime="...">` (a `DateTimeOffset`) for a machine-readable `<time>`, and `<sa-timeline-item-title muted="true">` to quiet system events among comments. A timeline has no status: use a checklist for steps a user works through.
 
-An item with no media shows the timeline's `marker` (`Dot`, `Ring` or `Number`). `<sa-timeline-item-media>` replaces the marker with your own `<sa-icon>` (drawn per the timeline's `media-style`: `Disc`, `Plain` or `Ring`; colour it with a class) or an `<sa-avatar size="AvatarSize.Small">`. Give the media a `label` (such as "Failed") when the icon adds meaning the title doesn't carry; it is read before the title.
+An item with no media shows the timeline's `marker` (`Dot`, `Ring` or `Number`). `<sa-timeline-item-media>` replaces the marker with your own `<sa-icon>` (drawn per the timeline's `media-style`: `Disc`, `Plain` or `Ring`, coloured with a class) or an `<sa-avatar size="AvatarSize.Small">`. Give the media a `label` (such as "Failed") when the icon adds meaning the title doesn't carry. It is read before the title.
 
-`time-placement` puts the time at the end of the title row (`End`), under the title (`Below`), or in an aligned column before the markers (`Start`). `rail` on an item styles the line to the next item (`Solid`, `Dashed` or `None`). `current="true"` marks an item as current (`aria-current="step"`): it, the items before it and the rails between them take the accent colour. `<sa-timeline-item-actions>` holds trailing buttons on the title row. Any other child of an item (an `<sa-collapsible>` toggled by an `<sa-button commandfor>` in the actions, a comment box) lays out under the text. There is no group part: separate days are several timelines with ordinary headings.
+`time-placement` puts the time at the end of the title row (`End`), under the title (`Below`), or in an aligned column before the markers (`Start`). `rail` on an item styles the line to the next item (`Solid`, `Dashed` or `None`). `current="true"` marks an item as current (`aria-current="step"`): it, the items before it and the rails between them take the accent colour. `<sa-timeline-item-actions>` holds trailing buttons on the title row. For an expandable item, wrap `<sa-collapsible>` around `<sa-timeline-item-actions>` (containing `<sa-collapsible-trigger><sa-button>...</sa-button></sa-collapsible-trigger>`) and `<sa-collapsible-panel>`. Any other child of an item, such as a comment box, lays out under the text. There is no group part: separate days are several timelines with ordinary headings.
 <!-- structure:end -->
 
 ## Tags
@@ -40,7 +40,6 @@ An item with no media shows the timeline's `marker` (`Dot`, `Ring` or `Number`).
 | `media-style` | `TimelineMediaStyle` | `Disc` | `Disc`, `Plain`, `Ring` |
 | `size` | `TimelineSize` | `Default` | `Default`, `Small` |
 | `time-placement` | `TimelineTimePlacement` | `End` | `End`, `Below`, `Start` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -53,28 +52,24 @@ An item with no media shows the timeline's `marker` (`Dot`, `Ring` or `Number`).
 | `rail` | `TimelineRail` | `Solid` | `Solid`, `Dashed`, `None` |
 | `time` | `string` | — | — |
 | `title` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-timeline-item-media>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `label` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-timeline-item-time>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `datetime` | `DateTimeOffset` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-timeline-item-title>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `muted` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

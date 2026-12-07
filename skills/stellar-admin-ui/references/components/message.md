@@ -6,8 +6,6 @@ generated: true
 
 # Message
 
-Renders a message in a conversation, with its avatar, content, header and footer.
-
 ## Tags
 
 | Tag | Description |
@@ -26,7 +24,6 @@ Renders a message in a conversation, with its avatar, content, header and footer
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `align` | `MessageAlign` | `Start` | `Start`, `End` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 

@@ -6,8 +6,6 @@ generated: true
 
 # Marker
 
-Renders a note in a conversation, such as a status update, a system message or a labeled divider.
-
 ## Tags
 
 | Tag | Description |
@@ -25,7 +23,6 @@ Renders a note in a conversation, such as a status update, a system message or a
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `variant` | `MarkerVariant` | `Default` | `Default`, `Border`, `Separator` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -34,25 +31,14 @@ Renders a note in a conversation, such as a status update, a system message or a
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `variant` | `MarkerVariant` | `Default` | `Default`, `Border`, `Separator` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-marker-link>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `variant` | `MarkerVariant` | `Default` | `Default`, `Border`, `Separator` |
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ## Examples
 

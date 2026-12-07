@@ -15,11 +15,10 @@ Renders a group of form content under a heading with an optional description.
 | `description` | `string` | — | — |
 | `layout` | `FormSectionLayout` | — | `Stacked`, `Split`, `Card` |
 | `title` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
-## Example
+## Examples
 
 *From `Pages/FormSection/_Intro.cshtml`*
 
@@ -56,5 +55,16 @@ Renders a group of form content under a heading with an optional description.
             </sa-field-content>
         </sa-field>
     </sa-field-group>
+</sa-form-section>
+```
+
+*From `Pages/FormSection/_WithoutDescription.cshtml`*
+
+```razor
+<sa-form-section title="Booking notes" layout="FormSectionLayout.Card">
+    <sa-field>
+        <sa-field-label for="booking-notes">Notes</sa-field-label>
+        <sa-textarea id="booking-notes" name="Notes" placeholder="Add special requests or arrival details." />
+    </sa-field>
 </sa-form-section>
 ```

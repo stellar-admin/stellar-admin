@@ -6,8 +6,6 @@ generated: true
 
 # DataGrid
 
-Renders a table of items, with columns declared by `sa-data-grid-column` children.
-
 ## Tags
 
 | Tag | Description |
@@ -36,16 +34,14 @@ Renders a table of items, with columns declared by `sa-data-grid-column` childre
 | `editing-keys` | `IEnumerable` | — | — |
 | `new-item` | `object` | — | — |
 | `rows-only` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
-
-> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-data-grid-add-row>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `position` | `DataGridAddRowPosition` | `Top` | `Top`, `Bottom` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-data-grid-column>`
 
@@ -61,7 +57,6 @@ Renders a table of items, with columns declared by `sa-data-grid-column` childre
 | `template` | `string` | — | — |
 | `template-renders-empty` | `bool` | `false` | `true`, `false` |
 | `title` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-data-grid-column-group>`
 
@@ -69,7 +64,6 @@ Renders a table of items, with columns declared by `sa-data-grid-column` childre
 |-----------|------|---------|--------|
 | `align` | `DataGridColumnGroupAlign` | `Center` | `Start`, `Center`, `End` |
 | `title` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-data-grid-pager>`
 
@@ -82,18 +76,8 @@ Renders a table of items, with columns declared by `sa-data-grid-column` childre
 | `selected-page-size` | `long` | — | — |
 | `total-items` | `long` | — | — |
 | `preserve-query` | `bool` | `false` | `true`, `false` |
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ### `<sa-data-grid-row-detail>`
 
@@ -107,14 +91,12 @@ Renders a table of items, with columns declared by `sa-data-grid-column` childre
 | `inset` | `DataGridRowDetailInset` | `Aligned` | `Bleed`, `Aligned` |
 | `animate` | `bool` | `true` | `true`, `false` |
 | `expanded-keys` | `IEnumerable` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-data-grid-selection>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `name` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-data-grid-sort>`
 
@@ -124,24 +106,15 @@ Renders a table of items, with columns declared by `sa-data-grid-column` childre
 | `sort-direction` | `DataGridSortDirection` | `Ascending` | `Ascending`, `Descending` |
 | `preserve-query` | `bool` | `false` | `true`, `false` |
 | `preserve-query-except` | `string` | — | — |
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ## Examples
 
 *From `Pages/DataGrid/_Intro.cshtml`*
 
 ```razor
+@{
     var selectedPageSize = int.TryParse(Context.Request.Query["pageSize"], out var requestedPageSize)
         ? (int?)Math.Max(requestedPageSize, 1)
         : null;
@@ -207,6 +180,7 @@ Renders a table of items, with columns declared by `sa-data-grid-column` childre
 *From `Pages/DataGrid/_ColumnGroups.cshtml`*
 
 ```razor
+@{
     var sortField = Context.Request.Query["groupSortBy"].ToString();
     var sortDirection = Context.Request.Query["groupSortDir"] == "desc"
         ? DataGridSortDirection.Descending
@@ -362,6 +336,7 @@ Renders a table of items, with columns declared by `sa-data-grid-column` childre
 *From `Pages/DataGrid/_EditingErrors.cshtml`*
 
 ```razor
+@{
     // The posted values, rendered again with the errors that a Save handler found
     var bookings = StaticData.Bookings.Take(3)
         .Select(booking => booking.Id == "TRP-4822" ? booking with { Destination = "", Amount = -50 } : booking);

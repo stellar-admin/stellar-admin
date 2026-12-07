@@ -43,19 +43,19 @@ table.Columns(columns =>
 
 ## Values through references
 
-A column can read through navigation properties. EF Core resources load the references on each column's path in the same query; no `Include` is needed.
+A column can read through navigation properties. EF Core resources load the references on each column's path in the same query, so no `Include` is needed.
 
 ```csharp
 columns.Add(booking => booking.Customer!.Name, column => column.Title = "Customer");
 ```
 
-Use the null-forgiving `!` on nullable navigations; a null reference shows the empty text. Set a `Title`, because the default comes from the last property (`Name`). Sorting by such a column works in EF Core (`column.Sortable()`).
+Use the null-forgiving `!` on nullable navigations. A null reference shows the empty text. Set a `Title`, because the default comes from the last property (`Name`). Sorting by such a column works in EF Core (`column.Sortable()`).
 
 A column on the navigation itself (`booking => booking.Customer`) shows the related record's title when its type is a registered resource, with the navigation's name as its header. Sort it by one of the record's properties: `column.Sortable(booking => booking.Customer!.Name)`. A related type that isn't a resource is left out, and a configuration problem is logged, since it would show its type name.
 
-A column on a collection or many-to-many navigation (`tour => tour.Destinations`) is loaded with the page too. Show it with `BadgeDisplay`, which names each related record by its title, or by `UseText<TItem>` for a type that isn't a resource; otherwise the column is left out and a configuration problem is logged. It can't be `Sortable()` without a sort expression ([relationships](relationships.md#showing-related-values)).
+A column on a collection or many-to-many navigation (`tour => tour.Destinations`) is loaded with the page too. Show it with `BadgeDisplay`, which names each related record by its title, or by `UseText<TItem>` for a type that isn't a resource. Otherwise the column is left out and a configuration problem is logged. It can't be `Sortable()` without a sort expression ([relationships](relationships.md#showing-related-values)).
 
-Selecting a foreign key (`booking => booking.CustomerId`) shows the number; select the navigation instead.
+Selecting a foreign key (`booking => booking.CustomerId`) shows the number. Select the navigation instead.
 
 ## Computed values
 
@@ -71,15 +71,15 @@ columns.Add(booking => booking.Nights * booking.NightlyRate, column =>
 });
 ```
 
-- A computed column has no property for a default header, so `Title` is required; without it the column is left out ([configuration problems](configuration-problems.md)).
+- A computed column has no property for a default header, so `Title` is required. Without it the column is left out ([configuration problems](configuration-problems.md)).
 - It sorts only by an expression: `Sortable()` alone leaves it unsortable, so use `Sortable(selector)`. Its title in PascalCase (`Total`) names it in sort links and in `ResourceSort.Field` for a custom data source, so two sortable columns can't share one.
 - The value is computed in memory for each row. EF Core resources load the navigations it reads from the record, such as `tour.Destinations` or `booking.Customer`, but not navigations read through a nested lambda's parameter, such as `destination.Country` inside `Select`.
-- Reading a property of a null value, or calling one of its methods, gives null (or zero or false), which shows the empty text; extension methods such as `Select` still throw on a null collection.
+- Reading a property of a null value, or calling one of its methods, gives null (or zero or false), which shows the empty text. Extension methods such as `Select` still throw on a null collection.
 - Display fields compute values the same way ([fields](fields.md#computed-values)).
 
 ## Alignment
 
-A column without `Align` is aligned to the end when its display is `NumberDisplay`, and to the start otherwise. `Align` (from `StellarAdmin.UI`) applies to the header and the cells; a sortable column aligned to the end keeps its sort button flush with the values. Don't add `text-right` classes for this.
+A column without `Align` is aligned to the end when its display is `NumberDisplay`, and to the start otherwise. `Align` (from `StellarAdmin.UI`) applies to the header and the cells. A sortable column aligned to the end keeps its sort button flush with the values. Don't add `text-right` classes for this.
 
 ```csharp
 columns.Add(booking => booking.Status, column => column.Align = DataGridColumnAlign.Center);
@@ -87,7 +87,7 @@ columns.Add(booking => booking.Status, column => column.Align = DataGridColumnAl
 
 ## Column groups
 
-`AddGroup(title, group => ...)` puts a header over the columns added in the callback. Groups nest; the header gets a row per level, and a column outside a group spans the group rows.
+`AddGroup(title, group => ...)` puts a header over the columns added in the callback. Groups nest. The header gets a row per level, and a column outside a group spans the group rows.
 
 ```csharp
 table.Columns(columns =>
@@ -112,7 +112,7 @@ table.Columns(columns =>
 ```
 
 - The group builder has `Add(...)` (the same column builder as `columns.Add`), `AddGroup(...)` and `Align` (`DataGridColumnGroupAlign.Start`, `Center` or `End`, default `Center`). It has no `Clear()`.
-- A group isn't sortable; its columns sort as usual. Inline rows and row details work the same with groups.
+- A group isn't sortable. Its columns sort as usual. Inline rows and row details work the same with groups.
 - Handler tables (`AddTable<TItem, THandler>`) group their columns the same way.
 - A group whose columns are all left out (such as a computed column without a title) isn't shown.
 
@@ -128,26 +128,19 @@ In order of precedence:
 
 A cell's template is always `DisplayTemplates/Compact/{TemplateName}.cshtml`, never `DisplayTemplates/{TemplateName}.cshtml`. MVC finds it in `Areas/StellarAdmin/Views/Shared/`, `Views/Shared/` or `Pages/Shared/`.
 
-Displays with a handler (`IFieldDisplay<THandler>`) throw in columns; use them on forms and view pages only.
+Displays with a handler (`IFieldDisplay<THandler>`) aren't supported in columns. Configuring one reports a configuration problem and the column keeps its default display. Use handler displays on forms and view pages only.
 
 ## Built-in displays in cells
 
-All in `StellarAdmin.Resources.Displays`. The same displays are used by display fields ([fields](fields.md#built-in-displays)).
+All built-in displays live in `StellarAdmin.Resources.Displays`. See the full list of built-in displays, their default types and settings in [fields](fields.md#built-in-displays). Differences and details specific to index cells:
 
-| Display | Default for | Settings |
-| --- | --- | --- |
-| `TextDisplay` | Strings | `LineClamp` (in a cell, line breaks show only when it is set) |
-| `HtmlDisplay` | `[DataType(DataType.Html)]` | The HTML's text without formatting, clamped to `LineClamp` lines (default 2) |
-| `NumberDisplay` | Numeric types; aligned to the end in cells unless the column sets `Align` | `Format` (`"C"`, `"N2"`, `"0.0"`), else `[DisplayFormat]` |
-| `DateDisplay` | `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly` | `Format` (`"d MMM yyyy"`), else `[DisplayFormat]`, else the culture's long date without the weekday and with short month names (`Oct 14, 2026` in en-US), its short time, or both joined by a space. `[DataType(DataType.Date)]` brings MVC's short date format (`10/14/2026` in en-US), so set `Format` for those |
-| `BooleanDisplay` | `bool` | `Appearance` (`BooleanDisplayAppearance.Icon`, `Text`, `IconAndText`), `TrueText`, `FalseText` |
-| `EnumDisplay` | Non-flags enums | Uses each member's `[Display(Name)]`, else its humanized name |
-| `EmailDisplay` | `[EmailAddress]` | A `mailto:` link |
-| `PhoneDisplay` | `[Phone]` | A `tel:` link |
-| `LinkDisplay` | `[Url]` | `OpenInNewTab` (default `true`) |
-| `BadgeDisplay` | Lists of strings or numbers, and dictionaries the dictionary editor edits | `Variant` (`BadgeVariant` from `StellarAdmin.UI`, default `Secondary`), the same for every value; collections show one badge per item, and dictionaries one per entry (`pt: Passeio por Lisboa`). `Limit` shows that many and the rest as a `+3` badge with them in its tooltip; long badges truncate. A related record of a registered resource shows its title; `UseText<TItem>(item => text)` sets each badge's text for other types ([relationships](relationships.md#showing-related-values)) |
-| `ImageDisplay` | Never a default | A thumbnail from a stored file name or URL: `ResolveUrl(value => url)` or `ResolveUrl(async (value, services, ct) => url)` (without it the value is the URL), `Size` (`ImageDisplaySize`, default `Small`, 32px), `AspectRatio` (`ImageAspectRatio` from `StellarAdmin.UI`, default `Square`), `Fit` (`ImageFit.Cover`, `Contain`), `Interaction` (`ImageDisplayInteraction.Lightbox`, `Preview`, `None`). An empty value shows a placeholder tile, an image that fails to load a broken-image tile |
-| `IconDisplay` | Never a default | The icon a stored name refers to, with the name on hover; `ShowName = true` shows it beside the icon. A name that isn't a registered icon shows a dashed box |
+- **Compact templates:** cells override built-in displays at `DisplayTemplates/Compact/Displays/{Name}.cshtml`, rather than `DisplayTemplates/Displays/{Name}.cshtml`.
+- **`TextDisplay`:** in a cell, line breaks show only when `LineClamp` is set.
+- **`HtmlDisplay`:** renders the HTML's plain text without formatting, clamped to `LineClamp` lines (default 2).
+- **`NumberDisplay`:** aligns the column to the end unless `Align` is set explicitly.
+- **`BadgeDisplay`:** on a collection or many-to-many navigation, shows one badge per related record named by its resource title (or `UseText<TItem>` for types that aren't resources).
+- **`ImageDisplay`:** renders a thumbnail tile (default `Size` is `Small`, 32px, and default `AspectRatio` is `Square`) with a placeholder tile for empty values and a broken-image tile if the image fails to load.
+- **`IconDisplay`:** shows the icon with its name on hover (`ShowName = true` displays the name beside the icon).
 
 Formats use the request's culture. `"C"` therefore shows the server culture's currency unless the app sets a request culture.
 
@@ -198,7 +191,7 @@ columns.Add(booking => booking.Status, column => column.UseDisplay<BookingStatus
 - The template needs `@using` for the display class's namespace (`Voyager.Admin` here) and for `StellarAdmin.Areas.StellarAdmin`, where `FieldDisplayView<TDisplay>` lives.
 - The template's `Model` is the cell value (as `object?`), `Display` is the configured display, and `FormatValue()` formats the value (enum members by their `[Display(Name)]`, else their humanized names).
 - The template needs the `StellarAdmin.UI` tag helpers: put it under `Areas/StellarAdmin/Views/` with an area `_ViewImports.cshtml` ([customization](customization.md#view-imports)), or add `@addTagHelper *, StellarAdmin.UI` to it.
-- To show the same badge on a view page or as a form display field, add the same markup as `DisplayTemplates/BookingStatus.cshtml`; display fields use `DisplayTemplates/`.
+- To show the same badge on a view page or as a form display field, add the same markup as `DisplayTemplates/BookingStatus.cshtml`, because display fields use `DisplayTemplates/`.
 - Alternative: mark the property `[UIHint("BookingStatus")]` and write `DisplayTemplates/Compact/BookingStatus.cshtml` with `@model BookingStatus`. The hint then applies wherever the property is displayed, and display fields require a `DisplayTemplates/BookingStatus.cshtml` too (a missing one throws).
 
 ## Empty values

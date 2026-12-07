@@ -55,7 +55,6 @@ The same breakpoints and inline grid variables are available from the public `Re
 | `columns-sm` | `int` | — | — |
 | `orientation` | `DetailsOrientation` | `Vertical` | `Vertical`, `Horizontal` |
 | `variant` | `DetailsVariant` | `Default` | `Default`, `Divided` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -63,14 +62,6 @@ The same breakpoints and inline grid variables are available from the public `Re
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
-| `column-span` | `string` | `1` | — |
-| `column-span-lg` | `string` | — | — |
-| `column-span-md` | `string` | — | — |
-| `column-span-sm` | `string` | — | — |
-| `column-start` | `string` | `auto` | — |
-| `column-start-lg` | `string` | — | — |
-| `column-start-md` | `string` | — | — |
-| `column-start-sm` | `string` | — | — |
 | `empty-text` | `string` | — | — |
 | `asp-for` | `ModelExpression` | — | — |
 | `format` | `string` | — | — |
@@ -80,7 +71,8 @@ The same breakpoints and inline grid variables are available from the public `Re
 | `secondary` | `string` | — | — |
 | `template` | `string` | — | — |
 | `template-renders-empty` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts `<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).
 
 ## Examples
 

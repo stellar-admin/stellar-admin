@@ -6,8 +6,6 @@ generated: true
 
 # Dialog
 
-Renders a modal window over the page.
-
 ## Tags
 
 | Tag | Description |
@@ -29,14 +27,12 @@ Renders a modal window over the page.
 |-----------|------|---------|--------|
 | `close-on-outside-press` | `bool` | `false` | `true`, `false` |
 | `dismissible` | `bool` | `true` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-dialog-close>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-dialog-trigger>`
 
@@ -44,7 +40,6 @@ Renders a modal window over the page.
 |-----------|------|---------|--------|
 | `for` | `string` | — | — |
 | `shortcut` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

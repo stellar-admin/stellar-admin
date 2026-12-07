@@ -13,7 +13,6 @@ Renders a small label that highlights a status, count or category.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `variant` | `BadgeVariant` | `Default` | `Default`, `Secondary`, `Destructive`, `Outline`, `Ghost`, `Link` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 

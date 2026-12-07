@@ -28,7 +28,6 @@ Server toasts are queued in TempData and delivered by response type: on a full p
 | `duration` | `TimeSpan` | `TimeSpan.FromSeconds(5)` | — |
 | `limit` | `int` | `3` | — |
 | `position` | `ToasterPosition` | `BottomRight` | `TopLeft`, `TopCenter`, `TopRight`, `BottomLeft`, `BottomCenter`, `BottomRight` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 

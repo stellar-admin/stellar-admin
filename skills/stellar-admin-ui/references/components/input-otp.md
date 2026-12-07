@@ -6,8 +6,6 @@ generated: true
 
 # InputOtp
 
-Renders a one-time code input with a slot for each character.
-
 ## Tags
 
 | Tag | Description |
@@ -33,28 +31,16 @@ Renders a one-time code input with a slot for each character.
 | `value` | `string` | — | — |
 | `form` | `string` | — | — |
 | `class-names` | `InputOtpClassNames` | — | — |
-| `column-span` | `string` | `1` | — |
-| `column-span-lg` | `string` | — | — |
-| `column-span-md` | `string` | — | — |
-| `column-span-sm` | `string` | — | — |
-| `column-start` | `string` | `auto` | — |
-| `column-start-lg` | `string` | — | — |
-| `column-start-md` | `string` | — | — |
-| `column-start-sm` | `string` | — | — |
-| `description` | `string` | — | — |
-| `error` | `string` | — | — |
-| `asp-for` | `ModelExpression` | — | — |
-| `label` | `string` | — | — |
-| `name` | `string` | — | — |
-| `wrap-in-field` | `bool` | — | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts `<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).
+
+Also accepts implicit field attributes (`asp-for`, `label`, `description`, `error`, `name`, `wrap-in-field`). See [forms](../forms.md).
 
 ### `<sa-input-otp-slot>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `index` | `int` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

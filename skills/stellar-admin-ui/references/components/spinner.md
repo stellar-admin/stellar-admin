@@ -8,12 +8,6 @@ generated: true
 
 Renders a spinning icon that shows that something is loading.
 
-## Attributes
-
-| Attribute | Type | Default | Values |
-|-----------|------|---------|--------|
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
-
 ## Example
 
 *From `Pages/Spinner/_InButtons.cshtml`*

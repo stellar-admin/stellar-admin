@@ -34,7 +34,7 @@ admin.AddEfCoreResource<Booking>(resource =>
 | Property | Default |
 | --- | --- |
 | `Group` | `"Resources"` |
-| `Order` | None. Items with an order come first, ascending; the rest follow in the order they're added. |
+| `Order` | None. Items with an order come first, ascending. The rest follow in the order they're added. |
 | `Label` | The plural label |
 | `Icon` | None. An icon name from the app's icon set (Lucide by default), shown before the label in the sidebar and command palette. |
 | `Visible` | `true`. Hiding the item does not disable or protect the pages. |
@@ -67,9 +67,9 @@ admin.AddSidebarLink("Help centre", SidebarLinkTarget.Url("https://help.voyager.
 
 - `SidebarLinkTarget.Page(page, area)` and `Action(action, controller, area)` resolve outside any area unless an area is given, so they reach the host app's pages. `Url(url)` takes absolute URLs and `~/` paths.
 - Link builder: `Group`, `Icon`, `Order`, `OpenInNewTab`, `RequireAuthorization(...)`.
-- `link.RequireAuthorization` hides the link from users who don't satisfy it. It **does not protect the destination**; protect host pages with `[Authorize]`.
+- `link.RequireAuthorization` hides the link from users who don't satisfy it. It **does not protect the destination**. Protect host pages with `[Authorize]`.
 - Links appear in the command palette too.
-- A `Page` or `Action` target that doesn't exist shows in Development as a red, disabled item with the reason ("No page /Admin/Departures"). In other environments it is hidden and a warning is logged; it is never in the command palette. User menu items behave the same way.
+- A `Page` or `Action` target that doesn't exist shows in Development as a red, disabled item with the reason ("No page /Admin/Departures"). In other environments it is hidden and a warning is logged, and it is never in the command palette. User menu items behave the same way.
 
 ## Groups and order
 
@@ -78,7 +78,7 @@ admin.AddSidebarLink("Help centre", SidebarLinkTarget.Url("https://help.voyager.
 - Within a group, items with an `Order` come first, ascending. Items without one follow in the order their resources and links are added, so writing the calls in the order you want is usually enough.
 - At the top level, groups and ungrouped links sort the same way: by the group's or link's `Order`, then in the order the link or the group's first item is added.
 
-Set a group's order, or sort its items by label, with `ConfigureSidebarGroup`. Configuring a group doesn't add it; it appears when a resource or link is in it:
+Set a group's order, or sort its items by label, with `ConfigureSidebarGroup`. Configuring a group doesn't add it. It appears when a resource or link is in it:
 
 ```csharp
 admin.ConfigureSidebarGroup("Catalogue", group => group.Order = 1);
@@ -173,7 +173,7 @@ branding.Logo = BrandingLogo.Wordmark("~/img/wordmark.svg", "~/img/wordmark-dark
 
 ## User menu
 
-The sidebar footer shows the signed-in user: an avatar, their name and a second line, with a menu of items. It needs ASP.NET Core authentication and shows only for an authenticated user; there is no user menu on an anonymous panel.
+The sidebar footer shows the signed-in user: an avatar, their name and a second line, with a menu of items. It needs ASP.NET Core authentication and shows only for an authenticated user. There is no user menu on an anonymous panel.
 
 ```csharp
 admin.ConfigureUserMenu(menu =>
@@ -189,6 +189,7 @@ admin.ConfigureUserMenu(menu =>
 | `NameClaimType` | The identity's name (`User.Identity.Name`), then the `ClaimTypes.Name` and `name` claims. |
 | `DescriptionClaimType` | The `ClaimTypes.Email`, then `email` claim. Without the claim, the name shows alone. A configured claim type with several claims, such as `ClaimTypes.Role` for a user in two roles, shows them all: "Sales, Finance". |
 | `AvatarClaimType` | `picture`, a URL. Without it, the avatar shows initials from the name. |
+
 `menu.Add(item)` adds an item to the end of the menu, and `menu.Clear()` removes the items added so far. Both return the builder. The log out item isn't one of the items: it always shows after them ([log out](#log-out)). Item kinds, from `UserMenuItem`:
 
 - `Url(text, url)`, `Page(text, page)`, `Page(text, page, area)`, `Action(text, action, controller)` and `Action(text, action, controller, area)`: links. Pages and actions resolve outside any area unless one is given.
@@ -221,13 +222,13 @@ admin.ConfigureUserMenu(menu => menu.Logout(logout =>
 For a header or user menu the settings can't describe, add a view at the same path in the app, and it replaces the panel's:
 
 - `Areas/StellarAdmin/Views/Shared/_SidebarBrand.cshtml`, with model `SidebarBrandModel` (`Title`, `Subtitle`, `Logo`, `Href`). Switch on `Logo` for `IconBrandingLogo`, `ImageBrandingLogo` or `WordmarkBrandingLogo`.
-- `Areas/StellarAdmin/Views/Shared/_SidebarUserMenu.cshtml`, with model `SidebarUserMenuModel` (`Name`, `Description`, `AvatarUrl`, `Items`). It renders only for a signed-in user.
+- `Areas/StellarAdmin/Views/Shared/_SidebarUserMenu.cshtml`, with model `SidebarUserMenuModel` (`Name`, `Description`, `AvatarUrl`, `Items`, `Logout`). `Logout` is a `LogoutUserMenuItem?` (`Text`, `Icon`, `Path`), or `null` when log out is hidden. The view renders only for a signed-in user.
 
 Both models are in `StellarAdmin.Sidebar`. The views need the `_ViewImports.cshtml` tag helper registrations that other admin area overrides need ([customization](customization.md)).
 
 ## Host pages in the admin layout
 
-A host Razor Page or MVC view renders inside the admin layout (sidebar, header, theme, command palette) when it sets the admin layout. It keeps its own URL, routing and authorization; it is not added to the admin area.
+A host Razor Page or MVC view renders inside the admin layout (sidebar, header, theme, command palette) when it sets the admin layout. It keeps its own URL, routing and authorization, and is not added to the admin area.
 
 ```razor
 @* Pages/Admin/Departures.cshtml *@
@@ -286,6 +287,6 @@ public class DeparturesModel(VoyagerDbContext db) : PageModel
 
 - `Layout = StellarAdminLayouts.Default` (namespace `StellarAdmin`), in the page or in a `_ViewStart.cshtml` beside a folder of admin pages.
 - `ViewData["Title"]` sets the browser title (`{title} - {branding title}`, e.g. `Departures this week - Voyager Travel`). The sidebar link is marked active while the page is open.
-- Build the body from `sa-*` components (`sa-page-container`, `sa-page-header`, `sa-card`, `sa-table`, `sa-alert`); see the stellar-admin-ui skill for their markup. The admin CSS contains only the classes its components use, so Tailwind utilities such as `p-4` or `text-gray-500` do nothing.
+- Build the body from `sa-*` components (`sa-page-container`, `sa-page-header`, `sa-card`, `sa-table`, `sa-alert`). See the stellar-admin-ui skill for their markup. The admin CSS contains only the classes its components use, so Tailwind utilities such as `p-4` or `text-gray-500` do nothing.
 - Protect the page itself (`[Authorize]` on the page model, or a Razor Pages authorization convention). The admin panel's `RequireAuthorization` covers only its own routes.
-- Don't register host pages as controllers in the admin area (`AddController`); that is for extending the panel's own routes.
+- Don't register host pages as controllers in the admin area (`AddController`). That is for extending the panel's own routes.

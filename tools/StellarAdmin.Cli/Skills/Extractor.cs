@@ -72,7 +72,7 @@ internal static partial class Extractor
             if (tags.Count == 0)
                 continue; // No [HtmlTargetElement] -> not a component (e.g. Menu/).
 
-            var ordered = OrderTags(tags, out var primary);
+            var ordered = OrderTags(tags, folderName, out var primary);
             var examples = exampleLookup(folderName);
 
             components.Add(new ComponentInfo(folderName, ordered, primary, examples));
@@ -239,6 +239,11 @@ internal static partial class Extractor
                 continue;
 
             var firstArg = attribute.ArgumentList?.Arguments.FirstOrDefault();
+            if (firstArg?.NameEquals is not null)
+            {
+                continue;
+            }
+
             switch (firstArg?.Expression)
             {
                 case LiteralExpressionSyntax literal
@@ -283,11 +288,18 @@ internal static partial class Extractor
     {
         var accessors = prop.AccessorList?.Accessors;
         if (accessors is null)
+        {
             return false; // expression-bodied get-only property
+        }
 
         return accessors.Value.Any(a =>
-            a.IsKind(SyntaxKind.SetAccessorDeclaration)
-            || a.IsKind(SyntaxKind.InitAccessorDeclaration)
+            (
+                a.IsKind(SyntaxKind.SetAccessorDeclaration)
+                || a.IsKind(SyntaxKind.InitAccessorDeclaration)
+            )
+            && !a.Modifiers.Any(SyntaxKind.PrivateKeyword)
+            && !a.Modifiers.Any(SyntaxKind.ProtectedKeyword)
+            && !a.Modifiers.Any(SyntaxKind.InternalKeyword)
         );
     }
 
@@ -304,11 +316,16 @@ internal static partial class Extractor
 
     /// <summary>
     /// Orders tags for output: the primary tag first, then the rest alphabetically. The primary is
-    /// the shortest tag whose name is a prefix of every other tag; failing that, the first declared.
+    /// the tag matching the folder name (<c>sa-&lt;kebab-folder&gt;</c>), or else the tag that is
+    /// a prefix of the most other tags.
     /// </summary>
-    private static List<TagInfo> OrderTags(List<TagInfo> tags, out TagInfo primary)
+    private static List<TagInfo> OrderTags(
+        List<TagInfo> tags,
+        string folderName,
+        out TagInfo primary
+    )
     {
-        var chosen = ChoosePrimary(tags);
+        var chosen = ChoosePrimary(tags, folderName);
         primary = chosen;
 
         var rest = tags.Where(t => t.Name != chosen.Name)
@@ -320,10 +337,23 @@ internal static partial class Extractor
         return ordered;
     }
 
-    private static TagInfo ChoosePrimary(List<TagInfo> tags)
+    private static TagInfo ChoosePrimary(List<TagInfo> tags, string folderName)
     {
         if (tags.Count == 1)
+        {
             return tags[0];
+        }
+
+        var expectedName = "sa-" + ToKebabCase(folderName);
+        if (
+            tags.FirstOrDefault(t =>
+                string.Equals(t.Name, expectedName, StringComparison.Ordinal)
+            ) is
+            { } exactMatch
+        )
+        {
+            return exactMatch;
+        }
 
         // The root tag is the one that is a prefix of the most other tags (e.g. sa-item for the
         // Item family, sa-sidebar for Sidebar). Ties break toward the shortest, then alphabetical.

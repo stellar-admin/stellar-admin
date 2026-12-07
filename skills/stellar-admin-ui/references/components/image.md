@@ -38,7 +38,6 @@ The upload endpoint you give as `upload-url` receives a multipart POST with the 
 | `size` | `ImageSize` | — | `ExtraSmall`, `Small`, `Medium`, `Large` |
 | `src` | `string` | — | — |
 | `variant` | `ImageVariant` | `Thumbnail` | `Thumbnail`, `Figure` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -56,21 +55,10 @@ The upload endpoint you give as `upload-url` receives a multipart POST with the 
 | `upload-url` | `string` | — | — |
 | `value` | `string` | — | — |
 | `class-names` | `ImageUploadClassNames` | — | — |
-| `column-span` | `string` | `1` | — |
-| `column-span-lg` | `string` | — | — |
-| `column-span-md` | `string` | — | — |
-| `column-span-sm` | `string` | — | — |
-| `column-start` | `string` | `auto` | — |
-| `column-start-lg` | `string` | — | — |
-| `column-start-md` | `string` | — | — |
-| `column-start-sm` | `string` | — | — |
-| `description` | `string` | — | — |
-| `error` | `string` | — | — |
-| `asp-for` | `ModelExpression` | — | — |
-| `label` | `string` | — | — |
-| `name` | `string` | — | — |
-| `wrap-in-field` | `bool` | — | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts `<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).
+
+Also accepts implicit field attributes (`asp-for`, `label`, `description`, `error`, `name`, `wrap-in-field`). See [forms](../forms.md).
 
 ## Examples
 

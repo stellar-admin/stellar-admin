@@ -1,6 +1,6 @@
 # Index data layouts
 
-An index page can switch between several *data layouts*: tables with their own columns, sort, paging and row details, built-in cards ([cards](cards.md)), and partial views of your own (a grouped list, a summary). A switcher right-aligned above the list card lists them; it appears only with two or more data layouts. Data layouts can show the resource's records or items of another shape loaded by a handler.
+An index page can switch between several *data layouts*: tables with their own columns, sort, paging and row details, built-in cards ([cards](cards.md)), and partial views of your own (a grouped list, a summary). A switcher right-aligned above the list card lists them. It appears only with two or more data layouts. Data layouts can show the resource's records or items of another shape loaded by a handler.
 
 ## Contents
 
@@ -52,20 +52,20 @@ resource.Index(index =>
 });
 ```
 
-- The first argument is the key, the URL value (`?layout=finance`). Keys are unique per `Index` call (case-insensitive); a blank or repeated key throws `ArgumentException`. An unknown `?layout=` falls back to the first data layout.
-- The first data layout is the default; the switcher follows the order of the `Add*` calls.
+- The first argument is the key, the URL value (`?layout=finance`). Keys are unique per `Index` call (case-insensitive). A blank or repeated key throws `ArgumentException`. An unknown `?layout=` falls back to the first data layout.
+- The first data layout is the default, and the switcher follows the order of the `Add*` calls.
 - An index without data layouts shows no records.
-- Search and scope apply to every data layout and survive switching; sort and paging belong to each table or cards data layout and reset on a switch.
+- Search and scope apply to every data layout and survive switching. Sort and paging belong to each table or cards data layout and reset on a switch.
 - A custom data source receives the active data layout's key as `ResourceListRequest.Layout`, for tables that sort on different columns.
 - `ResourceListRequest.Fields` holds the expressions the active data layout reads from each item: a table's column expressions, a card's title, description, image, badge, stats and fields, nothing for a partial. A data source can load related data from them.
 
 ## Title and icon
 
-Every data layout builder has `Title` and `Icon`. `Title` is the segment's tooltip and accessible name; it defaults to the key humanized in sentence case (`"by-day"` reads "By day"). `Icon` is a Lucide icon name; without one the segment shows the title as text.
+Every data layout builder has `Title` and `Icon`. `Title` is the segment's tooltip and accessible name, and defaults to the key humanized in sentence case (`"by-day"` reads "By day"). `Icon` is a Lucide icon name. Without one the segment shows the title as text.
 
 ## Tables
 
-`AddTable(key)` returns the table builder; `AddTable(key, configure)` returns the index builder. A table has `Columns` ([columns](columns.md)), `DefaultSortBy`/`DefaultSortByDescending`, `EnablePaging`, `EnableRowDetails` ([index pages](index-pages.md#row-details)), `RowActions`, and `EnableInlineEditing`/`EnableInlineCreate` ([inline editing](inline-editing.md)).
+`AddTable(key)` returns the table builder, and `AddTable(key, configure)` returns the index builder. A table has `Columns` ([columns](columns.md)), `DefaultSortBy`/`DefaultSortByDescending`, `EnablePaging`, `EnableRowDetails` ([index pages](index-pages.md#row-details)), `RowActions`, and `EnableInlineEditing`/`EnableInlineCreate` ([inline editing](inline-editing.md)).
 
 - `RowActions(actions => ...)` sets `View`, `Edit` and `Delete` to `false` to hide them in that table. Setting `true` can't show an action the resource doesn't allow.
 - Inline editing belongs to the table that enables it. Other data layouts, such as cards, link to the edit and create pages.
@@ -80,7 +80,7 @@ Every data layout builder has `Title` and `Icon`. `Title` is the segment's toolt
 | `Items` | The records (or a handler's items) |
 | `Request` | The `ResourceListRequest`: `Layout`, `Search`, `Scope` |
 | `GetViewUrl(item)`, `GetEditUrl(item)` | The record's view or edit page, or `null` when there is none |
-| `GetIndexUrl(values)` | The index with the current layout, search and scope; `new { layout = "finance" }` adds or replaces values |
+| `GetIndexUrl(values)` | The index with the current layout, search and scope. `new { layout = "finance" }` adds or replaces values |
 
 ```csharp
 index.AddPartial("by-status", "_BookingsByStatus");
@@ -111,7 +111,7 @@ index.AddPartial("by-status", "_BookingsByStatus");
 
 - Put the partial in `Areas/StellarAdmin/Views/{slug}/` or `Areas/StellarAdmin/Views/Shared/`, with an area `_ViewImports.cshtml` ([customization](customization.md#view-imports)).
 - An EF Core partial of records gets no includes, so navigation properties are `null`. Load related data with a handler instead.
-- Style with `sa-*` components; Tailwind utilities that StellarAdmin's CSS doesn't contain render unstyled.
+- Style with `sa-*` components. Tailwind utilities that StellarAdmin's CSS doesn't contain render unstyled.
 
 ## Ignoring search or scopes
 
@@ -161,7 +161,7 @@ public class DestinationRevenueHandler : IEfCoreDataLayoutHandler<Booking, Desti
 
 Sort and page an anonymous projection, and construct the record last: EF Core can't translate a sort on the members of a type the query constructs through its constructor.
 
-**Any resource:** implement `IResourceDataLayoutHandler<TItem>` (namespace `StellarAdmin.Resources`), whose `ListAsync(ResourceListRequest request, CancellationToken cancellationToken)` loads the items itself and applies `request.Search` and `request.Scope` itself. A custom-data-source resource takes only this kind (an EF handler doesn't compile there); an EF Core resource takes either.
+**Any resource:** implement `IResourceDataLayoutHandler<TItem>` (namespace `StellarAdmin.Resources`), whose `ListAsync(ResourceListRequest request, CancellationToken cancellationToken)` loads the items itself and applies `request.Search` and `request.Scope` itself. A custom-data-source resource takes only this kind (an EF handler doesn't compile there). An EF Core resource takes either, and passing a `THandler` to EF Core `AddTable`, `AddCards` or `AddPartial` that implements neither throws `InvalidOperationException`.
 
 ```csharp
 index.AddTable<DestinationRevenue, DestinationRevenueHandler>("revenue", table =>
@@ -179,14 +179,14 @@ index.AddPartial<DestinationRevenue, DestinationRevenueHandler>("revenue-cards",
 ```
 
 - A handler table or handler cards sort and page through the handler: `request.Sort.Field` is the column's property name, `request.Sort.Selector` its sort expression over the row type, `request.Paging` the page. Return the total of all items so the pager counts pages.
-- A handler partial's request has no `Sort` or `Paging`; return every item. Its model is `ResourceDataLayoutModel<TItem>`.
+- A handler partial's request has no `Sort` or `Paging`, so return every item. Its model is `ResourceDataLayoutModel<TItem>`.
 - Handler tables have no row details and no inline editing.
 
 ## Linking items to records
 
 Handler items don't link by default: no row actions in a table or on cards, and `GetViewUrl`/`GetEditUrl` return `null` in a partial. Call one of these on the handler table, cards or partial builder:
 
-- `HasRecordKey(item => item.BookingId)`: each item is one of this resource's records. Table rows and cards get the resource's view, edit and delete actions (filtered by `RowActions`); a partial's `GetViewUrl`/`GetEditUrl` return the record's pages.
-- `LinkTo<Destination>(item => item.DestinationId)`: each item links to another resource's view page (table rows and cards get a view action; a partial's `GetViewUrl` returns it, `GetEditUrl` stays `null`). The other resource needs `AllowView`; without it the items don't link and a configuration problem is reported. Users not authorized for that resource see no link.
+- `HasRecordKey(item => item.BookingId)`: each item is one of this resource's records. Table rows and cards get the resource's view, edit and delete actions (filtered by `RowActions`), and a partial's `GetViewUrl`/`GetEditUrl` return the record's pages.
+- `LinkTo<Destination>(item => item.DestinationId)`: each item links to another resource's view page (table rows and cards get a view action, a partial's `GetViewUrl` returns it, and `GetEditUrl` stays `null`). The other resource needs `AllowView`. Without it the items don't link and a configuration problem is reported. Users not authorized for that resource see no link.
 
 A key function that returns `null` leaves that item unlinked (a totals row). Calling both `HasRecordKey` and `LinkTo` on one data layout throws `InvalidOperationException`.

@@ -6,8 +6,6 @@ generated: true
 
 # TabNav
 
-Renders navigation links that look like tabs.
-
 ## Tags
 
 | Tag | Description |
@@ -23,7 +21,6 @@ Renders navigation links that look like tabs.
 |-----------|------|---------|--------|
 | `orientation` | `TabNavOrientation` | `Horizontal` | `Horizontal`, `Vertical` |
 | `variant` | `TabNavVariant` | `Default` | `Default`, `Line` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -33,18 +30,8 @@ Renders navigation links that look like tabs.
 |-----------|------|---------|--------|
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `active` | `bool` | — | `true`, `false` |
-| `asp-action` | `string` | — | — |
-| `asp-area` | `string` | — | — |
-| `asp-controller` | `string` | — | — |
-| `asp-fragment` | `string` | — | — |
-| `asp-host` | `string` | — | — |
-| `asp-page` | `string` | — | — |
-| `asp-page-handler` | `string` | — | — |
-| `asp-protocol` | `string` | — | — |
-| `asp-route` | `string` | — | — |
-| `asp-all-route-data` | `IDictionary<string, string?>` | — | — |
-| `asp-route-*` | `IDictionary<string, string?>` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions](../conventions.md)).
 
 ## Examples
 

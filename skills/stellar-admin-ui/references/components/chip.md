@@ -6,8 +6,6 @@ generated: true
 
 # Chip
 
-Renders a compact token for a selected or entered value.
-
 ## Tags
 
 | Tag | Description |
@@ -23,9 +21,6 @@ Renders a compact token for a selected or entered value.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `disabled` | `bool` | — | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
-
-> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-chip-group>`
 
@@ -34,7 +29,8 @@ Renders a compact token for a selected or entered value.
 | `appearance` | `ChipGroupAppearance` | `Plain` | `Plain`, `Input` |
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `aria-invalid` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ## Examples
 

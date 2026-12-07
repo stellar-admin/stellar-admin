@@ -11,7 +11,7 @@ Renders a group of radio buttons that posts a single value.
 <!-- structure:begin -->
 ## When to use
 
-Prefer a [radio group](radio-group.md) when related options share one bound property, label, and validation message. Use individual [radio inputs](input.md) when you need to compose the fields and layout yourself.
+Prefer a radio group when related options share one bound property, label, and validation message. Use individual [radio inputs](input.md) when you need to compose the fields and layout yourself.
 
 ## Binding and composition
 
@@ -56,21 +56,10 @@ Use a nullable property with `[Required]` when the server must reject no selecti
 | `asp-items` | `IEnumerable<SelectListItem>` | — | — |
 | `readonly` | `bool` | `false` | `true`, `false` |
 | `class-names` | `ChoiceGroupClassNames` | — | — |
-| `column-span` | `string` | `1` | — |
-| `column-span-lg` | `string` | — | — |
-| `column-span-md` | `string` | — | — |
-| `column-span-sm` | `string` | — | — |
-| `column-start` | `string` | `auto` | — |
-| `column-start-lg` | `string` | — | — |
-| `column-start-md` | `string` | — | — |
-| `column-start-sm` | `string` | — | — |
-| `description` | `string` | — | — |
-| `error` | `string` | — | — |
-| `asp-for` | `ModelExpression` | — | — |
-| `label` | `string` | — | — |
-| `name` | `string` | — | — |
-| `wrap-in-field` | `bool` | — | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts `<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).
+
+Also accepts implicit field attributes (`asp-for`, `label`, `description`, `error`, `name`, `wrap-in-field`). See [forms](../forms.md).
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -81,7 +70,6 @@ Use a nullable property with `[Required]` when the server must reject no selecti
 | `description` | `string` | — | — |
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

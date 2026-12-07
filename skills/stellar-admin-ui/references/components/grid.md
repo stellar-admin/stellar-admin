@@ -53,7 +53,6 @@ A `<sa-details>` nested in a grid item measures its own width, so set `columns-s
 | `columns-lg` | `int` | — | — |
 | `columns-md` | `int` | — | — |
 | `columns-sm` | `int` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-grid-item>`
 
@@ -67,7 +66,6 @@ A `<sa-details>` nested in a grid item measures its own width, so set `columns-s
 | `column-start-lg` | `string` | — | — |
 | `column-start-md` | `string` | — | — |
 | `column-start-sm` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

@@ -8,6 +8,18 @@ generated: true
 
 Renders a container for one or more questionnaire items.
 
+<!-- structure:begin -->
+## Composition and behavior
+
+Wrap `<sa-questionnaire>` inside your own `<form>`. It loads `questionnaire.js` automatically to handle keyboard shortcuts, arrow-key navigation between answers, and free-text input interaction.
+
+Inside `<sa-questionnaire>`, add optional `<sa-questionnaire-progress current="..." total="...">`, one or more `<sa-questionnaire-item>` fieldsets, and optional `<sa-questionnaire-actions>` holding `<sa-questionnaire-previous>`, `<sa-questionnaire-skip>`, `<sa-questionnaire-next>`, or `<sa-questionnaire-submit>`.
+
+Each `<sa-questionnaire-item>` binds the answer with `asp-for` (or `name`) and holds `<sa-questionnaire-title>`, optional `<sa-questionnaire-description>`, and `<sa-questionnaire-choices>`. Bound items render their validation message automatically unless `show-error="false"` is set or you place `<sa-questionnaire-error>` explicitly. Set `multiple="true"` on `<sa-questionnaire-item>` to render checkboxes instead of radio buttons.
+
+Inside `<sa-questionnaire-choices>` (optionally with `shortcuts="QuestionnaireShortcuts.Letters"` or `QuestionnaireShortcuts.Numbers`), add `<sa-questionnaire-choice value="...">` options (each with optional `<sa-questionnaire-choice-description>`) and optionally `<sa-questionnaire-input asp-for="...">` for a free-text answer. By default, `<sa-questionnaire-input>` replaces the choices on single-answer items (`replaces-choices` defaults to `true`) and posts alongside them on `multiple="true"` items (`replaces-choices` defaults to `false`).
+<!-- structure:end -->
+
 ## Tags
 
 | Tag | Description |
@@ -38,16 +50,14 @@ Renders a container for one or more questionnaire items.
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `shortcut` | `string` | — | — |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
-
-> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-questionnaire-choices>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `shortcuts` | `QuestionnaireShortcuts` | `null` | `Letters`, `Numbers` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-questionnaire-input>`
 
@@ -55,11 +65,10 @@ Renders a container for one or more questionnaire items.
 |-----------|------|---------|--------|
 | `asp-for` | `ModelExpression` | — | — |
 | `asp-format` | `string` | — | — |
-| `type` | `string` | `text` | — |
+| `type` | `string` | — | — |
 | `show-error` | `bool` | `true` | `true`, `false` |
-| `replaces-choices` | `bool` | `true` | `true`, `false` |
+| `replaces-choices` | `bool` | — | `true`, `false` |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-questionnaire-item>`
 
@@ -70,7 +79,6 @@ Renders a container for one or more questionnaire items.
 | `name` | `string` | — | — |
 | `show-error` | `bool` | `true` | `true`, `false` |
 | `required` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-questionnaire-next>`
 
@@ -78,7 +86,6 @@ Renders a container for one or more questionnaire items.
 |-----------|------|---------|--------|
 | `size` | `ButtonSize` | `Default` | `Default`, `ExtraSmall`, `Small`, `Large`, `Icon`, `IconExtraSmall`, `IconSmall`, `IconLarge` |
 | `variant` | `ButtonVariant` | `Default` | `Default`, `Destructive`, `Outline`, `Secondary`, `Ghost`, `Link`, `OutlineDestructive` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-questionnaire-previous>`
 
@@ -86,7 +93,6 @@ Renders a container for one or more questionnaire items.
 |-----------|------|---------|--------|
 | `size` | `ButtonSize` | `Default` | `Default`, `ExtraSmall`, `Small`, `Large`, `Icon`, `IconExtraSmall`, `IconSmall`, `IconLarge` |
 | `variant` | `ButtonVariant` | `Outline` | `Default`, `Destructive`, `Outline`, `Secondary`, `Ghost`, `Link`, `OutlineDestructive` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-questionnaire-progress>`
 
@@ -94,7 +100,6 @@ Renders a container for one or more questionnaire items.
 |-----------|------|---------|--------|
 | `current` | `int` | — | — |
 | `total` | `int` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-questionnaire-skip>`
 
@@ -102,7 +107,6 @@ Renders a container for one or more questionnaire items.
 |-----------|------|---------|--------|
 | `size` | `ButtonSize` | `Default` | `Default`, `ExtraSmall`, `Small`, `Large`, `Icon`, `IconExtraSmall`, `IconSmall`, `IconLarge` |
 | `variant` | `ButtonVariant` | `Outline` | `Default`, `Destructive`, `Outline`, `Secondary`, `Ghost`, `Link`, `OutlineDestructive` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-questionnaire-submit>`
 
@@ -110,7 +114,6 @@ Renders a container for one or more questionnaire items.
 |-----------|------|---------|--------|
 | `size` | `ButtonSize` | `Default` | `Default`, `ExtraSmall`, `Small`, `Large`, `Icon`, `IconExtraSmall`, `IconSmall`, `IconLarge` |
 | `variant` | `ButtonVariant` | `Default` | `Default`, `Destructive`, `Outline`, `Secondary`, `Ghost`, `Link`, `OutlineDestructive` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

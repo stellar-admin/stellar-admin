@@ -6,8 +6,6 @@ generated: true
 
 # Progress
 
-Renders a progress bar that shows how far a task has progressed, or an indeterminate bar while progress is unknown.
-
 ## Tags
 
 | Tag | Description |
@@ -26,7 +24,6 @@ Renders a progress bar that shows how far a task has progressed, or an indetermi
 | `max` | `double` | `100` | — |
 | `min` | `double` | `0` | — |
 | `value` | `double` | `null` | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

@@ -6,8 +6,6 @@ generated: true
 
 # Empty
 
-Renders an empty state, which tells the user there is no content to show.
-
 ## Tags
 
 | Tag | Description |
@@ -26,7 +24,6 @@ Renders an empty state, which tells the user there is no content to show.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `variant` | `EmptyMediaVariant` | `Default` | `Default`, `Icon` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 

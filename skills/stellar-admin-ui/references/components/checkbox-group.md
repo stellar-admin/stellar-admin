@@ -11,7 +11,7 @@ Renders a group of checkboxes that posts a set of values.
 <!-- structure:begin -->
 ## When to use
 
-Prefer a [checkbox group](checkbox-group.md) when selected options should bind to one array or collection. Use an individual [checkbox input](input.md) for a boolean property.
+Prefer a checkbox group when selected options should bind to one array or collection. Use an individual [checkbox input](input.md) for a boolean property.
 
 ## Binding and composition
 
@@ -58,21 +58,10 @@ Use `[MinLength(1)]` to reject an empty collection on the server (`[Required]` a
 | `asp-items` | `IEnumerable<SelectListItem>` | — | — |
 | `readonly` | `bool` | `false` | `true`, `false` |
 | `class-names` | `ChoiceGroupClassNames` | — | — |
-| `column-span` | `string` | `1` | — |
-| `column-span-lg` | `string` | — | — |
-| `column-span-md` | `string` | — | — |
-| `column-span-sm` | `string` | — | — |
-| `column-start` | `string` | `auto` | — |
-| `column-start-lg` | `string` | — | — |
-| `column-start-md` | `string` | — | — |
-| `column-start-sm` | `string` | — | — |
-| `description` | `string` | — | — |
-| `error` | `string` | — | — |
-| `asp-for` | `ModelExpression` | — | — |
-| `label` | `string` | — | — |
-| `name` | `string` | — | — |
-| `wrap-in-field` | `bool` | — | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts `<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).
+
+Also accepts implicit field attributes (`asp-for`, `label`, `description`, `error`, `name`, `wrap-in-field`). See [forms](../forms.md).
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -83,7 +72,6 @@ Use `[MinLength(1)]` to reject an empty collection on the server (`[Required]` a
 | `description` | `string` | — | — |
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

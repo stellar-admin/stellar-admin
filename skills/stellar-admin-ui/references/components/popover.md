@@ -6,8 +6,6 @@ generated: true
 
 # Popover
 
-Renders a floating panel of content anchored to its trigger.
-
 ## Tags
 
 | Tag | Description |
@@ -28,15 +26,14 @@ Renders a floating panel of content anchored to its trigger.
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
-| `close-delay` | `int` | — | — |
+| `close-delay` | `int` | `0` | — |
 | `container` | `string` | — | — |
-| `delay` | `int` | — | — |
+| `delay` | `int` | `300` | — |
 | `dismissible` | `bool` | `true` | `true`, `false` |
 | `modal` | `PopoverModal` | `NonModal` | `NonModal`, `TrapFocus`, `Modal` |
 | `open` | `bool` | `false` | `true`, `false` |
 | `open-on-hover` | `bool` | `false` | `true`, `false` |
 | `presentation` | `PopoverPresentation` | `Popover` | `Popover`, `Sheet`, `Auto` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -45,46 +42,41 @@ Renders a floating panel of content anchored to its trigger.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `for` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-popover-content>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `align` | `PopoverAlign` | `Center` | `Start`, `Center`, `End` |
-| `align-offset` | `int` | — | — |
+| `align-offset` | `int` | `0` | — |
 | `anchor` | `string` | — | — |
-| `arrow-padding` | `int` | — | — |
-| `collision-padding` | `int` | — | — |
+| `arrow-padding` | `int` | `6` | — |
+| `collision-padding` | `int` | `8` | — |
 | `container` | `string` | — | — |
 | `final-focus` | `string` | — | — |
 | `initial-focus` | `string` | `auto` | — |
 | `inline` | `bool` | `false` | `true`, `false` |
 | `keep-mounted` | `bool` | `false` | `true`, `false` |
 | `side` | `PopoverSide` | `Bottom` | `Top`, `Right`, `Bottom`, `Left` |
-| `side-offset` | `int` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+| `side-offset` | `int` | `8` | — |
 
 ### `<sa-popover-description>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `as-child` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-popover-shortcut>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `shortcut` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-popover-title>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `as-child` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-popover-trigger>`
 
@@ -94,7 +86,6 @@ Renders a floating panel of content anchored to its trigger.
 | `focusable-when-disabled` | `bool` | `false` | `true`, `false` |
 | `for` | `string` | — | — |
 | `shortcut` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

@@ -5,6 +5,13 @@ Writing tag helpers in ASP.NET Core is powerful, but building the HTML in C# is 
 - **Templated tag helpers** render through a Razor view.
 - **Named slots** let a caller pass content into specific spots of a tag helper's output.
 
+## Contents
+
+- [Templated tag helpers](#templated-tag-helpers)
+- [Slot outlets](#slot-outlets)
+- [Named slots in any tag helper](#named-slots-in-any-tag-helper)
+- [API reference](#api-reference)
+
 ## Templated tag helpers
 
 Inherit from `StellarAdminTemplatedTagHelperBase` and name the view in `ViewName`:

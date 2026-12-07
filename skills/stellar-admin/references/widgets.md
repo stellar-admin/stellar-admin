@@ -44,7 +44,7 @@ builder.Services.AddStellarAdmin(admin =>
         <sa-card-description>This month</sa-card-description>
     </sa-card-header>
     <sa-card-content>
-        <p class="text-2xl font-semibold">@Model.Count</p>
+        <p style="font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums">@Model.Count</p>
     </sa-card-content>
 </sa-card>
 ```
@@ -92,7 +92,7 @@ widgets.Add<RevenueHandler>("Revenue", "_RevenueWidget", widget =>
 });
 ```
 
-- The handler's `TParameters` must match the delegate's return type. A handler with parameters needs `Parameters`, and a handler without them must not have it; either mismatch leaves the widget out.
+- The handler's `TParameters` must match the delegate's return type. A handler with parameters needs `Parameters`, and a handler without them must not have it. Either mismatch leaves the widget out.
 - Records with a primary constructor work. Parameters are bound back with MVC model binding, so use types that bind from strings: numbers, strings, dates, enums, Guids, and lists or nested objects of these.
 - An empty string binds as `null`, so a non-nullable `string` parameter that can be empty fails MVC's implicit required check, and the widget shows its error. Declare it as `string?`.
 
@@ -126,7 +126,7 @@ A widget can have its own controls, such as a period picker. Mark the properties
 
 | Setting | Default | |
 | --- | --- | --- |
-| `Span` | 12 | Columns of the 12-column grid, 1 to 12. The grid responds to its own width: narrow, every widget spans the row; medium, spans up to 6 take half. |
+| `Span` | 12 | Columns of the 12-column grid, 1 to 12. The grid responds to its own width: when narrow, every widget spans the row, and at medium widths, spans up to 6 take half. |
 | `Inline` | `false` | Runs the handler while the page renders instead of after it. Inline handlers run one after another, since they share the request's services. |
 | `RefreshInterval` | none | Loads the widget again on this interval, at least one second. A failed refresh keeps what the widget showed. Widgets without a handler don't refresh. |
 | `Placement` | `Top` | Resource pages only: `WidgetPlacement.Top` above the grid, fields or form, `Aside` in a column beside it, `Bottom` below it. See [index pages](#index-pages) and [view, create and edit pages](#view-create-and-edit-pages). |
@@ -161,7 +161,7 @@ admin.AddEfCoreResource<Booking>(resource =>
 });
 ```
 
-- `Top` widgets sit between the page header and the grid, `Bottom` widgets below the grid, both in a 12-column grid. `Aside` widgets stack in a 20rem column beside the grid once the page is about 56rem wide, and below the grid when narrower; `Span` doesn't matter there.
+- `Top` widgets sit between the page header and the grid, `Bottom` widgets below the grid, both in a 12-column grid. `Aside` widgets stack in a 20rem column beside the grid once the page is about 56rem wide, and below the grid when narrower. `Span` doesn't matter there.
 - The widgets render again when the search changes, and with the page when the scope changes, so `Parameters` and `ShowWhen` see the new values. Paging and sorting leave them as they are.
 - The handler gets only what `Parameters` passes: to cover the records the grid lists, pass `Scope` and `Search` and apply the same filters in the handler.
 - Partial views resolve from `Areas/StellarAdmin/Views/{slug}/`, then `Areas/StellarAdmin/Views/Shared/`, then `Views/Shared/`. A partial used on the home page and an index page goes in `Shared`.
@@ -170,7 +170,7 @@ admin.AddEfCoreResource<Booking>(resource =>
 
 ## View, create and edit pages
 
-`Widgets(...)` on `AllowView(...)`, `AllowCreate(...)` and `AllowEdit(...)` adds widgets to those pages. Each page has its own widgets, and a name only needs to be unique on its page. On the view and edit pages, the delegates get a `RecordWidgetContext<TModel>`, which adds the record's `Key` and the page's model as `Record`; `TModel` is the page's model, so a page with its own model and handler gets that model. On the create page, they get a `CreateWidgetContext<TModel>`, which adds nothing to the page's context, since there's no record yet.
+`Widgets(...)` on `AllowView(...)`, `AllowCreate(...)` and `AllowEdit(...)` adds widgets to those pages. Each page has its own widgets, and a name only needs to be unique on its page. On the view and edit pages, the delegates get a `RecordWidgetContext<TModel>`, which adds the record's `Key` and the page's model as `Record`. `TModel` is the page's model, so a page with its own model and handler gets that model. On the create page, they get a `CreateWidgetContext<TModel>`, which adds nothing to the page's context, since there's no record yet.
 
 ```csharp
 admin.AddEfCoreResource<Customer>(resource =>

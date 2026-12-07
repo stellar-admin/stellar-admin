@@ -6,11 +6,11 @@ The package also ships this list as `stellar-admin.theme-variables.json` (served
 
 ## The variables
 
-Starred variables (★) are the essential ones: most themes are made from these alone. Optional variables are unset by default and follow the variable they refine until set. Ranges are the useful ones; the theme builder's controls use the same.
+Starred variables (★) are the essential ones: most themes are made from these alone. Optional variables are unset by default and follow the variable they refine until set. Ranges are the useful ones. The theme builder's controls use the same.
 
 ### Colour
 
-Colours accept any CSS colour; `oklch(lightness chroma hue)` is the easiest to reason about. The accent's fills and text are adjusted for contrast automatically, so any lightness works.
+Colours accept any CSS colour. `oklch(lightness chroma hue)` is the easiest to reason about. The accent's fills and text are adjusted for contrast automatically, so any lightness works.
 
 | Variable | Default | Range | Meaning |
 | --- | --- | --- | --- |
@@ -26,17 +26,17 @@ Colours accept any CSS colour; `oklch(lightness chroma hue)` is the easiest to r
 | `--sa-accent-tint` | `0.15` | 0–1 | How much the accent tints hover, selection and highlight washes |
 | `--sa-surface-depth` | `0.8` | 0–1 | Separation between the page and cards (0 is one flat surface) |
 | `--sa-nav-tint` | `0.5` | 0–1 | The sidebar, from page colour to sunken |
-| `--sa-line-strength` | `1` | 0.75–2 | Dividers and control borders |
+| `--sa-line-strength` | `1` | 0.75–2 | Dividers and control borders (below 0.75 acts as 0.75) |
 
 ### Shape and depth
 
 | Variable | Default | Range | Meaning |
 | --- | --- | --- | --- |
-| `--sa-radius` ★ | `6px` | 0–24px, or `9999px` | Control corners; `9999px` gives pill controls |
+| `--sa-radius` ★ | `6px` | 0–24px, or `9999px` | Control corners (`9999px` gives pill controls) |
 | `--sa-radius-outer` | derived from the radius | 0–32px | Card and dialog corners |
 | `--sa-pills` ★ | `0` | 0 or 1 | Tags (badges, chips, the switch) are pills instead of following the radius |
 | `--sa-outlines` | `1` | 0 or 1 | Filled parts (buttons, badges, chips, the switch track) also draw an outline |
-| `--sa-relief` ★ | `0` | 0, 1, 2 | 0 flat; 1 raised (a shadow under buttons); 2 tactile (also a bottom edge, a hover lift, a pressed state and recessed fields) |
+| `--sa-relief` ★ | `0` | 0, 1, 2 | 0 flat, 1 raised (a shadow under buttons), 2 tactile (also a bottom edge, a hover lift, a pressed state and recessed fields) |
 | `--sa-sheen` | `1` | 0 or 1 | Solid buttons get a lit surface: a gradient, a top highlight, a darker edge and a pressed shadow |
 | `--sa-stroke` | `1px` | 0–3px | Border width |
 | `--sa-elevation` ★ | `0.7` | 0–3 | Shadow strength: 0 flat, 1 soft, 2 or more floating |
@@ -55,7 +55,7 @@ Colours accept any CSS colour; `oklch(lightness chroma hue)` is the easiest to r
 | `--sa-weight-heading` | `600` | 400–700 | Titles |
 | `--sa-leading-body` | `1.5` | 1.3–1.8 | Line height of running text |
 
-End every font stack with native fallbacks. The theme builder offers Inter, Geist, IBM Plex Sans, Figtree, Source Sans 3, Space Grotesk, Lexend and Archivo for the body; Fraunces, Space Grotesk and Lexend for headings; JetBrains Mono, IBM Plex Mono and Geist Mono for code. Any family the app loads works.
+End every font stack with native fallbacks. The theme builder offers Inter, Geist, IBM Plex Sans, Figtree, Source Sans 3, Space Grotesk, Lexend and Archivo for the body. It offers Fraunces, Space Grotesk and Lexend for headings, and JetBrains Mono, IBM Plex Mono and Geist Mono for code. Any family the app loads works.
 
 ### Section labels
 
@@ -67,7 +67,7 @@ Menu labels, sidebar group labels, and table column heads when `--sa-column-head
 | `--sa-section-label-text` | 11.5px | `var(--sa-text-2xs)` (11px), `var(--sa-text-xs)` (12px), `var(--sa-text-sm)` (14px) | Size |
 | `--sa-section-label-weight` | `500` | 400–700 | Weight |
 | `--sa-section-label-transform` | `none` | `none`, `uppercase` | Case |
-| `--sa-section-label-tracking` | `0em` | 0–0.15em | Letter spacing; pair uppercase with about 0.06em |
+| `--sa-section-label-tracking` | `0em` | 0–0.15em | Letter spacing (pair uppercase with about 0.06em) |
 
 ### Structure and buttons
 
@@ -102,7 +102,7 @@ Start from the default (or the closest worked example below) and move only the v
 | --- | --- |
 | Dense, compact, data-heavy, power users | `--sa-density` 0.78–0.9; `--sa-radius` 2–4px; `--sa-elevation` 0.3–0.5; `--sa-focus-width` 2px; `--sa-section-label-text: var(--sa-text-xs)` |
 | Roomy, airy, relaxed, consumer | `--sa-density` 1.1–1.2; `--sa-radius` 8–10px; `--sa-leading-body` 1.6 |
-| Soft, friendly, playful, rounded | `--sa-radius: 9999px`; `--sa-pills: 1`; `--sa-outlines: 0`; `--sa-elevation` 1.5–2; `--sa-accent-tint` 0.5–0.7; `--sa-line-strength` 0.7 |
+| Soft, friendly, playful, rounded | `--sa-radius: 9999px`; `--sa-pills: 1`; `--sa-outlines: 0`; `--sa-elevation` 1.5–2; `--sa-accent-tint` 0.5–0.7; `--sa-line-strength` 0.75 |
 | Sharp, technical, engineered, serious | `--sa-radius` 0–3px; `--sa-outlines: 1`; `--sa-line-strength` 1.2–1.5; `--sa-sheen: 0`; `--sa-column-head-label: 1`; optionally `--sa-column-head-font: var(--sa-font-mono)` |
 | Flat, minimal, quiet | `--sa-elevation` 0–0.3; `--sa-relief: 0`; `--sa-sheen: 0`; `--sa-surface-depth` 0.3–0.5; `--sa-accent-tint` 0.05–0.1 |
 | Tactile, physical, raised | `--sa-relief: 2` (or 1 for a lighter touch); `--sa-sheen: 1`; `--sa-elevation` 1 |
@@ -115,9 +115,9 @@ Start from the default (or the closest worked example below) and move only the v
 | Bold, vibrant | accent chroma 0.18–0.22; `--sa-accent-tint` 0.3–0.5; `--sa-current-page-fill: 1` |
 | Structured, banded, enterprise | `--sa-footer-fill: 1`; `--sa-column-head-fill: 1`; `--sa-column-head-label: 1` |
 
-Colour names as oklch hues: red 27, orange 48, amber 70, yellow 95, green 150, teal 185, cyan 210, blue 258, indigo 270, violet 295, pink 350. Lightness 0.45–0.65 and chroma 0.12–0.2 give a typical accent; a brand colour can be given as hex instead.
+Colour names as oklch hues: red 27, orange 48, amber 70, yellow 95, green 150, teal 185, cyan 210, blue 258, indigo 270, violet 295, pink 350. Lightness 0.45–0.65 and chroma 0.12–0.2 give a typical accent. A brand colour can be given as hex instead.
 
-A dark mode that should feel different from the light one (warm paper turning to a cool night) uses the `-dark` variables; otherwise leave them unset.
+A dark mode that should feel different from the light one (warm paper turning to a cool night) uses the `-dark` variables. Otherwise leave them unset.
 
 ## Worked examples
 
@@ -191,7 +191,7 @@ Three complete themes, also offered as starting points in the theme builder.
 }
 ```
 
-**Soft** — pill controls, roomy spacing, floating surfaces and a violet accent. Font: Figtree.
+**Soft** — pill controls, roomy spacing, floating surfaces and a violet accent. Font: Figtree. Its `--sa-line-strength: 0.7` matches the shipped fixture and clamps to `0.75` at runtime.
 
 ```css
 @layer sa.theme {
@@ -222,7 +222,7 @@ Three complete themes, also offered as starting points in the theme builder.
 }
 ```
 
-These set more variables than a theme needs; some repeat a default to make the choice explicit. A theme of four or five variables is normal.
+These set more variables than a theme needs. Some repeat a default to make the choice explicit. A theme of four or five variables is normal.
 
 ## Link the result to the theme builder
 

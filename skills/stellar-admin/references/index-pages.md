@@ -1,6 +1,6 @@
 # Index pages
 
-The index page lists a resource's records. `resource.Index(index => ...)` configures the page (title, search, scopes, widgets) and adds its data layouts; a table shows the records in a grid, with its columns, sort, paging and row details on the table's builder. An index without data layouts shows no records. Columns are in [columns](columns.md), editing and adding in the table's rows in [inline editing](inline-editing.md), and blocks above, beside or below the list in [widgets](widgets.md#index-pages). Records as cards are in [cards](cards.md); several tables, cards or partial views with a switcher are in [data layouts](layouts.md).
+The index page lists a resource's records. `resource.Index(index => ...)` configures the page (title, search, scopes, widgets) and adds its data layouts. A table shows the records in a grid, with its columns, sort, paging and row details on the table's builder. An index without data layouts shows no records. Columns are in [columns](columns.md), editing and adding in the table's rows in [inline editing](inline-editing.md), and blocks above, beside or below the list in [widgets](widgets.md#index-pages). Records as cards are in [cards](cards.md), and several tables, cards or partial views with a switcher are in [data layouts](layouts.md).
 
 ## Contents
 
@@ -37,6 +37,8 @@ Search, scope tabs, sorting and paging all update the grid in place, keep each o
 | `index.CreateLabel` | `Create` |
 | `index.EditLabel`, `index.ViewLabel`, `index.DeleteLabel` | `Edit {singular}`, `View {singular}`, `Delete {singular}` (row action labels) |
 
+For inline-row button and toast labels (`SaveLabel`, `CancelLabel`, `CreatedMessage`, `SavedMessage`, `NotShownMessage`), see [inline editing](inline-editing.md#labels).
+
 ## Search
 
 **EF Core:** pass a predicate factory. It receives the trimmed search text and returns a predicate, and it must translate through the provider:
@@ -49,9 +51,9 @@ index.EnableSearch(term => booking =>
 - `Contains` follows the database's collation: case-sensitive on SQLite and on case-sensitive collations. For case-insensitive matching there, lower-case both sides: `term => { var lowered = term.ToLower(); return booking => booking.Reference.ToLower().Contains(lowered); }`.
 - Reference paths such as `booking.Customer!.Name` translate to joins.
 - Set the placeholder with the second argument, `search => search.Placeholder = "..."`. The default is `Search {plural label}...`.
-- The search box appears in the page header. Typing searches after a short pause.
+- The search box renders in the controls bar above the list (beside any scope tabs). Typing searches after a short pause.
 
-**Custom data sources:** call `index.EnableSearch()` (or with a placeholder callback). The text arrives as `ResourceListRequest.Search`; the data source decides what matches.
+**Custom data sources:** call `index.EnableSearch()` (or with a placeholder callback). The text arrives as `ResourceListRequest.Search`, and the data source decides what matches.
 
 ## Scopes (filter tabs)
 
@@ -70,12 +72,12 @@ index.EnableScopes(scopes =>
 });
 ```
 
-- `Add(id, title, predicate)`: the id is the URL value (`?scope=pending`), the title is the tab text. The id is not parsed; filter text in it does nothing.
+- `Add(id, title, predicate)`: the id is the URL value (`?scope=pending`), the title is the tab text. The id is not parsed. Filter text in it does nothing.
 - `DefaultScope` selects the tab used when the URL names none or an unknown id. Without it, the list is unfiltered until a tab is chosen, so set it to the unfiltered scope.
 - The scope predicate combines with search.
 - Scopes are navigation, not authorization: a user can request any scope. Restrict records with EF global query filters or a custom data source.
 
-**Custom data sources:** `scopes.Add("pending", "Pending")` without a predicate; the selected id arrives as `ResourceListRequest.Scope`.
+**Custom data sources:** `scopes.Add("pending", "Pending")` without a predicate. The selected id arrives as `ResourceListRequest.Scope`.
 
 ## Sorting
 
@@ -96,7 +98,7 @@ table.DefaultSortBy(booking => booking.DepartureDate);               // ascendin
 // or table.DefaultSortByDescending(booking => booking.Total);
 ```
 
-- The default sort must name a sortable column; otherwise the list uses the data source's order and a configuration problem is reported.
+- The default sort must name a sortable column. Otherwise the list uses the data source's order and a configuration problem is reported.
 - Clicking a header toggles the direction.
 - EF Core breaks ties with the primary key.
 
@@ -111,7 +113,7 @@ table.EnablePaging(paging =>
 });
 ```
 
-A table's `PageSize` must be one of `PageSizes` (default 10, 25, 50, 100); otherwise the panel adds it to the sizes and logs a configuration problem ([configuration problems](configuration-problems.md)). Set both when using another size: `paging.PageSize = 15; paging.PageSizes = [15, 30, 60];`. Without paging, every matching record is listed.
+A table's `PageSize` must be one of `PageSizes` (default 10, 25, 50, 100). Otherwise the panel adds it to the sizes and logs a configuration problem ([configuration problems](configuration-problems.md)). Set both when using another size: `paging.PageSize = 15; paging.PageSizes = [15, 30, 60];`. Without paging, every matching record is listed.
 
 ## Row details
 
@@ -130,15 +132,16 @@ table.EnableRowDetails<BookingNotes, BookingNotesHandler>("_BookingNotes");
 // Two or more panels display in an accordion, all closed when the row expands
 table.EnableRowDetails(panels =>
 {
-    panels.Add("Summary", "_BookingSummary").Icon = "receipt";
+    panels.Add("Summary", "_BookingSummary", panel => { panel.Name = "summary"; panel.Icon = "receipt"; });
+    panels.Add("Pricing", "_BookingPricing", booking => new BookingPricing(booking.Total, booking.Travellers));   // EF Core projection
     panels.Add<BookingNotes, BookingNotesHandler>("Notes", "_BookingNotes");
 });
 ```
 
-- Panels that load on demand load when first opened (or, as tabs, when their tab is first selected). `Icon` shows before the panel's title.
+- Panels that load on demand (EF Core projections and handler panels) load when first opened (or, as tabs, when their tab is first selected). EF Core's `panels.Add(title, partialName, select)` overload projects the row's entity to the partial's model on demand (with an optional configure callback overload).
+- Each panel has `Icon` (shown before its title) and `Name` (unique identifier among the row's panels, defaulting to the title in lower case with dashes in place of spaces and punctuation). An empty or duplicate `Name` reports a configuration problem and leaves the panel out.
 - `details.PanelLayout` (namespace `StellarAdmin.Resources`) changes the layout: `ResourceRowDetailPanelLayout.Accordion()` (the default, any number open), `Accordion(ResourceRowDetailAccordionExpandMode.Single)` (one open at a time), `Tabs()` (muted background) or `Tabs(ResourceRowDetailTabStyle.Line)` (underline).
-
-- The first type argument is the partial's model, and the handler must implement `IResourceRowDetailHandler<TModel>` for it; the compiler checks this.
+- The first type argument is the partial's model, and the handler must implement `IResourceRowDetailHandler<TModel>` for it. The compiler checks this.
 - Put the partials in `Areas/StellarAdmin/Views/{slug}/` or `Areas/StellarAdmin/Views/Shared/`, with an area `_ViewImports.cshtml` ([customization](customization.md#view-imports)).
 - The callback overloads configure presentation: `details => { details.Emphasis = DataGridRowDetailEmphasis.Rail; details.ExpandMode = DataGridRowDetailExpandMode.Single; details.RowClick = true; }`. Other settings: `Animate`, `Divider` (`DataGridRowDetailDivider`), `Inset`, `Toggle`, `PanelLayout`. The `DataGridRowDetail*` enums are in `StellarAdmin.UI`.
 - Row details are for per-row information. Content for the whole page, such as a summary above the grid, belongs in a [widget](widgets.md#index-pages).

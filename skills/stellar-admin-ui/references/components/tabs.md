@@ -1,41 +1,21 @@
 ---
 component: Tabs
-tags: [sa-tab, sa-tab-list, sa-tab-panel, sa-tabs]
+tags: [sa-tabs, sa-tab, sa-tab-list, sa-tab-panel]
 generated: true
 ---
 
 # Tabs
 
-Renders a tab that shows its panel when selected.
-
 ## Tags
 
 | Tag | Description |
 |-----|-------------|
+| `<sa-tabs>` | Renders tabs that switch between panels on the page. |
 | `<sa-tab>` | Renders a tab that shows its panel when selected. |
 | `<sa-tab-list>` | Renders a list of tabs. |
 | `<sa-tab-panel>` | Renders the panel that a tab shows. |
-| `<sa-tabs>` | Renders tabs that switch between panels on the page. |
 
 ## Attributes
-
-### `<sa-tab>`
-
-| Attribute | Type | Default | Values |
-|-----------|------|---------|--------|
-| `for` | `string` | — | — |
-| `disabled` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
-
-> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
-
-### `<sa-tab-list>`
-
-| Attribute | Type | Default | Values |
-|-----------|------|---------|--------|
-| `orientation` | `TabListOrientation` | `Horizontal` | `Horizontal`, `Vertical` |
-| `variant` | `TabListVariant` | `Default` | `Default`, `Line` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-tabs>`
 
@@ -43,7 +23,22 @@ Renders a tab that shows its panel when selected.
 |-----------|------|---------|--------|
 | `activation` | `TabsActivation` | `Automatic` | `Automatic`, `Manual` |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
+
+### `<sa-tab>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `for` | `string` | — | — |
+| `disabled` | `bool` | `false` | `true`, `false` |
+
+### `<sa-tab-list>`
+
+| Attribute | Type | Default | Values |
+|-----------|------|---------|--------|
+| `orientation` | `TabListOrientation` | `Horizontal` | `Horizontal`, `Vertical` |
+| `variant` | `TabListVariant` | `Default` | `Default`, `Line` |
 
 ## Examples
 

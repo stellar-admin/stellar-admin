@@ -13,7 +13,6 @@ Renders a label for a form control.
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `asp-for` | `ModelExpression` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 

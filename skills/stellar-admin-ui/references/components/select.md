@@ -8,6 +8,18 @@ generated: true
 
 Renders a composable custom select for choosing one or more options from a popup list.
 
+<!-- structure:begin -->
+## Composition and behavior
+
+Use shorthand mode by setting `asp-items` on `<sa-select>` (optionally with `clearable="true"` and `clear-label`) to generate the trigger and popup automatically, or compose `<sa-select-trigger>` and `<sa-select-content>` with `<sa-select-item>`, `<sa-select-group>`, `<sa-select-separator>`, `<sa-select-input>`, `<sa-select-empty>`, `<sa-select-list>`, `<sa-select-select-all>`, and `<sa-select-status>`.
+
+Place `<sa-select-clear>` as a direct child of `<sa-select>` beside `<sa-select-trigger>`, never inside the trigger button.
+
+`multiple` defaults to `true` when `asp-for` binds to a collection property and `false` otherwise. For an unbound multi-select, set `multiple="true"` and pass comma-separated values to `value`.
+
+`presentation` defaults to `SelectPresentation.Popover`, and also supports `SelectPresentation.Sheet` (bottom sheet) and `SelectPresentation.Auto` (bottom sheet on small touch screens, popover elsewhere). Listen for `valuechange` on `<sa-select>` and read `event.detail.value`.
+<!-- structure:end -->
+
 ## Tags
 
 | Tag | Description |
@@ -38,7 +50,7 @@ Renders a composable custom select for choosing one or more options from a popup
 |-----------|------|---------|--------|
 | `auto-complete` | `string` | — | — |
 | `clearable` | `bool` | `false` | `true`, `false` |
-| `clear-label` | `string` | `"Clear selection"` | — |
+| `clear-label` | `string` | `Clear selection` | — |
 | `container` | `string` | — | — |
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `dismissible` | `bool` | `true` | `true`, `false` |
@@ -47,7 +59,7 @@ Renders a composable custom select for choosing one or more options from a popup
 | `asp-items` | `IEnumerable<SelectListItem>` | — | — |
 | `loop` | `bool` | `true` | `true`, `false` |
 | `modal` | `SelectModal` | `Pointer` | `Pointer`, `Modal`, `NonModal` |
-| `multiple` | `bool` | `true` | `true`, `false` |
+| `multiple` | `bool` | — | `true`, `false` |
 | `open` | `bool` | `false` | `true`, `false` |
 | `placeholder` | `string` | — | — |
 | `presentation` | `SelectPresentation` | `Popover` | `Popover`, `Sheet`, `Auto` |
@@ -58,21 +70,10 @@ Renders a composable custom select for choosing one or more options from a popup
 | `value` | `string` | — | — |
 | `virtual-focus` | `bool` | `false` | `true`, `false` |
 | `class-names` | `SelectClassNames` | — | — |
-| `column-span` | `string` | `1` | — |
-| `column-span-lg` | `string` | — | — |
-| `column-span-md` | `string` | — | — |
-| `column-span-sm` | `string` | — | — |
-| `column-start` | `string` | `auto` | — |
-| `column-start-lg` | `string` | — | — |
-| `column-start-md` | `string` | — | — |
-| `column-start-sm` | `string` | — | — |
-| `description` | `string` | — | — |
-| `error` | `string` | — | — |
-| `asp-for` | `ModelExpression` | — | — |
-| `label` | `string` | — | — |
-| `name` | `string` | — | — |
-| `wrap-in-field` | `bool` | — | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+
+Also accepts `<sa-grid>` placement attributes (`column-span[-sm|-md|-lg]`, `column-start[-sm|-md|-lg]`).
+
+Also accepts implicit field attributes (`asp-for`, `label`, `description`, `error`, `name`, `wrap-in-field`). See [forms](../forms.md).
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
@@ -81,8 +82,7 @@ Renders a composable custom select for choosing one or more options from a popup
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `keep-mounted` | `bool` | `false` | `true`, `false` |
-| `size` | `SelectSize` | `Default` | `Default`, `Small` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+| `size` | `SelectSize` | — | `Default`, `Small` |
 
 ### `<sa-select-content>`
 
@@ -90,22 +90,20 @@ Renders a composable custom select for choosing one or more options from a popup
 |-----------|------|---------|--------|
 | `align` | `SelectAlign` | `Start` | `Start`, `Center`, `End` |
 | `align-item-with-trigger` | `bool` | `false` | `true`, `false` |
-| `align-offset` | `int` | — | — |
+| `align-offset` | `int` | `0` | — |
 | `anchor` | `string` | — | — |
-| `arrow-padding` | `int` | — | — |
-| `collision-padding` | `int` | — | — |
+| `arrow-padding` | `int` | `6` | — |
+| `collision-padding` | `int` | `8` | — |
 | `container` | `string` | — | — |
 | `keep-mounted` | `bool` | `false` | `true`, `false` |
 | `side` | `SelectSide` | `Bottom` | `Top`, `Bottom`, `Left`, `Right`, `Start`, `End` |
-| `side-offset` | `int` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+| `side-offset` | `int` | `4` | — |
 
 ### `<sa-select-group>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `title` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-select-item>`
 
@@ -115,14 +113,12 @@ Renders a composable custom select for choosing one or more options from a popup
 | `index` | `int` | — | — |
 | `label` | `string` | — | — |
 | `value` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-select-item-icon>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `mirror` | `bool` | `false` | `true`, `false` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ### `<sa-select-trigger>`
 
@@ -130,8 +126,7 @@ Renders a composable custom select for choosing one or more options from a popup
 |-----------|------|---------|--------|
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `for` | `string` | — | — |
-| `size` | `SelectSize` | `Default` | `Default`, `Small` |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
+| `size` | `SelectSize` | — | `Default`, `Small` |
 
 ### `<sa-select-value>`
 
@@ -139,7 +134,6 @@ Renders a composable custom select for choosing one or more options from a popup
 |-----------|------|---------|--------|
 | `max-labels` | `int` | — | — |
 | `placeholder` | `string` | — | — |
-| `class` | `string` | — | Extra Tailwind utilities; merged last, so it overrides defaults. |
 
 ## Examples
 
