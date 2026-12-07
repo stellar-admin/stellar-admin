@@ -1604,6 +1604,15 @@
     }
 
     /* LookupSelectEditor: server-backed searchable/paged select with optional trigger-side and popup-footer create */
+    admin-lookup-select .sa-select-content:not([data-presentation="sheet"]) {
+        --_list-height: 18rem;
+    }
+
+    admin-lookup-select[data-searching] :is(.sa-select-list, .sa-lookup-select-state) {
+        opacity: 0.6;
+        transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+    }
+
     .sa-lookup-select-row {
         display: flex;
         align-items: center;
@@ -1700,14 +1709,63 @@
         justify-content: flex-start;
     }
 
+    .sa-lookup-select-more {
+        margin-top: var(--sa-space-overlay);
+        padding-top: var(--sa-space-overlay);
+        border-top: var(--sa-border-width) solid var(--sa-color-line);
+    }
+
+    .sa-lookup-select-more-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 2rem;
+        padding: var(--sa-space-item-y) var(--sa-space-item-x);
+        border: 0;
+        border-radius: var(--sa-radius-item);
+        background: transparent;
+        color: var(--sa-color-ink-muted);
+        font: inherit;
+        font-size: var(--sa-text-xs);
+        font-weight: 500;
+        line-height: var(--sa-leading-ui);
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--_highlight-bg);
+            color: var(--_highlight-fg);
+            outline: none;
+        }
+    }
+
+    .sa-lookup-select-more-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: calc(1.5 * var(--sa-unit));
+        min-height: 2rem;
+        padding: var(--sa-space-item-y) var(--sa-space-item-x);
+        color: var(--sa-color-ink-muted);
+        font-size: var(--sa-text-xs);
+        line-height: var(--sa-leading-ui);
+    }
+
     .sa-lookup-select-status-error {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: calc(2 * var(--sa-unit));
+        min-height: 2rem;
+        padding: var(--sa-space-item-y) var(--sa-space-item-x);
+        color: var(--sa-color-ink-muted);
+        font-size: var(--sa-text-xs);
+        line-height: var(--sa-leading-ui);
     }
 
     .sa-lookup-select-status-retry {
+        flex-shrink: 0;
         padding: 0;
         border: 0;
         background: transparent;

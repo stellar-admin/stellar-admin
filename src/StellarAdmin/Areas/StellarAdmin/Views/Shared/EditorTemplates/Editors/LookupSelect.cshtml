@@ -134,7 +134,7 @@
                 </sa-select-list>
                 @if (canLookUp)
                 {
-                    <sa-select-status data-lookup-select="status"></sa-select-status>
+                    <sa-select-status class="sr-only" data-lookup-select="status"></sa-select-status>
                 }
                 @if (showPopupCreate)
                 {
@@ -155,10 +155,7 @@
                      results-url="@resultsUrl"
                      selection-url="@selectionUrl"
                      min-search-length="@Editor.MinimumSearchLength"
-                     multiple="@(multiple ? "true" : null)"
-                     loading-more-text="Loading more..."
-                     load-more-error-text="@labels.Lookup.ErrorDescription(labelContext)"
-                     retry-text="@labels.Lookup.RetryLabel(labelContext)">
+                     multiple="@(multiple ? "true" : null)">
     @if (showTriggerCreate)
     {
         <sa-field class="@classes.Root">
@@ -211,6 +208,44 @@
                            class="mt-2" data-lookup-select="retry">
                     @labels.Lookup.RetryLabel(labelContext)
                 </sa-button>
+            </div>
+        </template>
+
+        @if (Editor.MinimumSearchLength > 0)
+        {
+            <template data-lookup-select="too-short">
+                <div class="sa-lookup-select-message" data-lookup-select="message">
+                    <sa-icon name="search" class="size-4 shrink-0" />
+                    <span>@labels.Lookup.MinimumSearchLengthMessage(labelContext)</span>
+                </div>
+            </template>
+        }
+
+        <template data-lookup-select="more">
+            <div class="sa-lookup-select-more" data-lookup-select="more">
+                <button type="button" class="sa-lookup-select-more-btn" data-lookup-select="load-more">
+                    @labels.Lookup.LoadMoreLabel(labelContext)
+                </button>
+            </div>
+        </template>
+
+        <template data-lookup-select="loading-more">
+            <div class="sa-lookup-select-more" data-lookup-select="more" aria-hidden="true">
+                <div class="sa-lookup-select-more-loading">
+                    <sa-spinner class="size-3.5" />
+                    <span>Loading more...</span>
+                </div>
+            </div>
+        </template>
+
+        <template data-lookup-select="more-error">
+            <div class="sa-lookup-select-more" data-lookup-select="more">
+                <div class="sa-lookup-select-status-error">
+                    <span>@labels.Lookup.ErrorDescription(labelContext)</span>
+                    <button type="button" class="sa-lookup-select-status-retry" data-lookup-select="retry" data-retry-kind="more">
+                        @labels.Lookup.RetryLabel(labelContext)
+                    </button>
+                </div>
             </div>
         </template>
     }

@@ -1358,22 +1358,27 @@ class AdminMultiLookupSheetEditor extends HTMLElement {
 customElements.define("admin-multi-lookup-sheet-editor", AdminMultiLookupSheetEditor);
 
 // A server-backed lookup select editor built on ui-select (filter="false"). Lazily loads pages on open, debounces
-// server search on querychange, appends pages on loadmore, caches selected labels so the trigger stays hydrated even
-// when selected items aren't in the current page, and integrates with CreateSheet for EnableCreate().
+// server search on querychange, appends pages via an in-list Load more button, scrolling when the list overflows, or
+// pressing ArrowDown past the last item, caches selected labels so the trigger stays hydrated even when selected items
+// aren't in the current page, and integrates with CreateSheet for EnableCreate().
 class AdminLookupSelect extends HTMLElement {
   #debounce = null;
+  #highlightNextAppended = false;
   #labels = new Map();
   #lastTerm = "";
+  #loadMoreFailed = false;
   #loaded = false;
   #loading = false;
   #loadingMore = false;
   #nextUrl = null;
   #request = null;
+  #slowTimer = null;
+  #stateKind = null;
 
   constructor() {
     super();
 
-    // ui-select emits openchange, querychange, loadmore, and valuechange without bubbling, so capture them.
+    // ui-select emits openchange, querychange, and valuechange without bubbling, so capture them.
     this.addEventListener(
       "openchange",
       (event) => {
@@ -1383,8 +1388,10 @@ class AdminLookupSelect extends HTMLElement {
 
         if (event.detail?.value) {
           this.#updateFilterBanner();
-          if (!this.#loaded) {
-            this.#fetch("", null, false);
+          if (this.#minSearchLength > 0) {
+            this.#showTooShort();
+          } else if (!this.#loaded) {
+            this.#fetch("", null, false, { showSkeleton: true });
           }
         } else {
           this.#cancelPending();
@@ -1411,26 +1418,17 @@ class AdminLookupSelect extends HTMLElement {
           return;
         }
 
+        if (this.#minSearchLength > 0 && term.length < this.#minSearchLength) {
+          this.#showTooShort();
+          return;
+        }
+
         clearTimeout(this.#debounce);
         this.#debounce = setTimeout(() => {
           if (this.#select?.open && (term !== this.#lastTerm || !this.#loaded)) {
             this.#fetch(term, null, false);
           }
         }, 250);
-      },
-      { capture: true },
-    );
-
-    this.addEventListener(
-      "loadmore",
-      (event) => {
-        if (event.target !== this.#select) {
-          return;
-        }
-
-        if (this.#nextUrl && !this.#loading && !this.#loadingMore) {
-          this.#fetch(this.#lastTerm, this.#nextUrl, true);
-        }
       },
       { capture: true },
     );
@@ -1449,18 +1447,105 @@ class AdminLookupSelect extends HTMLElement {
       { capture: true },
     );
 
+    // Auto-load the next page only when the list actually overflows and scrolls near the bottom. Short pages that
+    // fit without a scrollbar show the Load more button instead of firing on hover over the last item.
+    this.addEventListener(
+      "scroll",
+      (event) => {
+        const list = this.#list;
+        if (event.target !== list || !this.#select?.open) {
+          return;
+        }
+
+        if (
+          this.#nextUrl &&
+          !this.#loading &&
+          !this.#loadingMore &&
+          !this.#loadMoreFailed &&
+          list.scrollHeight > list.clientHeight + 2 &&
+          list.scrollTop + list.clientHeight >= list.scrollHeight - 40
+        ) {
+          this.#fetch(this.#lastTerm, this.#nextUrl, true);
+        }
+      },
+      { capture: true, passive: true },
+    );
+
+    // Pressing ArrowDown past the last enabled item loads the next page instead of looping back to the first item,
+    // then highlights the first newly appended item.
+    this.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          event.key !== "ArrowDown" ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          !this.#select?.open ||
+          !this.#nextUrl
+        ) {
+          return;
+        }
+
+        const list = this.#list;
+        if (!list) {
+          return;
+        }
+
+        const enabledItems = [...list.querySelectorAll("ui-select-item:not([data-disabled])")];
+        const last = enabledItems.at(-1);
+        const highlighted = list.querySelector("ui-select-item[data-highlighted]");
+        if (!last || highlighted !== last) {
+          return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        this.#highlightNextAppended = true;
+        if (!this.#loading && !this.#loadingMore) {
+          this.#loadMoreFailed = false;
+          this.#fetch(this.#lastTerm, this.#nextUrl, true);
+        }
+      },
+      { capture: true },
+    );
+
+    // Keep focus inside the search input when pressing in-list Load more or Retry buttons so replacing the button
+    // never drops focus to document.body and closes the popup.
+    for (const type of ["pointerdown", "mousedown"]) {
+      this.addEventListener(type, (event) => {
+        if (
+          event.target.closest("[data-lookup-select='load-more'], [data-lookup-select='retry']")
+        ) {
+          event.preventDefault();
+        }
+      });
+    }
+
     this.addEventListener("lookupcreated", (event) => {
       this.#selectCreated(event.detail.key);
     });
 
     this.addEventListener("click", (event) => {
+      const loadMore = event.target.closest("[data-lookup-select='load-more']");
+      if (loadMore) {
+        event.preventDefault();
+        if (this.#nextUrl && !this.#loading && !this.#loadingMore) {
+          this.#loadMoreFailed = false;
+          this.#fetch(this.#lastTerm, this.#nextUrl, true);
+        }
+        return;
+      }
+
       const retry = event.target.closest("[data-lookup-select='retry']");
       if (retry) {
         event.preventDefault();
         if (retry.dataset.retryKind === "more" && this.#nextUrl) {
+          this.#loadMoreFailed = false;
           this.#fetch(this.#lastTerm, this.#nextUrl, true);
         } else {
-          this.#fetch(this.#lastTerm, null, false);
+          this.#fetch(this.#lastTerm, null, false, { showSkeleton: true });
         }
         return;
       }
@@ -1511,6 +1596,10 @@ class AdminLookupSelect extends HTMLElement {
     return this.querySelector("ui-select-list");
   }
 
+  get #minSearchLength() {
+    return Number.parseInt(this.getAttribute("min-search-length") ?? "0", 10) || 0;
+  }
+
   get #multiple() {
     return this.getAttribute("multiple") === "true";
   }
@@ -1534,10 +1623,38 @@ class AdminLookupSelect extends HTMLElement {
   #cancelPending() {
     clearTimeout(this.#debounce);
     this.#debounce = null;
+    clearTimeout(this.#slowTimer);
+    this.#slowTimer = null;
+    this.removeAttribute("data-searching");
     this.#request?.abort();
     this.#request = null;
     this.#loading = false;
     this.#loadingMore = false;
+    this.#highlightNextAppended = false;
+  }
+
+  #showTooShort() {
+    this.#cancelPending();
+    this.#nextUrl = null;
+    this.#lastTerm = "";
+    this.#loaded = true;
+    this.#select?.setAttribute("status", "idle");
+    if (this.#stateKind === "too-short") {
+      return;
+    }
+
+    const list = this.#list;
+    const state = this.#state;
+    const template = this.querySelector("template[data-lookup-select='too-short']");
+    if (!list || !state || !template) {
+      return;
+    }
+
+    list.replaceChildren();
+    list.hidden = true;
+    state.replaceChildren(template.content.cloneNode(true));
+    state.hidden = false;
+    this.#stateKind = "too-short";
   }
 
   #captureLabels(root) {
@@ -1554,6 +1671,41 @@ class AdminLookupSelect extends HTMLElement {
       if (label) {
         this.#labels.set(value, label);
       }
+    }
+  }
+
+  #setMore(mode) {
+    const list = this.#list;
+    if (!list) {
+      return;
+    }
+
+    const current = list.querySelector("[data-lookup-select='more']");
+    if (mode === "none") {
+      current?.remove();
+      return;
+    }
+
+    const templateName =
+      mode === "loading" ? "loading-more" : mode === "error" ? "more-error" : "more";
+    const template = this.querySelector(`template[data-lookup-select='${templateName}']`);
+    if (!template) {
+      current?.remove();
+      return;
+    }
+
+    const next = template.content.cloneNode(true);
+    if (current) {
+      current.replaceWith(next);
+    } else {
+      list.append(next);
+    }
+  }
+
+  #announce(text) {
+    const status = this.#status;
+    if (status) {
+      status.textContent = text;
     }
   }
 
@@ -1586,17 +1738,19 @@ class AdminLookupSelect extends HTMLElement {
     }
   }
 
-  async #fetch(term, nextUrl, append) {
+  async #fetch(term, nextUrl, append, { showSkeleton = false } = {}) {
     const baseUrl = nextUrl ?? this.getAttribute("results-url");
     const select = this.#select;
     const list = this.#list;
     const state = this.#state;
-    const status = this.#status;
     if (!baseUrl || !select || !list || !state) {
       return;
     }
 
     this.#request?.abort();
+    clearTimeout(this.#slowTimer);
+    this.#slowTimer = null;
+    this.removeAttribute("data-searching");
     const request = new AbortController();
     this.#request = request;
 
@@ -1623,22 +1777,34 @@ class AdminLookupSelect extends HTMLElement {
 
     if (append) {
       this.#loadingMore = true;
+      this.#loadMoreFailed = false;
       select.setAttribute("status", "loading");
-      if (status) {
-        status.textContent = this.getAttribute("loading-more-text") || "Loading more...";
-      }
+      this.#setMore("loading");
+      this.#announce(
+        list.querySelector("[data-lookup-select='more']")?.textContent?.trim() || "Loading more...",
+      );
     } else {
       this.#loading = true;
       this.#loadingMore = false;
+      this.#loadMoreFailed = false;
+      this.#highlightNextAppended = false;
       select.setAttribute("status", "loading");
-      if (status) {
-        status.textContent = "";
-      }
-      const loadingTemplate = this.querySelector("template[data-lookup-select='loading']");
-      if (loadingTemplate) {
-        state.replaceChildren(loadingTemplate.content.cloneNode(true));
-        state.hidden = false;
-        list.hidden = true;
+      this.#announce("");
+      if (showSkeleton) {
+        const loadingTemplate = this.querySelector("template[data-lookup-select='loading']");
+        if (loadingTemplate) {
+          state.replaceChildren(loadingTemplate.content.cloneNode(true));
+          state.hidden = false;
+          list.hidden = true;
+          this.#stateKind = "loading";
+        }
+      } else {
+        // Keep the current results visible while typing; only dim gently if the request is noticeably slow.
+        this.#slowTimer = setTimeout(() => {
+          if (this.#request === request) {
+            this.setAttribute("data-searching", "");
+          }
+        }, 150);
       }
     }
 
@@ -1660,9 +1826,11 @@ class AdminLookupSelect extends HTMLElement {
       this.#captureLabels(parsed.content);
 
       if (append) {
+        list.querySelector("[data-lookup-select='more']")?.remove();
         const existing = new Set(
           [...list.querySelectorAll("ui-select-item")].map((item) => item.getAttribute("value")),
         );
+        let firstAdded = null;
         for (const node of [...parsed.content.childNodes]) {
           if (
             node instanceof Element &&
@@ -1671,11 +1839,30 @@ class AdminLookupSelect extends HTMLElement {
           ) {
             continue;
           }
+          if (
+            !firstAdded &&
+            node instanceof Element &&
+            node.matches("ui-select-item:not([data-disabled])")
+          ) {
+            firstAdded = node;
+          }
           list.append(node);
         }
         this.#nextUrl = nextHeader || null;
-        if (status) {
-          status.textContent = "";
+        this.#setMore(this.#nextUrl ? "idle" : "none");
+        this.#announce("");
+
+        if (this.#highlightNextAppended) {
+          this.#highlightNextAppended = false;
+          if (firstAdded) {
+            requestAnimationFrame(() => {
+              if (!select.isConnected || !select.open || !firstAdded.isConnected) {
+                return;
+              }
+              firstAdded.dispatchEvent(new PointerEvent("pointermove", { pointerType: "mouse" }));
+              firstAdded.scrollIntoView({ block: "nearest" });
+            });
+          }
         }
       } else {
         this.#lastTerm = term;
@@ -1685,12 +1872,16 @@ class AdminLookupSelect extends HTMLElement {
           state.hidden = true;
           state.replaceChildren();
           list.replaceChildren(...parsed.content.childNodes);
+          list.scrollTop = 0;
+          this.#setMore(this.#nextUrl ? "idle" : "none");
           list.hidden = false;
+          this.#stateKind = "items";
         } else {
           list.replaceChildren();
           list.hidden = true;
           state.replaceChildren(...parsed.content.childNodes);
           state.hidden = false;
+          this.#stateKind = lookupState;
         }
       }
 
@@ -1702,21 +1893,13 @@ class AdminLookupSelect extends HTMLElement {
 
       select.setAttribute("status", "error");
       if (append) {
-        if (status) {
-          const message = document.createElement("span");
-          message.textContent =
-            this.getAttribute("load-more-error-text") || "The results could not be loaded.";
-          const retry = document.createElement("button");
-          retry.type = "button";
-          retry.className = "sa-lookup-select-status-retry";
-          retry.dataset.lookupSelect = "retry";
-          retry.dataset.retryKind = "more";
-          retry.textContent = this.getAttribute("retry-text") || "Try again";
-          const row = document.createElement("div");
-          row.className = "sa-lookup-select-status-error";
-          row.append(message, retry);
-          status.replaceChildren(row);
-        }
+        this.#loadMoreFailed = true;
+        this.#highlightNextAppended = false;
+        this.#setMore("error");
+        this.#announce(
+          list.querySelector("[data-lookup-select='more'] span")?.textContent?.trim() ||
+            "The results could not be loaded.",
+        );
       } else {
         this.#loaded = false;
         const errorTemplate = this.querySelector("template[data-lookup-select='error']");
@@ -1724,10 +1907,14 @@ class AdminLookupSelect extends HTMLElement {
           list.hidden = true;
           state.replaceChildren(errorTemplate.content.cloneNode(true));
           state.hidden = false;
+          this.#stateKind = "error";
         }
       }
     } finally {
       if (this.#request === request) {
+        clearTimeout(this.#slowTimer);
+        this.#slowTimer = null;
+        this.removeAttribute("data-searching");
         this.#request = null;
         this.#loading = false;
         this.#loadingMore = false;
