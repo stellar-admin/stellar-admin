@@ -1,0 +1,53 @@
+@model LookupSelectResultsViewModel
+@inject Microsoft.Extensions.Options.IOptions<ResourceLabelOptions> LabelOptions
+
+@{
+    var labels = LabelOptions.Value;
+}
+
+@if (Model.IsTermTooShort)
+{
+    <div class="sa-lookup-select-message" data-lookup-select="message">
+        <sa-icon name="search" class="size-4 shrink-0" />
+        <span>@labels.Lookup.MinimumSearchLengthMessage(Model.Labels)</span>
+    </div>
+}
+else if (Model.IsEmpty)
+{
+    <div class="sa-lookup-select-empty" data-lookup-select="message">
+        <p class="sa-lookup-select-empty-title">@labels.Lookup.NoResultsTitle(Model.Labels)</p>
+        @if (Model.Term is not null)
+        {
+            <p class="sa-lookup-select-empty-description">@labels.Lookup.NoResultsDescription(Model.Labels)</p>
+        }
+        @if (Model.CreateUrl is not null)
+        {
+            <sa-button type="button" variant="ButtonVariant.Outline" size="ButtonSize.Small"
+                       class="mt-2" data-sheet-open="@Model.CreateUrl" data-lookup-select="create">
+                <sa-icon name="plus" />
+                @labels.Lookup.CreateLabel(Model.Labels)
+            </sa-button>
+        }
+    </div>
+}
+else
+{
+    if (Model.IsFirstPage && Model.PinnedItems.Count > 0)
+    {
+        <sa-select-group title="@labels.Lookup.SelectedLabel(Model.Labels)" data-lookup-select="pinned">
+            @foreach (var item in Model.PinnedItems)
+            {
+                <partial name="_LookupSelectItem" model="new LookupSelectItemViewModel(Model.Editor, item, Model.Editor.ShowMedia)" />
+            }
+        </sa-select-group>
+        if (Model.Items.Count > 0)
+        {
+            <sa-select-separator data-lookup-select="pinned-separator" />
+        }
+    }
+
+    foreach (var item in Model.Items)
+    {
+        <partial name="_LookupSelectItem" model="new LookupSelectItemViewModel(Model.Editor, item, Model.Editor.ShowMedia)" />
+    }
+}

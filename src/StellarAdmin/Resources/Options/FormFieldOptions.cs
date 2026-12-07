@@ -118,6 +118,9 @@ public sealed class FormFieldOptions : FormItemOptions
             case LookupSheetEditorBase { Items: null, Resource: null } lookup:
                 lookup.UseResource(resource);
                 break;
+            case LookupSelectEditor { Items: null, Resource: null } lookupSelect:
+                lookupSelect.UseResource(resource);
+                break;
             case null:
                 InferredResource = resource;
                 break;

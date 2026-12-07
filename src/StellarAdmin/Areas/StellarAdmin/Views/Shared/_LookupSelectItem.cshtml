@@ -1,0 +1,26 @@
+@model LookupSelectItemViewModel
+
+@{
+    var item = Model.Item;
+    var media = Model.ShowMedia
+        ? ItemMediaViewModel.Create(item.Media, item.Title, ItemMediaPlacement.Inline, Model.Editor.ClassNames.Media)
+        : null;
+}
+
+<sa-select-item value="@item.Value" label="@item.Title" disabled="@item.Disabled" class="@Model.Editor.ClassNames.Item">
+    @if (media is not null)
+    {
+        <sa-select-item-icon><partial name="_ItemMedia" model="media" /></sa-select-item-icon>
+    }
+    @if (string.IsNullOrEmpty(item.Description))
+    {
+        <sa-select-item-text>@item.Title</sa-select-item-text>
+    }
+    else
+    {
+        <span class="sa-select-item-content">
+            <sa-select-item-text>@item.Title</sa-select-item-text>
+            <span class="sa-select-item-description">@item.Description</span>
+        </span>
+    }
+</sa-select-item>

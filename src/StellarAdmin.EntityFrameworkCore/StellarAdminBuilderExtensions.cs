@@ -328,6 +328,7 @@ public static class StellarAdminBuilderExtensions
                 && field.Editor
                     is not (
                         CheckboxGroupEditor
+                        or LookupSelectEditor
                         or SelectEditor
                         or ToggleGroupEditor
                         or MultiLookupSheetEditor

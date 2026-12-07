@@ -466,6 +466,25 @@ public sealed class ResourceFieldBuilder<TResource>
         Use(() => new ListEditor(), configure);
 
     /// <summary>
+    ///     Edits the field with a lookup select.
+    /// </summary>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public ResourceFieldBuilder<TResource> UseLookupSelectEditor() =>
+        UseLookupSelectEditor(_ => { });
+
+    /// <summary>
+    ///     Edits the field with a lookup select and configures it.
+    /// </summary>
+    /// <param name="configure">A delegate that configures the editor.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    public ResourceFieldBuilder<TResource> UseLookupSelectEditor(
+        Action<LookupSelectEditor<TResource>> configure
+    ) => Use(() => new LookupSelectEditor<TResource>(), configure);
+
+    /// <summary>
     ///     Edits the field with a lookup sheet.
     /// </summary>
     /// <returns>The builder, so that calls can be chained.</returns>

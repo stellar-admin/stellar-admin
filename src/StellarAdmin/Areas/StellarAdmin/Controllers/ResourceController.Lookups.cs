@@ -243,9 +243,204 @@ internal sealed partial class ResourceController<TResource>
         );
     }
 
+    [HttpGet]
+    public async Task<IActionResult> LookupSelect(
+        [FromQuery] ResourceLookupQuery query,
+        CancellationToken cancellationToken
+    )
+    {
+        if (
+            !ModelState.IsValid
+            || query.Skip < 0
+            || FindLookupSelectField(query) is not ({ } options, { } editor, { } items)
+        )
+        {
+            return NotFound();
+        }
+
+        var term = string.IsNullOrWhiteSpace(query.Term) ? null : query.Term.Trim();
+        var labels = new LookupLabelContext(
+            GetFieldLabel(options),
+            editor.MinimumSearchLength,
+            term
+        );
+
+        if ((term?.Length ?? 0) < editor.MinimumSearchLength)
+        {
+            Response.Headers["X-Lookup-State"] = "too-short";
+            return PartialView(
+                "_LookupSelectResults",
+                new LookupSelectResultsViewModel(
+                    editor,
+                    [],
+                    [],
+                    term,
+                    true,
+                    false,
+                    query.Skip == 0,
+                    labels,
+                    null
+                )
+            );
+        }
+
+        var model = await CreateLookupModelAsync(options, query);
+        if (
+            FieldDependencies.GetWaitingText(
+                options,
+                model,
+                HttpContext.RequestServices,
+                MetadataProvider
+            )
+            is not null
+        )
+        {
+            return NotFound();
+        }
+
+        var valueType = GetValueType(options, query);
+        var multiple = valueType is not null && GetElementType(valueType) is not null;
+        var pinSelected = multiple && term is null && query.Selected.Length > 0;
+        var selectedSet = pinSelected
+            ? new HashSet<string>(query.Selected, StringComparer.Ordinal)
+            : null;
+
+        IReadOnlyList<ChoiceItem> pinnedItems = [];
+        if (
+            pinSelected
+            && query.Skip == 0
+            && TryConvertSelected(valueType, query.Selected, out var selectedValues)
+        )
+        {
+            pinnedItems = await items.FindAsync(
+                HttpContext.RequestServices,
+                new FieldEditorContext(options.FieldName, model, selectedValues),
+                cancellationToken
+            );
+        }
+
+        var currentSkip = query.Skip;
+        var pageItems = new List<ChoiceItem>();
+        var hasMore = false;
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var results = await items.SearchAsync(
+                HttpContext.RequestServices,
+                new LookupQuery(term, currentSkip, editor.PageSize) { Model = model },
+                cancellationToken
+            );
+            currentSkip += results.Items.Count;
+            hasMore = results.HasMore;
+
+            foreach (var item in results.Items)
+            {
+                if (selectedSet is null || !selectedSet.Contains(item.Value))
+                {
+                    pageItems.Add(item);
+                }
+            }
+
+            if (pageItems.Count > 0 || !hasMore)
+            {
+                break;
+            }
+        }
+
+        var isFirstPage = query.Skip == 0;
+        var isEmpty = isFirstPage && pinnedItems.Count == 0 && pageItems.Count == 0;
+        Response.Headers["X-Lookup-State"] = isEmpty ? "empty" : "items";
+
+        if (hasMore)
+        {
+            Response.Headers["X-Lookup-Next-Url"] = WithParentValues(
+                Url.Action(
+                    nameof(LookupSelect),
+                    new
+                    {
+                        id = RouteData.Values["id"],
+                        form = query.Form,
+                        field = query.Field,
+                        term,
+                        skip = currentSkip,
+                        @for = query.For,
+                        level = query.Level > 0 ? query.Level : (int?)null,
+                    }
+                )!
+            );
+        }
+
+        var createUrl = isEmpty
+            ? await GetLookupSelectCreateUrlAsync(options, editor, items, query)
+            : null;
+
+        return PartialView(
+            "_LookupSelectResults",
+            new LookupSelectResultsViewModel(
+                editor,
+                pinnedItems,
+                pageItems,
+                term,
+                false,
+                isEmpty,
+                isFirstPage,
+                labels,
+                createUrl
+            )
+        );
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> LookupSelectItem(
+        [FromQuery] ResourceLookupQuery query,
+        [FromQuery] string? value,
+        CancellationToken cancellationToken
+    )
+    {
+        if (
+            !ModelState.IsValid
+            || string.IsNullOrEmpty(value)
+            || FindLookupSelectField(query) is not ({ } options, { } editor, { } items)
+        )
+        {
+            return NotFound();
+        }
+
+        var valueType = GetValueType(options, query);
+        var keyType = valueType is null ? null : GetElementType(valueType) ?? valueType;
+        if (!TryConvertKey(keyType, value, out var current))
+        {
+            return NotFound();
+        }
+
+        var item = (
+            await items.FindAsync(
+                HttpContext.RequestServices,
+                new FieldEditorContext(
+                    options.FieldName,
+                    CreateFormModel(query.Form!, RouteData.Values["id"] as string),
+                    current
+                ),
+                cancellationToken
+            )
+        ).FirstOrDefault();
+
+        var formattedValue = Convert.ToString(current, CultureInfo.CurrentCulture) ?? value;
+        var resolved = item ?? new ChoiceItem(formattedValue, value);
+
+        return PartialView(
+            "_LookupSelectItem",
+            new LookupSelectItemViewModel(editor, resolved, editor.ShowMedia)
+        );
+    }
+
     // The collection's elements, such as int for List<int>; a nullable element converts to its underlying type
     private static Type? GetElementType(Type collectionType)
     {
+        if (collectionType == typeof(string))
+        {
+            return null;
+        }
+
         var element = collectionType.IsArray
             ? collectionType.GetElementType()
             : collectionType
@@ -318,6 +513,57 @@ internal sealed partial class ResourceController<TResource>
             && editor.ResolveItems(HttpContext.RequestServices) is { } items
             ? (options, editor, items)
             : null;
+    }
+
+    private (FormFieldOptions, LookupSelectEditor, LookupItems)? FindLookupSelectField(
+        ResourceLookupQuery query
+    )
+    {
+        return
+            FindForm(query.Form)?.Fields.FirstOrDefault(options => options.FieldName == query.Field)
+                is { IsNeverEditable: false, Editor: LookupSelectEditor editor } options
+            && editor.ResolveItems(HttpContext.RequestServices) is { } items
+            ? (options, editor, items)
+            : null;
+    }
+
+    private async Task<string?> GetLookupSelectCreateUrlAsync(
+        FormFieldOptions options,
+        LookupSelectEditor editor,
+        LookupItems items,
+        ResourceLookupQuery query
+    )
+    {
+        if (
+            !editor.CreateEnabled
+            || editor.CreatePlacement == LookupSelectCreatePlacement.Trigger
+            || string.IsNullOrEmpty(query.For)
+        )
+        {
+            return null;
+        }
+
+        var controller = await LookupCreateResource.FindControllerAsync(
+            HttpContext.RequestServices,
+            nameof(LookupSelectEditor),
+            options.FieldName,
+            items,
+            editor.CreateResourceType,
+            editor.CreateSource
+        );
+
+        return controller is null
+            ? null
+            : Url.Action(
+                nameof(CreateSheet),
+                controller,
+                new
+                {
+                    id = (string?)null,
+                    @for = query.For,
+                    level = query.Level + 1,
+                }
+            );
     }
 
     private string GetFieldLabel(FormFieldOptions options) =>

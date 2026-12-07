@@ -40,6 +40,14 @@ internal static class FieldEditorGalleryRegistration
             26,
             ConfigureMultiLookupFields
         );
+        admin.Services.AddSingleton<CountryAirportLookupSource>();
+        admin.AddGalleryResource<LookupSelectGallery>(
+            "lookup-select",
+            "Lookup select",
+            27,
+            ConfigureLookupSelectFields
+        );
+        admin.AddLookupSelectInlineResource();
         admin.AddGalleryResource<RadioGroupGallery>(
             "radio-group",
             "Radio group",
@@ -209,6 +217,303 @@ internal static class FieldEditorGalleryRegistration
             );
             configureFields(fields);
         }
+    }
+
+    // Compact inline-editable table demo for testing LookupSelectEditor inside inline table rows
+    private static void AddLookupSelectInlineResource(this StellarAdminBuilder admin)
+    {
+        admin.AddResource<LookupSelectInlineGallery>(
+            "lookup-select-inline",
+            resource =>
+            {
+                resource.PluralLabel = "Lookup select (inline)";
+                resource.SingularLabel = "Lookup select (inline)";
+                resource.SidebarItem(item =>
+                {
+                    item.Group = Group;
+                    item.Order = 28;
+                });
+                resource.UseDataSource<FieldEditorGalleryDataSource<LookupSelectInlineGallery>>();
+                resource.UseKey(record => record.Id);
+                resource.Index(index =>
+                    index.AddTable(
+                        "records",
+                        table =>
+                        {
+                            table.EnableInlineEditing();
+                            table.Columns(columns =>
+                            {
+                                columns.Add(record => record.Id);
+                                columns.Add(record => record.Airport);
+                                columns.Add(record => record.HubAirport);
+                                columns.Add(record => record.Destinations);
+                            });
+                        }
+                    )
+                );
+                resource.AllowCreate(create => create.Fields(ConfigureInlineFields));
+                resource.AllowEdit(edit => edit.Fields(ConfigureInlineFields));
+            }
+        );
+
+        static void ConfigureInlineFields(ResourceFieldsBuilder<LookupSelectInlineGallery> fields)
+        {
+            fields
+                .Add(model => model.Airport)
+                .UseLookupSelectEditor(lookup =>
+                {
+                    lookup.PageSize = 5;
+                    lookup.UseSource<GalleryAirportLookupSource>();
+                });
+            fields
+                .Add(model => model.HubAirport)
+                .UseLookupSelectEditor(lookup =>
+                {
+                    lookup.EnableCreate(LookupSelectCreatePlacement.Popup);
+                    lookup.UseSource<DescribedCodedAirportSource>();
+                });
+            fields
+                .Add(model => model.Destinations)
+                .UseLookupSelectEditor(lookup =>
+                {
+                    lookup.MaxLabels = 2;
+                    lookup.UseSource<DescribedCodedAirportSource>();
+                });
+        }
+    }
+
+    private static void ConfigureLookupSelectFields(
+        ResourceFieldsBuilder<LookupSelectGallery> fields
+    )
+    {
+        fields.AddSection(
+            "Single-select basics & media",
+            section =>
+            {
+                section.Description =
+                    "UseLookupSelectEditor backed by sa-select with lazy server search, paging, descriptions, and trigger/list media.";
+                section
+                    .Add(model => model.Airport)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<GalleryAirportLookupSource>()
+                    );
+                section
+                    .Add(model => model.RequiredAirport)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<GalleryAirportLookupSource>()
+                    );
+                section
+                    .Add(model => model.CodeAirport)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<DescribedCodedAirportSource>()
+                    );
+                section
+                    .Add(model => model.AvatarAirport)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<DescribedAvatarAirportSource>()
+                    );
+                section
+                    .Add(model => model.ImageAirport)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<DescribedImageAirportSource>()
+                    );
+                section
+                    .Add(model => model.IconAirport)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.ClassNames.Media = "text-muted-foreground";
+                        lookup.UseSource<IconAirportSource>();
+                    });
+            }
+        );
+
+        fields.AddSection(
+            "Search, paging & presentation",
+            section =>
+            {
+                section
+                    .Add(model => model.PagedAirport)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.PageSize = 5;
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+                section
+                    .Add(model => model.SearchedAirport)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.MinimumSearchLength = 2;
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+                section
+                    .Add(model => model.CustomLabelledAirport)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.Placeholder = "Any departure airport";
+                        lookup.SearchPlaceholder = "City, code or country";
+                        lookup.AllowClear = false;
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+                section
+                    .Add(model => model.MediaHiddenAirport)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.ShowMedia = false;
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+                section
+                    .Add(model => model.AutoPresentationAirport)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.Presentation = SelectPresentation.Auto;
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+                section
+                    .Add(model => model.SheetPresentationAirport)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.Presentation = SelectPresentation.Sheet;
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+                section
+                    .Add(model => model.UnknownAirport)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<GalleryAirportLookupSource>()
+                    );
+            }
+        );
+
+        fields.AddSection(
+            "EnableCreate placements",
+            section =>
+            {
+                section.Description =
+                    "Compare creating a new airport from the popup footer/empty state (Popup), beside the trigger (Trigger), or both (Both).";
+                section
+                    .Add(model => model.CreatePopupAirport)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.EnableCreate(LookupSelectCreatePlacement.Popup);
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+                section
+                    .Add(model => model.CreateTriggerAirport)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.EnableCreate(LookupSelectCreatePlacement.Trigger);
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+                section
+                    .Add(model => model.CreateBothAirport)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.EnableCreate(LookupSelectCreatePlacement.Both);
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+                section
+                    .Add(model => model.CreatePopupDestinations)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.EnableCreate(LookupSelectCreatePlacement.Popup);
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+                section
+                    .Add(model => model.CreateTriggerDestinations)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.EnableCreate(LookupSelectCreatePlacement.Trigger);
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+                section
+                    .Add(model => model.CreateBothDestinations)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.EnableCreate(LookupSelectCreatePlacement.Both);
+                        lookup.UseSource<DescribedCodedAirportSource>();
+                    });
+            }
+        );
+
+        fields.AddSection(
+            "Multi-select",
+            section =>
+            {
+                section.Description =
+                    "Collection properties automatically enable multi-select, pinning currently selected items at the top when search is empty.";
+                section
+                    .Add(model => model.Destinations)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<DescribedCodedAirportSource>()
+                    );
+                section
+                    .Add(model => model.Guides)
+                    .UseLookupSelectEditor(lookup =>
+                    {
+                        lookup.MaxLabels = 2;
+                        lookup.PageSize = 5;
+                        lookup.UseSource<DescribedAvatarGuideSource>();
+                    });
+                section
+                    .Add(model => model.RequiredDestinations)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<DescribedCodedAirportSource>()
+                    );
+            }
+        );
+
+        fields.AddSection(
+            "Dependent lookup select",
+            section =>
+            {
+                section
+                    .Add(model => model.Country)
+                    .UseSelectEditor(select =>
+                        select.UseItems(
+                            (IEnumerable<ChoiceItem>)
+                                [
+                                    new ChoiceItem("United States", "United States"),
+                                    new ChoiceItem("Japan", "Japan"),
+                                    new ChoiceItem("Spain", "Spain"),
+                                    new ChoiceItem("South Africa", "South Africa"),
+                                    new ChoiceItem("Portugal", "Portugal"),
+                                ]
+                        )
+                    );
+                section
+                    .Add(model => model.CountryAirport)
+                    .DependsOn(model => model.Country)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<CountryAirportLookupSource>(model => model.Country)
+                    );
+            }
+        );
+
+        fields.AddSection(
+            "Read-only & disabled",
+            section =>
+            {
+                section
+                    .Add(model => model.ReadOnlyAirport)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<DescribedCodedAirportSource>()
+                    );
+                section
+                    .Add(model => model.DisabledAirport)
+                    .UseLookupSelectEditor(lookup => lookup.UseSource<GalleryAirportLookupSource>())
+                    .Disabled();
+                section
+                    .Add(model => model.ReadOnlyDestinations)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<DescribedCodedAirportSource>()
+                    );
+                section
+                    .Add(model => model.DisabledDestinations)
+                    .UseLookupSelectEditor(lookup =>
+                        lookup.UseSource<DescribedCodedAirportSource>()
+                    )
+                    .Disabled();
+            }
+        );
     }
 
     private static void ConfigureTextInputFields(ResourceFieldsBuilder<TextInputGallery> fields)

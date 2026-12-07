@@ -2388,3 +2388,51 @@ StellarAdmin.Resources.Editors.SelectSearchOptions.Filter.set -> void
 StellarAdmin.Resources.Editors.SelectSearchOptions.Placeholder.get -> string?
 StellarAdmin.Resources.Editors.SelectSearchOptions.Placeholder.set -> void
 StellarAdmin.Resources.Editors.SelectSearchOptions.SelectSearchOptions() -> void
+override StellarAdmin.Resources.Editors.LookupSelectEditor.ClassNames.get -> StellarAdmin.Resources.Editors.LookupSelectEditorClassNames!
+override StellarAdmin.Resources.Editors.LookupSelectEditor.TemplateName.get -> string!
+override StellarAdmin.Resources.Editors.LookupSelectEditorHandler.PrepareAsync(StellarAdmin.Resources.Editors.FieldEditorContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<object?>!
+StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseLookupSelectEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseLookupSelectEditor(System.Action<StellarAdmin.Resources.Editors.LookupSelectEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
+StellarAdmin.Resources.Editors.LookupSelectCreatePlacement
+StellarAdmin.Resources.Editors.LookupSelectCreatePlacement.Both = 2 -> StellarAdmin.Resources.Editors.LookupSelectCreatePlacement
+StellarAdmin.Resources.Editors.LookupSelectCreatePlacement.Popup = 0 -> StellarAdmin.Resources.Editors.LookupSelectCreatePlacement
+StellarAdmin.Resources.Editors.LookupSelectCreatePlacement.Trigger = 1 -> StellarAdmin.Resources.Editors.LookupSelectCreatePlacement
+StellarAdmin.Resources.Editors.LookupSelectEditor
+StellarAdmin.Resources.Editors.LookupSelectEditor.AllowClear.get -> bool?
+StellarAdmin.Resources.Editors.LookupSelectEditor.AllowClear.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor.EnableCreate(StellarAdmin.Resources.Editors.LookupSelectCreatePlacement placement = StellarAdmin.Resources.Editors.LookupSelectCreatePlacement.Popup) -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor.EnableCreate<TResource>(StellarAdmin.Resources.Editors.LookupSelectCreatePlacement placement = StellarAdmin.Resources.Editors.LookupSelectCreatePlacement.Popup) -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor.Items.get -> StellarAdmin.Resources.Editors.LookupItems?
+StellarAdmin.Resources.Editors.LookupSelectEditor.MaxLabels.get -> int?
+StellarAdmin.Resources.Editors.LookupSelectEditor.MaxLabels.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor.MinimumSearchLength.get -> int
+StellarAdmin.Resources.Editors.LookupSelectEditor.MinimumSearchLength.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor.PageSize.get -> int
+StellarAdmin.Resources.Editors.LookupSelectEditor.PageSize.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor.Placeholder.get -> string?
+StellarAdmin.Resources.Editors.LookupSelectEditor.Placeholder.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor.Presentation.get -> StellarAdmin.UI.SelectPresentation
+StellarAdmin.Resources.Editors.LookupSelectEditor.Presentation.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor.Resource.get -> StellarAdmin.Resources.Editors.ReferencedResource?
+StellarAdmin.Resources.Editors.LookupSelectEditor.SearchPlaceholder.get -> string?
+StellarAdmin.Resources.Editors.LookupSelectEditor.SearchPlaceholder.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor.ShowMedia.get -> bool
+StellarAdmin.Resources.Editors.LookupSelectEditor.ShowMedia.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor.UseItems(StellarAdmin.Resources.Editors.LookupItems! items) -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor.UseResource<TResource>() -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor<TModel>
+StellarAdmin.Resources.Editors.LookupSelectEditor<TModel>.UseResource<TResource>(System.Action<StellarAdmin.Resources.Builders.ResourceItemsBuilder<TModel, TResource>!>! configure) -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor<TModel>.UseSource<TSource>() -> void
+StellarAdmin.Resources.Editors.LookupSelectEditor<TModel>.UseSource<TSource>(System.Linq.Expressions.Expression<System.Func<TModel, object?>!>! argument) -> void
+StellarAdmin.Resources.Editors.LookupSelectEditorClassNames
+StellarAdmin.Resources.Editors.LookupSelectEditorClassNames.Item.get -> string?
+StellarAdmin.Resources.Editors.LookupSelectEditorClassNames.Item.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditorClassNames.LookupSelectEditorClassNames() -> void
+StellarAdmin.Resources.Editors.LookupSelectEditorClassNames.Media.get -> string?
+StellarAdmin.Resources.Editors.LookupSelectEditorClassNames.Media.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditorClassNames.Popover.get -> string?
+StellarAdmin.Resources.Editors.LookupSelectEditorClassNames.Popover.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditorClassNames.Trigger.get -> string?
+StellarAdmin.Resources.Editors.LookupSelectEditorClassNames.Trigger.set -> void
+StellarAdmin.Resources.Editors.LookupSelectEditorHandler
+StellarAdmin.Resources.Editors.LookupSelectEditorHandler.LookupSelectEditorHandler(StellarAdmin.Resources.Editors.LookupSelectEditor! editor, System.IServiceProvider! services) -> void

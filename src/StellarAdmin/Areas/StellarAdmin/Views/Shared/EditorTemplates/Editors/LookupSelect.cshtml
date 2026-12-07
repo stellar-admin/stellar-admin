@@ -1,0 +1,217 @@
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+@using StellarAdmin.Resources
+@inherits FieldEditorView<LookupSelectEditor>
+@inject Microsoft.Extensions.Options.IOptions<ResourceLabelOptions> LabelOptions
+
+@{
+    var multiple = ViewData.ModelMetadata.ElementMetadata is not null;
+    var classes = EditorClassNamesMapper.ForLookupSelect(Editor);
+    var label = Title ?? ViewData.ModelMetadata.GetDisplayName();
+    var labels = LabelOptions.Value;
+    var labelContext = new LookupLabelContext(label, Editor.MinimumSearchLength, null);
+}
+
+@* While a field its items depend on has no value, the select is disabled and shows why. A disabled
+   select doesn't post, so the hidden input clears the value it had *@
+@if (WaitingText is { } waitingText)
+{
+    var waitingError = ViewData.ModelState[Html.NameForModel()]?.Errors.FirstOrDefault()?.ErrorMessage;
+    if (multiple)
+    {
+        <input type="hidden" name="@($"__sa_checkbox_group.{Html.NameForModel()}")" value="true" />
+    }
+    else
+    {
+        <input type="hidden" name="@Html.NameForModel()" value="" />
+    }
+    <sa-select class-names="@classes" label="@label"
+               description="@(Description ?? ViewData.ModelMetadata.Description)" error="@waitingError"
+               placeholder="@waitingText" multiple="@multiple" disabled="true">
+        <sa-select-trigger>
+            <sa-select-value placeholder="@waitingText" />
+        </sa-select-trigger>
+    </sa-select>
+    return;
+}
+
+@{
+    var data = (LookupSelectEditorData?)EditorData;
+    var selectedItems = data?.SelectedItems ?? [];
+    var hasMedia = Editor.ShowMedia && (data?.MediaType is not null || selectedItems.Any(item => item.Media is not null));
+    var hasDescription = data?.HasDescription == true || selectedItems.Any(item => !string.IsNullOrEmpty(item.Description));
+    var placeholder = Editor.Placeholder ?? labels.Lookup.ChooseLabel(labelContext);
+    var searchPlaceholder = string.IsNullOrEmpty(Editor.SearchPlaceholder)
+        ? $"{labels.Lookup.SearchLabel(labelContext)}..."
+        : Editor.SearchPlaceholder;
+    var clearable = !IsDisabled && !IsReadOnly && Editor.IsClearable(multiple, ViewData.ModelMetadata.IsRequired);
+    SelectPresentation? presentation = Editor.Presentation == SelectPresentation.Popover ? null : Editor.Presentation;
+
+    var id = Html.IdForModel();
+    var lookupId = $"{id}-lookup";
+    var sheetLevel = ViewData[ViewDataKeys.SheetLevel] as int?;
+    var form = sheetLevel is not null
+        ? "create"
+        : ViewData[ViewDataKeys.LookupForm] as string
+            ?? ViewContext.RouteData.Values["action"]?.ToString()?.ToLowerInvariant();
+    var canLookUp = !IsReadOnly && !IsDisabled && Field?.FieldName is not null;
+    var resultsUrl = canLookUp
+        ? Url.Action("LookupSelect", new
+        {
+            id = form == "edit" ? ViewContext.RouteData.Values["id"] : null,
+            form,
+            field = Field!.FieldName,
+            @for = lookupId,
+            level = sheetLevel,
+        })
+        : null;
+    var createUrl = canLookUp && data?.CreateController is { } createController
+        ? Url.Action("CreateSheet", createController, new
+        {
+            id = (string?)null,
+            @for = lookupId,
+            level = (sheetLevel ?? 0) + 1,
+        })
+        : null;
+    var selectionUrl = createUrl is not null
+        ? Url.Action("LookupSelectItem", new { id = (string?)null, form, field = Field!.FieldName })
+        : null;
+    var showPopupCreate = createUrl is not null
+        && Editor.CreatePlacement is LookupSelectCreatePlacement.Popup or LookupSelectCreatePlacement.Both;
+    var showTriggerCreate = createUrl is not null
+        && Editor.CreatePlacement is LookupSelectCreatePlacement.Trigger or LookupSelectCreatePlacement.Both;
+    var createLabel = labels.Lookup.CreateLabel(labelContext);
+    var isInvalid = ViewData.ModelState.GetFieldValidationState(Html.NameForModel()) == ModelValidationState.Invalid;
+    var descriptionId = string.IsNullOrEmpty(Description ?? ViewData.ModelMetadata.Description) ? null : $"{id}-description";
+    var errorId = $"{id}-error";
+    var describedBy = string.Join(' ', new[] { descriptionId, errorId }.OfType<string>());
+
+    var skeletonMediaClass = Editor.ShowMedia
+        ? (data?.MediaType, hasDescription) switch
+        {
+            ({ } type, true) when type == typeof(ItemMedia.Code) => "size-6 rounded-sm",
+            ({ } type, false) when type == typeof(ItemMedia.Code) => "h-4 w-7 rounded-sm",
+            ({ } type, true) when type == typeof(ItemMedia.Avatar) => "size-6 rounded-full",
+            ({ } type, false) when type == typeof(ItemMedia.Avatar) => "size-5 rounded-full",
+            ({ } type, true) when type == typeof(ItemMedia.Image) => "size-6 rounded-sm",
+            ({ } type, false) when type == typeof(ItemMedia.Image) => "size-5 rounded-sm",
+            ({ } type, _) when type == typeof(ItemMedia.Icon) => "size-4 rounded-sm",
+            _ => null,
+        }
+        : null;
+
+    async Task RenderSelect(bool wrapInField)
+    {
+        <sa-select class-names="@classes" wrap-in-field="@wrapInField" asp-for="@Model" multiple="@multiple"
+                   placeholder="@placeholder" filter="SelectFilter.None" presentation="@presentation"
+                   label="@(wrapInField ? Title : null)" description="@(wrapInField ? Description : null)"
+                   readonly="@IsReadOnly" disabled="@IsDisabled"
+                   aria-labelledby="@(wrapInField ? null : $"{id}-label")"
+                   aria-describedby="@(wrapInField ? null : describedBy)"
+                   aria-invalid="@(wrapInField ? null : (isInvalid ? "true" : null))">
+            <sa-select-trigger>
+                @if (!multiple && hasMedia)
+                {
+                    <sa-select-value-icon />
+                }
+                <sa-select-value max-labels="@(multiple ? Editor.MaxLabels : null)" />
+            </sa-select-trigger>
+            @if (clearable)
+            {
+                <sa-select-clear label="@labels.Lookup.ClearLabel(labelContext)" />
+            }
+            <sa-select-content>
+                <div class="sa-lookup-select-filter" data-lookup-select="filter" data-prefix="Filtered by" hidden></div>
+                @if (canLookUp)
+                {
+                    <sa-select-input placeholder="@searchPlaceholder" aria-label="@searchPlaceholder" />
+                    <div class="sa-lookup-select-state" data-lookup-select="state" hidden></div>
+                }
+                <sa-select-list>
+                    @foreach (var item in selectedItems)
+                    {
+                        <partial name="_LookupSelectItem" model="new LookupSelectItemViewModel(Editor, item, Editor.ShowMedia)" />
+                    }
+                </sa-select-list>
+                @if (canLookUp)
+                {
+                    <sa-select-status data-lookup-select="status"></sa-select-status>
+                }
+                @if (showPopupCreate)
+                {
+                    <div class="sa-lookup-select-footer" data-lookup-select="footer">
+                        <sa-button type="button" variant="ButtonVariant.Ghost" size="ButtonSize.Small"
+                                   class="sa-lookup-select-create-btn" data-sheet-open="@createUrl" data-lookup-select="create">
+                            <sa-icon name="plus" />
+                            @createLabel
+                        </sa-button>
+                    </div>
+                }
+            </sa-select-content>
+        </sa-select>
+    }
+}
+
+<admin-lookup-select id="@lookupId" class="contents"
+                     results-url="@resultsUrl"
+                     selection-url="@selectionUrl"
+                     min-search-length="@Editor.MinimumSearchLength"
+                     multiple="@(multiple ? "true" : null)"
+                     loading-more-text="Loading more..."
+                     load-more-error-text="@labels.Lookup.ErrorDescription(labelContext)"
+                     retry-text="@labels.Lookup.RetryLabel(labelContext)">
+    @if (showTriggerCreate)
+    {
+        <sa-field class="@classes.Root">
+            <sa-field-label class="@classes.Label" id="@($"{id}-label")">@label</sa-field-label>
+            <div class="sa-lookup-select-row">
+                @{ await RenderSelect(wrapInField: false); }
+                <sa-button type="button" variant="ButtonVariant.Outline" size="ButtonSize.Icon"
+                           class="sa-lookup-select-trigger-create" title="@createLabel" aria-label="@createLabel"
+                           data-sheet-open="@createUrl" data-lookup-select="create">
+                    <sa-icon name="plus" />
+                </sa-button>
+            </div>
+            <sa-field-error class="@classes.Error" id="@errorId" asp-for="@Model" />
+            <sa-field-description class="@classes.Description" id="@descriptionId" asp-for="@Model">@Description</sa-field-description>
+        </sa-field>
+    }
+    else
+    {
+        await RenderSelect(wrapInField: true);
+    }
+
+    @if (canLookUp)
+    {
+        <template data-lookup-select="loading">
+            <div class="sa-lookup-select-loading" aria-hidden="true">
+                @for (var row = 0; row < 4; row++)
+                {
+                    <div class="sa-lookup-select-skeleton-row">
+                        @if (skeletonMediaClass is not null)
+                        {
+                            <sa-skeleton class="@($"shrink-0 {skeletonMediaClass}")" />
+                        }
+                        <div class="flex flex-1 flex-col gap-1.5">
+                            <sa-skeleton class="h-3.5 w-2/5" />
+                            @if (hasDescription)
+                            {
+                                <sa-skeleton class="h-3 w-3/5" />
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </template>
+
+        <template data-lookup-select="error">
+            <div class="sa-lookup-select-empty" data-lookup-select="message">
+                <p class="sa-lookup-select-empty-title">@labels.Lookup.ErrorTitle(labelContext)</p>
+                <p class="sa-lookup-select-empty-description">@labels.Lookup.ErrorDescription(labelContext)</p>
+                <sa-button type="button" variant="ButtonVariant.Outline" size="ButtonSize.Small"
+                           class="mt-2" data-lookup-select="retry">
+                    @labels.Lookup.RetryLabel(labelContext)
+                </sa-button>
+            </div>
+        </template>
+    }
+</admin-lookup-select>

@@ -17,7 +17,7 @@ class AdminRemoteSheet extends HTMLElement {
   #url = null;
 
   // Each level replaces the template's id with its own, so its content has a unique target
-  static open(opener) {
+  static open(opener, url = null) {
     const level = ++AdminRemoteSheet.#count;
     const fragment = document.importNode(
       document.getElementById("admin-sheet-template").content,
@@ -31,7 +31,7 @@ class AdminRemoteSheet extends HTMLElement {
     // Outside the level's content, which htmx swaps
     (opener.closest("ui-dialog-content") ?? document.body).append(sheet);
     sheet.#opener = opener;
-    sheet.#url = dependentSheetUrl(opener);
+    sheet.#url = dependentSheetUrl(opener, url);
 
     // Focus goes back to the opener, which ui-sdk finds by a selector
     opener.id ||= `admin-sheet-${level}-opener`;
@@ -1357,6 +1357,443 @@ class AdminMultiLookupSheetEditor extends HTMLElement {
 
 customElements.define("admin-multi-lookup-sheet-editor", AdminMultiLookupSheetEditor);
 
+// A server-backed lookup select editor built on ui-select (filter="false"). Lazily loads pages on open, debounces
+// server search on querychange, appends pages on loadmore, caches selected labels so the trigger stays hydrated even
+// when selected items aren't in the current page, and integrates with CreateSheet for EnableCreate().
+class AdminLookupSelect extends HTMLElement {
+  #debounce = null;
+  #labels = new Map();
+  #lastTerm = "";
+  #loaded = false;
+  #loading = false;
+  #loadingMore = false;
+  #nextUrl = null;
+  #request = null;
+
+  constructor() {
+    super();
+
+    // ui-select emits openchange, querychange, loadmore, and valuechange without bubbling, so capture them.
+    this.addEventListener(
+      "openchange",
+      (event) => {
+        if (event.target !== this.#select) {
+          return;
+        }
+
+        if (event.detail?.value) {
+          this.#updateFilterBanner();
+          if (!this.#loaded) {
+            this.#fetch("", null, false);
+          }
+        } else {
+          this.#cancelPending();
+          if (this.#lastTerm !== "") {
+            this.#loaded = false;
+          }
+        }
+      },
+      { capture: true },
+    );
+
+    this.addEventListener(
+      "querychange",
+      (event) => {
+        if (event.target !== this.#select) {
+          return;
+        }
+
+        const term = (event.detail?.value ?? "").trim();
+        if (!this.#select.open) {
+          if (this.#lastTerm !== "") {
+            this.#loaded = false;
+          }
+          return;
+        }
+
+        clearTimeout(this.#debounce);
+        this.#debounce = setTimeout(() => {
+          if (this.#select?.open && (term !== this.#lastTerm || !this.#loaded)) {
+            this.#fetch(term, null, false);
+          }
+        }, 250);
+      },
+      { capture: true },
+    );
+
+    this.addEventListener(
+      "loadmore",
+      (event) => {
+        if (event.target !== this.#select) {
+          return;
+        }
+
+        if (this.#nextUrl && !this.#loading && !this.#loadingMore) {
+          this.#fetch(this.#lastTerm, this.#nextUrl, true);
+        }
+      },
+      { capture: true },
+    );
+
+    this.addEventListener(
+      "valuechange",
+      (event) => {
+        if (event.target !== this.#select) {
+          return;
+        }
+
+        if (this.#multiple) {
+          this.#loaded = false;
+        }
+      },
+      { capture: true },
+    );
+
+    this.addEventListener("lookupcreated", (event) => {
+      this.#selectCreated(event.detail.key);
+    });
+
+    this.addEventListener("click", (event) => {
+      const retry = event.target.closest("[data-lookup-select='retry']");
+      if (retry) {
+        event.preventDefault();
+        if (retry.dataset.retryKind === "more" && this.#nextUrl) {
+          this.#fetch(this.#lastTerm, this.#nextUrl, true);
+        } else {
+          this.#fetch(this.#lastTerm, null, false);
+        }
+        return;
+      }
+
+      // A create button inside the open select popup closes the popup first and anchors the sheet to the select's
+      // trigger so closing the sheet restores focus to the visible trigger.
+      const create = event.target.closest("[data-lookup-select='create']");
+      if (create && create.closest("ui-select-content")) {
+        event.preventDefault();
+        event.stopPropagation();
+        const url = create.dataset.sheetOpen;
+        const trigger = this.#trigger;
+        this.#select?.api?.close();
+        if (url && trigger) {
+          AdminRemoteSheet.open(trigger, url);
+        }
+      }
+    });
+  }
+
+  connectedCallback() {
+    const select = this.#select;
+    if (!select) {
+      return;
+    }
+
+    this.#captureLabels(select);
+
+    // Defer installing itemToLabel by a microtask so ui-select's initial mount still runs prepare() and clones any
+    // initially selected item's icon into ui-select-value-icon before itemToLabel takes over label lookup.
+    queueMicrotask(() => {
+      if (!select.isConnected) {
+        return;
+      }
+
+      select.itemToLabel = (value) => {
+        const key = String(value);
+        return this.#labels.get(key) ?? key;
+      };
+    });
+  }
+
+  disconnectedCallback() {
+    this.#cancelPending();
+  }
+
+  get #list() {
+    return this.querySelector("ui-select-list");
+  }
+
+  get #multiple() {
+    return this.getAttribute("multiple") === "true";
+  }
+
+  get #select() {
+    return this.querySelector("ui-select");
+  }
+
+  get #state() {
+    return this.querySelector("[data-lookup-select='state']");
+  }
+
+  get #status() {
+    return this.querySelector("[data-lookup-select='status']");
+  }
+
+  get #trigger() {
+    return this.querySelector("[data-slot='select-trigger']");
+  }
+
+  #cancelPending() {
+    clearTimeout(this.#debounce);
+    this.#debounce = null;
+    this.#request?.abort();
+    this.#request = null;
+    this.#loading = false;
+    this.#loadingMore = false;
+  }
+
+  #captureLabels(root) {
+    for (const item of root.querySelectorAll("ui-select-item")) {
+      const value = item.getAttribute("value");
+      if (value == null) {
+        continue;
+      }
+
+      const label =
+        item.getAttribute("label") ||
+        item.querySelector("ui-select-item-text")?.textContent?.trim() ||
+        item.textContent.trim();
+      if (label) {
+        this.#labels.set(value, label);
+      }
+    }
+  }
+
+  #selectedValues() {
+    const value = this.#select?.value;
+    if (Array.isArray(value)) {
+      return value.filter((item) => item != null && item !== "").map(String);
+    }
+
+    return value != null && value !== "" ? [String(value)] : [];
+  }
+
+  #updateFilterBanner() {
+    const banner = this.querySelector("[data-lookup-select='filter']");
+    const field = this.closest("admin-dependent-field");
+    if (!banner || !field) {
+      return;
+    }
+
+    const scope = dependentScope(field);
+    const values = field.parents
+      .map((parent) => [parent.label, displayedValue(scope, parent.name)])
+      .filter(([, value]) => value)
+      .map(([label, value]) => `${label}: ${value}`);
+    if (values.length > 0) {
+      banner.textContent = `${banner.dataset.prefix} ${values.join(", ")}`;
+      banner.hidden = false;
+    } else {
+      banner.hidden = true;
+    }
+  }
+
+  async #fetch(term, nextUrl, append) {
+    const baseUrl = nextUrl ?? this.getAttribute("results-url");
+    const select = this.#select;
+    const list = this.#list;
+    const state = this.#state;
+    const status = this.#status;
+    if (!baseUrl || !select || !list || !state) {
+      return;
+    }
+
+    this.#request?.abort();
+    const request = new AbortController();
+    this.#request = request;
+
+    const url = new URL(baseUrl, document.baseURI);
+    if (!append) {
+      if (term) {
+        url.searchParams.set("term", term);
+      } else {
+        url.searchParams.delete("term");
+      }
+
+      const dependent = this.closest("admin-dependent-field");
+      if (dependent) {
+        appendParentValues(dependentScope(dependent), [dependent], (name, value) =>
+          url.searchParams.append(name, value),
+        );
+      }
+    }
+
+    url.searchParams.delete("selected");
+    for (const value of this.#selectedValues()) {
+      url.searchParams.append("selected", value);
+    }
+
+    if (append) {
+      this.#loadingMore = true;
+      select.setAttribute("status", "loading");
+      if (status) {
+        status.textContent = this.getAttribute("loading-more-text") || "Loading more...";
+      }
+    } else {
+      this.#loading = true;
+      this.#loadingMore = false;
+      select.setAttribute("status", "loading");
+      if (status) {
+        status.textContent = "";
+      }
+      const loadingTemplate = this.querySelector("template[data-lookup-select='loading']");
+      if (loadingTemplate) {
+        state.replaceChildren(loadingTemplate.content.cloneNode(true));
+        state.hidden = false;
+        list.hidden = true;
+      }
+    }
+
+    try {
+      const response = await fetch(url, { signal: request.signal });
+      if (!response.ok) {
+        throw new Error(`Lookup failed (${response.status}).`);
+      }
+
+      const html = await response.text();
+      if (this.#request !== request) {
+        return;
+      }
+
+      const lookupState = response.headers.get("X-Lookup-State") ?? "items";
+      const nextHeader = response.headers.get("X-Lookup-Next-Url");
+      const parsed = document.createElement("template");
+      parsed.innerHTML = html;
+      this.#captureLabels(parsed.content);
+
+      if (append) {
+        const existing = new Set(
+          [...list.querySelectorAll("ui-select-item")].map((item) => item.getAttribute("value")),
+        );
+        for (const node of [...parsed.content.childNodes]) {
+          if (
+            node instanceof Element &&
+            node.matches("ui-select-item") &&
+            existing.has(node.getAttribute("value"))
+          ) {
+            continue;
+          }
+          list.append(node);
+        }
+        this.#nextUrl = nextHeader || null;
+        if (status) {
+          status.textContent = "";
+        }
+      } else {
+        this.#lastTerm = term;
+        this.#nextUrl = nextHeader || null;
+        this.#loaded = true;
+        if (lookupState === "items") {
+          state.hidden = true;
+          state.replaceChildren();
+          list.replaceChildren(...parsed.content.childNodes);
+          list.hidden = false;
+        } else {
+          list.replaceChildren();
+          list.hidden = true;
+          state.replaceChildren(...parsed.content.childNodes);
+          state.hidden = false;
+        }
+      }
+
+      select.setAttribute("status", "idle");
+    } catch (error) {
+      if (error.name === "AbortError" || this.#request !== request) {
+        return;
+      }
+
+      select.setAttribute("status", "error");
+      if (append) {
+        if (status) {
+          const message = document.createElement("span");
+          message.textContent =
+            this.getAttribute("load-more-error-text") || "The results could not be loaded.";
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.className = "sa-lookup-select-status-retry";
+          retry.dataset.lookupSelect = "retry";
+          retry.dataset.retryKind = "more";
+          retry.textContent = this.getAttribute("retry-text") || "Try again";
+          const row = document.createElement("div");
+          row.className = "sa-lookup-select-status-error";
+          row.append(message, retry);
+          status.replaceChildren(row);
+        }
+      } else {
+        this.#loaded = false;
+        const errorTemplate = this.querySelector("template[data-lookup-select='error']");
+        if (errorTemplate) {
+          list.hidden = true;
+          state.replaceChildren(errorTemplate.content.cloneNode(true));
+          state.hidden = false;
+        }
+      }
+    } finally {
+      if (this.#request === request) {
+        this.#request = null;
+        this.#loading = false;
+        this.#loadingMore = false;
+      }
+    }
+  }
+
+  async #selectCreated(key) {
+    const select = this.#select;
+    const list = this.#list;
+    const selectionUrl = this.getAttribute("selection-url");
+    if (!select) {
+      return;
+    }
+
+    let itemEl = null;
+    if (selectionUrl) {
+      try {
+        const url = new URL(selectionUrl, document.baseURI);
+        url.searchParams.set("value", key);
+        const response = await fetch(url);
+        if (response.ok) {
+          const parsed = document.createElement("template");
+          parsed.innerHTML = await response.text();
+          itemEl = parsed.content.querySelector("ui-select-item");
+        }
+      } catch {
+        // Falls back to selecting the key directly
+      }
+    }
+
+    const value = itemEl?.getAttribute("value") ?? key;
+    if (itemEl) {
+      const label =
+        itemEl.getAttribute("label") ||
+        itemEl.querySelector("ui-select-item-text")?.textContent?.trim() ||
+        value;
+      this.#labels.set(value, label);
+      if (list) {
+        for (const existing of list.querySelectorAll(
+          `ui-select-item[value="${CSS.escape(value)}"]`,
+        )) {
+          existing.remove();
+        }
+        list.append(itemEl);
+      }
+    } else {
+      this.#labels.set(value, value);
+    }
+
+    this.#loaded = false;
+    if (this.#multiple) {
+      const current = this.#selectedValues();
+      if (!current.includes(value)) {
+        select.value = [...current, value];
+      }
+    } else {
+      select.value = value;
+    }
+
+    this.#trigger?.focus();
+  }
+}
+
+customElements.define("admin-lookup-select", AdminLookupSelect);
+
 // Fields whose items depend on other fields. admin-dependent-field names its field, the inputs and labels of the fields it
 // depends on, and the URL that renders it again. When one of those fields changes, the fields that depend on it,
 // directly or through other dependents, keep their controls under a skeleton while the server renders them again with
@@ -1425,8 +1862,8 @@ function appendParentValues(scope, fields, append) {
 }
 
 // A lookup's sheet loads its items with the values of the fields they depend on
-function dependentSheetUrl(opener) {
-  const url = opener.dataset.sheetOpen;
+function dependentSheetUrl(opener, explicitUrl = null) {
+  const url = explicitUrl ?? opener.dataset.sheetOpen;
   const field = opener.closest("admin-dependent-field");
   if (!field) {
     return url;
@@ -1488,6 +1925,10 @@ function displayedValue(scope, name) {
             return label.trim().replace(/\s+/g, " ");
           }),
         );
+      } else if (input.value != null && input.value !== "") {
+        const values = Array.isArray(input.value) ? input.value : [input.value];
+        const toLabel = typeof input.itemToLabel === "function" ? input.itemToLabel : String;
+        titles.push(...values.filter((value) => value != null && value !== "").map(toLabel));
       }
     } else if (input.type === "checkbox" || input.type === "radio") {
       if (input.checked && input.value) {

@@ -38,6 +38,7 @@ internal static class FieldLabels
         {
             ChoiceEditor choice => choice.Resource,
             LookupSheetEditorBase lookup => lookup.Resource,
+            LookupSelectEditor lookupSelect => lookupSelect.Resource,
             _ => null,
         };
         var propertyType = field.PropertyPath[^1].PropertyType;
