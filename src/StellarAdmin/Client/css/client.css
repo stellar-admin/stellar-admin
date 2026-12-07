@@ -589,7 +589,7 @@
         @apply size-7;
     }
 
-    /* Select editor: inline cell editors keep flex layout so the trigger and clear button stay side by side, and
+    /* Select editor: inline cell editors keep flex layout so the trigger fills the cell, and
        options with descriptions stack the description under the title, aligned with any leading media. */
     .sa-select.sa-cell-editor {
         display: flex;

@@ -54,15 +54,19 @@ public sealed class SelectClearTagHelper : StellarAdminTagHelperBase
     {
         var selectContext = GetContext<SelectContext>(context);
         var effectiveSize = Size ?? selectContext?.Size ?? SelectSize.Default;
-        var buttonSize = effectiveSize == SelectSize.Small ? ButtonSize.IconSmall : ButtonSize.Icon;
 
         output.TagName = "button";
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("type", "button");
+        output.Attributes.SetAttribute("data-size", effectiveSize.GetDataAttributeText());
 
         var userClass = output.GetUserSuppliedClass();
         output.Attributes.SetAttribute("class", JoinCssClasses("sa-select-clear", userClass));
-        ButtonRenderingHelper.RenderAttributes(output, ButtonVariant.Outline, buttonSize);
+        ButtonRenderingHelper.RenderAttributes(
+            output,
+            ButtonVariant.Ghost,
+            ButtonSize.IconExtraSmall
+        );
 
         if (!output.Attributes.ContainsName("aria-label"))
         {

@@ -211,6 +211,9 @@ public sealed class SelectTagHelperTests
         var clear = html.QuerySelector("ui-select-clear > button.sa-select-clear");
         await Assert.That(clear).IsNotNull();
         await Assert.That(clear?.GetAttribute("aria-label")).IsEqualTo("Clear role");
+        await Assert.That(clear?.GetAttribute("data-size")).IsEqualTo("sm");
+        await Assert.That(clear?.ClassList.Contains("sa-button-variant-ghost")).IsTrue();
+        await Assert.That(clear?.ClassList.Contains("sa-button-size-icon-xs")).IsTrue();
     }
 
     [Test]
@@ -360,6 +363,10 @@ public sealed class SelectTagHelperTests
         await Assert
             .That(html.QuerySelector("ui-select-clear")?.HasAttribute("keep-mounted"))
             .IsTrue();
+        var clearButton = html.QuerySelector("ui-select-clear > button.sa-select-clear");
+        await Assert.That(clearButton?.GetAttribute("data-size")).IsEqualTo("default");
+        await Assert.That(clearButton?.ClassList.Contains("sa-button-variant-ghost")).IsTrue();
+        await Assert.That(clearButton?.ClassList.Contains("sa-button-size-icon-xs")).IsTrue();
 
         var contentEl = html.QuerySelector("ui-select-content.sa-select-content.custom-popover");
         await Assert.That(contentEl).IsNotNull();

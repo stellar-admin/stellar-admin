@@ -497,17 +497,20 @@ public sealed class SelectTagHelper : FieldInputBaseTagHelper<SelectClassNames>
 
     private TagBuilder RenderDefaultClear(SelectContext selectContext)
     {
-        var buttonSize =
-            selectContext.Size == SelectSize.Small ? ButtonSize.IconSmall : ButtonSize.Icon;
         var button = new TagHelperOutput(
             "button",
             [
                 new TagHelperAttribute("type", "button"),
+                new TagHelperAttribute("data-size", selectContext.Size.GetDataAttributeText()),
                 new TagHelperAttribute("class", "sa-select-clear"),
             ],
             (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
         );
-        ButtonRenderingHelper.RenderAttributes(button, ButtonVariant.Outline, buttonSize);
+        ButtonRenderingHelper.RenderAttributes(
+            button,
+            ButtonVariant.Ghost,
+            ButtonSize.IconExtraSmall
+        );
         button.Attributes.SetAttribute(
             "aria-label",
             string.IsNullOrEmpty(ClearLabel) ? DefaultClearLabel : ClearLabel

@@ -39,11 +39,23 @@
   }
 
   .sa-select {
+    --_clear-size: calc(6 * var(--sa-unit));
+    --_clear-gap: calc(0.5 * var(--sa-unit));
+    position: relative;
     display: inline-flex;
     align-items: stretch;
-    gap: calc(1.5 * var(--sa-unit));
     width: fit-content;
     min-width: 0;
+
+    &[data-size="sm"] {
+      --_clear-size: calc(5 * var(--sa-unit));
+    }
+    &:has(> ui-select-clear:not([hidden]) > .sa-select-clear:not([hidden]):hover) > ui-select-trigger > .sa-select-trigger:not(:disabled, :focus-visible, [data-readonly], [aria-readonly="true"]) {
+      border-color: var(--sa-color-line-control-hover);
+    }
+    &:has(> ui-select-clear:not([hidden]) > .sa-select-clear:not([hidden])) > ui-select-trigger > .sa-select-trigger > .sa-select-value {
+      margin-inline-end: var(--_clear-size);
+    }
   }
 
   /* Trigger button: styled like the input and native select. */
@@ -151,8 +163,25 @@
     pointer-events: none;
   }
 
-  .sa-select-clear {
-    flex-shrink: 0;
+  /* Overlaid inside the trigger's trailing edge before the chevron, so showing or hiding it never
+     resizes the trigger or shifts an open popup. */
+  .sa-button.sa-select-clear {
+    --_h: var(--_clear-size);
+    --_radius: var(--sa-radius-inner);
+    --_icon: 0.875rem;
+    --_fg: var(--sa-color-ink-muted);
+    --_fg-hover: var(--sa-color-ink);
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: calc(var(--sa-border-width) + var(--sa-control-px) + var(--sa-control-icon) + var(--_clear-gap));
+    width: var(--_h);
+    margin-block: auto;
+    padding: 0;
+
+    &[data-size="sm"] {
+      --_h: calc(5 * var(--sa-unit));
+      --_icon: 0.75rem;
+    }
   }
 
   /* Popup panel: ui-sdk places it in the top layer and positions it against the trigger. */
