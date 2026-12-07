@@ -46,15 +46,16 @@ fields.Add(booking => booking.Notes, field =>
 | Formatted text stored as HTML: headings, lists, links, tables, images | `RichTextEditor` (inferred for `[DataType(DataType.Html)]`; [rich text](#rich-text)) |
 | `DateOnly`, `DateTime`, `TimeOnly` | `DateInputEditor`, `DateTimeInputEditor`, `TimeInputEditor` (inferred) |
 | `bool` as a checkbox / a switch | `CheckboxEditor` (inferred) / `ToggleEditor` |
-| Enum or fixed list, compact | `NativeSelectEditor` (inferred for enums) |
+| Enum or fixed list, compact native `<select>` | `NativeSelectEditor` (inferred for enums) |
+| Custom select with search, rich items (media, descriptions, groups) or multiple selection | `SelectEditor` (single or collection property) |
 | Enum or fixed list, all options visible, with descriptions | `RadioGroupEditor`; `Appearance = RadioGroupAppearance.Cards` for selectable cards |
 | Two to five short options in a row | `SegmentedControlEditor` |
-| Several values from a short list (collection property) | `CheckboxGroupEditor` or `ToggleGroupEditor` |
+| Several values from a short list (collection property) | `CheckboxGroupEditor`, `ToggleGroupEditor` or `SelectEditor` |
 | A list of text or numbers the user types (`List<string>`, `int[]`) | `ListEditor` (inferred; [lists and dictionaries](#lists-and-dictionaries)) |
 | Keys and values (`Dictionary<string, string>`, `Dictionary<Season, decimal>`) | `DictionaryEditor` (inferred; [lists and dictionaries](#lists-and-dictionaries)) |
 | Whole number in a range | `SliderEditor` |
 | Verification or PIN code | `OneTimeCodeEditor` |
-| Foreign key with few related rows | `NativeSelectEditor`, with items from the related resource ([relationships](relationships.md)) |
+| Foreign key with few related rows | `NativeSelectEditor` or `SelectEditor`, with items from the related resource ([relationships](relationships.md)) |
 | Foreign key with many related rows, searchable, create new | `LookupSheetEditor` ([relationships](relationships.md)) |
 | Several keys from a long list (many-to-many) | `MultiLookupSheetEditor` ([relationships](relationships.md)) |
 | Image stored as a file name, key or URL | `ImageEditor` ([images](#images)) |
@@ -97,6 +98,7 @@ Settings left unset are inferred from the property (for example, `SliderEditor` 
 | `DateTimeInputEditor`, `TimeInputEditor` | `Min`, `Max`, `Step` (`TimeSpan`) |
 | `CheckboxEditor`, `ToggleEditor` | None |
 | `NativeSelectEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText`; choice groups render as option groups |
+| `SelectEditor` | `UseItems(...)`, `EmptyChoice` (controls the clear button), `EmptyChoiceText`, `Placeholder`, `EnableSearch()` / `EnableSearch(search => ...)` (`Placeholder`, `EmptyText`, `Filter` with `SelectFilter.Contains` or `StartsWith`), `ShowSelectAll`, `SelectAllText`, `MaxLabels` (collections), `Presentation` (`SelectPresentation.Popover`, `Auto`, `Sheet`). Supports single values and collections, descriptions, media and choice groups |
 | `RadioGroupEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText`, `Appearance` (`RadioGroupAppearance.Default`, `Cards`), `Columns(...)`, `Flow` (`RadioGroupFlow.Across`, `Down`) |
 | `CheckboxGroupEditor` | `UseItems(...)`, `Appearance` (`CheckboxGroupAppearance.Default`, `Cards`), `Columns(...)`, `Flow` (`CheckboxGroupFlow.Across`, `Down`); collection properties |
 | `SegmentedControlEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText` |
@@ -109,7 +111,7 @@ Settings left unset are inferred from the property (for example, `SliderEditor` 
 | `ImageEditor` | `StoreImage(...)` (required), `ResolveUrl(...)`, `Layout` (`ImageEditorLayout.Dropzone`, `Compact`, `Attachment`), `MaxFileSize` (bytes, default 5 MB), `AcceptedTypes` (default JPEG, PNG, WebP, GIF, AVIF); see [images](#images) |
 | `IconEditor` | `Icons` (the names offered; default every registered icon), `Layout` (`IconEditorLayout.Auto`, `Picker`, `Inline`); see [icons](#icons) |
 
-Every editor also has `ClassNames` for extra CSS classes on its parts (`ClassNames.Media` on choice editors, `ClassNames.Image` and `ClassNames.Note` on `ImageEditor`). `RadioGroupFlow`, `CheckboxGroupFlow`, `SliderMarkLabels` and the list and dictionary editors' casing and alignment enums are in `StellarAdmin.UI`; the appearance enums are in `StellarAdmin.Resources.Editors`.
+Every editor also has `ClassNames` for extra CSS classes on its parts (`ClassNames.Media` on choice editors, `ClassNames.Trigger`, `ClassNames.Popover` and `ClassNames.Item` on `SelectEditor`, `ClassNames.Image` and `ClassNames.Note` on `ImageEditor`). `RadioGroupFlow`, `CheckboxGroupFlow`, `SelectPresentation`, `SelectFilter`, `SliderMarkLabels` and the list and dictionary editors' casing and alignment enums are in `StellarAdmin.UI`; the appearance enums are in `StellarAdmin.Resources.Editors`.
 
 ```csharp
 fields.Add(booking => booking.Travellers).UseSliderEditor(slider =>
@@ -121,7 +123,7 @@ fields.Add(booking => booking.Travellers).UseSliderEditor(slider =>
 
 ## Choices
 
-Choice editors (`NativeSelectEditor`, `RadioGroupEditor`, `CheckboxGroupEditor`, `SegmentedControlEditor`, `ToggleGroupEditor`) get their choices from:
+Choice editors (`NativeSelectEditor`, `SelectEditor`, `RadioGroupEditor`, `CheckboxGroupEditor`, `SegmentedControlEditor`, `ToggleGroupEditor`) get their choices from:
 
 1. `UseItems(...)` or `UseResource<T>()` when called.
 2. On an EF Core entity form, a foreign key's or many-to-many navigation's related resource ([relationships](relationships.md#the-related-resource)).
@@ -170,15 +172,17 @@ fields.Add(tour => tour.GuideCode).UseRadioGroupEditor(guide =>
 });
 ```
 
-A `ChoiceItem(Value, Title)` also takes `Description`, `Disabled`, `Group` (`new ChoiceGroup("Europe")`) and `Media`. Values are strings, formatted and bound in the current culture. Each editor shows what it supports: descriptions in radio and checkbox groups, groups only in selects, media everywhere except selects.
+A `ChoiceItem(Value, Title)` also takes `Description`, `Disabled`, `Group` (`new ChoiceGroup("Europe")`) and `Media`. Values are strings, formatted and bound in the current culture. Each editor shows what it supports: descriptions in radio groups, checkbox groups and `SelectEditor`, groups in `NativeSelectEditor` and `SelectEditor`, media everywhere except `NativeSelectEditor`.
 
 ## The empty choice
 
-The editor adds a first choice that clears the value, labelled `EmptyChoiceText` ("Not set").
+`NativeSelectEditor`, `RadioGroupEditor`, `SegmentedControlEditor` and single-value `ToggleGroupEditor` add a first choice that clears the value, labelled `EmptyChoiceText` ("Not set").
 
 - `EmptyChoice.Auto` (default): added for optional values (`int?`, nullable enums, `bool?`, `string?` without `[Required]`). `NativeSelectEditor` also shows it while a required value is still unset.
-- `EmptyChoice.Include` always adds it; `EmptyChoice.Omit` never does.
-- Collections never get one.
+- `EmptyChoice.Include` always adds it. `EmptyChoice.Omit` never does.
+- Collections never get an empty option row.
+
+`SelectEditor` never inserts an empty option row in the popup list. Instead, its trigger shows `Placeholder` (falling back to `EmptyChoiceText`) while unset, and `EmptyChoice` controls whether its clear button is rendered: `EmptyChoice.Auto` shows it on optional single fields and collections, `EmptyChoice.Include` always shows it, and `EmptyChoice.Omit` never shows it.
 
 ## Media on choices
 
@@ -229,7 +233,7 @@ fields.Add(tour => tour.GuidesByLanguage).UseDictionaryEditor(dictionary =>
 ```
 
 - An enum key or value is a select of its members; `UseItems` and `UseResource<T>` take the same sources as `NativeSelectEditor` ([choices](#choices)). Keys are unique, so with a select key the dictionary has at most one entry per item.
-- Lists hold text and numbers only. A list of enum members is a `CheckboxGroupEditor` or `ToggleGroupEditor`, and a list of related records a `MultiLookupSheetEditor`.
+- Lists hold text and numbers only. A list of enum members is a `CheckboxGroupEditor`, `ToggleGroupEditor` or `SelectEditor`, and a list of related records a `MultiLookupSheetEditor`.
 - The browser checks each row, and the panel checks the posted rows again on save: the number of items, duplicates, a dictionary row's missing key or value, and each item's pattern, length and range. A row's error shows under the row and the number of items under the field.
 - A handler's `ResourceValidationError` for an item goes under that row: `new ResourceValidationError("Highlights[2]", "...")`, or `"LocalNames[1].Key"` for a dictionary's key.
 - Removing every row saves an empty collection. Rows left blank are dropped.

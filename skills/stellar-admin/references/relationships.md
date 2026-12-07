@@ -60,14 +60,15 @@ fields.Add(form => form.CustomerId).UseNativeSelectEditor(select => select.UseRe
 
 ## Foreign key as a select
 
-For a short related list, use `NativeSelectEditor` or any choice editor. The items are the related resource's records, named by their titles, in its order:
+For a short related list, use `NativeSelectEditor`, `SelectEditor` or any choice editor. The items are the related resource's records, named by their titles, in its order:
 
 ```csharp
 fields.Add(tour => tour.GuideId).UseNativeSelectEditor(select => select.EmptyChoiceText = "No guide yet");
+fields.Add(tour => tour.GuideId).UseSelectEditor(select => select.EnableSearch());
 ```
 
-- An optional key (`int? GuideId` without `[Required]`) gets a "Not set" choice; relabel it with `EmptyChoiceText`.
-- `RadioGroupEditor` with `Appearance = RadioGroupAppearance.Cards` shows the related records as cards, with the resource's description and media.
+- An optional key (`int? GuideId` without `[Required]`) gets a "Not set" choice in `NativeSelectEditor`, or a clear button and placeholder in `SelectEditor`. Relabel it with `EmptyChoiceText` (or `Placeholder` on `SelectEditor`).
+- `SelectEditor` also shows the related resource's description and media in the dropdown, and `RadioGroupEditor` with `Appearance = RadioGroupAppearance.Cards` shows the related records as cards.
 - Share the configuration between create and edit with a helper method that takes the editor, typed by the form: `static void UseGuides(NativeSelectEditor<Tour> select) => ...`.
 
 ## Foreign key as a searchable lookup
@@ -136,7 +137,7 @@ resource.AllowEdit(edit => edit.Fields(fields =>
 
 This works on create, edit and inline rows for a many-to-many navigation whose join has no columns of its own: a join table EF Core maps without an entity type, or a join entity type mapped with `UsingEntity<TJoin>()` that has only its two foreign keys, such as ASP.NET Core Identity's `IdentityUserRole<string>` behind a `User.Roles` navigation. A value that matches no related entity shows an error under the field. A navigation to the join entity itself, or to a related entity with a composite key, is left out of the form, and a configuration problem is logged. For those, and for a join entity with columns of its own, use a form model with a key collection and a handler that loads and saves the join instead ([forms](forms.md#custom-create-and-edit-models)).
 
-`[MinLength(1)]` and `[MaxLength(3)]` on the collection or navigation validate the number of selections. For a short list of choices, `CheckboxGroupEditor` or `ToggleGroupEditor` also edit a key collection or a many-to-many navigation. A many-to-many field with a single-value editor such as `NativeSelectEditor` is left out of the form, and a configuration problem is logged; use one of these three editors. So is one with no editor when the related entity has no registered resource, or when it's on an inline row.
+`[MinLength(1)]` and `[MaxLength(3)]` on the collection or navigation validate the number of selections. For a short list of choices, `CheckboxGroupEditor`, `ToggleGroupEditor` or `SelectEditor` also edit a key collection or a many-to-many navigation. A many-to-many field with a single-value editor such as `NativeSelectEditor` is left out of the form, and a configuration problem is logged; use one of these four editors. So is one with no editor when the related entity has no registered resource, or when it's on an inline row.
 
 ## Related types that aren't resources
 
