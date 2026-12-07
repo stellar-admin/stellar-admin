@@ -27,7 +27,6 @@ This index lists the live plans: proposed, open, deferred or in progress. Comple
 - [crud-screen-tag-helpers](crud-screen-tag-helpers.md) (proposed): screen-composition tag helpers for record pages, form actions and details.
 - [homepage-component-embeds](homepage-component-embeds.md) (proposed): live StellarAdmin components on the website homepage.
 - [ui-sdk-remaining-components](ui-sdk-remaining-components.md) (in progress): migration plan and progress tracker for the remaining `sel-*` web components plus Popover and Tooltip on ui-sdk. Stages 1 to 8 are done, and stages 9 to 11 (Table, Questionnaire and the Rich Text Editor host) are planned.
-- [ui-sdk-native-components](ui-sdk-native-components.md) (proposed): staged plan for moving six native HTML/CSS components (Accordion, Avatar, Segmented Control, Select, Toggle / Toggle Group and Progress) onto `@ui-sdk/web`, while keeping Textarea and Tier 3 controls native.
 
 ## Maintaining these records
 

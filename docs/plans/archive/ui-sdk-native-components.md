@@ -1,6 +1,6 @@
 # Native components on ui-sdk
 
-Status: done (2026-12-07). Follow-up to the completed [remaining web components on ui-sdk](ui-sdk-remaining-components.md) migration and the per-component ES module split. Covers the six native HTML/CSS components in `StellarAdmin.UI` where adopting `@ui-sdk/web` was evaluated: five migrated onto `@ui-sdk/web` (Accordion, Avatar, Segmented Control, Select and Progress) and one kept native after evaluation (Toggle & Toggle Group).
+Status: done (2026-12-07). Follow-up to the completed [remaining web components on ui-sdk](../ui-sdk-remaining-components.md) migration and the per-component ES module split. Covers the six native HTML/CSS components in `StellarAdmin.UI` where adopting `@ui-sdk/web` was evaluated: five migrated onto `@ui-sdk/web` (Accordion, Avatar, Segmented Control, Select and Progress) and one kept native after evaluation (Toggle & Toggle Group).
 
 ## Target end state
 
@@ -90,7 +90,7 @@ Note on `ReadOnlyHandlers.cs`: Stages 3 and 4 remove inline `onclick` / `onmouse
 
 ## Checklist per completed stage
 
-Follow the same pass discipline established in [ui-sdk-remaining-components](ui-sdk-remaining-components.md):
+Follow the same pass discipline established in [ui-sdk-remaining-components](../ui-sdk-remaining-components.md):
 
 1. Verify the exact `0.1.0-beta.13` API in `src/StellarAdmin.UI/Client/node_modules/@ui-sdk/web/custom-elements.json` and the package `docs/`, and agree any breaking Razor/JS API changes with Jerrie before editing.
 2. Add the entry to `src/StellarAdmin.UI/Client/rolldown.config.js` (wrapping shared logic in `js/entries/` if needed so no entry imports another entry), update tag helpers (`ModuleScript.AppendOnce`), component CSS (including first-paint display rules) and `PublicAPI.Unshipped.txt` where public C# APIs change.
