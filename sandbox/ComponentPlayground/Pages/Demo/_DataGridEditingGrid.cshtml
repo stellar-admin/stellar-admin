@@ -21,7 +21,7 @@
     <sa-data-grid-column title="Country">
         <sa-data-grid-item-template>@DataGridEditing.Countries.GetValueOrDefault(Html.GridItem<Tour>().CountryCode ?? "")</sa-data-grid-item-template>
         <sa-data-grid-edit-template>
-            <sa-select class="sa-cell-editor" wrap-in-field="false" size="SelectSize.Small"
+            <sa-native-select class="sa-cell-editor" wrap-in-field="false" size="NativeSelectSize.Small"
                        asp-for="@Html.GridItem<Tour>().CountryCode" asp-items="countries" aria-label="Country" />
             <sa-field-error class="sa-cell-error" asp-for="@Html.GridItem<Tour>().CountryCode" />
         </sa-data-grid-edit-template>

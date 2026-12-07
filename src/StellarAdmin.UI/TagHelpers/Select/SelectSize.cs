@@ -1,4 +1,4 @@
-﻿namespace StellarAdmin.UI;
+namespace StellarAdmin.UI;
 
 /// <summary>
 ///     Specifies the size of a <c>&lt;sa-select&gt;</c>.

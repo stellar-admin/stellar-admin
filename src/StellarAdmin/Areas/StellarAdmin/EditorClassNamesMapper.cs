@@ -169,11 +169,11 @@ internal static class EditorClassNamesMapper
         };
     }
 
-    public static SelectClassNames ForSelect(FieldEditor? editor)
+    public static NativeSelectClassNames ForNativeSelect(FieldEditor? editor)
     {
         var classes = editor?.ClassNames;
 
-        return new SelectClassNames
+        return new NativeSelectClassNames
         {
             Content = classes?.Content,
             Control = classes?.Control,

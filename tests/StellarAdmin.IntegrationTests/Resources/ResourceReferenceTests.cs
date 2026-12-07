@@ -21,7 +21,7 @@ public class ResourceReferenceTests
         await using var sut = await CreateHost(fields =>
             fields
                 .Add(model => model.SupplierId)
-                .UseSelectEditor(select => select.UseResource<Supplier>())
+                .UseNativeSelectEditor(select => select.UseResource<Supplier>())
         );
         using var client = sut.GetTestClient();
 
@@ -48,7 +48,7 @@ public class ResourceReferenceTests
             fields =>
                 fields
                     .Add(model => model.SupplierId)
-                    .UseSelectEditor(select => select.UseResource<Supplier>()),
+                    .UseNativeSelectEditor(select => select.UseResource<Supplier>()),
             configureSuppliers: supplier => supplier.SingularLabel = "preferred supplier"
         );
         using var client = sut.GetTestClient();
@@ -184,7 +184,7 @@ public class ResourceReferenceTests
             fields =>
                 fields
                     .Add(model => model.SupplierId)
-                    .UseSelectEditor(select => select.UseResource<Supplier>()),
+                    .UseNativeSelectEditor(select => select.UseResource<Supplier>()),
             configureSuppliers: supplier =>
                 supplier.UseTitle(item => item.Name + " (" + item.Country + ")")
         );
@@ -208,10 +208,10 @@ public class ResourceReferenceTests
             {
                 fields
                     .Add(model => model.CarrierId)
-                    .UseSelectEditor(select => select.UseResource<Carrier>());
+                    .UseNativeSelectEditor(select => select.UseResource<Carrier>());
                 fields
                     .Add(model => model.DockCode)
-                    .UseSelectEditor(select => select.UseResource<Dock>());
+                    .UseNativeSelectEditor(select => select.UseResource<Dock>());
             },
             configureAdmin: admin =>
             {
@@ -256,7 +256,7 @@ public class ResourceReferenceTests
         await using var sut = await CreateHost(fields =>
             fields
                 .Add(model => model.CarrierId)
-                .UseSelectEditor(select => select.UseResource<Carrier>())
+                .UseNativeSelectEditor(select => select.UseResource<Carrier>())
         );
         using var client = sut.GetTestClient();
 
@@ -323,7 +323,7 @@ public class ResourceReferenceTests
         await using var sut = await CreateHost(fields =>
             fields
                 .Add(model => model.SupplierId)
-                .UseSelectEditor(select =>
+                .UseNativeSelectEditor(select =>
                     select.UseResource<Supplier>(items =>
                         items.Where((supplier, model) => supplier.Id < 3)
                     )
@@ -363,7 +363,7 @@ public class ResourceReferenceTests
             fields =>
                 fields
                     .Add(model => model.SupplierId)
-                    .UseSelectEditor(select => select.UseResource<Supplier>()),
+                    .UseNativeSelectEditor(select => select.UseResource<Supplier>()),
             configureSuppliers: supplier =>
                 supplier.RequireAuthorization(policy => policy.RequireRole("Purchasing")),
             configureServices: TestAuthenticationHandler.Register

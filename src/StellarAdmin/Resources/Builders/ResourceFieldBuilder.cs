@@ -292,7 +292,8 @@ public sealed class ResourceFieldBuilder<TResource>
     ///     Edits the field with a group of checkboxes.
     /// </summary>
     /// <returns>The builder, so that calls can be chained.</returns>
-    public ResourceFieldBuilder<TResource> UseCheckboxGroupEditor() => UseCheckboxGroupEditor(_ => { });
+    public ResourceFieldBuilder<TResource> UseCheckboxGroupEditor() =>
+        UseCheckboxGroupEditor(_ => { });
 
     /// <summary>
     ///     Edits the field with a group of checkboxes and configures it.
@@ -302,8 +303,9 @@ public sealed class ResourceFieldBuilder<TResource>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public ResourceFieldBuilder<TResource> UseCheckboxGroupEditor(Action<CheckboxGroupEditor<TResource>> configure) =>
-        Use(() => new CheckboxGroupEditor<TResource>(), configure);
+    public ResourceFieldBuilder<TResource> UseCheckboxGroupEditor(
+        Action<CheckboxGroupEditor<TResource>> configure
+    ) => Use(() => new CheckboxGroupEditor<TResource>(), configure);
 
     /// <summary>
     ///     Edits the field with a date input.
@@ -326,7 +328,8 @@ public sealed class ResourceFieldBuilder<TResource>
     ///     Edits the field with a date and time input.
     /// </summary>
     /// <returns>The builder, so that calls can be chained.</returns>
-    public ResourceFieldBuilder<TResource> UseDateTimeInputEditor() => UseDateTimeInputEditor(_ => { });
+    public ResourceFieldBuilder<TResource> UseDateTimeInputEditor() =>
+        UseDateTimeInputEditor(_ => { });
 
     /// <summary>
     ///     Edits the field with a date and time input and configures it.
@@ -336,8 +339,9 @@ public sealed class ResourceFieldBuilder<TResource>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public ResourceFieldBuilder<TResource> UseDateTimeInputEditor(Action<DateTimeInputEditor> configure) =>
-        Use(() => new DateTimeInputEditor(), configure);
+    public ResourceFieldBuilder<TResource> UseDateTimeInputEditor(
+        Action<DateTimeInputEditor> configure
+    ) => Use(() => new DateTimeInputEditor(), configure);
 
     /// <summary>
     ///     Edits the field with a dictionary editor.
@@ -353,8 +357,9 @@ public sealed class ResourceFieldBuilder<TResource>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public ResourceFieldBuilder<TResource> UseDictionaryEditor(Action<DictionaryEditor<TResource>> configure) =>
-        Use(() => new DictionaryEditor<TResource>(), configure);
+    public ResourceFieldBuilder<TResource> UseDictionaryEditor(
+        Action<DictionaryEditor<TResource>> configure
+    ) => Use(() => new DictionaryEditor<TResource>(), configure);
 
     /// <summary>
     ///     Edits the field with an editor and configures it.
@@ -367,7 +372,7 @@ public sealed class ResourceFieldBuilder<TResource>
     /// </exception>
     /// <remarks>
     ///     Use this for custom editors. The built-in editors have their own methods, such as
-    ///     <see cref="UseSelectEditor(Action{SelectEditor{TResource}})" />.
+    ///     <see cref="UseNativeSelectEditor(Action{NativeSelectEditor{TResource}})" />.
     /// </remarks>
     public ResourceFieldBuilder<TResource> UseEditor<TEditor>(Action<TEditor> configure)
         where TEditor : FieldEditor, new()
@@ -474,14 +479,16 @@ public sealed class ResourceFieldBuilder<TResource>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public ResourceFieldBuilder<TResource> UseLookupSheetEditor(Action<LookupSheetEditor<TResource>> configure) =>
-        Use(() => new LookupSheetEditor<TResource>(), configure);
+    public ResourceFieldBuilder<TResource> UseLookupSheetEditor(
+        Action<LookupSheetEditor<TResource>> configure
+    ) => Use(() => new LookupSheetEditor<TResource>(), configure);
 
     /// <summary>
     ///     Edits the field with a multi-select lookup sheet.
     /// </summary>
     /// <returns>The builder, so that calls can be chained.</returns>
-    public ResourceFieldBuilder<TResource> UseMultiLookupSheetEditor() => UseMultiLookupSheetEditor(_ => { });
+    public ResourceFieldBuilder<TResource> UseMultiLookupSheetEditor() =>
+        UseMultiLookupSheetEditor(_ => { });
 
     /// <summary>
     ///     Edits the field with a multi-select lookup sheet and configures it.
@@ -491,8 +498,28 @@ public sealed class ResourceFieldBuilder<TResource>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public ResourceFieldBuilder<TResource> UseMultiLookupSheetEditor(Action<MultiLookupSheetEditor<TResource>> configure) =>
-        Use(() => new MultiLookupSheetEditor<TResource>(), configure);
+    public ResourceFieldBuilder<TResource> UseMultiLookupSheetEditor(
+        Action<MultiLookupSheetEditor<TResource>> configure
+    ) => Use(() => new MultiLookupSheetEditor<TResource>(), configure);
+
+    /// <summary>
+    ///     Edits the field with a native select.
+    /// </summary>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public ResourceFieldBuilder<TResource> UseNativeSelectEditor() =>
+        UseNativeSelectEditor(_ => { });
+
+    /// <summary>
+    ///     Edits the field with a native select and configures it.
+    /// </summary>
+    /// <param name="configure">A delegate that configures the editor.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    public ResourceFieldBuilder<TResource> UseNativeSelectEditor(
+        Action<NativeSelectEditor<TResource>> configure
+    ) => Use(() => new NativeSelectEditor<TResource>(), configure);
 
     /// <summary>
     ///     Edits the field with a one-time code input.
@@ -508,8 +535,9 @@ public sealed class ResourceFieldBuilder<TResource>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public ResourceFieldBuilder<TResource> UseOneTimeCodeEditor(Action<OneTimeCodeEditor> configure) =>
-        Use(() => new OneTimeCodeEditor(), configure);
+    public ResourceFieldBuilder<TResource> UseOneTimeCodeEditor(
+        Action<OneTimeCodeEditor> configure
+    ) => Use(() => new OneTimeCodeEditor(), configure);
 
     /// <summary>
     ///     Edits the field with a radio group.
@@ -525,8 +553,9 @@ public sealed class ResourceFieldBuilder<TResource>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public ResourceFieldBuilder<TResource> UseRadioGroupEditor(Action<RadioGroupEditor<TResource>> configure) =>
-        Use(() => new RadioGroupEditor<TResource>(), configure);
+    public ResourceFieldBuilder<TResource> UseRadioGroupEditor(
+        Action<RadioGroupEditor<TResource>> configure
+    ) => Use(() => new RadioGroupEditor<TResource>(), configure);
 
     /// <summary>
     ///     Edits the field with a rich text editor.
@@ -549,7 +578,8 @@ public sealed class ResourceFieldBuilder<TResource>
     ///     Edits the field with a segmented control.
     /// </summary>
     /// <returns>The builder, so that calls can be chained.</returns>
-    public ResourceFieldBuilder<TResource> UseSegmentedControlEditor() => UseSegmentedControlEditor(_ => { });
+    public ResourceFieldBuilder<TResource> UseSegmentedControlEditor() =>
+        UseSegmentedControlEditor(_ => { });
 
     /// <summary>
     ///     Edits the field with a segmented control and configures it.
@@ -559,25 +589,9 @@ public sealed class ResourceFieldBuilder<TResource>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public ResourceFieldBuilder<TResource> UseSegmentedControlEditor(Action<SegmentedControlEditor<TResource>> configure) =>
-        Use(() => new SegmentedControlEditor<TResource>(), configure);
-
-    /// <summary>
-    ///     Edits the field with a select.
-    /// </summary>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    public ResourceFieldBuilder<TResource> UseSelectEditor() => UseSelectEditor(_ => { });
-
-    /// <summary>
-    ///     Edits the field with a select and configures it.
-    /// </summary>
-    /// <param name="configure">A delegate that configures the editor.</param>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="configure" /> is <see langword="null" />.
-    /// </exception>
-    public ResourceFieldBuilder<TResource> UseSelectEditor(Action<SelectEditor<TResource>> configure) =>
-        Use(() => new SelectEditor<TResource>(), configure);
+    public ResourceFieldBuilder<TResource> UseSegmentedControlEditor(
+        Action<SegmentedControlEditor<TResource>> configure
+    ) => Use(() => new SegmentedControlEditor<TResource>(), configure);
 
     /// <summary>
     ///     Edits the field with a slider.
@@ -678,8 +692,9 @@ public sealed class ResourceFieldBuilder<TResource>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public ResourceFieldBuilder<TResource> UseToggleGroupEditor(Action<ToggleGroupEditor<TResource>> configure) =>
-        Use(() => new ToggleGroupEditor<TResource>(), configure);
+    public ResourceFieldBuilder<TResource> UseToggleGroupEditor(
+        Action<ToggleGroupEditor<TResource>> configure
+    ) => Use(() => new ToggleGroupEditor<TResource>(), configure);
 
     internal FormFieldOptions Build()
     {

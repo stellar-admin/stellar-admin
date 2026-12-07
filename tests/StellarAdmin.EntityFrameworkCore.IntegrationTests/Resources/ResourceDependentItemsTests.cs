@@ -23,7 +23,7 @@ public class ResourceDependentItemsTests
                     fields
                         .Add(product => product.CategoryId)
                         .DependsOn(product => product.Number)
-                        .UseSelectEditor(select =>
+                        .UseNativeSelectEditor(select =>
                             select.UseItems<Category>(
                                 category => category.Id,
                                 category => category.Name,

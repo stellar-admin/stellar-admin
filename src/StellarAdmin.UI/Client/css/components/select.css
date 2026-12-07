@@ -1,8 +1,9 @@
-/* Select: a native select drawn like the input, in a wrapper that places the dropdown icon over it.
-   Replaces: .sa-native-select, .sa-native-select-icon, .sa-native-select-wrapper */
+/* Select: a composable custom select built on ui-sdk's ui-select-*.
+   The trigger looks like an input/native select; the popup uses the raised overlay surface, and
+   supports search, groups, icons, multiple selection, clear button and bottom-sheet presentation. */
 
 @layer sa.tokens {
-  .sa-native-select-wrapper {
+  .sa-select {
     /* Recessed when tactile (--sa-relief 2), as the input; dark mode weights the inset more. */
     --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
     --_relief-k: 1;
@@ -10,30 +11,55 @@
       inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_relief-press) * var(--_relief-k)));
   }
   @scope (.dark) to (.light) {
-    :scope .sa-native-select-wrapper {
+    :scope .sa-select {
       --_relief-k: 4;
     }
   }
 }
 
 @layer sa.components {
-  .sa-native-select-wrapper {
-    position: relative;
-    width: fit-content;
-    &:has(select:disabled) {
-      opacity: var(--sa-disabled-opacity);
-    }
+  /* Surface colours for the popup; :where() keeps them easy to override from a theme. */
+  :where(.sa-select-content) {
+    --_bg: var(--sa-color-surface-raised);
+    --_highlight-bg: var(--sa-color-highlight);
+    --_highlight-fg: var(--sa-color-on-highlight);
+    --_separator-border: var(--sa-color-line);
   }
-  .sa-native-select {
+
+  /* Wrapper parts lay out as if they weren't there, including on first paint before upgrade. */
+  ui-select-trigger,
+  ui-select-input {
+    display: contents;
+  }
+  ui-select-clear:not([hidden]) {
+    display: contents;
+  }
+  ui-select-clear[hidden] {
+    display: none;
+  }
+
+  .sa-select {
+    display: inline-flex;
+    align-items: stretch;
+    gap: calc(1.5 * var(--sa-unit));
+    width: fit-content;
+    min-width: 0;
+  }
+
+  /* Trigger button: styled like the input and native select. */
+  .sa-select-trigger {
     --_h: var(--sa-control-h);
     --_radius: var(--sa-radius-control);
     --_py: var(--sa-unit);
-    width: 100%;
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(2 * var(--sa-unit));
     min-width: 0;
     height: var(--_h);
     padding-block: var(--_py);
-    padding-inline: var(--sa-control-px) calc(8 * var(--sa-unit));
-    appearance: none;
+    padding-inline: var(--sa-control-px);
     border: var(--sa-border-width) solid var(--sa-color-line-control);
     border-radius: var(--_radius);
     background: var(--sa-color-field);
@@ -43,6 +69,8 @@
     font: inherit;
     font-size: var(--sa-text-control);
     line-height: var(--sa-leading-ui);
+    text-align: start;
+    cursor: pointer;
     outline: none;
     user-select: none;
     transition:
@@ -54,12 +82,7 @@
       --_radius: var(--sa-radius-control-sm);
       --_py: calc(0.5 * var(--sa-unit));
     }
-    & option,
-    & optgroup {
-      background-color: var(--sa-color-surface-raised);
-      color: var(--sa-color-ink);
-    }
-    &:hover:not(:disabled, :focus-visible, [readonly]) {
+    &:hover:not(:disabled, :focus-visible, [data-readonly], [aria-readonly="true"]) {
       border-color: var(--sa-color-line-control-hover);
     }
     &:focus-visible {
@@ -73,32 +96,379 @@
         box-shadow: var(--_select-shadow), var(--sa-invalid-focus-shadow);
       }
     }
-    &:disabled {
+    &:is(:disabled, [data-disabled]) {
       background: var(--sa-color-field-disabled);
+      opacity: var(--sa-disabled-opacity);
       cursor: not-allowed;
       pointer-events: none;
     }
-    /* Read-only looks like the editable select, without the dropdown icon, and doesn't open */
-    &[readonly] {
+    /* Read-only looks like the editable select, without the dropdown icon, and doesn't open. */
+    &:is([data-readonly], [aria-readonly="true"]) {
       cursor: default;
+      & > .sa-select-trigger-icon {
+        display: none;
+      }
     }
   }
-  .sa-native-select-icon {
-    position: absolute;
-    top: 50%;
-    right: var(--sa-control-px);
+
+  .sa-select-value-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    color: var(--sa-color-ink-muted);
+
+    &:empty {
+      display: none;
+    }
+    & svg {
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+    & svg:not([class*="size-"]) {
+      width: var(--sa-control-icon);
+      height: var(--sa-control-icon);
+    }
+  }
+
+  .sa-select-value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &[data-placeholder] {
+      color: var(--sa-color-ink-placeholder);
+    }
+  }
+
+  .sa-select-trigger-icon {
+    flex-shrink: 0;
     width: var(--sa-control-icon);
     height: var(--sa-control-icon);
+    margin-inline-start: auto;
     color: var(--sa-color-ink-muted);
     pointer-events: none;
-    user-select: none;
-    translate: 0 -50%;
-    .sa-native-select[readonly] + & {
+  }
+
+  .sa-select-clear {
+    flex-shrink: 0;
+  }
+
+  /* Popup panel: ui-sdk places it in the top layer and positions it against the trigger. */
+  .sa-select-content {
+    --_list-height: var(--available-height);
+    z-index: 50;
+    min-width: max(8rem, var(--anchor-width));
+    max-height: var(--available-height);
+    margin: 0;
+    padding: var(--sa-space-overlay);
+    overflow: hidden auto;
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-overlay);
+    background: var(--_bg);
+    box-shadow: var(--sa-shadow-overlay);
+    color: var(--sa-color-ink);
+    outline: none;
+    transform-origin: var(--transform-origin);
+    transition-property: opacity;
+    transition-duration: var(--sa-motion-fast);
+    transition-timing-function: var(--sa-motion-ease);
+
+    &:not([hidden]) {
+      display: block;
+    }
+    /* When a search input or explicit list is present, pin the search field and scroll the list. */
+    &:has(> .sa-select-input-wrapper, > .sa-select-list):not([hidden]) {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  /* As a sheet, the select rises from the bottom of the screen and ui-sdk owns its slide and backdrop. */
+  .sa-select-content[data-presentation="sheet"] {
+    --sheet-backdrop: var(--sa-color-scrim);
+    min-width: 0;
+    max-height: calc(0.85 * var(--visual-viewport-height, 100dvh));
+    padding-block: calc(3 * var(--sa-unit)) calc(var(--sa-space-overlay) + env(safe-area-inset-bottom));
+    border-width: var(--sa-border-width) 0 0;
+    border-radius: var(--sa-radius-overlay) var(--sa-radius-overlay) 0 0;
+    box-shadow: var(--sa-shadow-dialog);
+
+    &:has(> .sa-select-input-wrapper, > .sa-select-list):not([hidden]) {
+      padding-block: calc(3 * var(--sa-unit)) env(safe-area-inset-bottom);
+    }
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 1;
+    }
+    /* Drag handle indicating the sheet can be swiped down. */
+    &::before {
+      content: "";
+      display: block;
+      flex-shrink: 0;
+      width: 2.5rem;
+      height: 0.25rem;
+      margin: 0 auto calc(2 * var(--sa-unit));
+      border-radius: 9999px;
+      background: var(--sa-color-line);
+    }
+  }
+  /* Touch-friendly row height inside a bottom sheet. */
+  [data-presentation="sheet"] :is(.sa-select-item, .sa-select-select-all) {
+    min-height: 2.75rem;
+  }
+
+  /* Search input inside a searchable select. */
+  .sa-select-input-wrapper {
+    flex-shrink: 0;
+    padding: var(--sa-space-overlay);
+    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+  }
+  .sa-input-group.sa-select-input-group {
+    height: var(--sa-control-h-sm);
+    border-color: var(--sa-color-line-control);
+    border-radius: max(0px, calc(var(--sa-radius-overlay) - var(--sa-space-overlay)));
+    background: var(--sa-color-field);
+    box-shadow: none;
+
+    & > .sa-input-group-addon {
+      padding-inline-start: calc(2 * var(--sa-unit));
+    }
+  }
+  .sa-select-input-icon {
+    flex-shrink: 0;
+    width: var(--sa-control-icon);
+    height: var(--sa-control-icon);
+  }
+  .sa-select-input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0 calc(2 * var(--sa-unit)) 0 calc(1.5 * var(--sa-unit));
+    border: 0;
+    background: transparent;
+    color: var(--sa-color-ink);
+    font-size: var(--sa-text-control);
+    outline: none;
+
+    &::placeholder {
+      color: var(--sa-color-ink-placeholder);
+    }
+    &:disabled {
+      opacity: var(--sa-disabled-opacity);
+      cursor: not-allowed;
+    }
+  }
+
+  /* Scrollable list container when composed with search or status parts. */
+  .sa-select-list {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    max-height: var(--_list-height, 18rem);
+    padding: var(--sa-space-overlay);
+    overflow: hidden auto;
+    scroll-padding-block: var(--sa-space-overlay);
+    outline: none;
+
+    &:empty {
       display: none;
     }
   }
+
+  .sa-select-empty {
+    display: block;
+    padding: calc(4 * var(--sa-unit)) calc(3 * var(--sa-unit));
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-body);
+    text-align: center;
+
+    &:not([data-empty]) {
+      display: none;
+    }
+  }
+
+  .sa-select-status {
+    display: block;
+    flex-shrink: 0;
+    padding: calc(1.5 * var(--sa-unit)) calc(2.5 * var(--sa-unit));
+    border-top: var(--sa-border-width) solid var(--sa-color-line);
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .sa-select-group {
+    display: block;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .sa-select-group-label {
+    display: block;
+    padding: var(--sa-space-item-y) var(--sa-space-item-x);
+    color: var(--sa-color-ink-muted);
+    font-family: var(--sa-section-label-font);
+    font-size: var(--sa-section-label-text);
+    font-weight: var(--sa-section-label-weight);
+    letter-spacing: var(--sa-section-label-tracking);
+    line-height: 1rem;
+    text-transform: var(--sa-section-label-transform);
+  }
+
+  .sa-select-separator {
+    display: block;
+    height: 1px;
+    margin: var(--sa-unit) calc(-1 * var(--sa-space-overlay));
+    background: var(--_separator-border);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .sa-select-item,
+  .sa-select-select-all {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-item-gap);
+    padding-block: var(--sa-space-item-y);
+    padding-inline: var(--sa-space-item-x) calc(var(--sa-control-icon) + 4 * var(--sa-unit));
+    border-radius: var(--sa-radius-item);
+    color: inherit;
+    font-size: var(--sa-text-body);
+    line-height: var(--sa-leading-ui);
+    cursor: default;
+    outline: none;
+    user-select: none;
+
+    & svg {
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+    & svg:not([class*="size-"]) {
+      width: var(--sa-control-icon);
+      height: var(--sa-control-icon);
+    }
+    &[data-highlighted] {
+      background: var(--_highlight-bg);
+      color: var(--_highlight-fg);
+    }
+    &[data-disabled] {
+      opacity: var(--sa-disabled-opacity);
+      pointer-events: none;
+    }
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .sa-select-item-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+
+    &[data-mirror]:dir(rtl) {
+      scale: -1 1;
+    }
+  }
+  /* ui-sdk marks the content while any item has an icon part; items without one align with them. */
+  .sa-select-content[data-has-icons] .sa-select-item:not([data-has-icon]) {
+    padding-inline-start: calc(var(--sa-space-item-x) + var(--sa-control-icon) + var(--sa-space-item-gap));
+  }
+
+  .sa-select-item-text mark {
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .sa-select-item-indicator {
+    position: absolute;
+    inset-inline-end: calc(2 * var(--sa-unit));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+    pointer-events: none;
+
+    &:not([data-selected]) {
+      display: none;
+    }
+  }
+
+  /* Select-all option shows a check when every item is chosen, or a minus when some are. */
+  .sa-select-select-all-indicator {
+    position: absolute;
+    inset-inline-end: calc(2 * var(--sa-unit));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+    pointer-events: none;
+  }
+  .sa-select-select-all:not([aria-checked="true"]) > .sa-select-select-all-check,
+  .sa-select-select-all:not([aria-checked="mixed"]) > .sa-select-select-all-mixed {
+    display: none;
+  }
+
+  .sa-select-arrow {
+    position: absolute;
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    background: var(--_bg);
+    pointer-events: none;
+
+    &[data-side="bottom"] {
+      top: calc(-0.25rem - var(--sa-border-width));
+      rotate: 45deg;
+      border-inline-end-color: transparent;
+      border-block-end-color: transparent;
+    }
+    &[data-side="top"] {
+      bottom: calc(-0.25rem - var(--sa-border-width));
+      rotate: 45deg;
+      border-inline-start-color: transparent;
+      border-block-start-color: transparent;
+    }
+    &[data-side="right"] {
+      left: calc(-0.25rem - var(--sa-border-width));
+      rotate: 45deg;
+      border-inline-end-color: transparent;
+      border-block-start-color: transparent;
+    }
+    &[data-side="left"] {
+      right: calc(-0.25rem - var(--sa-border-width));
+      rotate: 45deg;
+      border-inline-start-color: transparent;
+      border-block-end-color: transparent;
+    }
+    .sa-select-content[data-presentation="sheet"] & {
+      display: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .sa-native-select {
+    .sa-select-trigger {
       transition-duration: 0s;
     }
   }

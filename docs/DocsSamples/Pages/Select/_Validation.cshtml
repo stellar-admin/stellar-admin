@@ -1,5 +1,7 @@
-﻿@model Index.BookingFormValidationModel
+@model DocsSamples.Pages.Select.Index.BookingFormValidationModel
 
-<sa-select asp-for="CabinClass" asp-items="@Html.GetEnumSelectList<CabinClass>()">
-    <option value="">-- Select cabin class --</option>
-</sa-select>
+<div class="w-full max-w-sm min-h-[270px]">
+    <!-- code begin -->
+    <sa-select asp-for="CabinClass" asp-items="@Html.GetEnumSelectList<CabinClass>()" placeholder="Select cabin class" />
+    <!-- code end -->
+</div>

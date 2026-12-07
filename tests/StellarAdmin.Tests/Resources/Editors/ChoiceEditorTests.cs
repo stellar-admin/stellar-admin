@@ -11,7 +11,7 @@ public class ChoiceEditorTests
     {
         // Arrange
         var europe = new SelectListGroup { Name = "Europe", Disabled = true };
-        var sut = new SelectEditor();
+        var sut = new NativeSelectEditor();
 
         // Act
         sut.UseItems([

@@ -121,7 +121,7 @@ public class FieldLabelTests
                                     fields.Add(model => model.ReferenceCode);
                                     fields
                                         .Add(model => model.SupplierId)
-                                        .UseSelectEditor(select => select.UseResource<Supplier>());
+                                        .UseNativeSelectEditor(select => select.UseResource<Supplier>());
                                     fields.Add(model => model.Billing.Street).Title =
                                         "Billing street";
                                     fields.Add(model => model.Shipping.Street).Title =

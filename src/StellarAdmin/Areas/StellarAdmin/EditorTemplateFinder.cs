@@ -22,7 +22,7 @@ internal static class EditorTemplateFinder
     )
     {
         ["Boolean"] = metadata =>
-            metadata.IsNullableValueType ? "Editors/Select" : "Editors/Checkbox",
+            metadata.IsNullableValueType ? "Editors/NativeSelect" : "Editors/Checkbox",
         ["Byte"] = _ => TextInput,
         ["Currency"] = _ => TextInput,
         ["Date"] = _ => "Editors/DateInput",
@@ -32,7 +32,7 @@ internal static class EditorTemplateFinder
         ["Decimal"] = _ => TextInput,
         ["Double"] = _ => TextInput,
         ["EmailAddress"] = _ => TextInput,
-        ["Enum"] = metadata => metadata.IsFlagsEnum ? TextInput : "Editors/Select",
+        ["Enum"] = metadata => metadata.IsFlagsEnum ? TextInput : "Editors/NativeSelect",
         ["Guid"] = _ => TextInput,
         ["Html"] = _ => "Editors/RichText",
         ["Int16"] = _ => TextInput,

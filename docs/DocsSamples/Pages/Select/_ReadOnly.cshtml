@@ -1,9 +1,12 @@
-<div class="w-full max-w-sm">
+<div class="w-full max-w-sm min-h-[220px]">
     <!-- code begin -->
-    <sa-select name="BookedCabin" label="Cabin class" readonly>
-        <option value="economy">Economy</option>
-        <option value="business" selected>Business</option>
-        <option value="first">First</option>
+    <sa-select id="select-readonly" name="BookedCabin" label="Booked cabin" value="business" readonly="true">
+        <sa-select-trigger />
+        <sa-select-content>
+            <sa-select-item value="economy">Economy</sa-select-item>
+            <sa-select-item value="business">Business</sa-select-item>
+            <sa-select-item value="first">First Class</sa-select-item>
+        </sa-select-content>
     </sa-select>
     <!-- code end -->
 </div>

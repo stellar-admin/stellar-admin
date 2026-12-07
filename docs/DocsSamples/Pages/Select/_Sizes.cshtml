@@ -1,16 +1,22 @@
-﻿<div class="flex flex-col gap-4">
-    <sa-select size="SelectSize.Small">
-        <option value="">-- Select cabin class --</option>
-        <option value="economy">Economy</option>
-        <option value="premium-economy">Premium Economy</option>
-        <option value="business">Business</option>
-        <option value="first">First</option>
-    </sa-select>
-    <sa-select>
-        <option value="">-- Select cabin class --</option>
-        <option value="economy">Economy</option>
-        <option value="premium-economy">Premium Economy</option>
-        <option value="business">Business</option>
-        <option value="first">First</option>
-    </sa-select>
+<div class="flex justify-center min-h-[250px]">
+    <!-- code begin -->
+    <div class="flex flex-col gap-4">
+        <sa-select size="SelectSize.Small" value="economy" class="w-56">
+            <sa-select-trigger />
+            <sa-select-content>
+                <sa-select-item value="economy">Economy</sa-select-item>
+                <sa-select-item value="premium-economy">Premium Economy</sa-select-item>
+                <sa-select-item value="business">Business</sa-select-item>
+            </sa-select-content>
+        </sa-select>
+        <sa-select value="economy" class="w-56">
+            <sa-select-trigger />
+            <sa-select-content>
+                <sa-select-item value="economy">Economy</sa-select-item>
+                <sa-select-item value="premium-economy">Premium Economy</sa-select-item>
+                <sa-select-item value="business">Business</sa-select-item>
+            </sa-select-content>
+        </sa-select>
+    </div>
+    <!-- code end -->
 </div>

@@ -92,11 +92,11 @@ A `<sa-details>` nested in a grid item measures its own width, so set `columns-s
     <sa-input asp-for="Email" column-span="2" />
     <sa-input asp-for="Departure" />
     <sa-input asp-for="Return" />
-    <sa-select asp-for="Cabin" column-span-lg="2">
+    <sa-native-select asp-for="Cabin" column-span-lg="2">
         <option value="economy">Economy</option>
         <option value="premium-economy">Premium Economy</option>
         <option value="business">Business</option>
-    </sa-select>
+    </sa-native-select>
     <sa-textarea asp-for="Notes" rows="3" column-span="full" />
 </sa-grid>
 ```

@@ -99,7 +99,7 @@ internal static class UserResourceRegistration
                                         field =>
                                         {
                                             field.Title = "Department";
-                                            field.UseSelectEditor(options =>
+                                            field.UseNativeSelectEditor(options =>
                                             {
                                                 options.UseResource<Department>();
                                                 options.EmptyChoiceText = "Not specified";
@@ -114,7 +114,7 @@ internal static class UserResourceRegistration
                                             field =>
                                             {
                                                 field.Title = "Preferred language";
-                                                field.UseSelectEditor(options =>
+                                                field.UseNativeSelectEditor(options =>
                                                 {
                                                     options.UseItems(UserLookups.Languages());
                                                     options.EmptyChoiceText = "Not specified";
@@ -126,7 +126,7 @@ internal static class UserResourceRegistration
                                             field =>
                                             {
                                                 field.Title = "Time zone";
-                                                field.UseSelectEditor(options =>
+                                                field.UseNativeSelectEditor(options =>
                                                 {
                                                     options.UseItems(UserLookups.TimeZones());
                                                     options.EmptyChoiceText = "Not specified";
@@ -206,7 +206,7 @@ internal static class UserResourceRegistration
                                         field =>
                                         {
                                             field.Title = "Department";
-                                            field.UseSelectEditor(options =>
+                                            field.UseNativeSelectEditor(options =>
                                             {
                                                 options.UseResource<Department>();
                                                 options.EmptyChoiceText = "Not specified";
@@ -221,7 +221,7 @@ internal static class UserResourceRegistration
                                             field =>
                                             {
                                                 field.Title = "Preferred language";
-                                                field.UseSelectEditor(options =>
+                                                field.UseNativeSelectEditor(options =>
                                                 {
                                                     options.UseItems(UserLookups.Languages());
                                                     options.EmptyChoiceText = "Not specified";
@@ -233,7 +233,7 @@ internal static class UserResourceRegistration
                                             field =>
                                             {
                                                 field.Title = "Time zone";
-                                                field.UseSelectEditor(options =>
+                                                field.UseNativeSelectEditor(options =>
                                                 {
                                                     options.UseItems(UserLookups.TimeZones());
                                                     options.EmptyChoiceText = "Not specified";

@@ -101,13 +101,13 @@ public class ChoiceEditorTests
     }
 
     [Test]
-    public async Task SelectEditor_EmptyChoiceText_ReplacesNotSet()
+    public async Task NativeSelectEditor_EmptyChoiceText_ReplacesNotSet()
     {
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
             fields
                 .Add(model => model.OptionalCabin)
-                .UseSelectEditor(select => select.EmptyChoiceText = "Any cabin")
+                .UseNativeSelectEditor(select => select.EmptyChoiceText = "Any cabin")
         );
         using var client = sut.CreateClient();
 
@@ -526,13 +526,13 @@ public class ChoiceEditorTests
     }
 
     [Test]
-    public async Task SelectEditor_GroupedChoices_RendersOptionGroups()
+    public async Task NativeSelectEditor_GroupedChoices_RendersOptionGroups()
     {
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
             fields
                 .Add(model => model.Seat)
-                .UseSelectEditor(select =>
+                .UseNativeSelectEditor(select =>
                     select.UseItems([
                         new ChoiceItem("1a", "1A") { Group = new("Front") },
                         new ChoiceItem("any", "Any seat"),
@@ -563,7 +563,7 @@ public class ChoiceEditorTests
     }
 
     [Test]
-    public async Task SelectEditor_EnumGroupNames_RendersOptionGroups()
+    public async Task NativeSelectEditor_EnumGroupNames_RendersOptionGroups()
     {
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
@@ -621,11 +621,11 @@ public class ChoiceEditorTests
     }
 
     [Test]
-    public async Task SelectEditor_RequiredUnsetValue_AddsEmptyChoice()
+    public async Task NativeSelectEditor_RequiredUnsetValue_AddsEmptyChoice()
     {
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
-            fields.Add(model => model.Seat).UseSelectEditor(select => select.UseItems(SeatChoices))
+            fields.Add(model => model.Seat).UseNativeSelectEditor(select => select.UseItems(SeatChoices))
         );
         using var client = sut.CreateClient();
 
@@ -643,12 +643,12 @@ public class ChoiceEditorTests
     }
 
     [Test]
-    public async Task SelectEditor_RequiredValueSet_LeavesOutEmptyChoice()
+    public async Task NativeSelectEditor_RequiredValueSet_LeavesOutEmptyChoice()
     {
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
         {
-            fields.Add(model => model.Seat).UseSelectEditor(select => select.UseItems(SeatChoices));
+            fields.Add(model => model.Seat).UseNativeSelectEditor(select => select.UseItems(SeatChoices));
             fields.Add(model => model.RequiredCabin);
         });
         using var client = sut.CreateClient();
@@ -722,13 +722,13 @@ public class ChoiceEditorTests
     }
 
     [Test]
-    public async Task SelectEditor_SuppliedEmptyChoice_IsNotDuplicated()
+    public async Task NativeSelectEditor_SuppliedEmptyChoice_IsNotDuplicated()
     {
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
             fields
                 .Add(model => model.Preference)
-                .UseSelectEditor(select =>
+                .UseNativeSelectEditor(select =>
                     select.UseItems([new ChoiceItem("", "Any seat"), .. SeatChoices])
                 )
         );
@@ -758,7 +758,7 @@ public class ChoiceEditorTests
                 .UseRadioGroupEditor(radio => radio.EmptyChoice = EmptyChoice.Include);
             fields
                 .Add(model => model.OptionalCabin)
-                .UseSelectEditor(select => select.EmptyChoice = EmptyChoice.Omit);
+                .UseNativeSelectEditor(select => select.EmptyChoice = EmptyChoice.Omit);
             fields
                 .Add(model => model.Cabins)
                 .UseCheckboxGroupEditor(group => group.EmptyChoice = EmptyChoice.Include);
@@ -846,7 +846,7 @@ public class ChoiceEditorTests
     {
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
-            fields.Add(model => model.Seat).UseSelectEditor()
+            fields.Add(model => model.Seat).UseNativeSelectEditor()
         );
         using var client = sut.CreateClient();
 
@@ -860,7 +860,7 @@ public class ChoiceEditorTests
             .That(
                 logs.ConfigurationProblems.Any(log =>
                     log.Message.Contains(
-                        "instead of SelectEditor because SelectEditor has no items"
+                        "instead of NativeSelectEditor because NativeSelectEditor has no items"
                     )
                 )
             )

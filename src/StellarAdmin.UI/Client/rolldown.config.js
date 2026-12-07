@@ -29,6 +29,7 @@ export default defineConfig({
     questionnaire: "js/web-components/ui-sa-questionnaire.js",
     "rich-text-editor": "js/entries/rich-text-editor.js",
     "segmented-control": "@ui-sdk/web/segmented-control",
+    select: "@ui-sdk/web/select",
     sidebar: "js/web-components/ui-sa-sidebar.js",
     slider: "@ui-sdk/web/slider",
     table: "js/web-components/ui-sa-table.js",

@@ -108,7 +108,7 @@ Renders a field that groups a form control with its label, description and error
           <sa-field-label for="exp-month">
             Month
           </sa-field-label>
-          <sa-select id="exp-month">
+          <sa-native-select id="exp-month">
             <option value="01">01</option>
             <option value="02">02</option>
             <option value="03">03</option>
@@ -121,20 +121,20 @@ Renders a field that groups a form control with its label, description and error
             <option value="10">10</option>
             <option value="11">11</option>
             <option value="12">12</option>
-          </sa-select>
+          </sa-native-select>
         </sa-field>
         <sa-field>
           <sa-field-label for="exp-year">
             Year
           </sa-field-label>
-          <sa-select id="exp-year">
+          <sa-native-select id="exp-year">
             <option value="2024">2024</option>
             <option value="2025">2025</option>
             <option value="2026">2026</option>
             <option value="2027">2027</option>
             <option value="2028">2028</option>
             <option value="2029">2029</option>
-          </sa-select>
+          </sa-native-select>
         </sa-field>
         <sa-field>
           <sa-field-label for="cvv">CVV</sa-field-label>
@@ -205,8 +205,8 @@ Renders a field that groups a form control with its label, description and error
             <sa-input asp-for="Name"/>
             <sa-input asp-for="CardNumber"/>
             <div class="grid grid-cols-3 gap-4">
-                <sa-select asp-for="Month" asp-items="@months" />
-                <sa-select asp-for="Year" asp-items="@years" />
+                <sa-native-select asp-for="Month" asp-items="@months" />
+                <sa-native-select asp-for="Year" asp-items="@years" />
                 <sa-input asp-for="Cvv"/>
             </div>
         </sa-field-group>

@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model DocsSamples.Pages.Select.Index
 
 <docs-example-wrapper>
@@ -8,17 +8,26 @@
     <docs-example title="Model Binding">
         <partial name="_ModelBinding" for="Model.BookingForm"/>
     </docs-example>
+    <docs-example title="Validation">
+        <partial name="_Validation" for="Model.BookingFormValidation"/>
+    </docs-example>
     <docs-example title="Groups">
         <partial name="_Groups"/>
     </docs-example>
+    <docs-example title="Icons">
+        <partial name="_Icons"/>
+    </docs-example>
+    <docs-example title="Search">
+        <partial name="_Search"/>
+    </docs-example>
+    <docs-example title="Clearable">
+        <partial name="_Clearable"/>
+    </docs-example>
+    <docs-example title="Multiple">
+        <partial name="_Multiple"/>
+    </docs-example>
     <docs-example title="Sizes">
         <partial name="_Sizes"/>
-    </docs-example>
-    <docs-example title="Field (Explicit)">
-        <partial name="_FieldExplicit"/>
-    </docs-example>
-    <docs-example title="Field (Implicit)">
-        <partial name="_FieldImplicit"/>
     </docs-example>
     <docs-example title="Disabled">
         <partial name="_Disabled"/>
@@ -26,16 +35,13 @@
     <docs-example title="Read Only">
         <partial name="_ReadOnly"/>
     </docs-example>
-    <docs-example title="Validation">
-        <partial name="_Validation" for="Model.BookingFormValidation"/>
+    <docs-example title="Sheet Presentation">
+        <partial name="_Presentation"/>
     </docs-example>
-    <docs-example title="Manual Validation (Explicit Field)">
-        <partial name="_ManualValidationExplicit"/>
-    </docs-example>
-    <docs-example title="Manual Validation (Implicit Field)">
-        <partial name="_ManualValidationImplicit"/>
+    <docs-example title="Change Event">
+        <partial name="_ChangeEvent"/>
     </docs-example>
     <docs-example title="Part Classes">
-        <partial name="_ClassNames" />
+        <partial name="_ClassNames"/>
     </docs-example>
 </docs-example-wrapper>

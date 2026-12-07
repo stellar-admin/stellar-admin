@@ -261,11 +261,11 @@ public class DependentFieldTests
 
     private static void ConfigureFields(ResourceFieldsBuilder<TripFieldsModel> fields)
     {
-        fields.Add(trip => trip.CountryId).UseSelectEditor(UseCountries);
+        fields.Add(trip => trip.CountryId).UseNativeSelectEditor(UseCountries);
         fields
             .Add(trip => trip.CityId)
             .DependsOn(trip => trip.CountryId)
-            .UseSelectEditor(select =>
+            .UseNativeSelectEditor(select =>
                 select.UseItems((trip, _, _) => Task.FromResult(Cities(trip.CountryId!.Value)))
             );
         fields
@@ -310,6 +310,6 @@ public class DependentFieldTests
                     .AddSingleton<PlaceLookupSource>()
         );
 
-    private static void UseCountries(SelectEditor select) =>
+    private static void UseCountries(NativeSelectEditor select) =>
         select.UseItems([new ChoiceItem("1", "Japan"), new ChoiceItem("2", "Chile")]);
 }

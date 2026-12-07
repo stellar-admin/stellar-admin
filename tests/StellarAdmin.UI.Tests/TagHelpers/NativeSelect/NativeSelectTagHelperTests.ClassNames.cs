@@ -1,18 +1,18 @@
 using StellarAdmin.UI.Tests.Support;
 
-namespace StellarAdmin.UI.Tests.TagHelpers.Select;
+namespace StellarAdmin.UI.Tests.TagHelpers.NativeSelect;
 
-public partial class SelectTagHelperTests
+public partial class NativeSelectTagHelperTests
 {
     [Test]
     public async Task ProcessAsync_WhenClassNamesAreConfigured_AppliesClassesToExpectedElements()
     {
         // Arrange
         using var context = new RenderingContext();
-        var sut = new SelectTagHelper(context.Generator, context.Icons)
+        var sut = new NativeSelectTagHelper(context.Generator, context.Icons)
         {
             ViewContext = context.ViewContext,
-            ClassNames = new SelectClassNames { Control = "select-control" },
+            ClassNames = new NativeSelectClassNames { Control = "select-control" },
         };
 
         // Act

@@ -1,4 +1,4 @@
-@inherits FieldEditorView<SelectEditor>
+@inherits FieldEditorView<NativeSelectEditor>
 
 @{
     // While a field its choices depend on has no value, the select is disabled and its only choice says why. A disabled
@@ -11,5 +11,5 @@
 {
     <input type="hidden" name="@Html.NameForModel()" value="" />
 }
-<sa-select class-names="@EditorClassNamesMapper.ForSelect(Editor)" asp-for="@Model" asp-items="@items"
-           label="@Title" description="@Description" readonly="@IsReadOnly" disabled="@(IsDisabled || waiting)" />
+<sa-native-select class-names="@EditorClassNamesMapper.ForNativeSelect(Editor)" asp-for="@Model" asp-items="@items"
+                  label="@Title" description="@Description" readonly="@IsReadOnly" disabled="@(IsDisabled || waiting)" />

@@ -138,12 +138,12 @@ public class ResourceReferenceTests
     }
 
     [Test]
-    public async Task SelectEditor_FractionalValues_FormatsInCurrentCulture()
+    public async Task NativeSelectEditor_FractionalValues_FormatsInCurrentCulture()
     {
         // Arrange
         await using var sut = await EfCoreTestHost.CreateAsync();
         await using var scope = sut.Services.CreateAsyncScope();
-        var editor = TestEditors.Create<SelectEditor<Product>>();
+        var editor = TestEditors.Create<NativeSelectEditor<Product>>();
         editor.UseItems<Category>(
             category => category.Id + 0.5,
             category => category.Name,
@@ -245,7 +245,7 @@ public class ResourceReferenceTests
                 create.Fields(fields =>
                     fields
                         .Add(product => product.CategoryId)
-                        .UseSelectEditor(options =>
+                        .UseNativeSelectEditor(options =>
                         {
                             options.UseItems<Category>(
                                 category => category.Id,
@@ -409,7 +409,7 @@ public class ResourceReferenceTests
             {
                 fields.Add(product => product.Name);
                 fields.Add(product => product.Price);
-                fields.Add(product => product.CategoryId).UseSelectEditor(ConfigureCategoryItems);
+                fields.Add(product => product.CategoryId).UseNativeSelectEditor(ConfigureCategoryItems);
             })
         );
     }
@@ -419,7 +419,7 @@ public class ResourceReferenceTests
             create.Fields(fields =>
             {
                 fields.Add(model => model.Name);
-                fields.Add(model => model.CategoryId).UseSelectEditor(ConfigureCategoryItems);
+                fields.Add(model => model.CategoryId).UseNativeSelectEditor(ConfigureCategoryItems);
             })
         );
 
@@ -427,12 +427,12 @@ public class ResourceReferenceTests
     {
         resource.AllowEdit(edit =>
             edit.Fields(fields =>
-                fields.Add(product => product.CategoryId).UseSelectEditor(ConfigureCategoryItems)
+                fields.Add(product => product.CategoryId).UseNativeSelectEditor(ConfigureCategoryItems)
             )
         );
     }
 
-    private static void ConfigureCategoryItems(SelectEditor options)
+    private static void ConfigureCategoryItems(NativeSelectEditor options)
     {
         options.UseItems<Category>(
             category => category.Id,

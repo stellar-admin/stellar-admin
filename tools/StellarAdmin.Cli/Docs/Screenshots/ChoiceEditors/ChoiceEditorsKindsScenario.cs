@@ -25,7 +25,7 @@ public sealed class ChoiceEditorsKindsScenario : Scenario
             resource.AllowCreate<TripChoicesForm, TripChoicesFormHandler>(create =>
                 create.Fields(fields =>
                 {
-                    fields.Add(form => form.TripType).UseSelectEditor();
+                    fields.Add(form => form.TripType).UseNativeSelectEditor();
                     fields.Add(form => form.Difficulty).UseRadioGroupEditor();
                     fields.Add(form => form.RoomType).UseSegmentedControlEditor();
                     fields.Add(form => form.PaymentMethods).UseCheckboxGroupEditor();

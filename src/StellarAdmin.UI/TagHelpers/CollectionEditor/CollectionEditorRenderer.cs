@@ -306,14 +306,14 @@ internal sealed class CollectionEditorRenderer(
             }
 
             var select = new TagHelperOutput(
-                "sa-select",
+                "sa-native-select",
                 attributes,
                 (_, _) =>
                     Task.FromResult<TagHelperContent>(
                         new DefaultTagHelperContent().SetHtmlContent(options)
                     )
             );
-            await new SelectTagHelper(generator, icons)
+            await new NativeSelectTagHelper(generator, icons)
             {
                 ViewContext = viewContext,
                 WrapInField = false,

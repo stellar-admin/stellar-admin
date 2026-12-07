@@ -1,19 +1,57 @@
-<div class="w-full max-w-md">
+<div class="w-full max-w-sm min-h-[280px]">
+    <style>
+        .travel-select-field {
+            --travel-accent: #0f766e;
+            padding: 1rem;
+            border-left: 4px solid var(--travel-accent);
+            border-radius: 0.75rem;
+            background: color-mix(in srgb, var(--travel-accent) 8%, transparent);
+        }
+
+        .dark .travel-select-field {
+            --travel-accent: #5eead4;
+        }
+
+        .travel-select-label {
+            color: var(--travel-accent);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .travel-select-help {
+            color: var(--travel-accent);
+            font-style: italic;
+        }
+
+        .travel-select-trigger {
+            border-color: var(--travel-accent);
+        }
+
+        .travel-select-popover {
+            border-color: var(--travel-accent);
+        }
+    </style>
     <!-- code begin -->
     @{
         var partClasses = new SelectClassNames
         {
-            Root = "travel-field",
-            Label = "travel-label",
-            Description = "travel-help",
-            Control = "travel-select-control",
+            Root = "travel-select-field",
+            Label = "travel-select-label",
+            Description = "travel-select-help",
+            Trigger = "travel-select-trigger",
+            Popover = "travel-select-popover",
         };
     }
 
-    <sa-select id="classes-cabin" label="Cabin class" description="Choose your preferred cabin." class-names="@partClasses">
-        <option value="economy">Economy</option>
-        <option value="business">Business</option>
-        <option value="first">First</option>
+    <sa-select label="Cabin class" description="Choose your preferred cabin." value="premium-economy" class-names="@partClasses">
+        <sa-select-trigger />
+        <sa-select-content>
+            <sa-select-item value="economy">Economy</sa-select-item>
+            <sa-select-item value="premium-economy">Premium Economy</sa-select-item>
+            <sa-select-item value="business">Business</sa-select-item>
+            <sa-select-item value="first">First Class</sa-select-item>
+        </sa-select-content>
     </sa-select>
     <!-- code end -->
 </div>

@@ -11,7 +11,7 @@ public partial class FieldInputBaseTagHelperTests
     [Arguments("input")]
     [Arguments("input-checkbox")]
     [Arguments("textarea")]
-    [Arguments("select")]
+    [Arguments("native-select")]
     [Arguments("switch")]
     [Arguments("toggle")]
     [Arguments("input-otp")]
@@ -102,7 +102,7 @@ public partial class FieldInputBaseTagHelperTests
     [Arguments("input")]
     [Arguments("input-checkbox")]
     [Arguments("textarea")]
-    [Arguments("select")]
+    [Arguments("native-select")]
     [Arguments("switch")]
     [Arguments("toggle")]
     [Arguments("input-otp")]
@@ -166,6 +166,7 @@ public partial class FieldInputBaseTagHelperTests
     [Arguments("segmented-control", "[role=radiogroup]")]
     [Arguments("toggle-group", "[role=group]")]
     [Arguments("slider", "ui-slider-thumb")]
+    [Arguments("select", "[data-slot=select-trigger]")]
     public async Task ProcessAsync_WithDescriptionAndError_DescribesGroupByBoth(
         string kind,
         string selector
@@ -271,6 +272,7 @@ public partial class FieldInputBaseTagHelperTests
     [Arguments("segmented-control", "[role=radiogroup]")]
     [Arguments("toggle-group", "[role=group]")]
     [Arguments("slider", "ui-slider-thumb")]
+    [Arguments("select", "[data-slot=select-trigger]")]
     public async Task ProcessAsync_WhenModelStateHasError_MarksGroupInvalid(
         string kind,
         string selector

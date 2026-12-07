@@ -1,16 +1,16 @@
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using StellarAdmin.UI.Tests.Support;
 
-namespace StellarAdmin.UI.Tests.TagHelpers.Select;
+namespace StellarAdmin.UI.Tests.TagHelpers.NativeSelect;
 
-public partial class SelectTagHelperTests
+public partial class NativeSelectTagHelperTests
 {
     [Test]
     public async Task ProcessAsync_ReadonlyAttribute_AddsAriaReadonlyAndKeepsItClosed()
     {
         // Arrange
         using var context = new RenderingContext();
-        var sut = new SelectTagHelper(context.Generator, context.Icons)
+        var sut = new NativeSelectTagHelper(context.Generator, context.Icons)
         {
             ViewContext = context.ViewContext,
         };

@@ -5,11 +5,11 @@
         <sa-card-description>By number of products</sa-card-description>
         <sa-card-action>
             <sa-widget-form>
-                <sa-select name="Count" size="SelectSize.Small" aria-label="Categories to show">
+                <sa-native-select name="Count" size="NativeSelectSize.Small" aria-label="Categories to show">
                     <option value="3" selected="@(Model.Count == 3)">Top 3</option>
                     <option value="5" selected="@(Model.Count == 5)">Top 5</option>
                     <option value="10" selected="@(Model.Count == 10)">Top 10</option>
-                </sa-select>
+                </sa-native-select>
             </sa-widget-form>
         </sa-card-action>
     </sa-card-header>

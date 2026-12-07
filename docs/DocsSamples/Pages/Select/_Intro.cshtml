@@ -1,7 +1,13 @@
-﻿<sa-select>
-    <option value="">-- Select cabin class --</option>
-    <option value="economy">Economy</option>
-    <option value="premium-economy">Premium Economy</option>
-    <option value="business">Business</option>
-    <option value="first">First</option>
-</sa-select>
+<div class="flex justify-center min-h-[220px]">
+    <!-- code begin -->
+    <sa-select id="select-intro" placeholder="Select cabin class" class="w-56">
+        <sa-select-trigger />
+        <sa-select-content>
+            <sa-select-item value="economy">Economy</sa-select-item>
+            <sa-select-item value="premium-economy">Premium Economy</sa-select-item>
+            <sa-select-item value="business">Business</sa-select-item>
+            <sa-select-item value="first">First Class</sa-select-item>
+        </sa-select-content>
+    </sa-select>
+    <!-- code end -->
+</div>

@@ -46,7 +46,7 @@ fields.Add(booking => booking.Notes, field =>
 | Formatted text stored as HTML: headings, lists, links, tables, images | `RichTextEditor` (inferred for `[DataType(DataType.Html)]`; [rich text](#rich-text)) |
 | `DateOnly`, `DateTime`, `TimeOnly` | `DateInputEditor`, `DateTimeInputEditor`, `TimeInputEditor` (inferred) |
 | `bool` as a checkbox / a switch | `CheckboxEditor` (inferred) / `ToggleEditor` |
-| Enum or fixed list, compact | `SelectEditor` (inferred for enums) |
+| Enum or fixed list, compact | `NativeSelectEditor` (inferred for enums) |
 | Enum or fixed list, all options visible, with descriptions | `RadioGroupEditor`; `Appearance = RadioGroupAppearance.Cards` for selectable cards |
 | Two to five short options in a row | `SegmentedControlEditor` |
 | Several values from a short list (collection property) | `CheckboxGroupEditor` or `ToggleGroupEditor` |
@@ -54,13 +54,13 @@ fields.Add(booking => booking.Notes, field =>
 | Keys and values (`Dictionary<string, string>`, `Dictionary<Season, decimal>`) | `DictionaryEditor` (inferred; [lists and dictionaries](#lists-and-dictionaries)) |
 | Whole number in a range | `SliderEditor` |
 | Verification or PIN code | `OneTimeCodeEditor` |
-| Foreign key with few related rows | `SelectEditor`, with items from the related resource ([relationships](relationships.md)) |
+| Foreign key with few related rows | `NativeSelectEditor`, with items from the related resource ([relationships](relationships.md)) |
 | Foreign key with many related rows, searchable, create new | `LookupSheetEditor` ([relationships](relationships.md)) |
 | Several keys from a long list (many-to-many) | `MultiLookupSheetEditor` ([relationships](relationships.md)) |
 | Image stored as a file name, key or URL | `ImageEditor` ([images](#images)) |
 | Name of an icon (an amenity's or a category's icon) | `IconEditor` ([icons](#icons)) |
 
-The built-in editors are chosen only with their methods: `UseEditor<SelectEditor>` doesn't compile. There is no general file upload, colour or tag-input editor, and no editor for a list of records or complex values.
+The built-in editors are chosen only with their methods: `UseEditor<NativeSelectEditor>` doesn't compile. There is no general file upload, colour or tag-input editor, and no editor for a list of records or complex values.
 
 A `string` without `[DataType]` gets a single-line text input, however long its values are. Descriptions, bios, notes and other long text, often a property with no `MaxLength` or a large one, need `TextareaEditor`, or `RichTextEditor` when the values are HTML. The data shows which: seed data or stored values that contain tags, or app views that render the property with `Html.Raw`. Use `RichTextEditor` only for HTML; plain text loses its line breaks there, because HTML ignores them.
 
@@ -82,7 +82,7 @@ A `string` without `[DataType]` gets a single-line text input, however long its 
 | `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` with a string or enum key and a string, number or enum value | Dictionary editor |
 | Foreign key (`int CustomerId`) on an EF Core entity form, `Customer` a registered resource | `LookupSheetEditor` of customers |
 | Many-to-many navigation on an EF Core entity form, related type a registered resource | `MultiLookupSheetEditor` |
-| Any other foreign key | **Number input**: configure `SelectEditor` or `LookupSheetEditor` |
+| Any other foreign key | **Number input**: configure `NativeSelectEditor` or `LookupSheetEditor` |
 
 Settings left unset are inferred from the property (for example, `SliderEditor` takes `Min`/`Max` from `[Range]`, `OneTimeCodeEditor` takes `Length` from the property's maximum length); explicit settings win.
 
@@ -96,7 +96,7 @@ Settings left unset are inferred from the property (for example, `SliderEditor` 
 | `DateInputEditor` | `Min`, `Max`, `Step` (days) |
 | `DateTimeInputEditor`, `TimeInputEditor` | `Min`, `Max`, `Step` (`TimeSpan`) |
 | `CheckboxEditor`, `ToggleEditor` | None |
-| `SelectEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText`; choice groups render as option groups |
+| `NativeSelectEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText`; choice groups render as option groups |
 | `RadioGroupEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText`, `Appearance` (`RadioGroupAppearance.Default`, `Cards`), `Columns(...)`, `Flow` (`RadioGroupFlow.Across`, `Down`) |
 | `CheckboxGroupEditor` | `UseItems(...)`, `Appearance` (`CheckboxGroupAppearance.Default`, `Cards`), `Columns(...)`, `Flow` (`CheckboxGroupFlow.Across`, `Down`); collection properties |
 | `SegmentedControlEditor` | `UseItems(...)`, `EmptyChoice`, `EmptyChoiceText` |
@@ -121,7 +121,7 @@ fields.Add(booking => booking.Travellers).UseSliderEditor(slider =>
 
 ## Choices
 
-Choice editors (`SelectEditor`, `RadioGroupEditor`, `CheckboxGroupEditor`, `SegmentedControlEditor`, `ToggleGroupEditor`) get their choices from:
+Choice editors (`NativeSelectEditor`, `RadioGroupEditor`, `CheckboxGroupEditor`, `SegmentedControlEditor`, `ToggleGroupEditor`) get their choices from:
 
 1. `UseItems(...)` or `UseResource<T>()` when called.
 2. On an EF Core entity form, a foreign key's or many-to-many navigation's related resource ([relationships](relationships.md#the-related-resource)).
@@ -176,7 +176,7 @@ A `ChoiceItem(Value, Title)` also takes `Description`, `Disabled`, `Group` (`new
 
 The editor adds a first choice that clears the value, labelled `EmptyChoiceText` ("Not set").
 
-- `EmptyChoice.Auto` (default): added for optional values (`int?`, nullable enums, `bool?`, `string?` without `[Required]`). `SelectEditor` also shows it while a required value is still unset.
+- `EmptyChoice.Auto` (default): added for optional values (`int?`, nullable enums, `bool?`, `string?` without `[Required]`). `NativeSelectEditor` also shows it while a required value is still unset.
 - `EmptyChoice.Include` always adds it; `EmptyChoice.Omit` never does.
 - Collections never get one.
 
@@ -228,7 +228,7 @@ fields.Add(tour => tour.GuidesByLanguage).UseDictionaryEditor(dictionary =>
 });
 ```
 
-- An enum key or value is a select of its members; `UseItems` and `UseResource<T>` take the same sources as `SelectEditor` ([choices](#choices)). Keys are unique, so with a select key the dictionary has at most one entry per item.
+- An enum key or value is a select of its members; `UseItems` and `UseResource<T>` take the same sources as `NativeSelectEditor` ([choices](#choices)). Keys are unique, so with a select key the dictionary has at most one entry per item.
 - Lists hold text and numbers only. A list of enum members is a `CheckboxGroupEditor` or `ToggleGroupEditor`, and a list of related records a `MultiLookupSheetEditor`.
 - The browser checks each row, and the panel checks the posted rows again on save: the number of items, duplicates, a dictionary row's missing key or value, and each item's pattern, length and range. A row's error shows under the row and the number of items under the field.
 - A handler's `ResourceValidationError` for an item goes under that row: `new ResourceValidationError("Highlights[2]", "...")`, or `"LocalNames[1].Key"` for a dictionary's key.

@@ -34,7 +34,7 @@ public class EditorCheckTests
         using var provider = CreateProvider(fields =>
             fields
                 .Add(tour => tour.GuideCode)
-                .UseSelectEditor(select => select.UseItems(new NumberItems()))
+                .UseNativeSelectEditor(select => select.UseItems(new NumberItems()))
         );
 
         // Act
@@ -55,7 +55,7 @@ public class EditorCheckTests
         {
             fields
                 .Add(tour => tour.GuideId)
-                .UseSelectEditor(select => select.UseItems(new NumberItems()));
+                .UseNativeSelectEditor(select => select.UseItems(new NumberItems()));
             fields
                 .Add(tour => tour.StopIds)
                 .UseCheckboxGroupEditor(group => group.UseItems(new NumberItems()));
@@ -201,7 +201,7 @@ public class EditorCheckTests
         using var provider = CreateProvider(fields =>
         {
             fields.Add(tour => tour.Featured).UseToggleEditor();
-            fields.Add(tour => tour.Level).UseSelectEditor();
+            fields.Add(tour => tour.Level).UseNativeSelectEditor();
             fields
                 .Add(tour => tour.Airport)
                 .UseLookupSheetEditor(lookup =>

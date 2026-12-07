@@ -452,7 +452,7 @@ public class FieldStateTests
     ) =>
         editor switch
         {
-            "select" => fields.Add(model => model.Cabin).UseSelectEditor(),
+            "select" => fields.Add(model => model.Cabin).UseNativeSelectEditor(),
             "radio-group" => fields.Add(model => model.Cabin).UseRadioGroupEditor(),
             "segmented-control" => fields.Add(model => model.Cabin).UseSegmentedControlEditor(),
             "toggle-group" => fields.Add(model => model.Cabin).UseToggleGroupEditor(),

@@ -113,11 +113,11 @@ internal static class TripResourceRegistration
     {
         fields
             .Add(trip => trip.CountryId)
-            .UseSelectEditor(select => select.UseItems(TripCatalog.CountryChoices()));
+            .UseNativeSelectEditor(select => select.UseItems(TripCatalog.CountryChoices()));
         fields
             .Add(trip => trip.CityId)
             .DependsOn(trip => trip.CountryId)
-            .UseSelectEditor(select =>
+            .UseNativeSelectEditor(select =>
                 select.UseItems(
                     (trip, services, cancellationToken) =>
                         services

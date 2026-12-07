@@ -127,7 +127,7 @@ public class ResourceDbContextTests
                 edit.Fields(fields =>
                     fields
                         .Add(product => product.CategoryId)
-                        .UseSelectEditor(select =>
+                        .UseNativeSelectEditor(select =>
                             select.UseItems<Category>(
                                 category => category.Id,
                                 category => category.Name,
@@ -165,7 +165,7 @@ public class ResourceDbContextTests
                 edit.Fields(fields =>
                     fields
                         .Add(product => product.CategoryId)
-                        .UseSelectEditor(select =>
+                        .UseNativeSelectEditor(select =>
                             select.UseItems<Category>(
                                 category => category.Id,
                                 category => category.Name

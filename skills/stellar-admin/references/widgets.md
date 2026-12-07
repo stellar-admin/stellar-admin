@@ -107,10 +107,10 @@ A widget can have its own controls, such as a period picker. Mark the properties
         <sa-card-title>Revenue</sa-card-title>
         <sa-card-action>
             <sa-widget-form>
-                <sa-select name="Days" size="SelectSize.Small" aria-label="Period">
+                <sa-native-select name="Days" size="NativeSelectSize.Small" aria-label="Period">
                     <option value="30" selected="@(Model.Days == 30)">30 days</option>
                     <option value="90" selected="@(Model.Days == 90)">90 days</option>
-                </sa-select>
+                </sa-native-select>
             </sa-widget-form>
         </sa-card-action>
     </sa-card-header>

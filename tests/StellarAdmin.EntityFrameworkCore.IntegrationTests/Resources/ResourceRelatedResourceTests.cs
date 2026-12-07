@@ -25,7 +25,7 @@ public class ResourceRelatedResourceTests
             resource =>
                 resource.AllowCreate(create =>
                     create.Fields(fields =>
-                        fields.Add(product => product.CategoryId).UseSelectEditor()
+                        fields.Add(product => product.CategoryId).UseNativeSelectEditor()
                     )
                 ),
             configureAdmin: admin => admin.AddEfCoreResource<Category>()
@@ -344,7 +344,7 @@ public class ResourceRelatedResourceTests
                     create.Fields(fields =>
                         fields
                             .Add(model => model.ProductNumber)
-                            .UseSelectEditor(select => select.UseResource<Product>())
+                            .UseNativeSelectEditor(select => select.UseResource<Product>())
                     )
                 )
             )
@@ -368,7 +368,7 @@ public class ResourceRelatedResourceTests
             resource =>
                 resource.AllowCreate(create =>
                     create.Fields(fields =>
-                        fields.Add(product => product.CategoryId).UseSelectEditor()
+                        fields.Add(product => product.CategoryId).UseNativeSelectEditor()
                     )
                 ),
             configureAdmin: admin =>
@@ -411,7 +411,7 @@ public class ResourceRelatedResourceTests
             resource =>
                 resource.AllowCreate(create =>
                     create.Fields(fields =>
-                        fields.Add(product => product.CategoryId).UseSelectEditor()
+                        fields.Add(product => product.CategoryId).UseNativeSelectEditor()
                     )
                 ),
             configureAdmin: admin => admin.AddEfCoreResource<Category>()

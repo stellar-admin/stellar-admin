@@ -274,7 +274,7 @@ Renders a table of items, with columns declared by `sa-data-grid-column` childre
     <sa-data-grid-column title="Booking #" field="Id" class="font-medium"/>
     <sa-data-grid-column title="Status" field="Status">
         <sa-data-grid-edit-template>
-            <sa-select class="sa-cell-editor" wrap-in-field="false" size="SelectSize.Small"
+            <sa-native-select class="sa-cell-editor" wrap-in-field="false" size="NativeSelectSize.Small"
                        asp-for="@Html.GridItem<Booking>().Status" asp-items="Html.GetEnumSelectList<BookingStatus>()" aria-label="Status"/>
         </sa-data-grid-edit-template>
     </sa-data-grid-column>
@@ -299,7 +299,7 @@ Renders a table of items, with columns declared by `sa-data-grid-column` childre
     <sa-data-grid-column title="Booking #" field="Id" class="font-medium"/>
     <sa-data-grid-column title="Status" field="Status">
         <sa-data-grid-edit-template>
-            <sa-select class="sa-cell-editor" wrap-in-field="false" size="SelectSize.Small"
+            <sa-native-select class="sa-cell-editor" wrap-in-field="false" size="NativeSelectSize.Small"
                        asp-for="@Html.GridItem<Booking>().Status" asp-items="Html.GetEnumSelectList<BookingStatus>()" aria-label="Status"/>
         </sa-data-grid-edit-template>
     </sa-data-grid-column>

@@ -47,6 +47,7 @@ internal static class DemoNavigation
                 new DemoItem("Segmented Control", "/SegmentedControl/Index"),
                 new DemoItem("Label", "/Label/Index"),
                 new DemoItem("List Editor", "/ListEditor/Index"),
+                new DemoItem("Native Select", "/NativeSelect/Index"),
                 new DemoItem("Questionnaire", "/Questionnaire/Index"),
                 new DemoItem("Radio", "/Radio/Index"),
                 new DemoItem("Radio Group", "/RadioGroup/Index"),

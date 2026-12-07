@@ -74,6 +74,11 @@ public class DocsStatic : PageModel
             or "ListEditor/_Validation" => new ListEditor.Index.TripModel(),
             "ListEditor/_ItemChecks" => new ListEditor.Index.AirportsModel(),
             "ListEditor/_Numbers" => new ListEditor.Index.DeparturesModel(),
+            "NativeSelect/_ModelBinding" => new NativeSelect.Index.BookingFormModel
+            {
+                CabinClass = CabinClass.PremiumEconomy,
+            },
+            "NativeSelect/_Validation" => new NativeSelect.Index.BookingFormValidationModel(),
             "Progress/_FileUploadList" => Pages.Progress.Index.Files,
             "Questionnaire/_Card" => new Questionnaire.Index.CardModel(),
             "Questionnaire/_CustomProgress" => new Questionnaire.Index.CustomProgressModel(),
@@ -94,7 +99,10 @@ public class DocsStatic : PageModel
                 Cabin = null,
             },
             "SegmentedControl/_ModelBinding" => new SegmentedControl.Index.BookingModel(),
-            "Select/_ModelBinding" => new Select.Index.BookingFormModel(),
+            "Select/_ModelBinding" => new Select.Index.BookingFormModel
+            {
+                CabinClass = CabinClass.PremiumEconomy,
+            },
             "Select/_Validation" => new Select.Index.BookingFormValidationModel(),
             "Slider/_ModelBinding" => new Slider.Index.ModelBindingModel(),
             "Slider/_Value" => new Slider.Index.ValueModel(),
@@ -146,6 +154,7 @@ public class DocsStatic : PageModel
             case "SegmentedControl/_Validation":
                 ModelState.AddModelError("PartialModel.Cabin", "Choose a cabin class.");
                 break;
+            case "NativeSelect/_Validation":
             case "Select/_Validation":
                 ModelState.AddModelError(
                     "PartialModel.CabinClass",

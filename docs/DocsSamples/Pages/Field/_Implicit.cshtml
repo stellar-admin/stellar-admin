@@ -17,8 +17,8 @@
                 <sa-input asp-for="Name"/>
                 <sa-input asp-for="CardNumber"/>
                 <div class="grid grid-cols-3 gap-4">
-                    <sa-select asp-for="Month" asp-items="@months" />
-                    <sa-select asp-for="Year" asp-items="@years" />
+                    <sa-native-select asp-for="Month" asp-items="@months" />
+                    <sa-native-select asp-for="Year" asp-items="@years" />
                     <sa-input asp-for="Cvv"/>
                 </div>
             </sa-field-group>

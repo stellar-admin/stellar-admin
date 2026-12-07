@@ -45,6 +45,7 @@
 | [Menubar](components/menubar.md) | `<sa-menubar>` | Renders a menubar, which joins the `sa-menu` elements inside it into one bar with a single tab stop. |
 | [Message](components/message.md) | `<sa-message>`, `<sa-message-avatar>`, `<sa-message-content>`, … | Renders a message in a conversation, with its avatar, content, header and footer. |
 | [MessageScroller](components/message-scroller.md) | `<sa-message-scroller>`, `<sa-message-scroller-button>`, `<sa-message-scroller-content>`, … | Renders a scrolling frame for a conversation, with its transcript and scroll-to-end button. |
+| [NativeSelect](components/native-select.md) | `<sa-native-select>` | Renders a styled native `<select>` for choosing an option. |
 | [PageHeader](components/page-header.md) | `<sa-page-header>`, `<sa-page-header-actions>`, `<sa-page-header-description>`, … | Renders a header at the top of a page's content. |
 | [Pagination](components/pagination.md) | `<sa-pagination>`, `<sa-pagination-content>`, `<sa-pagination-ellipsis>`, … | Renders navigation for moving between pages of content. |
 | [Popover](components/popover.md) | `<sa-popover>`, `<sa-popover-arrow>`, `<sa-popover-close>`, … | Renders a floating panel of content anchored to its trigger. |
@@ -53,7 +54,7 @@
 | [RadioGroup](components/radio-group.md) | `<sa-radio-group>`, `<sa-radio-group-item>`, `<sa-radio-group-item-media>` | Renders a group of radio buttons that posts a single value. |
 | [RichTextEditor](components/rich-text-editor.md) | `<sa-rich-text-editor>` | Renders an editor for formatted text, such as headings, lists, links, tables and images, whose value is HTML. |
 | [SegmentedControl](components/segmented-control.md) | `<sa-segmented-control>`, `<sa-segmented-control-item>` | Renders a single-choice segmented control with a sliding selection indicator. |
-| [Select](components/select.md) | `<sa-select>` | Renders a styled native `<select>` for choosing an option. |
+| [Select](components/select.md) | `<sa-select>`, `<sa-select-arrow>`, `<sa-select-clear>`, … | Renders a composable custom select for choosing one or more options from a popup list. |
 | [Separator](components/separator.md) | `<sa-separator>` | Renders a thin line between sections of content. |
 | [Sheet](components/sheet.md) | `<sa-sheet>`, `<sa-sheet-close>`, `<sa-sheet-content>`, … | Renders a panel that slides in from an edge of the screen. |
 | [Sidebar](components/sidebar.md) | `<sa-sidebar>`, `<sa-sidebar-content>`, `<sa-sidebar-footer>`, … | Renders a sidebar that holds a header, content and footer. |

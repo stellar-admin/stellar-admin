@@ -385,7 +385,7 @@ public class ResourceManyToManyTests
                 edit.Fields(fields =>
                     fields
                         .Add(product => product.Tags)
-                        .UseSelectEditor(select =>
+                        .UseNativeSelectEditor(select =>
                             select.UseItems<Tag>(tag => tag.Id, tag => tag.Name)
                         )
                 )

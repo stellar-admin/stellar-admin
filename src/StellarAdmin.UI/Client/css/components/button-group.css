@@ -29,15 +29,15 @@
      ui-sdk overlay roots and trigger wrappers use display: contents, so reach through them to the
      button inside. */
   .sa-button-group[data-orientation="horizontal"] {
-    & > [data-slot]:has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip)),
-    & > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger):has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip)) > :first-child,
-    & > :where(ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip):has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip)) > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger) > :first-child {
+    & > [data-slot]:has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select)),
+    & > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger, ui-select-trigger):has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select)) > :first-child,
+    & > :where(ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select):has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select)) > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger, ui-select-trigger) > :first-child {
       border-start-end-radius: 0;
       border-end-end-radius: 0;
     }
-    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip) ~ [data-slot],
-    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip) ~ :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger) > :first-child,
-    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip) ~ :where(ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip) > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger) > :first-child {
+    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select) ~ [data-slot],
+    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select) ~ :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger, ui-select-trigger) > :first-child,
+    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select) ~ :where(ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select) > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger, ui-select-trigger) > :first-child {
       border-inline-start-width: 0;
       border-start-start-radius: 0;
       border-end-start-radius: 0;
@@ -46,15 +46,15 @@
   .sa-button-group[data-orientation="vertical"] {
     flex-direction: column;
 
-    & > [data-slot]:has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip)),
-    & > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger):has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip)) > :first-child,
-    & > :where(ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip):has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip)) > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger) > :first-child {
+    & > [data-slot]:has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select)),
+    & > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger, ui-select-trigger):has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select)) > :first-child,
+    & > :where(ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select):has(~ :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select)) > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger, ui-select-trigger) > :first-child {
       border-end-start-radius: 0;
       border-end-end-radius: 0;
     }
-    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip) ~ [data-slot],
-    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip) ~ :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger) > :first-child,
-    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip) ~ :where(ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip) > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger) > :first-child {
+    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select) ~ [data-slot],
+    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select) ~ :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger, ui-select-trigger) > :first-child,
+    & > :where([data-slot], ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select) ~ :where(ui-popover, ui-menu, ui-dialog, ui-sheet, ui-tooltip, ui-select) > :where(ui-popover-trigger, ui-menu-trigger, ui-dialog-trigger, ui-sheet-trigger, ui-tooltip-trigger, ui-select-trigger) > :first-child {
       border-top-width: 0;
       border-start-start-radius: 0;
       border-start-end-radius: 0;

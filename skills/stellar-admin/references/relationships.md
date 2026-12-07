@@ -50,7 +50,7 @@ fields.Add(booking => booking.CustomerId);   // a lookup sheet of customers
 fields.Add(booking => booking.CustomerId).UseLookupSheetEditor(lookup => lookup.EnableCreate());
 
 // A form model: name the resource
-fields.Add(form => form.CustomerId).UseSelectEditor(select => select.UseResource<Customer>());
+fields.Add(form => form.CustomerId).UseNativeSelectEditor(select => select.UseResource<Customer>());
 ```
 
 - `UseResource<T>()` is on every choice editor, `LookupSheetEditor` and `MultiLookupSheetEditor`. Explicit `UseItems` or `UseResource` always wins over the inferred resource.
@@ -60,15 +60,15 @@ fields.Add(form => form.CustomerId).UseSelectEditor(select => select.UseResource
 
 ## Foreign key as a select
 
-For a short related list, use `SelectEditor` or any choice editor. The items are the related resource's records, named by their titles, in its order:
+For a short related list, use `NativeSelectEditor` or any choice editor. The items are the related resource's records, named by their titles, in its order:
 
 ```csharp
-fields.Add(tour => tour.GuideId).UseSelectEditor(select => select.EmptyChoiceText = "No guide yet");
+fields.Add(tour => tour.GuideId).UseNativeSelectEditor(select => select.EmptyChoiceText = "No guide yet");
 ```
 
 - An optional key (`int? GuideId` without `[Required]`) gets a "Not set" choice; relabel it with `EmptyChoiceText`.
 - `RadioGroupEditor` with `Appearance = RadioGroupAppearance.Cards` shows the related records as cards, with the resource's description and media.
-- Share the configuration between create and edit with a helper method that takes the editor, typed by the form: `static void UseGuides(SelectEditor<Tour> select) => ...`.
+- Share the configuration between create and edit with a helper method that takes the editor, typed by the form: `static void UseGuides(NativeSelectEditor<Tour> select) => ...`.
 
 ## Foreign key as a searchable lookup
 
@@ -136,7 +136,7 @@ resource.AllowEdit(edit => edit.Fields(fields =>
 
 This works on create, edit and inline rows for a many-to-many navigation whose join has no columns of its own: a join table EF Core maps without an entity type, or a join entity type mapped with `UsingEntity<TJoin>()` that has only its two foreign keys, such as ASP.NET Core Identity's `IdentityUserRole<string>` behind a `User.Roles` navigation. A value that matches no related entity shows an error under the field. A navigation to the join entity itself, or to a related entity with a composite key, is left out of the form, and a configuration problem is logged. For those, and for a join entity with columns of its own, use a form model with a key collection and a handler that loads and saves the join instead ([forms](forms.md#custom-create-and-edit-models)).
 
-`[MinLength(1)]` and `[MaxLength(3)]` on the collection or navigation validate the number of selections. For a short list of choices, `CheckboxGroupEditor` or `ToggleGroupEditor` also edit a key collection or a many-to-many navigation. A many-to-many field with a single-value editor such as `SelectEditor` is left out of the form, and a configuration problem is logged; use one of these three editors. So is one with no editor when the related entity has no registered resource, or when it's on an inline row.
+`[MinLength(1)]` and `[MaxLength(3)]` on the collection or navigation validate the number of selections. For a short list of choices, `CheckboxGroupEditor` or `ToggleGroupEditor` also edit a key collection or a many-to-many navigation. A many-to-many field with a single-value editor such as `NativeSelectEditor` is left out of the form, and a configuration problem is logged; use one of these three editors. So is one with no editor when the related entity has no registered resource, or when it's on an inline row.
 
 ## Related types that aren't resources
 
@@ -145,7 +145,7 @@ A related type without admin pages of its own (countries, cities) keeps `UseItem
 ```csharp
 using StellarAdmin.EntityFrameworkCore;
 
-fields.Add(trip => trip.CountryId).UseSelectEditor(select =>
+fields.Add(trip => trip.CountryId).UseNativeSelectEditor(select =>
     select.UseItems<Country>(
         country => country.Id,
         country => country.Name,
@@ -190,12 +190,12 @@ public sealed class AirportSource(AirportClient client) : LookupSource<Airport, 
 `DependsOn` makes a field's items depend on another field of the same form, such as the cities of the selected country. It works with every choice editor, `LookupSheetEditor` and `MultiLookupSheetEditor`, on create and edit pages, create sheets and inline rows. Call it once per field the items depend on; dependencies chain (country → city → neighbourhoods).
 
 ```csharp
-fields.Add(trip => trip.CountryId).UseSelectEditor(select =>
+fields.Add(trip => trip.CountryId).UseNativeSelectEditor(select =>
     select.UseItems<Country>(country => country.Id, country => country.Name));
 
 fields.Add(trip => trip.CityId)
     .DependsOn(trip => trip.CountryId)
-    .UseSelectEditor(select =>
+    .UseNativeSelectEditor(select =>
         select.UseItems<City>(
             city => city.Id,
             city => city.Name,

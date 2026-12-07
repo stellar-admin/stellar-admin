@@ -1,6 +1,21 @@
-﻿<sa-select disabled>
-    <option value="">Disabled</option>
-    <option value="economy">Economy</option>
-    <option value="business">Business</option>
-    <option value="first">First</option>
-</sa-select>
+<div class="w-full max-w-sm min-h-[280px]">
+    <!-- code begin -->
+    <div class="flex flex-col gap-4">
+        <sa-select id="select-disabled" value="business" label="Assigned cabin" disabled="true">
+            <sa-select-trigger />
+            <sa-select-content>
+                <sa-select-item value="economy">Economy</sa-select-item>
+                <sa-select-item value="business">Business</sa-select-item>
+            </sa-select-content>
+        </sa-select>
+        <sa-select id="select-disabled-item" placeholder="Select upgrade" label="Available upgrades">
+            <sa-select-trigger />
+            <sa-select-content>
+                <sa-select-item value="extra-legroom">Extra legroom</sa-select-item>
+                <sa-select-item value="business" disabled="true">Business (sold out)</sa-select-item>
+                <sa-select-item value="lounge">Lounge access</sa-select-item>
+            </sa-select-content>
+        </sa-select>
+    </div>
+    <!-- code end -->
+</div>

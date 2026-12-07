@@ -325,22 +325,22 @@ internal static class FieldEditorGalleryRegistration
             }
         );
         fields.AddSection(
-            "SelectEditor settings",
+            "NativeSelectEditor settings",
             section =>
             {
-                section.Description = "UseSelectEditor with explicit settings.";
+                section.Description = "UseNativeSelectEditor with explicit settings.";
                 section
                     .Add(model => model.AnyCabin)
-                    .UseSelectEditor(select => select.EmptyChoiceText = "Any cabin");
+                    .UseNativeSelectEditor(select => select.EmptyChoiceText = "Any cabin");
                 section
                     .Add(model => model.OmittedCabin)
-                    .UseSelectEditor(select => select.EmptyChoice = EmptyChoice.Omit);
+                    .UseNativeSelectEditor(select => select.EmptyChoice = EmptyChoice.Omit);
                 section
                     .Add(model => model.Seat)
-                    .UseSelectEditor(select => select.UseItems(GallerySeats.Items));
+                    .UseNativeSelectEditor(select => select.UseItems(GallerySeats.Items));
                 section
                     .Add(model => model.Airport)
-                    .UseSelectEditor(select =>
+                    .UseNativeSelectEditor(select =>
                     {
                         var europe = new ChoiceGroup("Europe");
                         select.UseItems([
@@ -360,7 +360,7 @@ internal static class FieldEditorGalleryRegistration
                     });
                 section
                     .Add(model => model.StyledCabin)
-                    .UseSelectEditor(select => select.ClassNames.Control = "border-dashed");
+                    .UseNativeSelectEditor(select => select.ClassNames.Control = "border-dashed");
             }
         );
     }

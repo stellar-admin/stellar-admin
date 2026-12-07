@@ -7,6 +7,7 @@ public partial class FieldInputBaseTagHelperTests
 {
     [Test]
     [Arguments("input")]
+    [Arguments("native-select")]
     [Arguments("select")]
     [Arguments("switch")]
     [Arguments("textarea")]

@@ -1,4 +1,7 @@
-﻿@model Index.BookingFormModel
+@model DocsSamples.Pages.Select.Index.BookingFormModel
 
-<sa-select asp-for="CabinClass" asp-items="@Html.GetEnumSelectList<CabinClass>()">
-</sa-select>
+<div class="w-full max-w-sm min-h-[250px]">
+    <!-- code begin -->
+    <sa-select asp-for="CabinClass" asp-items="@Html.GetEnumSelectList<CabinClass>()" placeholder="Select cabin class" />
+    <!-- code end -->
+</div>

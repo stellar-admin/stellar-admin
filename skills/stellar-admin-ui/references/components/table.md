@@ -156,14 +156,14 @@ Renders a table in a container that scrolls sideways when the table is too wide.
             <sa-table-row>
                 <sa-table-cell class="font-medium">@booking.Id</sa-table-cell>
                 <sa-table-cell>
-                    <sa-select size="SelectSize.Small">
+                    <sa-native-select size="NativeSelectSize.Small">
                         @foreach (var selectListItem in bookingStatusList)
                         {
                             var selected = BookingStatus.TryParse(selectListItem.Value, out BookingStatus status) && booking.Status == status;
                             
                             <option value="@selectListItem.Value" selected="@(selected)">@selectListItem.Text</option>
                         }
-                    </sa-select>
+                    </sa-native-select>
                 </sa-table-cell>
                 <sa-table-cell>@booking.Destination</sa-table-cell>
                 <sa-table-cell class="text-right">

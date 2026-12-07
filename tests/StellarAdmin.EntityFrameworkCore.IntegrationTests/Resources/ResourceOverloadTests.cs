@@ -14,7 +14,7 @@ public class ResourceOverloadTests
     public async Task ChoiceUseItems_WithNullConfigure_ThrowsArgumentNullException()
     {
         // Arrange
-        var sut = TestEditors.Create<SelectEditor<Product>>();
+        var sut = TestEditors.Create<NativeSelectEditor<Product>>();
 
         // Act
         Action act = () =>

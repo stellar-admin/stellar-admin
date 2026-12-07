@@ -24,7 +24,7 @@ public class ResourceConfigurationTests
                     create.Fields(fields =>
                         fields
                             .Add(product => product.Name)
-                            .UseSelectEditor(select =>
+                            .UseNativeSelectEditor(select =>
                                 select.UseItems<Category>(
                                     category => category.Id,
                                     category => category.Name

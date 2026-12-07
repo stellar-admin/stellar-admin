@@ -40,6 +40,11 @@ public partial class FieldInputBaseTagHelperTests
             {
                 ViewContext = context.ViewContext,
             },
+            "native-select" => new NativeSelectTagHelper(context.Generator, context.Icons)
+            {
+                ViewContext = context.ViewContext,
+                Items = items,
+            },
             "select" => new SelectTagHelper(context.Generator, context.Icons)
             {
                 ViewContext = context.ViewContext,

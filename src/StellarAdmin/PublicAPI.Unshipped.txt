@@ -93,7 +93,7 @@ override StellarAdmin.Resources.Editors.OneTimeCodeEditor.TemplateName.get -> st
 override StellarAdmin.Resources.Editors.RadioGroupEditor.ClassNames.get -> StellarAdmin.Resources.Editors.RadioGroupEditorClassNames!
 override StellarAdmin.Resources.Editors.RadioGroupEditor.TemplateName.get -> string!
 override StellarAdmin.Resources.Editors.SegmentedControlEditor.TemplateName.get -> string!
-override StellarAdmin.Resources.Editors.SelectEditor.TemplateName.get -> string!
+override StellarAdmin.Resources.Editors.NativeSelectEditor.TemplateName.get -> string!
 override StellarAdmin.Resources.Editors.SliderEditor.ClassNames.get -> StellarAdmin.Resources.Editors.SliderEditorClassNames!
 override StellarAdmin.Resources.Editors.SliderEditor.TemplateName.get -> string!
 override StellarAdmin.Resources.Editors.TextareaEditor.TemplateName.get -> string!
@@ -1182,7 +1182,7 @@ StellarAdmin.Resources.Editors.RadioGroupEditorClassNames
 StellarAdmin.Resources.Editors.RadioGroupEditorClassNames.Option.get -> StellarAdmin.UI.InputClassNames!
 StellarAdmin.Resources.Editors.RadioGroupEditorClassNames.RadioGroupEditorClassNames() -> void
 StellarAdmin.Resources.Editors.SegmentedControlEditor
-StellarAdmin.Resources.Editors.SelectEditor
+StellarAdmin.Resources.Editors.NativeSelectEditor
 StellarAdmin.Resources.Editors.SliderEditor
 StellarAdmin.Resources.Editors.SliderEditor.AddMark(double value) -> void
 StellarAdmin.Resources.Editors.SliderEditor.AddMark(double value, string! label) -> void
@@ -2033,8 +2033,8 @@ StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseRichTextEdito
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseRichTextEditor(System.Action<StellarAdmin.Resources.Editors.RichTextEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSegmentedControlEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSegmentedControlEditor(System.Action<StellarAdmin.Resources.Editors.SegmentedControlEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSelectEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSelectEditor(System.Action<StellarAdmin.Resources.Editors.SelectEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseNativeSelectEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseNativeSelectEditor(System.Action<StellarAdmin.Resources.Editors.NativeSelectEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSliderEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSliderEditor(System.Action<StellarAdmin.Resources.Editors.SliderEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseTextInputEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
@@ -2074,9 +2074,9 @@ StellarAdmin.Resources.Editors.RadioGroupEditor<TModel>.UseResource<TResource>(S
 StellarAdmin.Resources.Editors.SegmentedControlEditor<TModel>
 StellarAdmin.Resources.Editors.SegmentedControlEditor<TModel>.UseItems(System.Func<TModel, System.IServiceProvider!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Editors.ChoiceItem!>!>!>! itemsLoader) -> void
 StellarAdmin.Resources.Editors.SegmentedControlEditor<TModel>.UseResource<TResource>(System.Action<StellarAdmin.Resources.Builders.ResourceItemsBuilder<TModel, TResource>!>! configure) -> void
-StellarAdmin.Resources.Editors.SelectEditor<TModel>
-StellarAdmin.Resources.Editors.SelectEditor<TModel>.UseItems(System.Func<TModel, System.IServiceProvider!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Editors.ChoiceItem!>!>!>! itemsLoader) -> void
-StellarAdmin.Resources.Editors.SelectEditor<TModel>.UseResource<TResource>(System.Action<StellarAdmin.Resources.Builders.ResourceItemsBuilder<TModel, TResource>!>! configure) -> void
+StellarAdmin.Resources.Editors.NativeSelectEditor<TModel>
+StellarAdmin.Resources.Editors.NativeSelectEditor<TModel>.UseItems(System.Func<TModel, System.IServiceProvider!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Editors.ChoiceItem!>!>!>! itemsLoader) -> void
+StellarAdmin.Resources.Editors.NativeSelectEditor<TModel>.UseResource<TResource>(System.Action<StellarAdmin.Resources.Builders.ResourceItemsBuilder<TModel, TResource>!>! configure) -> void
 StellarAdmin.Resources.Editors.ToggleGroupEditor<TModel>
 StellarAdmin.Resources.Editors.ToggleGroupEditor<TModel>.UseItems(System.Func<TModel, System.IServiceProvider!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Editors.ChoiceItem!>!>!>! itemsLoader) -> void
 StellarAdmin.Resources.Editors.ToggleGroupEditor<TModel>.UseResource<TResource>(System.Action<StellarAdmin.Resources.Builders.ResourceItemsBuilder<TModel, TResource>!>! configure) -> void

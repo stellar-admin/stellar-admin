@@ -174,7 +174,7 @@ public class ResourceEditorTests
     }
 
     [Test]
-    public async Task SelectEditor_UsesRegisteredProviderChoices()
+    public async Task NativeSelectEditor_UsesRegisteredProviderChoices()
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(
@@ -185,7 +185,7 @@ public class ResourceEditorTests
                         fields.Clear();
                         fields
                             .Add(product => product.Name)
-                            .UseSelectEditor(options =>
+                            .UseNativeSelectEditor(options =>
                                 options.UseItems<FixedChoiceItemsProvider>()
                             );
                     })
@@ -208,7 +208,7 @@ public class ResourceEditorTests
     }
 
     [Test]
-    public async Task SelectEditor_UsesSnapshotOfConfiguredChoices()
+    public async Task NativeSelectEditor_UsesSnapshotOfConfiguredChoices()
     {
         // Arrange
         var choices = new List<SelectListItem> { new("Notebook", "notebook") };
@@ -219,7 +219,7 @@ public class ResourceEditorTests
                     fields.Clear();
                     fields
                         .Add(product => product.Name)
-                        .UseSelectEditor(options => options.UseItems(choices));
+                        .UseNativeSelectEditor(options => options.UseItems(choices));
                     fields.Add(product => product.Price);
                 })
             )
@@ -244,7 +244,7 @@ public class ResourceEditorTests
     [Arguments("create", new[] { "", "7", "8" }, null)]
     [Arguments("edit/7", new[] { "7", "8" }, "7")]
     [Arguments("edit/9", new[] { "", "7", "8" }, null)]
-    public async Task SelectEditor_RequiredValueMatchingNoChoice_StartsOnEmptyChoice(
+    public async Task NativeSelectEditor_RequiredValueMatchingNoChoice_StartsOnEmptyChoice(
         string page,
         string[] expectedValues,
         string? expectedSelected
@@ -279,7 +279,7 @@ public class ResourceEditorTests
             fields.Clear();
             fields
                 .Add(product => product.Id)
-                .UseSelectEditor(options =>
+                .UseNativeSelectEditor(options =>
                     options.UseItems([
                         new SelectListItem("Notebook", "7"),
                         new SelectListItem("Lamp", "8"),

@@ -552,7 +552,7 @@ internal static class FormLayoutGalleryRegistration
                     "Text, select, lookup, date, number, radio group, textarea and toggle editors of different heights.";
                 section.Columns(3);
                 section.Add(model => model.TravellerName);
-                section.Add(model => model.Cabin).UseSelectEditor();
+                section.Add(model => model.Cabin).UseNativeSelectEditor();
                 section.Add(model => model.Destination).UseLookupSheetEditor(UseDestinations);
                 section.Add(model => model.Departure);
                 section.Add(model => model.CheckedBags);
