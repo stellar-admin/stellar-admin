@@ -89,7 +89,7 @@
            disables its buttons and its posted values, as the fieldset disables every control in it *@
         <fieldset class="contents" role="none" disabled="@IsDisabled">
             <admin-multi-lookup-sheet-editor id="@id" class="contents" name="@name" selection-url="@selectionUrl">
-                <input type="hidden" name="@($"__sa_checkbox_group.{name}")" value="true" />
+                <input type="hidden" name="@($"__sa_collection.{name}")" value="true" />
                 <div data-lookup="values" hidden>
                     @foreach (var item in items)
                     {

@@ -13,7 +13,7 @@
     var invalid = ViewData.ModelState.GetFieldValidationState(Html.NameForModel()) == ModelValidationState.Invalid ? "true" : null;
     if (multiple)
     {
-        <input type="hidden" name="@($"__sa_checkbox_group.{Html.NameForModel()}")" value="true" />
+        <input type="hidden" name="@($"__sa_collection.{Html.NameForModel()}")" value="true" />
     }
     else
     {

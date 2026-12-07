@@ -174,7 +174,7 @@ public class FieldStateTests
         using var client = sut.CreateClient();
         var values = await PrepareForm(client, "/stellaradmin/tours/edit/7");
         values["Entity.Name"] = "Lisbon by tram";
-        values[$"__sa_checkbox_group.Entity.{name}"] = "true";
+        values[$"__sa_collection.Entity.{name}"] = "true";
         values[$"Entity.{name}[0]"] = "Belém";
         values[$"Entity.{name}[1]"] = "Sintra";
         using var content = new FormUrlEncodedContent(values);

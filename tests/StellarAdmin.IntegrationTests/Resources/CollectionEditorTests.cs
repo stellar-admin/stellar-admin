@@ -193,8 +193,8 @@ public class CollectionEditorTests
         );
         using var client = sut.CreateClient();
         var values = await PrepareForm(client, EditUrl);
-        values["__sa_checkbox_group.Entity.Highlights"] = "true";
-        values["__sa_checkbox_group.Entity.LocalNames"] = "true";
+        values["__sa_collection.Entity.Highlights"] = "true";
+        values["__sa_collection.Entity.LocalNames"] = "true";
         using var content = new FormUrlEncodedContent(values);
 
         // Act
@@ -249,7 +249,7 @@ public class CollectionEditorTests
         );
         using var client = sut.CreateClient();
         var values = await PrepareForm(client, CreateUrl);
-        values["__sa_checkbox_group.Entity.Highlights"] = "true";
+        values["__sa_collection.Entity.Highlights"] = "true";
         values["Entity.Highlights[0]"] = "Fado night";
         using var content = new FormUrlEncodedContent(values);
 
@@ -273,7 +273,7 @@ public class CollectionEditorTests
         );
         using var client = sut.CreateClient();
         var values = await PrepareForm(client, CreateUrl);
-        values["__sa_checkbox_group.Entity.Themes"] = "true";
+        values["__sa_collection.Entity.Themes"] = "true";
         using var content = new FormUrlEncodedContent(values);
 
         // Act
@@ -435,7 +435,7 @@ public class CollectionEditorTests
         );
         using var client = sut.CreateClient();
         var values = await PrepareForm(client, CreateUrl);
-        values["__sa_checkbox_group.Entity.Highlights"] = "true";
+        values["__sa_collection.Entity.Highlights"] = "true";
         using var content = new FormUrlEncodedContent(values);
 
         // Act

@@ -120,7 +120,7 @@ internal sealed class CollectionEditorRenderer(
         // Posted with the rows, so that removing every row binds an empty collection
         var marker = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
         marker.Attributes["type"] = "hidden";
-        marker.Attributes["name"] = CheckboxGroupModelBinderProvider.MarkerPrefix + model.Name;
+        marker.Attributes["name"] = EmptyCollectionModelBinderProvider.MarkerPrefix + model.Name;
         marker.Attributes["value"] = "true";
         if (model.Disabled)
         {

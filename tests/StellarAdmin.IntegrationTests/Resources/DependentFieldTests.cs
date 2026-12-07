@@ -115,7 +115,7 @@ public class DependentFieldTests
         await Assert
             .That(
                 field
-                    .RequiredElement("input[name='__sa_checkbox_group.Entity.StopIds']")
+                    .RequiredElement("input[name='__sa_collection.Entity.StopIds']")
                     .GetAttribute("value")
             )
             .IsEqualTo("true");
@@ -296,7 +296,7 @@ public class DependentFieldTests
             .That(
                 stopsField
                     .RequiredElement(
-                        "input[type='hidden'][name='__sa_checkbox_group.Entity.StopIds']"
+                        "input[type='hidden'][name='__sa_collection.Entity.StopIds']"
                     )
                     .GetAttribute("value")
             )

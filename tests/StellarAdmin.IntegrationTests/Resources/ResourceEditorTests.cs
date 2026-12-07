@@ -103,7 +103,7 @@ public class ResourceEditorTests
         await using var sut = await CreateRoleSelectionHost(state);
         using var client = sut.CreateClient();
         var values = await PrepareForm(client, "/stellaradmin/products/edit/7");
-        values["__sa_checkbox_group.Entity.RoleIds"] = "true";
+        values["__sa_collection.Entity.RoleIds"] = "true";
         using var content = new FormUrlEncodedContent(values);
 
         // Act
@@ -123,7 +123,7 @@ public class ResourceEditorTests
         using var client = sut.CreateClient();
         var values = await PrepareForm(client, "/stellaradmin/products/edit/7");
         values["Entity.RoleIds"] = "manager";
-        values["__sa_checkbox_group.Entity.RoleIds"] = "true";
+        values["__sa_collection.Entity.RoleIds"] = "true";
         using var content = new FormUrlEncodedContent(values);
 
         // Act
@@ -149,7 +149,7 @@ public class ResourceEditorTests
         using var client = sut.CreateClient();
         var values = await PrepareForm(client, "/stellaradmin/products/edit/7");
         values["Entity.RoleIds"] = "manager";
-        values["__sa_checkbox_group.Entity.RoleIds"] = "true";
+        values["__sa_collection.Entity.RoleIds"] = "true";
         using var content = new FormUrlEncodedContent(values);
 
         // Act

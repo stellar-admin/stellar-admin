@@ -45,7 +45,7 @@ public partial class CheckboxGroupTagHelperTests
             .IsEqualTo(0);
         await Assert
             .That(html.QuerySelector("input[type=hidden]")?.GetAttribute("name"))
-            .IsEqualTo("__sa_checkbox_group.Roles");
+            .IsEqualTo("__sa_collection.Roles");
         await Assert
             .That(html.QuerySelectorAll(".sa-checkbox-indicator > svg").Length)
             .IsEqualTo(3);
@@ -285,6 +285,6 @@ public partial class CheckboxGroupTagHelperTests
             .IsFalse();
         await Assert
             .That(html.QuerySelector("input[type=hidden]")?.GetAttribute("name"))
-            .IsEqualTo("__sa_checkbox_group.roles");
+            .IsEqualTo("__sa_collection.roles");
     }
 }

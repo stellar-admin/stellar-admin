@@ -44,7 +44,7 @@ public class MultiLookupSheetEditorTests
         await Assert
             .That(
                 editor
-                    .RequiredElement("input[name='__sa_checkbox_group.Entity.CategoryIds']")
+                    .RequiredElement("input[name='__sa_collection.Entity.CategoryIds']")
                     .GetAttribute("value")
             )
             .IsEqualTo("true");
@@ -395,7 +395,7 @@ public class MultiLookupSheetEditorTests
         var values = await PrepareForm(client, EditUrl);
         using var content = new FormUrlEncodedContent(
             values.Concat([
-                new("__sa_checkbox_group.Entity.CategoryIds", "true"),
+                new("__sa_collection.Entity.CategoryIds", "true"),
                 new("Entity.CategoryIds", "2"),
                 new("Entity.CategoryIds", "1"),
             ])
@@ -423,7 +423,7 @@ public class MultiLookupSheetEditorTests
         );
         using var client = sut.CreateClient();
         var values = await PrepareForm(client, EditUrl);
-        values["__sa_checkbox_group.Entity.CategoryIds"] = "true";
+        values["__sa_collection.Entity.CategoryIds"] = "true";
         using var content = new FormUrlEncodedContent(values);
 
         // Act
@@ -451,7 +451,7 @@ public class MultiLookupSheetEditorTests
         var values = await PrepareForm(client, EditUrl);
         using var content = new FormUrlEncodedContent(
             values.Concat([
-                new("__sa_checkbox_group.Entity.LimitedCategoryIds", "true"),
+                new("__sa_collection.Entity.LimitedCategoryIds", "true"),
                 new("Entity.LimitedCategoryIds", "3"),
                 new("Entity.LimitedCategoryIds", "1"),
                 new("Entity.LimitedCategoryIds", "2"),

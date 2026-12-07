@@ -3,22 +3,15 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
 
 namespace StellarAdmin.UI;
 
-/// <summary>
-///     Binds checkbox groups with no selected items, and list and dictionary editors with no items, to
-///     empty collections.
-/// </summary>
-/// <remarks>
-///     Browsers submit only checked checkboxes, and an editor with no rows submits no inputs. MVC cannot
-///     distinguish such an empty field from a field that was not submitted, so an initialized collection can retain
-///     its previous values. Checkbox groups, multiple-select toggle groups and list and dictionary editors render a hidden presence marker to distinguish these cases.
-///     When the marker is submitted without values (neither the name nor indexed names such as <c>Name[0]</c>), this binder clears the collection and
-///     records the empty submission in ModelState. Otherwise, it delegates to MVC's standard collection or dictionary binder.
-///     The accompanying value provider allows MVC to discover nested properties when only the marker is submitted.
-///     AddStellarAdminUI registers both providers, placing this provider before MVC's built-in collection binders.
-/// </remarks>
-internal sealed class CheckboxGroupModelBinderProvider : IModelBinderProvider
+// Multi-value editors (checkbox groups, multi-selects, multi-toggle groups, multi-lookups, and
+// list/dictionary editors) submit no form keys when empty, so MVC cannot distinguish a cleared
+// collection from a field that was not submitted. Those editors render a hidden presence marker
+// (__sa_collection.<Name>=true); when the marker posts without values (neither <Name> nor indexed
+// <Name>[...] keys), this binder binds an empty collection/dictionary and records the empty
+// submission in ModelState.
+internal sealed class EmptyCollectionModelBinderProvider : IModelBinderProvider
 {
-    internal const string MarkerPrefix = "__sa_checkbox_group.";
+    internal const string MarkerPrefix = "__sa_collection.";
 
     public IModelBinder? GetBinder(ModelBinderProviderContext context)
     {
@@ -38,7 +31,7 @@ internal sealed class CheckboxGroupModelBinderProvider : IModelBinderProvider
             var dictionaryBinder = new DictionaryModelBinderProvider().GetBinder(context);
             return dictionaryBinder == null
                 ? null
-                : new CheckboxGroupModelBinder(
+                : new EmptyCollectionModelBinder(
                     dictionaryBinder,
                     () =>
                         Activator.CreateInstance(
@@ -64,7 +57,7 @@ internal sealed class CheckboxGroupModelBinderProvider : IModelBinderProvider
             : new CollectionModelBinderProvider().GetBinder(context);
         return binder == null
             ? null
-            : new CheckboxGroupModelBinder(
+            : new EmptyCollectionModelBinder(
                 binder,
                 () =>
                     isArray
@@ -73,7 +66,7 @@ internal sealed class CheckboxGroupModelBinderProvider : IModelBinderProvider
             );
     }
 
-    private sealed class CheckboxGroupModelBinder(IModelBinder inner, Func<object> createEmpty)
+    private sealed class EmptyCollectionModelBinder(IModelBinder inner, Func<object> createEmpty)
         : IModelBinder
     {
         public async Task BindModelAsync(ModelBindingContext bindingContext)
@@ -86,7 +79,7 @@ internal sealed class CheckboxGroupModelBinderProvider : IModelBinderProvider
             )
             {
                 var form = await request.ReadFormAsync(bindingContext.HttpContext.RequestAborted);
-                // Unchecked checkboxes and an editor without rows submit no value; the marker
+                // Cleared multi-value and collection editors submit no values; the marker
                 // distinguishes an empty field from a field that was not submitted.
                 var indexed = bindingContext.ModelName + "[";
                 if (

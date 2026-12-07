@@ -75,7 +75,7 @@ public partial class ToggleGroupTagHelperTests
         await Assert.That(html.QuerySelectorAll("input:checked").Length).IsEqualTo(2);
         await Assert
             .That(html.QuerySelector("input[type=hidden]")?.GetAttribute("name"))
-            .IsEqualTo("__sa_checkbox_group.Days");
+            .IsEqualTo("__sa_collection.Days");
     }
 
     [Test]
@@ -372,7 +372,7 @@ public partial class ToggleGroupTagHelperTests
             .IsFalse();
         await Assert
             .That(html.QuerySelector("input[type=hidden]")?.GetAttribute("name"))
-            .IsEqualTo("__sa_checkbox_group.Days");
+            .IsEqualTo("__sa_collection.Days");
     }
 
     private static async Task<string> RenderItemsAsync(

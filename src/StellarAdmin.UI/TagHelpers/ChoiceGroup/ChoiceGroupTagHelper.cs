@@ -370,7 +370,7 @@ public abstract class ChoiceGroupTagHelper : FieldInputBaseTagHelper<ChoiceGroup
         {
             var marker = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
             marker.Attributes["type"] = "hidden";
-            marker.Attributes["name"] = CheckboxGroupModelBinderProvider.MarkerPrefix + name;
+            marker.Attributes["name"] = EmptyCollectionModelBinderProvider.MarkerPrefix + name;
             marker.Attributes["value"] = "true";
             output.Content.AppendHtml(marker);
         }

@@ -59,7 +59,7 @@ public static class StellarAdminUIExtensions
             services.TryAddScoped<IToastNotifier, TempDataToastNotifier>();
             services.Configure<Microsoft.AspNetCore.Mvc.MvcOptions>(options =>
             {
-                if (!options.ModelBinderProviders.OfType<CheckboxGroupModelBinderProvider>().Any())
+                if (!options.ModelBinderProviders.OfType<EmptyCollectionModelBinderProvider>().Any())
                 {
                     // Before the first of MVC's dictionary, array and collection binders
                     var index = options
@@ -72,9 +72,9 @@ public static class StellarAdminUIExtensions
                         );
                     options.ModelBinderProviders.Insert(
                         index < 0 ? options.ModelBinderProviders.Count : index,
-                        new CheckboxGroupModelBinderProvider()
+                        new EmptyCollectionModelBinderProvider()
                     );
-                    options.ValueProviderFactories.Add(new CheckboxGroupValueProviderFactory());
+                    options.ValueProviderFactories.Add(new EmptyCollectionValueProviderFactory());
                 }
 
                 if (!options.ValueProviderFactories.OfType<SelectEmptyValueProviderFactory>().Any())

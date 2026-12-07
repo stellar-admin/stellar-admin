@@ -9,7 +9,7 @@ using StellarAdmin.UI.Tests.Support;
 
 namespace StellarAdmin.UI.Tests.ModelBinding;
 
-public class CheckboxGroupModelBinderProviderTests
+public class EmptyCollectionModelBinderProviderTests
 {
     [Test]
     public async Task BindModelAsync_MarkerOnly_ClearsExistingNestedCollectionAndRecordsEmptyState()
@@ -21,7 +21,7 @@ public class CheckboxGroupModelBinderProviderTests
             context,
             typeof(InputModel),
             existing,
-            new() { ["__sa_checkbox_group.Input.Roles"] = "true" }
+            new() { ["__sa_collection.Input.Roles"] = "true" }
         );
         var sut = binding.Binder;
 
@@ -71,7 +71,7 @@ public class CheckboxGroupModelBinderProviderTests
             new()
             {
                 ["Input.Roles"] = new StringValues(["1", "4"]),
-                ["__sa_checkbox_group.Input.Roles"] = "true",
+                ["__sa_collection.Input.Roles"] = "true",
             }
         );
         var sut = binding.Binder;
@@ -95,7 +95,7 @@ public class CheckboxGroupModelBinderProviderTests
             context,
             typeof(InputModel),
             new InputModel(),
-            new() { ["Input.Roles"] = "bad", ["__sa_checkbox_group.Input.Roles"] = "true" }
+            new() { ["Input.Roles"] = "bad", ["__sa_collection.Input.Roles"] = "true" }
         );
         var sut = binding.Binder;
 
@@ -128,7 +128,7 @@ public class CheckboxGroupModelBinderProviderTests
             context,
             type,
             null,
-            new() { ["Input"] = value, ["__sa_checkbox_group.Input"] = "true" }
+            new() { ["Input"] = value, ["__sa_collection.Input"] = "true" }
         );
         var sut = binding.Binder;
 
@@ -193,7 +193,7 @@ public class CheckboxGroupModelBinderProviderTests
             context,
             type,
             null,
-            new() { ["__sa_checkbox_group.Input"] = "true" }
+            new() { ["__sa_collection.Input"] = "true" }
         );
         var sut = binding.Binder;
 
@@ -218,7 +218,7 @@ public class CheckboxGroupModelBinderProviderTests
             context,
             typeof(QueryModel),
             existing,
-            new() { ["__sa_checkbox_group.Input.Roles"] = "true" }
+            new() { ["__sa_collection.Input.Roles"] = "true" }
         );
         var sut = binding.Binder;
 
@@ -242,7 +242,7 @@ public class CheckboxGroupModelBinderProviderTests
             {
                 ["Input[0]"] = "Fado in Alfama",
                 ["Input[1]"] = "Tram 28",
-                ["__sa_checkbox_group.Input"] = "true",
+                ["__sa_collection.Input"] = "true",
             }
         );
         var sut = binding.Binder;
@@ -266,7 +266,7 @@ public class CheckboxGroupModelBinderProviderTests
             context,
             typeof(TripModel),
             existing,
-            new() { ["__sa_checkbox_group.Input.Allowance"] = "true" }
+            new() { ["__sa_collection.Input.Allowance"] = "true" }
         );
         var sut = binding.Binder;
 
@@ -295,7 +295,7 @@ public class CheckboxGroupModelBinderProviderTests
                 ["Input[0].Value"] = "3",
                 ["Input[1].Key"] = "Friday",
                 ["Input[1].Value"] = "5",
-                ["__sa_checkbox_group.Input"] = "true",
+                ["__sa_collection.Input"] = "true",
             }
         );
         var sut = binding.Binder;

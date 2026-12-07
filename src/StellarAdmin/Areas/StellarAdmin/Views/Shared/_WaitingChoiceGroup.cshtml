@@ -4,7 +4,7 @@
     <sa-field-label id="@($"{Model.Id}-label")">@Model.Label</sa-field-label>
     @if (Model.Multiple)
     {
-        <input type="hidden" name="@($"__sa_checkbox_group.{Model.Name}")" value="true" />
+        <input type="hidden" name="@($"__sa_collection.{Model.Name}")" value="true" />
     }
     else
     {

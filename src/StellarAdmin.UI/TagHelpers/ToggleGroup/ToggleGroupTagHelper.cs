@@ -236,7 +236,7 @@ public sealed class ToggleGroupTagHelper : FieldInputBaseTagHelper<ToggleGroupCl
         {
             var marker = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
             marker.Attributes["type"] = "hidden";
-            marker.Attributes["name"] = CheckboxGroupModelBinderProvider.MarkerPrefix + fieldName;
+            marker.Attributes["name"] = EmptyCollectionModelBinderProvider.MarkerPrefix + fieldName;
             marker.Attributes["value"] = "true";
             output.Content.AppendHtml(marker);
         }

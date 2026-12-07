@@ -155,7 +155,7 @@ public sealed class SelectTagHelperTests
         await Assert.That(root?.GetAttribute("default-value")).IsEqualTo("en, ja");
         await Assert.That(root?.GetAttribute("form")).IsEqualTo("booking-form");
 
-        var marker = html.QuerySelector("input[type=hidden][name='__sa_checkbox_group.Tags']");
+        var marker = html.QuerySelector("input[type=hidden][name='__sa_collection.Tags']");
         await Assert.That(marker).IsNotNull();
         await Assert.That(marker?.GetAttribute("value")).IsEqualTo("true");
         await Assert.That(marker?.GetAttribute("form")).IsEqualTo("booking-form");

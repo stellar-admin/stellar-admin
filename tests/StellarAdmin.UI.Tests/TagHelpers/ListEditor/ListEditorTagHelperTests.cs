@@ -38,7 +38,7 @@ public class ListEditorTagHelperTests
         await Assert.That(html.QuerySelector("template")).IsNotNull();
         await Assert
             .That(html.QuerySelector("input[type=hidden]")?.GetAttribute("name"))
-            .IsEqualTo("__sa_checkbox_group.Highlights");
+            .IsEqualTo("__sa_collection.Highlights");
         var addButton = html.QuerySelector("ui-sa-list-editor-add > .sa-collection-editor-add");
         await Assert.That(addButton).IsNotNull();
         await Assert.That(addButton!.HasAttribute("commandfor")).IsFalse();
@@ -315,7 +315,7 @@ public class ListEditorTagHelperTests
             );
         await Assert
             .That(html.QuerySelector("input[type=hidden]")?.GetAttribute("name"))
-            .IsEqualTo("__sa_checkbox_group.Highlights");
+            .IsEqualTo("__sa_collection.Highlights");
     }
 
     [Test]

@@ -443,7 +443,7 @@ public class ChoiceEditorTests
         await Assert.That(group.QuerySelectorAll(".sa-toggle-chip-check").Length).IsEqualTo(3);
         await Assert
             .That(group.QuerySelector("input[type='hidden']")?.GetAttribute("name"))
-            .IsEqualTo("__sa_checkbox_group.Entity.Cabins");
+            .IsEqualTo("__sa_collection.Entity.Cabins");
     }
 
     [Test]
@@ -511,7 +511,7 @@ public class ChoiceEditorTests
         using var client = sut.CreateClient();
         var values = await PrepareForm(client, "/stellaradmin/products/create");
         // Turning every chip off posts only the marker the group renders
-        values["__sa_checkbox_group.Entity.Cabins"] = "true";
+        values["__sa_collection.Entity.Cabins"] = "true";
         values["Entity.Seat"] = "";
         using var content = new FormUrlEncodedContent(values);
 
@@ -1306,7 +1306,7 @@ public class ChoiceEditorTests
             .That(
                 select
                     .RequiredElement(
-                        "input[type='hidden'][name='__sa_checkbox_group.Entity.Cabins']"
+                        "input[type='hidden'][name='__sa_collection.Entity.Cabins']"
                     )
                     .GetAttribute("value")
             )

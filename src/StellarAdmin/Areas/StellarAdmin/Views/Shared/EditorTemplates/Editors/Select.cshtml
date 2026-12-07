@@ -12,7 +12,7 @@
     var waitingError = ViewData.ModelState[Html.NameForModel()]?.Errors.FirstOrDefault()?.ErrorMessage;
     if (multiple)
     {
-        <input type="hidden" name="@($"__sa_checkbox_group.{Html.NameForModel()}")" value="true" />
+        <input type="hidden" name="@($"__sa_collection.{Html.NameForModel()}")" value="true" />
     }
     else
     {

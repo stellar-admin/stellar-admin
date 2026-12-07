@@ -469,7 +469,7 @@ public sealed class SelectTagHelper : FieldInputBaseTagHelper<SelectClassNames>
         if (name != null)
         {
             var markerPrefix = effectiveMultiple
-                ? CheckboxGroupModelBinderProvider.MarkerPrefix
+                ? EmptyCollectionModelBinderProvider.MarkerPrefix
                 : SelectEmptyValueProviderFactory.MarkerPrefix;
             var marker = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
             marker.Attributes.Add("type", "hidden");
