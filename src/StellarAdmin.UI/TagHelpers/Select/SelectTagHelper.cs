@@ -463,15 +463,17 @@ public sealed class SelectTagHelper : FieldInputBaseTagHelper<SelectClassNames>
             output.Attributes.SetAttribute("default-value", defaultValue);
         }
 
-        output.Content.SetHtmlContent(renderedContent);
-
-        // Multi-select posts no entries when empty; the marker tells model binding to bind an empty
-        // collection rather than keeping prior values.
-        if (effectiveMultiple && name != null)
+        // A cleared ui-select omits its name from the form post; the marker tells model binding to
+        // bind an empty collection (multiple) or empty value (single) rather than keeping prior
+        // values.
+        if (name != null)
         {
+            var markerPrefix = effectiveMultiple
+                ? CheckboxGroupModelBinderProvider.MarkerPrefix
+                : SelectEmptyValueProviderFactory.MarkerPrefix;
             var marker = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
             marker.Attributes.Add("type", "hidden");
-            marker.Attributes.Add("name", CheckboxGroupModelBinderProvider.MarkerPrefix + name);
+            marker.Attributes.Add("name", markerPrefix + name);
             marker.Attributes.Add("value", "true");
             if (!string.IsNullOrEmpty(FormName))
             {
@@ -483,8 +485,10 @@ public sealed class SelectTagHelper : FieldInputBaseTagHelper<SelectClassNames>
                 marker.Attributes.Add("disabled", "disabled");
             }
 
-            output.PostElement.AppendHtml(marker);
+            renderedContent.AppendHtml(marker);
         }
+
+        output.Content.SetHtmlContent(renderedContent);
 
         ModuleScript.AppendOnce(output, ViewContext, "select.js");
 
@@ -723,7 +727,11 @@ public sealed class SelectTagHelper : FieldInputBaseTagHelper<SelectClassNames>
                     }
 
                     var text = ChoiceGroupValue.Format(item);
-                    raw.Add(text);
+                    if (text.Length > 0)
+                    {
+                        raw.Add(text);
+                    }
+
                     normalized.Add(ChoiceGroupValue.Normalize(text, valueType));
                 }
 

@@ -594,6 +594,24 @@ public sealed class ResourceFieldBuilder<TResource>
     ) => Use(() => new SegmentedControlEditor<TResource>(), configure);
 
     /// <summary>
+    ///     Edits the field with a custom select.
+    /// </summary>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public ResourceFieldBuilder<TResource> UseSelectEditor() => UseSelectEditor(_ => { });
+
+    /// <summary>
+    ///     Edits the field with a custom select and configures it.
+    /// </summary>
+    /// <param name="configure">A delegate that configures the editor.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    public ResourceFieldBuilder<TResource> UseSelectEditor(
+        Action<SelectEditor<TResource>> configure
+    ) => Use(() => new SelectEditor<TResource>(), configure);
+
+    /// <summary>
     ///     Edits the field with a slider.
     /// </summary>
     /// <returns>The builder, so that calls can be chained.</returns>

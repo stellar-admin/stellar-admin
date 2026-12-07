@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.IntegrationTests.Fixtures;
 using StellarAdmin.IntegrationTests.Infrastructure;
+using StellarAdmin.Resources;
 using StellarAdmin.Resources.Builders;
 using StellarAdmin.Resources.Editors;
 using StellarAdmin.Testing;
@@ -625,7 +626,9 @@ public class ChoiceEditorTests
     {
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
-            fields.Add(model => model.Seat).UseNativeSelectEditor(select => select.UseItems(SeatChoices))
+            fields
+                .Add(model => model.Seat)
+                .UseNativeSelectEditor(select => select.UseItems(SeatChoices))
         );
         using var client = sut.CreateClient();
 
@@ -648,7 +651,9 @@ public class ChoiceEditorTests
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
         {
-            fields.Add(model => model.Seat).UseNativeSelectEditor(select => select.UseItems(SeatChoices));
+            fields
+                .Add(model => model.Seat)
+                .UseNativeSelectEditor(select => select.UseItems(SeatChoices));
             fields.Add(model => model.RequiredCabin);
         });
         using var client = sut.CreateClient();
@@ -1080,6 +1085,341 @@ public class ChoiceEditorTests
         await Assert
             .That(OptionValues(region))
             .IsEquivalentTo(["Europe", "NorthAmerica", "AsiaPacific"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task SelectEditor_EnumProperty_RendersCustomSelectWithDescriptionsAndGroups()
+    {
+        // Arrange
+        await using var sut = await CreateChoiceFieldsHost(fields =>
+        {
+            fields.Add(model => model.Cabin).UseSelectEditor();
+            fields.Add(model => model.Meal).UseSelectEditor();
+        });
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products/create");
+
+        // Assert
+        var cabin = document.RequiredElement("ui-select[name='Entity.Cabin']");
+        await Assert.That(cabin.GetAttribute("default-value")).IsEqualTo("Business");
+        await Assert.That(cabin.QuerySelector("ui-select-clear")).IsNull();
+        await Assert
+            .That(
+                cabin
+                    .RequiredElement("input[type='hidden'][name='__sa_select.Entity.Cabin']")
+                    .GetAttribute("value")
+            )
+            .IsEqualTo("true");
+        var items = cabin.QuerySelectorAll("ui-select-item");
+        await Assert
+            .That(items.Select(item => item.GetAttribute("value")!))
+            .IsEquivalentTo(["Economy", "PremiumEconomy", "Business"], CollectionOrdering.Matching);
+        await Assert.That(items[1].GetAttribute("label")).IsEqualTo("Premium economy");
+        await Assert
+            .That(items[1].RequiredElement("ui-select-item-text").TextContent.Trim())
+            .IsEqualTo("Premium economy");
+        await Assert
+            .That(items[1].RequiredElement(".sa-select-item-description").TextContent.Trim())
+            .IsEqualTo("Extra legroom.");
+        var meal = document.RequiredElement("ui-select[name='Entity.Meal']");
+        var groups = meal.QuerySelectorAll("ui-select-group");
+        await Assert
+            .That(
+                groups.Select(group =>
+                    group.RequiredElement("[data-slot='select-group-label']").TextContent.Trim()
+                )
+            )
+            .IsEquivalentTo(["Hot", "Cold"], CollectionOrdering.Matching);
+        await Assert
+            .That(
+                groups[0]
+                    .QuerySelectorAll("ui-select-item")
+                    .Select(item => item.GetAttribute("value")!)
+            )
+            .IsEquivalentTo(["Pasta", "Curry"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task SelectEditor_OptionalSingle_RendersClearButtonAndPlaceholderFallback()
+    {
+        // Arrange
+        await using var sut = await CreateChoiceFieldsHost(fields =>
+        {
+            fields
+                .Add(model => model.OptionalCabin)
+                .UseSelectEditor(select => select.EmptyChoiceText = "Any cabin");
+            fields
+                .Add(model => model.Preference)
+                .UseSelectEditor(select =>
+                {
+                    select.Placeholder = "Pick a seat";
+                    select.EmptyChoice = EmptyChoice.Omit;
+                    select.UseItems(SeatChoices);
+                });
+            fields
+                .Add(model => model.RequiredCabin)
+                .UseSelectEditor(select => select.EmptyChoice = EmptyChoice.Include);
+        });
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products/create");
+
+        // Assert
+        var optional = document.RequiredElement("ui-select[name='Entity.OptionalCabin']");
+        await Assert.That(optional.QuerySelector("ui-select-clear")).IsNotNull();
+        await Assert.That(optional.GetAttribute("placeholder")).IsEqualTo("Any cabin");
+        await Assert.That(optional.QuerySelector("ui-select-item[value='']")).IsNull();
+        var preference = document.RequiredElement("ui-select[name='Entity.Preference']");
+        await Assert.That(preference.QuerySelector("ui-select-clear")).IsNull();
+        await Assert.That(preference.GetAttribute("placeholder")).IsEqualTo("Pick a seat");
+        var required = document.RequiredElement("ui-select[name='Entity.RequiredCabin']");
+        await Assert.That(required.QuerySelector("ui-select-clear")).IsNotNull();
+    }
+
+    [Test]
+    public async Task SelectEditor_SearchPresentationAndClassNames_RendersConfiguredParts()
+    {
+        // Arrange
+        await using var sut = await CreateChoiceFieldsHost(fields =>
+            fields
+                .Add(model => model.Seat)
+                .UseSelectEditor(select =>
+                {
+                    select.UseItems(SeatChoices);
+                    select.EnableSearch(search =>
+                    {
+                        search.Filter = SelectFilter.StartsWith;
+                        search.Placeholder = "Find a seat...";
+                        search.EmptyText = "No matching seats.";
+                    });
+                    select.Presentation = SelectPresentation.Sheet;
+                    select.ClassNames.Control = "custom-control";
+                    select.ClassNames.Trigger = "custom-trigger";
+                    select.ClassNames.Popover = "custom-popover";
+                    select.ClassNames.Item = "custom-item";
+                })
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products/create");
+
+        // Assert
+        var select = document.RequiredElement("ui-select[name='Entity.Seat']");
+        await Assert.That(select.GetAttribute("filter")).IsEqualTo("startsWith");
+        await Assert.That(select.GetAttribute("presentation")).IsEqualTo("sheet");
+        await Assert.That(select.ClassList.Contains("custom-control")).IsTrue();
+        await Assert
+            .That(
+                select
+                    .RequiredElement("[data-slot='select-trigger']")
+                    .ClassList.Contains("custom-trigger")
+            )
+            .IsTrue();
+        await Assert
+            .That(select.RequiredElement("ui-select-content").ClassList.Contains("custom-popover"))
+            .IsTrue();
+        await Assert
+            .That(
+                select
+                    .QuerySelectorAll("ui-select-item")
+                    .All(i => i.ClassList.Contains("custom-item"))
+            )
+            .IsTrue();
+        await Assert
+            .That(select.RequiredElement("input.sa-select-input").GetAttribute("placeholder"))
+            .IsEqualTo("Find a seat...");
+        await Assert
+            .That(select.RequiredElement("ui-select-empty").TextContent.Trim())
+            .IsEqualTo("No matching seats.");
+    }
+
+    [Test]
+    public async Task SelectEditor_ChoiceMedia_RendersAllMediaKindsAndSingleValueIcon()
+    {
+        // Arrange
+        await using var sut = await CreateChoiceFieldsHost(fields =>
+        {
+            fields
+                .Add(model => model.Seat)
+                .UseSelectEditor(select =>
+                {
+                    select.ClassNames.Media = "media-extra";
+                    select.UseItems(MediaChoices);
+                });
+            fields
+                .Add(model => model.Cabins)
+                .UseSelectEditor(select =>
+                    select.UseItems([
+                        new ChoiceItem("Economy", "Economy") { Media = new ItemMedia.Code("Y") },
+                        new ChoiceItem("Business", "Business") { Media = new ItemMedia.Code("J") },
+                    ])
+                );
+        });
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products/create");
+
+        // Assert
+        var single = document.RequiredElement("ui-select[name='Entity.Seat']");
+        await Assert.That(single.QuerySelector("ui-select-value-icon")).IsNotNull();
+        var media = single.QuerySelectorAll("ui-select-item-icon > .sa-choice-media");
+        await Assert.That(media.Length).IsEqualTo(4);
+        await Assert
+            .That(media.Select(element => element.GetAttribute("data-media")!))
+            .IsEquivalentTo(["icon", "avatar", "image", "code"], CollectionOrdering.Matching);
+        await Assert.That(media.All(element => element.ClassList.Contains("media-extra"))).IsTrue();
+        var multi = document.RequiredElement("ui-select[name='Entity.Cabins']");
+        await Assert.That(multi.QuerySelector("ui-select-value-icon")).IsNull();
+        await Assert.That(multi.QuerySelectorAll("ui-select-item-icon").Length).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task SelectEditor_CollectionProperty_RendersMultipleSelectAllAndMaxLabels()
+    {
+        // Arrange
+        await using var sut = await CreateChoiceFieldsHost(fields =>
+            fields
+                .Add(model => model.Cabins)
+                .UseSelectEditor(select =>
+                {
+                    select.ShowSelectAll = true;
+                    select.SelectAllText = "Every cabin";
+                    select.MaxLabels = 2;
+                })
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products/create");
+
+        // Assert
+        var select = document.RequiredElement("ui-select[name='Entity.Cabins']");
+        await Assert.That(select.HasAttribute("multiple")).IsTrue();
+        await Assert.That(select.GetAttribute("default-value")).IsEqualTo("Economy, Business");
+        await Assert.That(select.QuerySelector("ui-select-clear")).IsNotNull();
+        await Assert
+            .That(
+                select
+                    .RequiredElement(
+                        "input[type='hidden'][name='__sa_checkbox_group.Entity.Cabins']"
+                    )
+                    .GetAttribute("value")
+            )
+            .IsEqualTo("true");
+        await Assert
+            .That(select.RequiredElement("ui-select-value").GetAttribute("max-labels"))
+            .IsEqualTo("2");
+        await Assert
+            .That(select.RequiredElement("ui-select-select-all").TextContent.Trim())
+            .IsEqualTo("Every cabin");
+    }
+
+    [Test]
+    public async Task SelectEditor_DisabledGroup_DisablesItemsInGroup()
+    {
+        // Arrange
+        var closed = new ChoiceGroup("Closed") { Disabled = true };
+        await using var sut = await CreateChoiceFieldsHost(fields =>
+            fields
+                .Add(model => model.Preference)
+                .UseSelectEditor(select =>
+                    select.UseItems([
+                        new ChoiceItem("open", "Open") { Group = new("Active") },
+                        new ChoiceItem("closed-a", "Closed A") { Group = closed },
+                        new ChoiceItem("closed-b", "Closed B") { Group = closed },
+                    ])
+                )
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products/create");
+
+        // Assert
+        var select = document.RequiredElement("ui-select[name='Entity.Preference']");
+        await Assert
+            .That(select.RequiredElement("ui-select-item[value='open']").HasAttribute("disabled"))
+            .IsFalse();
+        await Assert
+            .That(
+                select.RequiredElement("ui-select-item[value='closed-a']").HasAttribute("disabled")
+            )
+            .IsTrue();
+        await Assert
+            .That(
+                select.RequiredElement("ui-select-item[value='closed-b']").HasAttribute("disabled")
+            )
+            .IsTrue();
+    }
+
+    [Test]
+    public async Task SelectEditor_EditPostClearedSingle_ClearsStoredValueToNull()
+    {
+        // Arrange
+        var saved = new ChoiceEditState
+        {
+            Model = new() { Cabin = Cabin.Business, OptionalCabin = Cabin.Economy },
+        };
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            new ProductState([new(7, "Notebook", 8.50m)]),
+            resource =>
+            {
+                resource.UseKey(product => product.Id);
+                resource.AllowEdit<ChoiceFieldsModel, ChoiceEditHandler>(edit =>
+                    edit.Fields(fields =>
+                    {
+                        fields.Add(model => model.Cabin).UseSelectEditor();
+                        fields.Add(model => model.OptionalCabin).UseSelectEditor();
+                    })
+                );
+            },
+            configureServices: services => services.AddSingleton(saved)
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products/edit/7");
+        values["Entity.Cabin"] = "PremiumEconomy";
+        values.Remove("Entity.OptionalCabin");
+        values["__sa_select.Entity.OptionalCabin"] = "true";
+
+        // Act
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/edit/7",
+            new FormUrlEncodedContent(values)
+        );
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(saved.Model.Cabin).IsEqualTo(Cabin.PremiumEconomy);
+        await Assert.That(saved.Model.OptionalCabin).IsNull();
+    }
+
+    private sealed class ChoiceEditState
+    {
+        public ChoiceFieldsModel Model { get; set; } = new();
+    }
+
+    private sealed class ChoiceEditHandler(ChoiceEditState state)
+        : IResourceEditHandler<ChoiceFieldsModel>
+    {
+        public Task<ChoiceFieldsModel?> FindAsync(string id, CancellationToken cancellationToken) =>
+            Task.FromResult<ChoiceFieldsModel?>(
+                new() { Cabin = state.Model.Cabin, OptionalCabin = state.Model.OptionalCabin }
+            );
+
+        public Task<ResourceOperationResult> UpdateAsync(
+            string id,
+            ChoiceFieldsModel model,
+            CancellationToken cancellationToken
+        )
+        {
+            state.Model = model;
+            return Task.FromResult(ResourceOperationResult.Success());
+        }
     }
 
     private static IEnumerable<string?> OptionValues(AngleSharp.Dom.IElement select) =>

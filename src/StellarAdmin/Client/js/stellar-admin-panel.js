@@ -259,7 +259,7 @@ document.addEventListener("keydown", (event) => {
             !event.shiftKey &&
             !event.altKey &&
             event.target.matches(
-              "input:not([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], [type='file'])",
+              "input:not([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], [type='file'], .sa-select-input)",
             ))
         ? formControl(form, "[data-form-submit]")
         : null;
@@ -286,7 +286,7 @@ document.addEventListener("htmx:load", (event) => measureStickyHeaders(event.tar
 document
   .querySelector("form[data-focus-first-field='true']")
   ?.querySelector(
-    "input:not([type='hidden'], [disabled]), select:not([disabled]), textarea:not([disabled]), [data-lookup='open']:not([hidden] *)",
+    "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *), [data-lookup='open']:not([hidden] *)",
   )
   ?.focus();
 
@@ -317,7 +317,7 @@ function focusRow(row, { invalid = false, select = false } = {}) {
   const field =
     (invalid ? row.querySelector("[aria-invalid='true']:not([hidden] *)") : null) ??
     row.querySelector(
-      "input:not([type='hidden']), select, textarea, ui-segmented-control-item[tabindex='0']:not([hidden] *), [data-lookup='open']:not([hidden] *)",
+      "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *), ui-segmented-control-item[tabindex='0']:not([hidden] *), [data-lookup='open']:not([hidden] *)",
     );
   field?.focus({ preventScroll: true });
   if (select && field instanceof HTMLInputElement) {
@@ -456,7 +456,7 @@ document.addEventListener("keydown", (event) => {
     event.key === "Enter" &&
     (modified ||
       event.target.matches(
-        "input:not([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'])",
+        "input:not([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], .sa-select-input)",
       ))
   ) {
     event.preventDefault();
@@ -601,17 +601,38 @@ document.addEventListener("htmx:before:swap", (event) => {
 });
 
 // An editing row saves with htmx rather than by submitting a form, so it waits here for its images to finish uploading,
-// as a form does: until then the row's value is still the old image. Cancelling the row still works
+// as a form does: until then the row's value is still the old image. Cancelling the row still works.
+// htmx's hx-include reads custom elements' .value directly and appends null as the literal string "null"; drop entries
+// for cleared single ui-select controls so their __sa_select marker clears the field to null.
 document.addEventListener("htmx:config:request", (event) => {
   if (event.detail?.ctx?.request?.method?.toUpperCase() === "GET") return;
   const row = event.target instanceof Element ? event.target.closest("tr") : null;
-  const uploading = [...(row?.querySelectorAll("ui-sa-image-upload") ?? [])].some(
+  if (!row) return;
+
+  const uploading = [...row.querySelectorAll("ui-sa-image-upload")].some(
     (upload) => upload.uploading,
   );
-  if (!uploading) return;
+  if (uploading) {
+    event.preventDefault();
+    window.stellarAdmin?.toast?.warning("Wait for the upload to finish, then save again.");
+    return;
+  }
 
-  event.preventDefault();
-  window.stellarAdmin?.toast?.warning("Wait for the upload to finish, then save again.");
+  const body = event.detail?.ctx?.request?.body;
+  if (body instanceof FormData) {
+    for (const select of row.querySelectorAll("ui-select:not([multiple])[name]")) {
+      if (
+        !select.matches(":disabled") &&
+        !select.hasAttribute("disabled") &&
+        select.value === null
+      ) {
+        const name = select.getAttribute("name");
+        if (name) {
+          body.delete(name);
+        }
+      }
+    }
+  }
 });
 
 // Toasts the server queued for an htmx request, such as a row added in the index grid
@@ -1064,7 +1085,7 @@ class AdminCreateSheet extends HTMLElement {
       const field =
         this.querySelector("[aria-invalid='true'], .input-validation-error") ??
         this.querySelector(
-          "input:not([type='hidden']), select, textarea, [data-lookup='open']:not([hidden] *)",
+          "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *), [data-lookup='open']:not([hidden] *)",
         );
       field?.focus();
     });
@@ -1375,6 +1396,8 @@ function postedValues(scope, name) {
 
     if (input instanceof HTMLSelectElement) {
       values.push(...[...input.selectedOptions].map((option) => option.value));
+    } else if (Array.isArray(input.value)) {
+      values.push(...input.value.filter((value) => value != null));
     } else if (
       (!(input.type === "checkbox" || input.type === "radio") || input.checked) &&
       input.value != null
@@ -1452,6 +1475,19 @@ function displayedValue(scope, name) {
       if (input.value) {
         const selected = input.querySelector("ui-segmented-control-item[data-checked]");
         titles.push(selected?.textContent.trim().replace(/\s+/g, " ") ?? input.value);
+      }
+    } else if (input.matches("ui-select")) {
+      const selected = [...input.querySelectorAll("ui-select-item[data-selected]")];
+      if (selected.length > 0) {
+        titles.push(
+          ...selected.map((item) => {
+            const label =
+              item.getAttribute("label") ||
+              item.querySelector("ui-select-item-text")?.textContent ||
+              item.textContent;
+            return label.trim().replace(/\s+/g, " ");
+          }),
+        );
       }
     } else if (input.type === "checkbox" || input.type === "radio") {
       if (input.checked && input.value) {

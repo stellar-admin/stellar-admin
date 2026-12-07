@@ -399,4 +399,88 @@ public sealed class SelectTagHelperTests
         await Assert.That(html.QuerySelector("ui-select-status")?.TextContent).IsEqualTo("1 shown");
         await Assert.That(html.QuerySelector("ui-select-arrow.sa-select-arrow")).IsNotNull();
     }
+
+    [Test]
+    public async Task ProcessAsync_SingleSelectWithName_EmitsEmptySubmissionMarker()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var model = new BookingModel { Cabin = CabinClass.Business };
+        var containerExplorer = context.Metadata.GetModelExplorerForType(
+            typeof(BookingModel),
+            model
+        );
+        var sut = new SelectTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            For = new ModelExpression(
+                nameof(BookingModel.Cabin),
+                containerExplorer.GetExplorerForProperty(nameof(BookingModel.Cabin))
+            ),
+            Items = [new("Economy", "Economy"), new("Business", "Business")],
+            FormName = "booking-form",
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var marker = html.QuerySelector("input[type=hidden][name='__sa_select.Cabin']");
+        await Assert.That(marker).IsNotNull();
+        await Assert.That(marker?.GetAttribute("value")).IsEqualTo("true");
+        await Assert.That(marker?.GetAttribute("form")).IsEqualTo("booking-form");
+        await Assert.That(marker?.HasAttribute("disabled")).IsFalse();
+    }
+
+    [Test]
+    public async Task ProcessAsync_DisabledSingleSelect_DisablesEmptySubmissionMarker()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var sut = new SelectTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            Name = "cabin",
+            Disabled = true,
+            Items = [new("Economy", "economy")],
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var marker = html.QuerySelector("input[type=hidden][name='__sa_select.cabin']");
+        await Assert.That(marker).IsNotNull();
+        await Assert.That(marker?.HasAttribute("disabled")).IsTrue();
+    }
+
+    [Test]
+    public async Task ProcessAsync_ModelStateClearedToEmptyString_OmitsDefaultValueAndSelection()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var model = new BookingModel { Cabin = CabinClass.Business };
+        context.ViewContext.ViewData.ModelState.SetModelValue(nameof(BookingModel.Cabin), "", "");
+        var containerExplorer = context.Metadata.GetModelExplorerForType(
+            typeof(BookingModel),
+            model
+        );
+        var sut = new SelectTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            For = new ModelExpression(
+                nameof(BookingModel.Cabin),
+                containerExplorer.GetExplorerForProperty(nameof(BookingModel.Cabin))
+            ),
+            Items = [new("Economy", "Economy"), new("Business", "Business")],
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var root = html.QuerySelector("ui-select");
+        await Assert.That(root?.HasAttribute("default-value")).IsFalse();
+        await Assert.That(html.QuerySelector("ui-select-item[data-selected]")).IsNull();
+    }
 }

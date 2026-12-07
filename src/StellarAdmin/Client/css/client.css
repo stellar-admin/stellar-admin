@@ -589,6 +589,34 @@
         @apply size-7;
     }
 
+    /* Select editor: inline cell editors keep flex layout so the trigger and clear button stay side by side, and
+       options with descriptions stack the description under the title, aligned with any leading media. */
+    .sa-select.sa-cell-editor {
+        display: flex;
+    }
+
+    .sa-select-item-content {
+        display: flex;
+        flex-direction: column;
+        gap: calc(0.5 * var(--sa-unit));
+        min-width: 0;
+    }
+
+    .sa-select-item-description {
+        color: var(--sa-color-ink-muted);
+        font-size: var(--sa-text-xs);
+        line-height: 1.35;
+
+        .sa-select-item[data-highlighted] & {
+            color: color-mix(in oklab, currentColor 75%, transparent);
+        }
+    }
+
+    .sa-select-item:has(> .sa-select-item-content) > .sa-select-item-icon {
+        align-self: flex-start;
+        translate: 0 calc(0.5 * var(--sa-unit));
+    }
+
     /* The sheet stack: each level nests in the one below, and ui-sdk sets data-nested-open on a level while another
        is open above it, and --dialog-stack to the number of levels above it, capped at 3 here so deep stacks stop
        moving. Covered levels recede like a card deck and peek out on the left, dimmed; only the bottom level's backdrop
@@ -1411,6 +1439,7 @@
        Lookup wrappers are display: contents, so their children take it */
     admin-dependent-field[data-dependent="refreshing"] :where(
         .sa-native-select-wrapper,
+        [data-slot="select"],
         admin-lookup-sheet-editor > :not([hidden], input):not(:has(> .sa-cell-editor)),
         admin-lookup-sheet-editor > :not([hidden]) > .sa-cell-editor,
         admin-multi-lookup-sheet-editor > :not([hidden], input, [data-lookup="values"]),

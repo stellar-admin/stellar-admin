@@ -239,6 +239,7 @@ public class FieldStateTests
 
     [Test]
     [Arguments("select", "select[name='Entity.Cabin']", "readonly")]
+    [Arguments("custom-select", "ui-select[name='Entity.Cabin']", "read-only")]
     [Arguments("radio-group", "input[type='radio'][name='Entity.Cabin']", "readonly")]
     [Arguments("segmented-control", "ui-segmented-control[name='Entity.Cabin']", "read-only")]
     [Arguments("toggle-group", "input[type='radio'][name='Entity.Cabin']", "readonly")]
@@ -269,6 +270,7 @@ public class FieldStateTests
 
     [Test]
     [Arguments("select", "select[name='Entity.Cabin']")]
+    [Arguments("custom-select", "ui-select[name='Entity.Cabin']")]
     [Arguments("radio-group", "input[type='radio'][name='Entity.Cabin']")]
     [Arguments("segmented-control", "ui-segmented-control[name='Entity.Cabin']")]
     [Arguments("toggle-group", "input[type='radio'][name='Entity.Cabin']")]
@@ -446,6 +448,34 @@ public class FieldStateTests
             .IsTrue();
     }
 
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReadOnlyOrDisabledSelectEditor_OmitsClearButton(bool disabled)
+    {
+        // Arrange
+        await using var sut = await CreateChoiceFieldsHost(fields =>
+        {
+            var field = fields.Add(model => model.OptionalCabin).UseSelectEditor();
+            if (disabled)
+            {
+                field.Disabled();
+            }
+            else
+            {
+                field.ReadOnly();
+            }
+        });
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products/create");
+
+        // Assert
+        var select = document.RequiredElement("ui-select[name='Entity.OptionalCabin']");
+        await Assert.That(select.QuerySelector("ui-select-clear")).IsNull();
+    }
+
     private static ResourceFieldBuilder<ChoiceFieldsModel> AddChoiceField(
         ResourceFieldsBuilder<ChoiceFieldsModel> fields,
         string editor
@@ -453,6 +483,7 @@ public class FieldStateTests
         editor switch
         {
             "select" => fields.Add(model => model.Cabin).UseNativeSelectEditor(),
+            "custom-select" => fields.Add(model => model.Cabin).UseSelectEditor(),
             "radio-group" => fields.Add(model => model.Cabin).UseRadioGroupEditor(),
             "segmented-control" => fields.Add(model => model.Cabin).UseSegmentedControlEditor(),
             "toggle-group" => fields.Add(model => model.Cabin).UseToggleGroupEditor(),

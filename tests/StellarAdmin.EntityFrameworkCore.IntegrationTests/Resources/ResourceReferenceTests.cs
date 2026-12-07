@@ -402,6 +402,71 @@ public class ResourceReferenceTests
             .IsNotNullOrEmpty();
     }
 
+    [Test]
+    public async Task SelectEditor_UseResourceAndEditPost_SavesAndClearsForeignKey()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(
+            resource =>
+                resource.AllowEdit(edit =>
+                    edit.Fields(fields =>
+                        fields
+                            .Add(product => product.CategoryId)
+                            .UseSelectEditor(select =>
+                            {
+                                select.UseResource<Category>();
+                                select.EnableSearch();
+                            })
+                    )
+                ),
+            configureAdmin: admin =>
+                admin.AddEfCoreResource<Category>(category => category.UseTitle(c => c.Name))
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products/edit/1");
+        var setValues = await PrepareForm(client, "/stellaradmin/products/edit/1");
+        setValues["Entity.CategoryId"] = "2";
+        using var setResponse = await client.PostAsync(
+            "/stellaradmin/products/edit/1",
+            new FormUrlEncodedContent(setValues)
+        );
+        var savedCategoryId = await ReadCategoryId(sut, 1);
+
+        var clearValues = await PrepareForm(client, "/stellaradmin/products/edit/1");
+        clearValues.Remove("Entity.CategoryId");
+        clearValues["__sa_select.Entity.CategoryId"] = "true";
+        using var clearResponse = await client.PostAsync(
+            "/stellaradmin/products/edit/1",
+            new FormUrlEncodedContent(clearValues)
+        );
+        var clearedCategoryId = await ReadCategoryId(sut, 1);
+
+        // Assert
+        var select = document.RequiredElement("ui-select[name='Entity.CategoryId']");
+        await Assert
+            .That(select.QuerySelectorAll("ui-select-item").Select(i => i.GetAttribute("label")))
+            .IsEquivalentTo(["Office", "Beverage", "Technology"]);
+        await Assert.That(setResponse.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(savedCategoryId).IsEqualTo(2);
+        await Assert.That(clearResponse.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(clearedCategoryId).IsNull();
+
+        static async Task<int?> ReadCategoryId(
+            Microsoft.AspNetCore.Builder.WebApplication app,
+            int productId
+        )
+        {
+            using var scope = app.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+            return await db.Set<Product>()
+                .Where(product => product.Number == productId)
+                .Select(product => product.CategoryId)
+                .SingleAsync();
+        }
+    }
+
     private static void ConfigureReferenceCreate(EfCoreResourceBuilder<Product> resource)
     {
         resource.AllowCreate(create =>
@@ -409,7 +474,9 @@ public class ResourceReferenceTests
             {
                 fields.Add(product => product.Name);
                 fields.Add(product => product.Price);
-                fields.Add(product => product.CategoryId).UseNativeSelectEditor(ConfigureCategoryItems);
+                fields
+                    .Add(product => product.CategoryId)
+                    .UseNativeSelectEditor(ConfigureCategoryItems);
             })
         );
     }
@@ -427,7 +494,9 @@ public class ResourceReferenceTests
     {
         resource.AllowEdit(edit =>
             edit.Fields(fields =>
-                fields.Add(product => product.CategoryId).UseNativeSelectEditor(ConfigureCategoryItems)
+                fields
+                    .Add(product => product.CategoryId)
+                    .UseNativeSelectEditor(ConfigureCategoryItems)
             )
         );
     }

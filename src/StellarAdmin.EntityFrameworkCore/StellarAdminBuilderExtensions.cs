@@ -326,14 +326,19 @@ public static class StellarAdminBuilderExtensions
                 field.Editor is not null
                 && field.Editor.GetType().Assembly == typeof(FieldEditor).Assembly
                 && field.Editor
-                    is not (CheckboxGroupEditor or ToggleGroupEditor or MultiLookupSheetEditor)
+                    is not (
+                        CheckboxGroupEditor
+                        or SelectEditor
+                        or ToggleGroupEditor
+                        or MultiLookupSheetEditor
+                    )
             )
             {
                 form.RemoveField(field);
                 options.ReportProblem(
                     EfCoreConfigurationEvents.SingleValueManyToManyEditor,
                     $"The `{field.FieldName}` field isn't on the {FormName(options, form)} form because `{typeof(TEntity).Name}.{segment.Name}` is a many-to-many field, and its editor selects one item.",
-                    "Call `UseCheckboxGroupEditor`, `UseToggleGroupEditor` or `UseMultiLookupSheetEditor` on the field.",
+                    "Call `UseCheckboxGroupEditor`, `UseSelectEditor`, `UseToggleGroupEditor` or `UseMultiLookupSheetEditor` on the field.",
                     field
                 );
                 continue;

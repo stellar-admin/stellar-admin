@@ -256,6 +256,118 @@ public class DependentFieldTests
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
+    [Test]
+    public async Task EditForm_DependentSelectEditorParentEmpty_DisablesSelectAndEmitsClearInputs()
+    {
+        // Arrange
+        await using var sut = await CreateHost(
+            new() { StopIds = [101] },
+            ConfigureSelectEditorFields
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync(EditUrl);
+
+        // Assert
+        var cityField = document.RequiredElement("admin-dependent-field[field='Entity.CityId']");
+        var citySelect = cityField.RequiredElement("ui-select");
+        await Assert.That(citySelect.HasAttribute("disabled")).IsTrue();
+        await Assert.That(citySelect.HasAttribute("name")).IsFalse();
+        await Assert
+            .That(citySelect.RequiredElement("ui-select-value").GetAttribute("placeholder"))
+            .IsEqualTo("Select Country first");
+        await Assert
+            .That(
+                cityField
+                    .RequiredElement("input[type='hidden'][name='Entity.CityId']")
+                    .GetAttribute("value")
+            )
+            .IsEqualTo("");
+
+        var stopsField = document.RequiredElement("admin-dependent-field[field='Entity.StopIds']");
+        var stopsSelect = stopsField.RequiredElement("ui-select");
+        await Assert.That(stopsSelect.HasAttribute("disabled")).IsTrue();
+        await Assert.That(stopsSelect.HasAttribute("multiple")).IsTrue();
+        await Assert
+            .That(stopsSelect.RequiredElement("ui-select-value").GetAttribute("placeholder"))
+            .IsEqualTo("Choose a city to see its stops");
+        await Assert
+            .That(
+                stopsField
+                    .RequiredElement(
+                        "input[type='hidden'][name='__sa_checkbox_group.Entity.StopIds']"
+                    )
+                    .GetAttribute("value")
+            )
+            .IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task Dependents_ParentSelectEditorChanged_RefreshesDependentSelectEditor()
+    {
+        // Arrange
+        await using var sut = await CreateHost(
+            new() { CountryId = 1, CityId = 11 },
+            ConfigureSelectEditorFields
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, EditUrl);
+        values["changed"] = "CountryId";
+        values["Model.CountryId"] = "2";
+        values["Model.CityId"] = "11";
+        using var content = new FormUrlEncodedContent(values);
+
+        // Act
+        using var response = await client.PostAsync(DependentsUrl, content);
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        var document = await response.ReadDocumentAsync();
+        var citySelect = document.RequiredElement(
+            "admin-dependent-field[field='Entity.CityId'] ui-select[name='Entity.CityId']"
+        );
+        await Assert.That(citySelect.HasAttribute("disabled")).IsFalse();
+        await Assert.That(citySelect.HasAttribute("default-value")).IsFalse();
+        await Assert
+            .That(
+                citySelect
+                    .QuerySelectorAll("ui-select-item")
+                    .Select(item => item.GetAttribute("label")!)
+            )
+            .IsEquivalentTo(["Valparaíso"], CollectionOrdering.Matching);
+    }
+
+    private static void ConfigureSelectEditorFields(ResourceFieldsBuilder<TripFieldsModel> fields)
+    {
+        fields
+            .Add(trip => trip.CountryId)
+            .UseSelectEditor(select =>
+                select.UseItems([new ChoiceItem("1", "Japan"), new ChoiceItem("2", "Chile")])
+            );
+        fields
+            .Add(trip => trip.CityId)
+            .DependsOn(trip => trip.CountryId)
+            .UseSelectEditor(select =>
+                select.UseItems((trip, _, _) => Task.FromResult(Cities(trip.CountryId!.Value)))
+            );
+        fields
+            .Add(trip => trip.StopIds)
+            .DependsOn(
+                trip => trip.CityId,
+                city => city.EmptyText = "Choose a city to see its stops"
+            )
+            .UseSelectEditor(select =>
+                select.UseItems(
+                    (trip, _, _) =>
+                        Task.FromResult<IReadOnlyList<ChoiceItem>>([
+                            new($"{trip.CityId}1", "Station"),
+                            new($"{trip.CityId}2", "Harbour"),
+                        ])
+                )
+            );
+    }
+
     private static IReadOnlyList<ChoiceItem> Cities(int countryId) =>
         countryId == 1 ? [new("11", "Kyoto"), new("12", "Osaka")] : [new("21", "Valparaíso")];
 

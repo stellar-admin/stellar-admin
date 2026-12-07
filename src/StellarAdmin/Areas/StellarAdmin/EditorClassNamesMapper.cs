@@ -247,6 +247,24 @@ internal static class EditorClassNamesMapper
         };
     }
 
+    public static SelectClassNames ForSelect(SelectEditor editor)
+    {
+        var classes = editor.ClassNames;
+
+        return new SelectClassNames
+        {
+            Content = classes.Content,
+            Control = classes.Control,
+            Description = classes.Description,
+            Error = classes.Error,
+            Item = classes.Item,
+            Label = classes.Label,
+            Popover = classes.Popover,
+            Root = classes.Root,
+            Trigger = classes.Trigger,
+        };
+    }
+
     public static ToggleGroupClassNames ForToggleGroup(ToggleGroupEditor editor)
     {
         var classes = editor.ClassNames;

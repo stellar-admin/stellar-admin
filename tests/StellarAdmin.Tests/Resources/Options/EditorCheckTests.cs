@@ -25,6 +25,84 @@ public class EditorCheckTests
         var problem = options.Problems.Single();
         await Assert.That(options.Create!.Fields.Single().Editor).IsNull();
         await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.UnsuitableEditor);
+        await Assert.That(problem.Fix).Contains("`SelectEditor`");
+    }
+
+    [Test]
+    [Arguments(0)]
+    [Arguments(-2)]
+    public async Task Run_WithSelectEditorInvalidMaxLabels_ReportsInvalidNumberAndKeepsValue(
+        int maxLabels
+    )
+    {
+        // Arrange
+        using var provider = CreateProvider(fields =>
+            fields
+                .Add(tour => tour.StopIds)
+                .UseSelectEditor(select =>
+                {
+                    select.UseItems(new NumberItems());
+                    select.MaxLabels = 3;
+                    select.MaxLabels = maxLabels;
+                })
+        );
+
+        // Act
+        var options = GetOptions(provider);
+
+        // Assert
+        var problem = options.Problems.Single();
+        var editor = (SelectEditor)options.Create!.Fields.Single().Editor!;
+        await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.InvalidValue);
+        await Assert.That(problem.Message).Contains("MaxLabels");
+        await Assert.That(editor.MaxLabels).IsEqualTo(3);
+    }
+
+    [Test]
+    public async Task Run_WithSelectEditorOnSingleAndCollectionProperties_ReportsNothing()
+    {
+        // Arrange
+        using var provider = CreateProvider(fields =>
+        {
+            fields.Add(tour => tour.Level).UseSelectEditor();
+            fields.Add(tour => tour.Guided).UseSelectEditor();
+            fields
+                .Add(tour => tour.GuideId)
+                .UseSelectEditor(select => select.UseItems(new NumberItems()));
+            fields
+                .Add(tour => tour.StopIds)
+                .UseSelectEditor(select =>
+                {
+                    select.UseItems(new NumberItems());
+                    select.MaxLabels = 2;
+                });
+        });
+
+        // Act
+        var options = GetOptions(provider);
+
+        // Assert
+        await Assert.That(options.Problems).IsEmpty();
+    }
+
+    [Test]
+    public async Task Run_WithSelectEditorItemsOfAnotherValueType_UsesDefaultEditor()
+    {
+        // Arrange
+        using var provider = CreateProvider(fields =>
+            fields
+                .Add(tour => tour.GuideCode)
+                .UseSelectEditor(select => select.UseItems(new NumberItems()))
+        );
+
+        // Act
+        var options = GetOptions(provider);
+
+        // Assert
+        var problem = options.Problems.Single();
+        await Assert.That(options.Create!.Fields.Single().Editor).IsNull();
+        await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.UnsuitableEditor);
+        await Assert.That(problem.Message).Contains("its items' values are `Int32`");
     }
 
     [Test]
@@ -151,9 +229,7 @@ public class EditorCheckTests
         // Assert
         var problem = options.Problems.Single();
         await Assert.That(options.Create!.Fields.Single().Editor).IsNull();
-        await Assert
-            .That(problem.Message)
-            .Contains("doesn't search with a value from the form");
+        await Assert.That(problem.Message).Contains("doesn't search with a value from the form");
     }
 
     [Test]

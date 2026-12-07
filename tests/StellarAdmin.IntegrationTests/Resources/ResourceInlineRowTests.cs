@@ -1,8 +1,10 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.IntegrationTests.Fixtures;
 using StellarAdmin.IntegrationTests.Infrastructure;
 using StellarAdmin.Resources;
 using StellarAdmin.Resources.Builders;
+using StellarAdmin.Resources.Editors;
 using StellarAdmin.Testing;
 using static StellarAdmin.Testing.FormTestHelpers;
 
@@ -759,6 +761,127 @@ public class ResourceInlineRowTests
             .IsEqualTo(
                 """[{"title":"Stock updated","description":"Clear the search to see it.","type":"success"}]"""
             );
+    }
+
+    [Test]
+    public async Task EditRow_SelectEditor_RendersCompactSelectAndClearsOptionalValueOnSave()
+    {
+        // Arrange
+        var store = new InlineSelectStore([new(7, "Notebook", Cabin.Business)]);
+        await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
+        {
+            admin.Services.AddSingleton(store);
+            admin.AddResource<InlineSelectRecord>(
+                "items",
+                resource =>
+                {
+                    resource.UseDataSource<InlineSelectDataSource>();
+                    resource.UseKey(record => record.Id);
+                    resource.AllowEdit(edit =>
+                        edit.Fields(fields =>
+                        {
+                            fields.Add(record => record.Name);
+                            fields
+                                .Add(record => record.Cabin)
+                                .UseSelectEditor(select => select.EnableSearch());
+                        })
+                    );
+                    resource.Index(index =>
+                        index.AddTable(
+                            "table",
+                            table =>
+                            {
+                                table.Columns(columns =>
+                                {
+                                    columns.Add(record => record.Name);
+                                    columns.Add(record => record.Cabin);
+                                });
+                                table.EnableInlineEditing(inline =>
+                                    inline.AfterSave = InlineRowAfterSave.KeepInPlace
+                                );
+                            }
+                        )
+                    );
+                }
+            );
+        });
+        using var client = sut.CreateClient();
+
+        // Act
+        using var editRowResponse = await client.GetAsync("/stellaradmin/items/editrow/7");
+        var editRow = (await editRowResponse.ReadRowsAsync()).RequiredElement("tr[data-key='7']");
+        var values = await PrepareForm(client, "/stellaradmin/items/editrow/7");
+        values["rows[7].Name"] = "Notebook";
+        values["__sa_select.rows[7].Cabin"] = "true";
+        using var saveResponse = await PostRowAsync(
+            client,
+            "/stellaradmin/items/editrow/7",
+            values
+        );
+
+        // Assert
+        var select = editRow.RequiredElement("ui-select[name='rows[7].Cabin']");
+        await Assert.That(select.ClassList.Contains("sa-cell-editor")).IsTrue();
+        await Assert.That(select.Closest("[data-slot='field']")).IsNull();
+        await Assert
+            .That(select.RequiredElement("[data-slot='select-trigger']").GetAttribute("data-size"))
+            .IsEqualTo("sm");
+        await Assert.That(select.QuerySelector("ui-select-clear")).IsNotNull();
+        await Assert.That(saveResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(store.Records[0].Cabin).IsNull();
+    }
+
+    private sealed class InlineSelectRecord(int id, string name, Cabin? cabin)
+    {
+        public Cabin? Cabin { get; set; } = cabin;
+
+        public int Id { get; set; } = id;
+
+        public string Name { get; set; } = name;
+
+        public InlineSelectRecord()
+            : this(0, "", null) { }
+    }
+
+    private sealed class InlineSelectStore(List<InlineSelectRecord> records)
+    {
+        public List<InlineSelectRecord> Records { get; } = records;
+    }
+
+    private sealed class InlineSelectDataSource(InlineSelectStore store)
+        : IResourceDataSource<InlineSelectRecord>,
+            IResourceEditHandler<InlineSelectRecord>
+    {
+        public Task<InlineSelectRecord?> FindAsync(
+            string id,
+            CancellationToken cancellationToken
+        ) =>
+            Task.FromResult(
+                store
+                    .Records.Where(record => record.Id.ToString() == id)
+                    .Select(record => new InlineSelectRecord(record.Id, record.Name, record.Cabin))
+                    .FirstOrDefault()
+            );
+
+        public Task<ResourceListResult<InlineSelectRecord>> ListAsync(
+            ResourceListRequest request,
+            CancellationToken cancellationToken
+        ) =>
+            Task.FromResult(
+                new ResourceListResult<InlineSelectRecord>(store.Records, store.Records.Count)
+            );
+
+        public Task<ResourceOperationResult> UpdateAsync(
+            string id,
+            InlineSelectRecord model,
+            CancellationToken cancellationToken
+        )
+        {
+            var existing = store.Records.Single(record => record.Id.ToString() == id);
+            existing.Name = model.Name;
+            existing.Cabin = model.Cabin;
+            return Task.FromResult(ResourceOperationResult.Success());
+        }
     }
 
     // A script's request, whose toasts come back in a header

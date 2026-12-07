@@ -23,6 +23,12 @@ internal static class FieldEditorGalleryRegistration
             ConfigureTextInputFields
         );
         admin.AddGalleryResource<SelectGallery>("select", "Select", 20, ConfigureSelectFields);
+        admin.AddGalleryResource<SelectEditorGallery>(
+            "select-editor",
+            "Select editor",
+            22,
+            ConfigureSelectEditorFields
+        );
         admin.Services.AddSingleton<GalleryAirportStore>();
         admin.Services.AddSingleton<GalleryAirportLookupSource>();
         admin.AddGalleryResource<LookupGallery>("lookup", "Lookup", 25, ConfigureLookupFields);
@@ -361,6 +367,244 @@ internal static class FieldEditorGalleryRegistration
                 section
                     .Add(model => model.StyledCabin)
                     .UseNativeSelectEditor(select => select.ClassNames.Control = "border-dashed");
+            }
+        );
+    }
+
+    private static void ConfigureSelectEditorFields(
+        ResourceFieldsBuilder<SelectEditorGallery> fields
+    )
+    {
+        var europe = new ChoiceGroup("Europe");
+        ChoiceItem[] groupedAirports =
+        [
+            new ChoiceItem("LIS", "Lisbon")
+            {
+                Description = "Humberto Delgado Airport",
+                Group = europe,
+            },
+            new ChoiceItem("JFK", "New York")
+            {
+                Description = "John F. Kennedy International",
+                Group = new("Americas"),
+            },
+            new ChoiceItem("MAD", "Madrid")
+            {
+                Description = "Adolfo Suárez Madrid-Barajas",
+                Group = europe,
+            },
+            new ChoiceItem("KEF", "Reykjavík, closed") { Disabled = true, Group = europe },
+            new ChoiceItem("NRT", "Tokyo") { Group = new("Asia, closed") { Disabled = true } },
+        ];
+
+        ChoiceItem[] regions =
+        [
+            new("europe", "Europe") { Description = "Lisbon, Madrid and Rome." },
+            new("asia", "Asia") { Description = "Kyoto, Osaka and Chiang Mai." },
+        ];
+
+        fields.AddSection(
+            "Inferred choices",
+            section =>
+            {
+                section.Description =
+                    "UseSelectEditor() infers enum and nullable boolean choices, including [Display(Description)] and [Display(GroupName)].";
+                section.Add(model => model.Cabin).UseSelectEditor();
+                section.Add(model => model.OptionalCabin).UseSelectEditor();
+                section.Add(model => model.RequiredCabin).UseSelectEditor();
+                section.Add(model => model.Insured).UseSelectEditor();
+                section.Add(model => model.Fare).UseSelectEditor();
+            }
+        );
+        fields.AddSection(
+            "Placeholder, clearing and search",
+            section =>
+            {
+                section.Description =
+                    "Placeholder falls back to EmptyChoiceText. EmptyChoice drives the clear button instead of adding a synthetic option row.";
+                section
+                    .Add(model => model.PlaceholderCabin)
+                    .UseSelectEditor(select => select.Placeholder = "Choose a cabin");
+                section
+                    .Add(model => model.EmptyChoiceTextCabin)
+                    .UseSelectEditor(select => select.EmptyChoiceText = "Any cabin");
+                section
+                    .Add(model => model.UnclearableCabin)
+                    .UseSelectEditor(select => select.EmptyChoice = EmptyChoice.Omit);
+                section
+                    .Add(model => model.AlwaysClearableCabin)
+                    .UseSelectEditor(select => select.EmptyChoice = EmptyChoice.Include);
+                section
+                    .Add(model => model.SearchableAirport)
+                    .UseSelectEditor(select =>
+                    {
+                        select.UseItems(groupedAirports);
+                        select.EnableSearch();
+                    });
+                section
+                    .Add(model => model.PrefixSearchAirport)
+                    .UseSelectEditor(select =>
+                    {
+                        select.UseItems(groupedAirports);
+                        select.EnableSearch(search =>
+                        {
+                            search.Filter = SelectFilter.StartsWith;
+                            search.Placeholder = "Type a city...";
+                            search.EmptyText = "No matching airports.";
+                        });
+                    });
+            }
+        );
+        fields.AddSection(
+            "Rich items",
+            section =>
+            {
+                section.Description =
+                    "ChoiceItem.Media (Icon, Avatar, Image, Code) renders in the list and clones into the single-select trigger. Descriptions stack under each title.";
+                section
+                    .Add(model => model.Transport)
+                    .UseSelectEditor(select =>
+                    {
+                        select.UseItems(GalleryTransport.Items);
+                        select.EnableSearch();
+                    });
+                section
+                    .Add(model => model.Guide)
+                    .UseSelectEditor(select => select.UseItems(GalleryGuides.Items));
+                section
+                    .Add(model => model.City)
+                    .UseSelectEditor(select => select.UseItems(GalleryCities.Items));
+                section
+                    .Add(model => model.AirportCode)
+                    .UseSelectEditor(select => select.UseItems(GalleryAirportCodes.Items));
+                section
+                    .Add(model => model.DescribedSeat)
+                    .UseSelectEditor(select => select.UseItems(GalleryDescribedSeats.Items));
+            }
+        );
+        fields.AddSection(
+            "Multiple selection",
+            section =>
+            {
+                section.Description =
+                    "Collection properties automatically enable multiple selection, with optional Select all and MaxLabels truncation.";
+                section.Add(model => model.Cabins).UseSelectEditor();
+                section
+                    .Add(model => model.Amenities)
+                    .UseSelectEditor(select =>
+                    {
+                        select.UseItems(GalleryAmenities.Items);
+                        select.EnableSearch();
+                        select.ShowSelectAll = true;
+                        select.SelectAllText = "All amenities";
+                        select.MaxLabels = 2;
+                    });
+                section
+                    .Add(model => model.OmittedClearAmenities)
+                    .UseSelectEditor(select =>
+                    {
+                        select.UseItems(GalleryAmenities.Items);
+                        select.EmptyChoice = EmptyChoice.Omit;
+                        select.ShowSelectAll = true;
+                    });
+                section
+                    .Add(model => model.MultiTransports)
+                    .UseSelectEditor(select => select.UseItems(GalleryTransport.Items));
+            }
+        );
+        fields.AddSection(
+            "Dependent choices",
+            section =>
+            {
+                section.Description =
+                    "Changing or clearing Region refreshes both dependent SelectEditors and switches them to their waiting state when unset.";
+                section
+                    .Add(model => model.Region)
+                    .UseSelectEditor(select => select.UseItems(regions));
+                section
+                    .Add(model => model.RegionCity)
+                    .DependsOn(
+                        model => model.Region,
+                        region => region.EmptyText = "Choose a region first"
+                    )
+                    .UseSelectEditor(select =>
+                    {
+                        select.UseItems(
+                            (model, _, _) =>
+                                Task.FromResult<IReadOnlyList<ChoiceItem>>(
+                                    model.Region switch
+                                    {
+                                        "europe" =>
+                                        [
+                                            new("lisbon", "Lisbon"),
+                                            new("madrid", "Madrid"),
+                                            new("rome", "Rome"),
+                                        ],
+                                        "asia" =>
+                                        [
+                                            new("kyoto", "Kyoto"),
+                                            new("osaka", "Osaka"),
+                                            new("chiang-mai", "Chiang Mai"),
+                                        ],
+                                        _ => [],
+                                    }
+                                )
+                        );
+                    });
+                section
+                    .Add(model => model.RegionHighlights)
+                    .DependsOn(model => model.Region)
+                    .UseSelectEditor(select =>
+                    {
+                        select.ShowSelectAll = true;
+                        select.UseItems(
+                            (model, _, _) =>
+                                Task.FromResult<IReadOnlyList<ChoiceItem>>(
+                                    model.Region switch
+                                    {
+                                        "europe" =>
+                                        [
+                                            new("trams", "Historic trams"),
+                                            new("tiles", "Azulejo tiles"),
+                                            new("museums", "Art museums"),
+                                        ],
+                                        "asia" =>
+                                        [
+                                            new("temples", "Temples"),
+                                            new("markets", "Night markets"),
+                                            new("onsen", "Hot springs"),
+                                        ],
+                                        _ => [],
+                                    }
+                                )
+                        );
+                    });
+            }
+        );
+        fields.AddSection(
+            "Presentation, states and class names",
+            section =>
+            {
+                section
+                    .Add(model => model.SheetCabin)
+                    .UseSelectEditor(select => select.Presentation = SelectPresentation.Sheet);
+                section
+                    .Add(model => model.AutoCabin)
+                    .UseSelectEditor(select => select.Presentation = SelectPresentation.Auto);
+                section.Add(model => model.TitledCabin).UseSelectEditor().Title = "Title override";
+                section.Add(model => model.FieldDescribedCabin).UseSelectEditor().Description =
+                    "Set with the field's Description.";
+                section.Add(model => model.ReadOnlyCabin).UseSelectEditor();
+                section.Add(model => model.DisabledCabin).UseSelectEditor().Disabled();
+                section
+                    .Add(model => model.StyledCabin)
+                    .UseSelectEditor(select =>
+                    {
+                        select.ClassNames.Control = "max-w-sm";
+                        select.ClassNames.Trigger = "border-dashed";
+                        select.ClassNames.Popover = "min-w-72";
+                        select.ClassNames.Item = "py-2";
+                    });
             }
         );
     }

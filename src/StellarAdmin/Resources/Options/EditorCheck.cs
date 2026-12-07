@@ -66,7 +66,7 @@ internal static class EditorCheck
                 return (
                     $"`{editor}` needs a non-nullable Boolean property, and `{field.FieldName}` is `{TypeName(propertyType)}`",
                     propertyType == typeof(bool?)
-                        ? "Use `NativeSelectEditor`, `RadioGroupEditor` or `SegmentedControlEditor` for a nullable Boolean."
+                        ? "Use `NativeSelectEditor`, `SelectEditor`, `RadioGroupEditor` or `SegmentedControlEditor` for a nullable Boolean."
                         : $"Use an editor that suits a `{TypeName(propertyType)}` property."
                 );
             case ListEditor when CollectionEditorTypes.ListElementType(propertyType) is null:

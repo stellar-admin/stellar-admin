@@ -58,6 +58,9 @@ public abstract class ChoiceEditor : FieldEditor, IFieldEditor<ChoiceEditorHandl
     // is unset or matches no choice, such as the 0 of a new entity's foreign key
     internal virtual bool KeepsEmptyChoiceWhileUnset => false;
 
+    // A custom select uses a placeholder and clear button instead of prepending an empty option row
+    internal virtual bool PrependsEmptyChoice => true;
+
     internal ReferencedResource? Resource => Source.Resource;
 
     internal ChoiceSource Source { get; } = new();
@@ -150,7 +153,8 @@ public abstract class ChoiceEditor : FieldEditor, IFieldEditor<ChoiceEditorHandl
 
         // Supplied choices that already clear the value keep their own empty choice
         return
-            IncludesEmptyChoice(metadata, model, choices)
+            PrependsEmptyChoice
+            && IncludesEmptyChoice(metadata, model, choices)
             && !choices.Any(choice => choice.Value == "")
             ? [new ChoiceItem("", EmptyChoiceText), .. choices]
             : choices;

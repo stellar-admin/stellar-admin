@@ -2352,3 +2352,39 @@ StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TB
 StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableInlineEditing(System.Action<StellarAdmin.Resources.Builders.ResourceInlineEditBuilder!>! configure) -> TBuilder!
 StellarAdmin.Resources.Options.ResourceTableDataLayoutOptions.InlineCreate.get -> StellarAdmin.Resources.Options.ResourceInlineCreateOptions?
 StellarAdmin.Resources.Options.ResourceTableDataLayoutOptions.InlineEditing.get -> StellarAdmin.Resources.Options.ResourceInlineEditOptions?
+StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSelectEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSelectEditor(System.Action<StellarAdmin.Resources.Editors.SelectEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
+StellarAdmin.Resources.Editors.SelectEditor
+StellarAdmin.Resources.Editors.SelectEditor.EnableSearch() -> void
+StellarAdmin.Resources.Editors.SelectEditor.EnableSearch(System.Action<StellarAdmin.Resources.Editors.SelectSearchOptions!>! configure) -> void
+StellarAdmin.Resources.Editors.SelectEditor.MaxLabels.get -> int?
+StellarAdmin.Resources.Editors.SelectEditor.MaxLabels.set -> void
+StellarAdmin.Resources.Editors.SelectEditor.Placeholder.get -> string?
+StellarAdmin.Resources.Editors.SelectEditor.Placeholder.set -> void
+StellarAdmin.Resources.Editors.SelectEditor.Presentation.get -> StellarAdmin.UI.SelectPresentation
+StellarAdmin.Resources.Editors.SelectEditor.Presentation.set -> void
+StellarAdmin.Resources.Editors.SelectEditor.SelectAllText.get -> string?
+StellarAdmin.Resources.Editors.SelectEditor.SelectAllText.set -> void
+StellarAdmin.Resources.Editors.SelectEditor.ShowSelectAll.get -> bool
+StellarAdmin.Resources.Editors.SelectEditor.ShowSelectAll.set -> void
+override StellarAdmin.Resources.Editors.SelectEditor.ClassNames.get -> StellarAdmin.Resources.Editors.SelectEditorClassNames!
+override StellarAdmin.Resources.Editors.SelectEditor.TemplateName.get -> string!
+StellarAdmin.Resources.Editors.SelectEditor<TModel>
+StellarAdmin.Resources.Editors.SelectEditor<TModel>.UseItems(System.Func<TModel, System.IServiceProvider!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Editors.ChoiceItem!>!>!>! itemsLoader) -> void
+StellarAdmin.Resources.Editors.SelectEditor<TModel>.UseResource<TResource>(System.Action<StellarAdmin.Resources.Builders.ResourceItemsBuilder<TModel, TResource>!>! configure) -> void
+StellarAdmin.Resources.Editors.SelectEditorClassNames
+StellarAdmin.Resources.Editors.SelectEditorClassNames.Item.get -> string?
+StellarAdmin.Resources.Editors.SelectEditorClassNames.Item.set -> void
+StellarAdmin.Resources.Editors.SelectEditorClassNames.Popover.get -> string?
+StellarAdmin.Resources.Editors.SelectEditorClassNames.Popover.set -> void
+StellarAdmin.Resources.Editors.SelectEditorClassNames.SelectEditorClassNames() -> void
+StellarAdmin.Resources.Editors.SelectEditorClassNames.Trigger.get -> string?
+StellarAdmin.Resources.Editors.SelectEditorClassNames.Trigger.set -> void
+StellarAdmin.Resources.Editors.SelectSearchOptions
+StellarAdmin.Resources.Editors.SelectSearchOptions.EmptyText.get -> string?
+StellarAdmin.Resources.Editors.SelectSearchOptions.EmptyText.set -> void
+StellarAdmin.Resources.Editors.SelectSearchOptions.Filter.get -> StellarAdmin.UI.SelectFilter
+StellarAdmin.Resources.Editors.SelectSearchOptions.Filter.set -> void
+StellarAdmin.Resources.Editors.SelectSearchOptions.Placeholder.get -> string?
+StellarAdmin.Resources.Editors.SelectSearchOptions.Placeholder.set -> void
+StellarAdmin.Resources.Editors.SelectSearchOptions.SelectSearchOptions() -> void

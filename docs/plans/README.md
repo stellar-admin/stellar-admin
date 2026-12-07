@@ -27,6 +27,7 @@ This index lists the live plans: proposed, open, deferred or in progress. Comple
 - [crud-screen-tag-helpers](crud-screen-tag-helpers.md) (proposed): screen-composition tag helpers for record pages, form actions and details.
 - [homepage-component-embeds](homepage-component-embeds.md) (proposed): live StellarAdmin components on the website homepage.
 - [ui-sdk-remaining-components](ui-sdk-remaining-components.md) (in progress): migration plan and progress tracker for the remaining `sel-*` web components plus Popover and Tooltip on ui-sdk. Stages 1 to 8 are done, and stages 9 to 11 (Table, Questionnaire and the Rich Text Editor host) are planned.
+- [select-editor](select-editor.md) (approved): admin panel `SelectEditor` (`UseSelectEditor()`) built on `<sa-select>` as a rich alternative to `NativeSelectEditor`, with an API shaped for future replacement of the lookup sheet editors.
 
 ## Maintaining these records
 

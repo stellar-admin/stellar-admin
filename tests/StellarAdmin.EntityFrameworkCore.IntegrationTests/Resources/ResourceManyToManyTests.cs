@@ -536,6 +536,57 @@ public class ResourceManyToManyTests
             .IsTrue();
     }
 
+    [Test]
+    public async Task SelectEditor_ManyToManyEdit_RendersSelectedAndReplacesOrClearsOnPost()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+            resource.AllowEdit(edit =>
+                edit.Fields(fields =>
+                    fields
+                        .Add(product => product.Tags)
+                        .UseSelectEditor(select =>
+                        {
+                            select.UseItems<Tag>(tag => tag.Id, tag => tag.Name);
+                            select.ShowSelectAll = true;
+                        })
+                )
+            )
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products/edit/2");
+
+        var replaceValues = (await PrepareForm(client, "/stellaradmin/products/edit/2")).ToList();
+        replaceValues.Add(new("Entity.Tags", "2"));
+        replaceValues.Add(new("Entity.Tags", "3"));
+        using var replaceResponse = await client.PostAsync(
+            "/stellaradmin/products/edit/2",
+            new FormUrlEncodedContent(replaceValues)
+        );
+        var replacedTags = await ReadTagIds(sut, 2);
+
+        var clearValues = (await PrepareForm(client, "/stellaradmin/products/edit/2")).ToList();
+        using var clearResponse = await client.PostAsync(
+            "/stellaradmin/products/edit/2",
+            new FormUrlEncodedContent(clearValues)
+        );
+        var clearedTags = await ReadTagIds(sut, 2);
+
+        // Assert
+        var select = document.RequiredElement("ui-select[name='Entity.Tags']");
+        await Assert.That(select.HasAttribute("multiple")).IsTrue();
+        await Assert.That(select.GetAttribute("default-value")).IsEqualTo("1, 2");
+        await Assert
+            .That(select.QuerySelectorAll("ui-select-item").Select(i => i.GetAttribute("value")))
+            .IsEquivalentTo(["1", "2", "3"]);
+        await Assert.That(replaceResponse.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(replacedTags).IsEquivalentTo([2, 3]);
+        await Assert.That(clearResponse.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(clearedTags).IsEmpty();
+    }
+
     private static void UseCheckboxGroup(ResourceFieldsBuilder<Product> fields) =>
         fields
             .Add(product => product.Tags)
