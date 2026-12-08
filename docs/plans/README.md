@@ -28,6 +28,7 @@ This index lists the live plans: proposed, open, deferred or in progress. Comple
 - [homepage-component-embeds](homepage-component-embeds.md) (proposed): live StellarAdmin components on the website homepage.
 - [ui-sdk-remaining-components](ui-sdk-remaining-components.md) (in progress): migration plan and progress tracker for the remaining `sel-*` web components plus Popover and Tooltip on ui-sdk. Stages 1 to 8 are done, and stages 9 to 11 (Table, Questionnaire and the Rich Text Editor host) are planned.
 - [select-editor](select-editor.md) (approved): admin panel `SelectEditor` (`UseSelectEditor()`) built on `<sa-select>` as a rich alternative to `NativeSelectEditor`, with an API shaped for future replacement of the lookup sheet editors.
+- [admin-mcp](admin-mcp.md) (proposed): positioning StellarAdmin as an Admin MCP server alongside the admin UI. Covers research findings, codebase seams, a hybrid tiered tool surface, and open DX and safety options.
 
 ## Maintaining these records
 
