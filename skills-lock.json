@@ -1,12 +1,33 @@
 {
-  "version": 2,
   "skills": {
+    "domain-modeling": {
+      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "computedHash": "0309daaa3e5520b6a1d9c8496bb20284c478748148910730294311ee5690e364",
+      "skillPath": "skills/engineering/domain-modeling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grill-with-docs": {
+      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
+      "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grilling": {
+      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "computedHash": "2ec305e94fd9cc7fb73af2d068c70ab9afe7f9a90d5a0dfb982b00a8f8f350a3",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "ui-sdk": {
-      "source": "vercel-labs/ui",
       "commit": "06a7633f9543125163574d508a0bbdc3a173042d",
-      "sourceType": "github",
+      "computedHash": "cabe635c8f279e77b50a265c499ea2e8ebd471574b96acfc61a11a147d553e6d",
       "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
-      "computedHash": "cabe635c8f279e77b50a265c499ea2e8ebd471574b96acfc61a11a147d553e6d"
+      "source": "vercel-labs/ui",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
