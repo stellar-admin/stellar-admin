@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources.Editors;
 
 /// <summary>
-///     Displays a field as a lookup select and resolves the initially selected items.
+///     Prepares a lookup select editor and resolves the initially selected items.
 /// </summary>
 /// <param name="editor">The editor's configuration.</param>
 /// <param name="services">The request's service provider.</param>

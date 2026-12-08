@@ -6,7 +6,7 @@ namespace StellarAdmin.Resources.Builders;
 /// <summary>
 ///     Configures a titled section of a view page and its fields.
 /// </summary>
-/// <typeparam name="TModel">The type of the model the view page displays.</typeparam>
+/// <typeparam name="TModel">The type of the model the view page shows.</typeparam>
 public sealed class ResourceViewSectionBuilder<TModel> : ResourceViewFieldsBuilder<TModel>
 {
     private readonly string _title;
@@ -17,7 +17,7 @@ public sealed class ResourceViewSectionBuilder<TModel> : ResourceViewFieldsBuild
     private FieldOrientation? _orientation;
 
     /// <summary>
-    ///     Sets the supporting text displayed below the section title.
+    ///     Sets the supporting text shown below the section title.
     /// </summary>
     /// <value>
     ///     The supporting text, or <see langword="null" /> for none. The default is
@@ -41,7 +41,7 @@ public sealed class ResourceViewSectionBuilder<TModel> : ResourceViewFieldsBuild
     }
 
     /// <summary>
-    ///     Sets whether the labels of the section's fields are displayed above or beside their
+    ///     Sets whether the labels of the section's fields appear above or beside their
     ///     values.
     /// </summary>
     /// <value>
@@ -49,7 +49,7 @@ public sealed class ResourceViewSectionBuilder<TModel> : ResourceViewFieldsBuild
     ///     contains this one. The default is <see langword="null" />.
     /// </value>
     /// <remarks>
-    ///     Labels are displayed above their values when no section sets an orientation. A field's
+    ///     Labels appear above their values when no section sets an orientation. A field's
     ///     own orientation overrides the section's.
     /// </remarks>
     public FieldOrientation? Orientation

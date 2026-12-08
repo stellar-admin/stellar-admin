@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources.Options;
 
 /// <summary>
-///     Stores the default text of the sheet that pages load content into.
+///     Stores the default text of the remote sheet that pages load content into.
 /// </summary>
 public sealed class ResourceSheetLabelOptions
 {

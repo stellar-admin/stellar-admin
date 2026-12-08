@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources;
 
 /// <summary>
-///     Specifies the direction in which resources are sorted.
+///     Specifies the direction in which records are sorted.
 /// </summary>
 public enum ResourceSortDirection
 {

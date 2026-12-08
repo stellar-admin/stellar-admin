@@ -91,7 +91,7 @@ public sealed class EfCoreResourceReferenceBuilder<TEntity>
     /// </exception>
     /// <remarks>
     ///     The filter applies to every field that refers to the resource, in searches and choices,
-    ///     not to the selected items. Calling this more than once keeps the records that match
+    ///     not to the selected records. Calling this more than once keeps the records that match
     ///     every filter.
     /// </remarks>
     public EfCoreResourceReferenceBuilder<TEntity> Where(Expression<Func<TEntity, bool>> predicate)

@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources;
 
 /// <summary>
-///     Loads and updates a resource through a form model.
+///     Loads and updates a record through a form model.
 /// </summary>
 /// <typeparam name="TModel">The type of the form model.</typeparam>
 /// <remarks>
@@ -13,14 +13,14 @@ namespace StellarAdmin.Resources;
 public interface IResourceEditHandler<TModel> : IResourceViewHandler<TModel>
 {
     /// <summary>
-    ///     Updates a resource from the submitted model.
+    ///     Updates a record from the submitted model.
     /// </summary>
-    /// <param name="id">The key of the resource to update.</param>
+    /// <param name="id">The key of the record to update.</param>
     /// <param name="model">The submitted model.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>A task that returns the outcome of the operation.</returns>
     /// <remarks>
-    ///     Return <see cref="ResourceOperationResult.NotFound" /> when the resource no longer exists.
+    ///     Return <see cref="ResourceOperationResult.NotFound" /> when the record no longer exists.
     /// </remarks>
     Task<ResourceOperationResult> UpdateAsync(
         string id,

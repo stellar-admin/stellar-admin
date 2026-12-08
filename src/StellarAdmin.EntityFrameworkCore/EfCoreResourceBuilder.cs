@@ -64,7 +64,7 @@ public sealed class EfCoreResourceBuilder<TEntity>
     /// </exception>
     /// <remarks>
     ///     The new model's property must hold an entity, from its initializer or <c>UseFactory</c>.
-    ///     The entity's fields are saved as the resource; the model's other fields reach the
+    ///     The entity's fields are saved as the record; the model's other fields reach the
     ///     events. A table's columns match the entity's fields without the property's name.
     /// </remarks>
     public EfCoreResourceBuilder<TEntity> AllowCreate<TModel>(

@@ -14,10 +14,10 @@ public sealed class ResourceTablePagingBuilder<TResource>
     private readonly string _tableKey;
 
     /// <summary>
-    ///     Sets the number of resources per page when the user hasn't chosen a page size.
+    ///     Sets the number of records per page when the user hasn't chosen a page size.
     /// </summary>
     /// <value>
-    ///     The number of resources per page. The default is 25.
+    ///     The number of records per page. The default is 25.
     /// </value>
     /// <remarks>
     ///     The page size must be one of <see cref="PageSizes" />.

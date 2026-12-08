@@ -21,7 +21,7 @@ public abstract class LookupItems
     ///     <see langword="null" />.
     /// </value>
     /// <remarks>
-    ///     When a lookup editor lets users create items, the resource registered for this type
+    ///     When a lookup editor lets users create records, the resource registered for this type
     ///     creates them, unless the editor names a resource.
     /// </remarks>
     public virtual Type? ItemType => null;

@@ -6,7 +6,7 @@ namespace StellarAdmin.Resources.Builders;
 /// <summary>
 ///     Configures an untitled group of a view page's fields.
 /// </summary>
-/// <typeparam name="TModel">The type of the model the view page displays.</typeparam>
+/// <typeparam name="TModel">The type of the model the view page shows.</typeparam>
 public sealed class ResourceViewGroupBuilder<TModel> : ResourceViewFieldsBuilder<TModel>
 {
     private FormColumnSpanDefinitions _columnSpan;

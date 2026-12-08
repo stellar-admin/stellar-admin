@@ -5,7 +5,7 @@ namespace StellarAdmin.Resources;
 /// </summary>
 /// <remarks>
 ///     The admin panel sanitizes a rich text field's HTML when the form is saved and again when
-///     the field is displayed. The default keeps the markup the rich text editor produces and
+///     the field is rendered. The default keeps the markup the rich text editor produces and
 ///     removes scripts, event handlers, styles and unsafe links. Register an implementation in the
 ///     service collection to replace it.
 /// </remarks>

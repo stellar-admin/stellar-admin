@@ -4,7 +4,7 @@ using StellarAdmin.Resources.Options;
 namespace StellarAdmin.Resources.Builders;
 
 /// <summary>
-///     Configures the default text of the sheet that pages load content into.
+///     Configures the default text of the remote sheet that pages load content into.
 /// </summary>
 public sealed class ResourceSheetLabelsBuilder
 {

@@ -178,7 +178,7 @@ public class LookupSelectEditor : FieldEditor, IFieldEditor<LookupSelectEditorHa
     internal LookupSelectEditor() { }
 
     /// <summary>
-    ///     Shows a button that creates a new item and selects it.
+    ///     Shows a button that creates a new record and selects it.
     /// </summary>
     /// <param name="placement">Where the create button appears.</param>
     public void EnableCreate(
@@ -191,10 +191,10 @@ public class LookupSelectEditor : FieldEditor, IFieldEditor<LookupSelectEditorHa
     }
 
     /// <summary>
-    ///     Shows a button that creates a new item using the specified resource and selects it.
+    ///     Shows a button that creates a new record using the specified resource and selects it.
     /// </summary>
     /// <typeparam name="TResource">
-    ///     The type of the resource whose create form creates the item.
+    ///     The type of the resource whose create form creates the record.
     /// </typeparam>
     /// <param name="placement">Where the create button appears.</param>
     public void EnableCreate<TResource>(

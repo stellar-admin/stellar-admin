@@ -1,6 +1,6 @@
 # Editors
 
-An editor is the input a form field renders. Without one, the input is inferred from the property, so most fields need no editor configuration. Each built-in editor has its own method on the field, `Use` followed by the editor's name: `UseSliderEditor()` or `UseSliderEditor(slider => { ... })` for `SliderEditor`. Custom editors use `UseEditor<TEditor>` ([custom editors](#overriding-and-custom-editors)). Editors are in `StellarAdmin.Resources.Editors`.
+An editor renders the interactive input for a form field. Without one, the editor is inferred from the property, so most fields need no editor configuration. Each built-in editor has its own method on the field, `Use` followed by the editor's name: `UseSliderEditor()` or `UseSliderEditor(slider => { ... })` for `SliderEditor`. Custom editors use `UseEditor<TEditor>` ([custom editors](#overriding-and-custom-editors)). Editors are in `StellarAdmin.Resources.Editors`.
 
 ## Contents
 
@@ -55,8 +55,8 @@ fields.Add(booking => booking.Notes, field =>
 | Keys and values (`Dictionary<string, string>`, `Dictionary<Season, decimal>`) | `DictionaryEditor` (inferred, [lists and dictionaries](#lists-and-dictionaries)) |
 | Whole number in a range | `SliderEditor` |
 | Verification or PIN code | `OneTimeCodeEditor` |
-| Foreign key with few related rows | `NativeSelectEditor` or `SelectEditor`, with items from the related resource ([relationships](relationships.md)) |
-| Foreign key with many related rows, searchable, create new | `LookupSelectEditor` ([relationships](relationships.md)) |
+| Foreign key with few related records | `NativeSelectEditor` or `SelectEditor`, with items from the related resource ([relationships](relationships.md)) |
+| Foreign key with many related records, searchable, create new | `LookupSelectEditor` ([relationships](relationships.md)) |
 | Several keys from a long list (many-to-many) | `LookupSelectEditor` on a collection property ([relationships](relationships.md)) |
 | Image stored as a file name, key or URL | `ImageEditor` ([images](#images)) |
 | Name of an icon (an amenity's or a category's icon) | `IconEditor` ([icons](#icons)) |
@@ -67,7 +67,7 @@ A `string` without `[DataType]` gets a single-line text input regardless of leng
 
 ## What is inferred
 
-| Property | Input |
+| Property | Inferred editor |
 | --- | --- |
 | `string`, `Guid` | Text input (`[DataType]` or `[EmailAddress]`/`[Phone]`/`[Url]` pick email, tel, url or password) |
 | Numbers | Number input: `step="1"` for whole numbers, `step="any"` for `decimal`, `double`, `float` |
@@ -139,7 +139,7 @@ Choice editors (`NativeSelectEditor`, `SelectEditor`, `RadioGroupEditor`, `Check
 | `UseItems((services, cancellationToken) => ...)` | An inline async loader returning `IReadOnlyList<ChoiceItem>` |
 | `UseItems((form, services, cancellationToken) => ...)` | An inline loader that reads other fields of the form with `DependsOn`. `form` is typed as the form's model ([relationships](relationships.md#items-that-depend-on-another-field)) |
 | `UseResource<TResource>()` | The records of a registered resource, named by their titles ([relationships](relationships.md#the-related-resource)) |
-| `UseItems<TEntity>(value, title, items => ...)` | Rows of a non-resource EF Core entity set from the registered DbContext mapping it (`items.UseDbContext<TContext>()` picks one, namespace `StellarAdmin.EntityFrameworkCore`, [relationships](relationships.md#related-types-that-arent-resources)). The value must match the field's type or collection element type |
+| `UseItems<TEntity>(value, title, items => ...)` | Entities from a non-resource EF Core entity set from the registered DbContext mapping it (`items.UseDbContext<TContext>()` picks one, namespace `StellarAdmin.EntityFrameworkCore`, [relationships](relationships.md#related-types-that-arent-resources)). The value must match the field's type or collection element type |
 
 For an enum, describe the choices on the members instead of listing them:
 
@@ -287,8 +287,8 @@ fields.Add(guide => guide.Bio).UseRichTextEditor(editor =>
 });
 ```
 
-- HTML is sanitized on save and again on display by `IRichTextSanitizer` (in `StellarAdmin.Resources`). The default keeps the editor's markup (headings, paragraphs, lists, quotes, code, tables, links, images, line breaks), allows http, https, mailto and relative URLs, and strips everything else (scripts, event handlers, styles, classes and other elements). Register `builder.Services.AddSingleton<IRichTextSanitizer, MySanitizer>()` to override both save and display. Fields using another editor, such as `TextareaEditor`, aren't sanitized.
-- Images stay off until `StoreImage` is set, after which pasted, dropped or inserted images upload immediately through the same endpoint and `MaxFileSize`/`AcceptedTypes` checks as `ImageEditor`. `StoreImage` returns the image's display URL directly (no resolver). An empty `AcceptedTypes` or non-positive `MaxFileSize` falls back to defaults and logs a configuration problem. StellarAdmin never deletes images, including ones removed from the text.
+- HTML is sanitized on save and again when rendered by `IRichTextSanitizer` (in `StellarAdmin.Resources`). The default keeps the editor's markup (headings, paragraphs, lists, quotes, code, tables, links, images, line breaks), allows http, https, mailto and relative URLs, and strips everything else (scripts, event handlers, styles, classes and other elements). Register `builder.Services.AddSingleton<IRichTextSanitizer, MySanitizer>()` to override both save and rendering. Fields using another editor, such as `TextareaEditor`, aren't sanitized.
+- Images stay off until `StoreImage` is set, after which pasted, dropped or inserted images upload immediately through the same endpoint and `MaxFileSize`/`AcceptedTypes` checks as `ImageEditor`. `StoreImage` returns the image's URL directly (no resolver). An empty `AcceptedTypes` or non-positive `MaxFileSize` falls back to defaults and logs a configuration problem. StellarAdmin never deletes images, including ones removed from the text.
 - A value without tags, such as text written before the field became rich text, opens as paragraphs, one per blank-line-separated block.
 - The editor's script is a separate file, about 120 KB compressed, which the editor loads itself, only on pages that show it.
 - There is no inline row template: don't make a rich text field editable in an inline row.

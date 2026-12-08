@@ -52,7 +52,7 @@ public abstract class ResourceScopesBuilderBase<TResource>
     }
 
     /// <summary>
-    ///     Adds a scope, which is shown as a tab that filters the index.
+    ///     Adds a scope to the index page.
     /// </summary>
     /// <param name="scope">The scope, which the data source reads.</param>
     /// <exception cref="ArgumentNullException">

@@ -20,7 +20,7 @@ public sealed class ResourceRowActionsBuilder<TResource>
     ///     Sets a value that indicates whether rows have a delete button.
     /// </summary>
     /// <value>
-    ///     <see langword="true" /> to show the button when the resource can be deleted; otherwise,
+    ///     <see langword="true" /> to show the button when records can be deleted; otherwise,
     ///     <see langword="false" />. The default is <see langword="true" />.
     /// </value>
     public bool Delete
@@ -35,7 +35,7 @@ public sealed class ResourceRowActionsBuilder<TResource>
     ///     Sets a value that indicates whether rows have an edit link or edit button.
     /// </summary>
     /// <value>
-    ///     <see langword="true" /> to show the link or button when the resource can be edited;
+    ///     <see langword="true" /> to show the link or button when records can be edited;
     ///     otherwise, <see langword="false" />. The default is <see langword="true" />.
     /// </value>
     public bool Edit

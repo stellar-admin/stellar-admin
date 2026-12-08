@@ -18,9 +18,9 @@ The panel works around each mistake in the narrowest way it can, and says what i
 - `AllowCreate` with a data source that can't create: there's no Create button, and the create page returns 404.
 - A field without a public setter: the field is left out of its form.
 
-When nothing narrower works, such as an EF Core entity that isn't mapped in its context or a slug that isn't valid or that another resource uses, the resource is unavailable: it is hidden from the sidebar, the home page and the command palette, and its pages return 404. In Development they show why instead. Other resources and the host app keep working.
+When nothing narrower works, such as an EF Core entity that isn't mapped in its context or a slug that isn't valid or that another resource uses, the resource is unavailable: it is hidden from the sidebar, the home page and the command palette, and its pages return 404. In Development they show why instead. Other resources and the host application keep working.
 
-Null arguments still throw `ArgumentNullException` at the call that passed them. A few immediate builder contract errors also throw synchronously at registration time, such as a blank or duplicate data layout key (`ArgumentException`), calling both `HasRecordKey` and `LinkTo` on one layout (`InvalidOperationException`), or passing a `THandler` to EF Core `AddTable`, `AddCards` or `AddPartial` that implements neither data layout handler interface (`InvalidOperationException`).
+Null arguments still throw `ArgumentNullException` at the call that passed them. A few immediate builder contract errors also throw synchronously at registration time, such as a blank or duplicate data layout key (`ArgumentException`), calling both `HasRecordKey` and `LinkTo` on one data layout (`InvalidOperationException`), or passing a `THandler` to EF Core `AddTable`, `AddCards` or `AddPartial` that implements neither data layout handler interface (`InvalidOperationException`).
 
 ## Finding problems
 

@@ -5,7 +5,7 @@ using StellarAdmin.Resources.Builders;
 namespace StellarAdmin.EntityFrameworkCore;
 
 /// <summary>
-///     Configures the scopes that filter the index page of a resource that EF Core loads.
+///     Configures the scopes of the index page of a resource that EF Core loads.
 /// </summary>
 /// <typeparam name="TEntity">The type of the entity.</typeparam>
 public sealed class EfCoreResourceScopesBuilder<TEntity> : ResourceScopesBuilderBase<TEntity>
@@ -15,10 +15,10 @@ public sealed class EfCoreResourceScopesBuilder<TEntity> : ResourceScopesBuilder
         : base(services) { }
 
     /// <summary>
-    ///     Adds a scope that shows every resource.
+    ///     Adds a scope that shows every record.
     /// </summary>
     /// <param name="id">The identifier of the scope.</param>
-    /// <param name="title">The label of the scope's tab.</param>
+    /// <param name="title">The label of the scope.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="id" /> or <paramref name="title" /> is <see langword="null" />.
@@ -32,11 +32,11 @@ public sealed class EfCoreResourceScopesBuilder<TEntity> : ResourceScopesBuilder
         AddScope(id, title, null);
 
     /// <summary>
-    ///     Adds a scope that shows the resources that match a predicate.
+    ///     Adds a scope that shows the records that match a predicate.
     /// </summary>
     /// <param name="id">The identifier of the scope.</param>
-    /// <param name="title">The label of the scope's tab.</param>
-    /// <param name="predicate">An expression that filters the resources.</param>
+    /// <param name="title">The label of the scope.</param>
+    /// <param name="predicate">An expression that selects the matching records.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="id" />, <paramref name="title" /> or <paramref name="predicate" /> is

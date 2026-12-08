@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources.Displays;
 
 /// <summary>
-///     Prepares the data that a field display renders on the current request.
+///     Prepares the data that a display renders on the current request.
 /// </summary>
 public interface IFieldDisplayHandler
 {
@@ -18,7 +18,7 @@ public interface IFieldDisplayHandler
 }
 
 /// <summary>
-///     Prepares the data for a specific type of field display.
+///     Prepares the data for a specific type of display.
 /// </summary>
 /// <typeparam name="TDisplay">The type of the display.</typeparam>
 public interface IFieldDisplayHandler<TDisplay> : IFieldDisplayHandler

@@ -10,7 +10,7 @@ using StellarAdmin.UI.Icons;
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     Renders a table of items, with columns declared by <c>sa-data-grid-column</c> children.
+///     Renders a data grid of items, with columns declared by <c>sa-data-grid-column</c> children.
 /// </summary>
 /// <remarks>
 ///     <para>

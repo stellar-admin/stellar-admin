@@ -8,19 +8,19 @@ The public theming vocabulary of `stellar-admin.css`. Approved in phase 1 of the
 | --- | --- | --- |
 | 0 | Theme variables: design decisions (`--sa-accent`, `--sa-radius`, `--sa-density`, …) | Themes, usually only these |
 | 1 | Foundation tokens, derived from the theme variables (`--sa-color-*`, `--sa-radius-*`, `--sa-space-*`, …) | Themes, rarely, to override one derivation |
-| 2 | Raw rules in `@layer sa.overrides` | Escape hatch; each rule points to a missing theme variable |
+| 2 | Theme overrides (raw rules in `@layer sa.overrides`) | Escape hatch, where each rule points to a missing theme variable |
 
 Layer order: `theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities`. Tailwind's layers are named so that an author's utilities stay above the components on a page that also loads Tailwind CSS; the first stylesheet that declares layers fixes the order, so a Tailwind build loaded before `stellar-admin.css` starts with the same statement. Themes go in `sa.theme`.
 
 ## Themes and the Tailwind adapter
 
-The default theme needs no file. Any other theme is a theme file the app owns, linked after `stellar-admin.css`; the [theme builder](https://www.stellaradmin.com/theme-builder) starts from a few seeds (Ledger, Ops, Soft, the former presets) and downloads one. The library ships no presets; the former ones are theme fixtures in `util/theme-check/presets/`, for the theme checks and the samples' theme pickers.
+The default theme needs no file. Any other theme is a theme file the host application owns, linked after `stellar-admin.css`. The [theme builder](https://www.stellaradmin.com/theme-builder) starts from a few seeds (Ledger, Ops, Soft) and downloads one. The library ships only the default theme. The theme fixtures in `util/theme-check/presets/` drive the theme checks and the samples' theme pickers.
 
-`stellar-admin.tailwind.css` is an `@theme inline` file for an app's own Tailwind build: spacing, small text sizes, fonts, radius steps and the shadcn colour names (`--color-primary`, `--color-muted-foreground`, …) map onto the tokens. Import it after `@import "tailwindcss"`, with the layer order declared first.
+`stellar-admin.tailwind.css` is an `@theme inline` file for an application's own Tailwind build: spacing, small text sizes, fonts, radius steps and the shadcn colour names (`--color-primary`, `--color-muted-foreground`, …) map onto the foundation tokens. Import it after `@import "tailwindcss"`, with the layer order declared first.
 
-## Scopes
+## Theme scopes
 
-Formulas resolve on `:root`, `.dark`, `.light`, `[data-sa-density] and `[data-sa-scope]`, so a theme variable set on any of these re-derives everything inside it.
+Formulas resolve on `:root`, `.dark`, `.light`, `[data-sa-density]` and `[data-sa-scope]`, so a theme variable set on any of these re-derives everything inside it.
 
 - `.dark` on any element switches that subtree to dark mode, and `.light` switches it back. Each stops at the other (`@scope (.dark) to (.light)`), so they nest to any depth; the Tailwind adapter's `dark:` variant follows them three levels deep.
 - `data-sa-density="compact"` (0.8×) or `"comfortable"` (1.2×) scales the theme's density for a section.

@@ -8,10 +8,10 @@ namespace StellarAdmin.Resources.Options;
 public sealed class ResourcePagingOptions
 {
     /// <summary>
-    ///     Gets the number of resources per page when the user hasn't picked a page size.
+    ///     Gets the number of records per page when the user hasn't picked a page size.
     /// </summary>
     /// <value>
-    ///     The number of resources. The default is 25.
+    ///     The number of records. The default is 25.
     /// </value>
     /// <remarks>
     ///     The value must be one of <see cref="PageSizes" />.

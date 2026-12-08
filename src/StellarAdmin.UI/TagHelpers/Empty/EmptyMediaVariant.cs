@@ -1,7 +1,7 @@
 ﻿namespace StellarAdmin.UI;
 
 /// <summary>
-///     The visual style of a <c>&lt;sa-empty-media&gt;</c> region.
+///     Specifies the visual style of an <c>&lt;sa-empty-media&gt;</c> part.
 /// </summary>
 [GenerateDataAttributeText]
 public enum EmptyMediaVariant

@@ -65,7 +65,7 @@ The assets are served from the package as static web assets under `_content/Stel
 <link rel="stylesheet" href="/_content/StellarAdmin.UI/stellar-admin.css" asp-append-version="true"/>
 ```
 
-- The **CSS** carries all component styling and the default theme. Missing it → unstyled components. Another theme is an optional file of CSS variables linked after it. See [theming](theming.md).
+- The **CSS** carries all component styling and the default theme. Missing it → unstyled components. Another theme is an optional file of theme variables linked after it. See [theming](theming.md).
 - **No JavaScript `<script>` tag is needed in the layout.** Each interactive tag helper renders its own `<script type="module">` pointing at `_content/StellarAdmin.UI/js/<component>.js` (once per HTTP request), so pages download JavaScript only for the interactive components they actually render, including components swapped in by htmx. See [javascript.md](javascript.md).
 
 Both the stylesheet and component JS modules are **static web assets**, so the app must serve them — the default templates already call `app.MapStaticAssets()` (or `app.UseStaticFiles()` on older templates). If `/_content/StellarAdmin.UI/...` URLs 404, that's the missing piece rather than anything StellarAdmin-specific.
@@ -80,14 +80,14 @@ For basic installation, retain Bootstrap and explain that CSS resets and overlap
 
 ## Optional: use another theme
 
-The default theme needs nothing more. For another look, link a theme file of CSS variables (written in `@layer sa.theme` or downloaded from the [theme builder](https://www.stellaradmin.com/theme-builder)) after `stellar-admin.css`:
+The default theme needs nothing more. For another look, link a theme file (written in `@layer sa.theme` or downloaded from the [theme builder](https://www.stellaradmin.com/theme-builder)) after `stellar-admin.css`:
 
 ```razor
 <link rel="stylesheet" href="/_content/StellarAdmin.UI/stellar-admin.css" asp-append-version="true"/>
 <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true"/>
 ```
 
-See [theming.md](theming.md) for the full theme file format, fonts, dark mode, and using tokens in your own CSS. Creating or editing a theme file is the **stellar-admin-theme** skill's job.
+See [theming.md](theming.md) for the full theme file format, fonts, dark mode, and using foundation tokens in your own CSS. Creating or editing a theme file is the **stellar-admin-theme** skill's job.
 
 ## Optional: Tailwind utilities in your own markup
 
@@ -99,7 +99,7 @@ Steps 1–4 style the `<sa-*>` components. `stellar-admin.css` contains no utili
 @import "<path>/stellar-admin.tailwind.css";
 ```
 
-Keep the `<link>` from step 4. See [theming.md](theming.md#tailwind-utilities-in-your-own-markup) for copying and wiring `stellar-admin.tailwind.css`, or [theming.md](theming.md#use-the-tokens-in-your-own-css) to style custom markup with plain CSS tokens instead.
+Keep the `<link>` from step 4. See [theming.md](theming.md#tailwind-utilities-in-your-own-markup) for copying and wiring `stellar-admin.tailwind.css`, or [theming.md](theming.md#use-the-tokens-in-your-own-css) to style custom markup with foundation tokens instead.
 
 ## Quick smoke test
 

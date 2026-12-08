@@ -7,12 +7,12 @@ namespace StellarAdmin.Resources;
 public interface IResourceViewHandler<TModel>
 {
     /// <summary>
-    ///     Returns the model for a resource.
+    ///     Returns the model for a record.
     /// </summary>
-    /// <param name="id">The key of the resource.</param>
+    /// <param name="id">The key of the record.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>
-    ///     A task that returns the model, or <see langword="null" /> when the resource doesn't
+    ///     A task that returns the model, or <see langword="null" /> when the record doesn't
     ///     exist.
     /// </returns>
     Task<TModel?> FindAsync(string id, CancellationToken cancellationToken);

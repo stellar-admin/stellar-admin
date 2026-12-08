@@ -3,7 +3,7 @@ using StellarAdmin.Diagnostics;
 namespace StellarAdmin.Resources.Options;
 
 /// <summary>
-///     Stores the configuration of editing a resource in its row of a table.
+///     Stores the configuration of editing a record in its row of a table.
 /// </summary>
 public sealed class ResourceInlineEditOptions
 {

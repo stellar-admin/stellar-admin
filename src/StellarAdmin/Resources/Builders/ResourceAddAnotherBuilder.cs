@@ -5,7 +5,7 @@ using StellarAdmin.Resources.Options;
 namespace StellarAdmin.Resources.Builders;
 
 /// <summary>
-///     Configures saving a new resource and starting the next one in the same step.
+///     Configures saving a new record and starting the next one in the same step.
 /// </summary>
 /// <typeparam name="TModel">The type of the model the create form binds to.</typeparam>
 public sealed class ResourceAddAnotherBuilder<TModel>
@@ -13,7 +13,7 @@ public sealed class ResourceAddAnotherBuilder<TModel>
     private readonly Action<Action<ResourceAddAnotherOptions>> _configure;
 
     /// <summary>
-    ///     Sets the label of the button that saves and starts the next resource.
+    ///     Sets the label of the button that saves and starts the next record.
     /// </summary>
     /// <value>
     ///     The default is the label set with
@@ -28,7 +28,7 @@ public sealed class ResourceAddAnotherBuilder<TModel>
         _configure = configure;
 
     /// <summary>
-    ///     Carries a field's saved value into the next new resource.
+    ///     Carries a field's saved value into the next new record.
     /// </summary>
     /// <typeparam name="TProperty">The type of the field's property.</typeparam>
     /// <param name="property">An expression that selects the property of the field.</param>

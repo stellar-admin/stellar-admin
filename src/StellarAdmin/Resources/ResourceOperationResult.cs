@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources;
 
 /// <summary>
-///     Represents the outcome of creating, updating or deleting a resource.
+///     Represents the outcome of creating, updating or deleting a record.
 /// </summary>
 public sealed class ResourceOperationResult
 {
@@ -11,10 +11,10 @@ public sealed class ResourceOperationResult
     public IReadOnlyList<ResourceValidationError> Errors { get; }
 
     /// <summary>
-    ///     Gets a value that indicates whether the resource wasn't found.
+    ///     Gets a value that indicates whether the record wasn't found.
     /// </summary>
     /// <value>
-    ///     <see langword="true" /> if the resource wasn't found; otherwise,
+    ///     <see langword="true" /> if the record wasn't found; otherwise,
     ///     <see langword="false" />.
     /// </value>
     public bool IsNotFound { get; }
@@ -23,13 +23,13 @@ public sealed class ResourceOperationResult
     ///     Gets a value that indicates whether the operation succeeded.
     /// </summary>
     /// <value>
-    ///     <see langword="true" /> if the resource was found and there are no validation errors;
+    ///     <see langword="true" /> if the record was found and there are no validation errors;
     ///     otherwise, <see langword="false" />.
     /// </value>
     public bool IsSuccess => !IsNotFound && Errors.Count == 0;
 
     /// <summary>
-    ///     Gets the key of the created resource, or <see langword="null" /> when the operation
+    ///     Gets the key of the created record, or <see langword="null" /> when the operation
     ///     didn't return one.
     /// </summary>
     public string? Key { get; }
@@ -46,9 +46,9 @@ public sealed class ResourceOperationResult
     }
 
     /// <summary>
-    ///     Returns a result that reports the resource wasn't found.
+    ///     Returns a result that reports the record wasn't found.
     /// </summary>
-    /// <returns>A result that reports the resource wasn't found.</returns>
+    /// <returns>A result that reports the record wasn't found.</returns>
     public static ResourceOperationResult NotFound() => new(true, []);
 
     /// <summary>
@@ -58,9 +58,9 @@ public sealed class ResourceOperationResult
     public static ResourceOperationResult Success() => new(false, []);
 
     /// <summary>
-    ///     Returns a successful result with the key of the created resource.
+    ///     Returns a successful result with the key of the created record.
     /// </summary>
-    /// <param name="key">The key of the created resource.</param>
+    /// <param name="key">The key of the created record.</param>
     /// <returns>A successful result that carries the key.</returns>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="key" /> is <see langword="null" />.
@@ -69,8 +69,8 @@ public sealed class ResourceOperationResult
     ///     <paramref name="key" /> is empty.
     /// </exception>
     /// <remarks>
-    ///     Return the key from a create handler whose model isn't the resource. The key lets a
-    ///     lookup select the new resource and lets the index grid show a row created inline.
+    ///     Return the key from a create handler whose model isn't the record. The key lets a
+    ///     lookup select the new record and lets the index grid show a row created inline.
     /// </remarks>
     public static ResourceOperationResult Success(string key)
     {

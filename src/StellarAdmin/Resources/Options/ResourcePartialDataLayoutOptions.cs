@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources.Options;
 
 /// <summary>
-///     Stores the configuration of an index data layout that renders the resources with a partial
+///     Stores the configuration of an index data layout that renders the records with a partial
 ///     view.
 /// </summary>
 public sealed class ResourcePartialDataLayoutOptions : ResourceDataLayoutOptions

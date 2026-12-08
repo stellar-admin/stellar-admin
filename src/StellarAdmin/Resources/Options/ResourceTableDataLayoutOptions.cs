@@ -4,7 +4,7 @@ using StellarAdmin.Diagnostics;
 namespace StellarAdmin.Resources.Options;
 
 /// <summary>
-///     Stores the configuration of an index data layout that shows the resources in a table.
+///     Stores the configuration of an index data layout that shows the records in a table.
 /// </summary>
 public sealed class ResourceTableDataLayoutOptions : ResourceDataLayoutOptions
 {
@@ -26,7 +26,7 @@ public sealed class ResourceTableDataLayoutOptions : ResourceDataLayoutOptions
     public ResourceSort? DefaultSort { get; internal set; }
 
     /// <summary>
-    ///     Gets the configuration of creating resources in a new row of the table.
+    ///     Gets the configuration of creating records in a new row of the table.
     /// </summary>
     /// <value>
     ///     The configuration, or <see langword="null" /> when the table doesn't add rows. The
@@ -35,7 +35,7 @@ public sealed class ResourceTableDataLayoutOptions : ResourceDataLayoutOptions
     public ResourceInlineCreateOptions? InlineCreate { get; internal set; }
 
     /// <summary>
-    ///     Gets the configuration of editing resources in their row of the table.
+    ///     Gets the configuration of editing records in their row of the table.
     /// </summary>
     /// <value>
     ///     The configuration, or <see langword="null" /> when the table doesn't edit its rows. The

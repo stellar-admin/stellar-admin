@@ -3,7 +3,7 @@ using StellarAdmin.Diagnostics;
 namespace StellarAdmin.Resources.Options;
 
 /// <summary>
-///     Describes a scope, which is shown as a tab that filters a resource's index page.
+///     Describes a scope on a resource's index page.
 /// </summary>
 public class ResourceScopeOptions
 {
@@ -13,7 +13,7 @@ public class ResourceScopeOptions
     public required string Id { get; init; }
 
     /// <summary>
-    ///     Gets the label of the scope's tab.
+    ///     Gets the label of the scope.
     /// </summary>
     public required string Title { get; init; }
 

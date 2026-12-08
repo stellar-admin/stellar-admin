@@ -12,7 +12,7 @@
 
 StellarAdmin ships three bundled icon packs in `StellarAdmin.UI.Icons`:
 
-- **`LucideIconPack`** (Lucide 1.59.0) — registered by default when you call `AddStellarAdminUI()`, mapping all 73 semantic roles.
+- **`LucideIconPack`** (Lucide 1.59.0) — registered by default when you call `AddStellarAdminUI()`, mapping all 73 semantic icon roles.
 - **`TablerOutlineIconPack`** (Tabler Icons 3.49.0 outline) — maps all 73 semantic roles.
 - **`TablerFilledIconPack`** (Tabler Icons 3.49.0 filled) — maps 39 semantic roles (omitting the `RichText*` and `CollectionEditor*` roles, which have no filled equivalents).
 
@@ -156,7 +156,7 @@ The callback receives `IconPackOptions` and is also available on `IconOptions.Ad
 
 ## Semantic component icons
 
-Built-in components request icons by purpose, such as `PaginationEllipsis` or `DropdownIndicator`. Icon packs can supply these mappings by implementing `GetSemanticIconMappings()` alongside `GetIcons()`:
+Built-in components request icons by semantic icon role, such as `PaginationEllipsis` or `DropdownIndicator`. Icon packs can supply these mappings by implementing `GetSemanticIconMappings()` alongside `GetIcons()`:
 
 ```csharp
 public IReadOnlyDictionary<SemanticIconRole, string> GetSemanticIconMappings()

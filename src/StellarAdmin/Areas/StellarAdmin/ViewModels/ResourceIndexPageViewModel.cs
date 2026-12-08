@@ -37,7 +37,7 @@ public sealed class ResourceIndexPageViewModel<TResource> : IResourceIndexPageVi
     public ResourceIndexInlineRowsViewModel? InlineRows { get; init; }
 
     /// <summary>
-    ///     Gets the resources on the current page.
+    ///     Gets the records on the current page.
     /// </summary>
     /// <remarks>
     ///     Empty when the shown table's handler loads its rows; <see cref="IResourceIndexPageViewModel.Items" />
@@ -49,7 +49,7 @@ public sealed class ResourceIndexPageViewModel<TResource> : IResourceIndexPageVi
     public IReadOnlyList<ResourceIndexDataLayoutViewModel> Layouts { get; init; } = [];
 
     /// <summary>
-    ///     Gets a delegate that returns the key of a resource, or <see langword="null" /> when the
+    ///     Gets a delegate that returns the key of a record, or <see langword="null" /> when the
     ///     resource has no key.
     /// </summary>
     public Func<TResource, string>? KeySelector { get; init; }

@@ -21,7 +21,7 @@ public sealed class ResourceCardsDataLayoutBuilder<TResource>
     /// <param name="configure">A delegate that configures the card.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
     /// <remarks>
-    ///     A card shows only the parts it sets, except the title: without one it is the resource's
+    ///     A card shows only the parts it sets, except the title: without one it is the record
     ///     title, then the record's key.
     /// </remarks>
     /// <exception cref="ArgumentNullException">

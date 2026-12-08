@@ -3,16 +3,16 @@ using System.Linq.Expressions;
 namespace StellarAdmin.Resources;
 
 /// <summary>
-///     Specifies which resources a data source returns and how they are sorted and paged.
+///     Specifies which records a data source returns and how they are sorted and paged.
 /// </summary>
 public sealed record ResourceListRequest
 {
     /// <summary>
-    ///     Gets the expressions the caller reads from each returned resource, such as an index
+    ///     Gets the expressions the caller reads from each returned record, such as an index
     ///     column's <c>p =&gt; p.Category.Name</c>.
     /// </summary>
     /// <value>
-    ///     The expressions, which take the resource as their parameter. The default is empty.
+    ///     The expressions, which take the record as their parameter. The default is empty.
     /// </value>
     /// <remarks>
     ///     A data source can use them to load related data the caller reads. A data source that
@@ -21,13 +21,13 @@ public sealed record ResourceListRequest
     public IReadOnlyList<LambdaExpression> Fields { get; init; } = [];
 
     /// <summary>
-    ///     Gets the keys of the only resources to return, or <see langword="null" /> to return all
-    ///     matching resources.
+    ///     Gets the keys of the only records to return, or <see langword="null" /> to return all
+    ///     matching records.
     /// </summary>
     /// <remarks>
     ///     Keys are set to reload rows after an inline save, with no scope, search or paging. They
     ///     are formatted in the invariant culture. A data source that ignores them still works, but
-    ///     returns more resources than needed.
+    ///     returns more records than needed.
     /// </remarks>
     public IReadOnlyList<string>? Keys { get; init; }
 
@@ -45,7 +45,7 @@ public sealed record ResourceListRequest
     public string? Layout { get; init; }
 
     /// <summary>
-    ///     Gets the requested page, or <see langword="null" /> to return all matching resources.
+    ///     Gets the requested page, or <see langword="null" /> to return all matching records.
     /// </summary>
     public ResourcePaging? Paging { get; init; }
 

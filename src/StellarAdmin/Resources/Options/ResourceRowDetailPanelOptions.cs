@@ -24,7 +24,7 @@ public sealed class ResourceRowDetailPanelOptions
     ///     <see langword="false" />.
     /// </value>
     /// <remarks>
-    ///     Content that doesn't load on demand renders with the index, with the row's resource as
+    ///     Content that doesn't load on demand renders with the index, with the row's record as
     ///     its model.
     /// </remarks>
     public bool LoadsOnDemand => Loader is not null;

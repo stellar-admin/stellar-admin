@@ -14,12 +14,12 @@ public sealed class ResourceViewPageViewModel
 {
     /// <summary>
     ///     Gets the page's delete confirmation dialog, or <see langword="null" /> when the
-    ///     resource can't be deleted.
+    ///     record can't be deleted.
     /// </summary>
     public ResourceFormDeleteDialogViewModel? Delete { get; internal init; }
 
     /// <summary>
-    ///     Gets the data that the field displays prepared for the current request.
+    ///     Gets the data that the displays prepared for the current request.
     /// </summary>
     public IReadOnlyDictionary<FormDisplayFieldOptions, object?> DisplayData
     {
@@ -28,13 +28,13 @@ public sealed class ResourceViewPageViewModel
     } = new Dictionary<FormDisplayFieldOptions, object?>();
 
     /// <summary>
-    ///     Gets the label of the page's edit link, or <see langword="null" /> when the resource
+    ///     Gets the label of the page's edit link, or <see langword="null" /> when the record
     ///     can't be edited.
     /// </summary>
     public string? EditLabel { get; internal init; }
 
     /// <summary>
-    ///     Gets the resource or model that the page shows.
+    ///     Gets the record or model that the page shows.
     /// </summary>
     /// <remarks>
     ///     An overridden view can cast it to the application's type.
@@ -42,7 +42,7 @@ public sealed class ResourceViewPageViewModel
     public object Entity { get; internal init; } = null!;
 
     /// <summary>
-    ///     Gets the key of the resource that the page shows.
+    ///     Gets the key of the record that the page shows.
     /// </summary>
     public string EntityId { get; internal init; } = "";
 

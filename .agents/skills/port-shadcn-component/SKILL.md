@@ -51,7 +51,7 @@ It has no HTTP registry endpoint (`/r/styles/base/`, `/r/bases/base/`, `/r/@base
 curl -s https://ui.shadcn.com/r/styles/new-york-v4/<component>.json | jq -r '.files[].content'
 ```
 
-Read `https://ui.shadcn.com/docs/components/base/<component>` for the accessibility guidance and for **what each part is semantically for** — a grouping subcomponent usually has a specific meaning (a `MessageGroup` groups consecutive messages from *one* sender, not a whole conversation). Getting that wrong produces demos that compile and mislead.
+Read `https://ui.shadcn.com/docs/components/base/<component>` for the accessibility guidance and for **what each part is semantically for** — a grouping part usually has a specific meaning (a `MessageGroup` groups consecutive messages from *one* sender, not a whole conversation). Getting that wrong produces demos that compile and mislead.
 
 Keep notes as you go — anatomy, prop table, behavioural notes, a11y guidance — for the docs page in Phase 5. Use a tracked plan only when the task needs continuity across sessions; keep it in `docs/plans/` and update the index.
 
@@ -126,7 +126,7 @@ dotnet csharpier format src/StellarAdmin.UI/TagHelpers/<Component>
 
 **Demos are compositions, not specimen strips.** Show the component doing a job a reader would actually give it; demo an interactive variant in the context that makes it obviously the right choice. Bubble's link and button demos had to be rebuilt from isolated bubbles into realistic threads.
 
-**Use each subcomponent for what it means**, per the Phase 1 notes — a demo that nests things in a structurally valid but semantically wrong way teaches the wrong API.
+**Use each part for what it means**, per the Phase 1 notes — a demo that nests things in a structurally valid but semantically wrong way teaches the wrong API.
 
 ```bash
 ASPNETCORE_ENVIRONMENT=Development \

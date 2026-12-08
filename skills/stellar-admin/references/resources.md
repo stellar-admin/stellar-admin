@@ -1,6 +1,6 @@
 # Resources
 
-A resource is one entity type exposed in the admin panel, with its own index page and, when enabled, create, edit, view and delete pages.
+A resource is a domain type registered in the admin panel, with its own index page and, when enabled, create, edit, view and delete pages.
 
 ## Contents
 
@@ -82,8 +82,8 @@ Every page except the index is off until enabled. Each call takes its own callba
 | --- | --- | --- |
 | `resource.Index(index => ...)` | Search, scopes and the data layouts, such as a table with columns, sorting and paging ([index-pages](index-pages.md)) | A data layout, or the index shows no records |
 | `resource.AllowCreate(create => ...)` | `/{slug}/create` and a Create button | Fields ([forms](forms.md)) |
-| `resource.AllowEdit(edit => ...)` | `/{slug}/edit/{id}` and an Edit row action | Fields and a key |
-| `resource.AllowView(view => ...)` | `/{slug}/view/{id}` and a View row action | At least one field and a key ([view-pages](view-pages.md)) |
+| `resource.AllowEdit(edit => ...)` | `/{slug}/edit/{key}` and an Edit row action | Fields and a key |
+| `resource.AllowView(view => ...)` | `/{slug}/view/{key}` and a View row action | At least one field and a key ([view-pages](view-pages.md)) |
 | `resource.AllowDelete()` | Delete on index rows and the view page, with confirmation | A key |
 
 The overloads without a callback (`AllowCreate()`, `AllowEdit()`) return the page builder instead, for configuration spread over several statements:
@@ -112,7 +112,7 @@ Delete posts with an antiforgery token after a confirmation dialog. A rejected d
 
 ## Custom data sources
 
-For entities outside EF Core, register with `AddResource<T>` and supply a data source and a key:
+For domain types outside EF Core, register with `AddResource<T>` and supply a data source and a key:
 
 ```csharp
 using StellarAdmin.Resources;
@@ -146,7 +146,7 @@ The data source implements `IResourceCrudDataSource<T>`, or only the interfaces 
 | `IResourceEditHandler<T>` (extends view) | `FindAsync`, and `Task<ResourceOperationResult> UpdateAsync(string id, T model, CancellationToken cancellationToken)` | Edit, and View |
 | `IResourceDeleteHandler<T>` | `Task<ResourceOperationResult> DeleteAsync(string id, CancellationToken cancellationToken)` | Delete |
 
-`ListAsync` receives a `ResourceListRequest` with `Search` (trimmed text or null), `Scope` (the selected scope id or null), `Sort` (`Field`, `Direction` and `Selector`, the column's sort expression, or null), `Paging` (`Page`, `PageSize`, or null) and `Fields` (the expressions the panel reads from each item, such as `p => p.Category.Name`, for loading related data). Apply search, scope and sort before paging, and return `new ResourceListResult<T>(items, totalCount)` where `totalCount` counts all matching records. The panel does not sort or filter returned rows itself. With inline rows, `Keys` is set after a save to reload only those records ([inline editing](inline-editing.md#custom-data-sources)).
+`ListAsync` receives a `ResourceListRequest` with `Search` (trimmed text or null), `Scope` (the selected scope id or null), `Sort` (`Field`, `Direction` and `Selector`, the column's sort expression, or null), `Paging` (`Page`, `PageSize`, or null) and `Fields` (the expressions the panel reads from each item, such as `p => p.Category.Name`, for loading related data). Apply search, scope and sort before paging, and return `new ResourceListResult<T>(items, totalCount)` where `totalCount` counts all matching records. The panel does not sort or filter returned records itself. With inline rows, `Keys` is set after a save to reload only those records ([inline editing](inline-editing.md#custom-data-sources)).
 
 `UseDataSource<TDataSource>()` registers the source as scoped unless the app already registered it, so it can take services such as a DbContext or an HTTP client in its constructor. Configuring a page or action whose interface the data source doesn't implement (without an explicit handler) reports a configuration problem and disables that page or action, leaving no button or link and returning 404 for create, edit or view pages ([configuration problems](configuration-problems.md)).
 

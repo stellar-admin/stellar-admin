@@ -53,7 +53,7 @@ resource.Index(index =>
 
 | `card.` member | Value |
 | --- | --- |
-| `Title(item => ...)` | A `string?`. Links to the view page. Defaults to the resource's title (`UseTitle` or the convention), else the record's key |
+| `Title(item => ...)` | A `string?`. Links to the view page. Defaults to the record title (`UseTitle` or the convention), else the record's key |
 | `Description(item => ...)` | A `string?` below the title |
 | `Image(item => url)` | A `string?` image URL. A record without one shows a placeholder. `Image(url, image => image.Shape = ...)` sets the shape |
 | `Badge(item => ...)` | Any property, shown with `BadgeDisplay` beside the title, or on the image of a vertical or overlay card. An empty value shows no badge. `Badge(field, badge => badge.UseDisplay<TDisplay>(...))` changes the display |
@@ -125,4 +125,4 @@ index.AddCards<DestinationRevenue, DestinationRevenueHandler>("destinations", ca
 
 - The panel doesn't sort or page handler items: the handler applies `request.Sort` (the default sort) and `request.Paging`, and returns that page with the total count.
 - `HasRecordKey(item => ...)` makes each item one of this resource's records, with its row actions. `LinkTo<TOther>(item => ...)` links each card to another resource's view page ([linking items](layouts.md#linking-items-to-records)).
-- Handler items have no resource title. Handler cards without `card.Title(...)`, `HasRecordKey` or `LinkTo` have no title, and a configuration problem is reported.
+- Handler items have no record title. Handler cards without `card.Title(...)`, `HasRecordKey` or `LinkTo` have no title, and a configuration problem is reported.

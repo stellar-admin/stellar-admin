@@ -3,18 +3,18 @@ using StellarAdmin.Diagnostics;
 namespace StellarAdmin.Resources.Options;
 
 /// <summary>
-///     Stores the configuration of saving a new resource and starting the next one in the same
+///     Stores the configuration of saving a new record and starting the next one in the same
 ///     step.
 /// </summary>
 public sealed class ResourceAddAnotherOptions
 {
     /// <summary>
-    ///     Gets the names of the fields whose saved values carry into the next new resource.
+    ///     Gets the names of the fields whose saved values carry into the next new record.
     /// </summary>
     public IReadOnlyList<string> KeptFields => KeptFieldNames;
 
     /// <summary>
-    ///     Gets the label of the button that saves and starts the next resource.
+    ///     Gets the label of the button that saves and starts the next record.
     /// </summary>
     /// <value>
     ///     The label, or <see langword="null" /> to use the default from

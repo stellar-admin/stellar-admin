@@ -22,7 +22,7 @@ public sealed class FormSectionOptions : FormContainerOptions
     public FormSectionLayout? Layout { get; internal set; }
 
     /// <summary>
-    ///     Gets whether the labels of the section's read-only fields display above or beside their
+    ///     Gets whether the labels of the section's display fields appear above or beside their
     ///     values.
     /// </summary>
     /// <value>
@@ -30,7 +30,7 @@ public sealed class FormSectionOptions : FormContainerOptions
     ///     <see langword="null" /> to use the orientation of the parent section.
     /// </value>
     /// <remarks>
-    ///     A section without a parent displays labels above their values.
+    ///     A section without a parent shows labels above their values.
     /// </remarks>
     public FieldOrientation? Orientation { get; internal set; }
 

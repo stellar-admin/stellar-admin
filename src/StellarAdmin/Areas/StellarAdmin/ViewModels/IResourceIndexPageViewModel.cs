@@ -51,7 +51,7 @@ public interface IResourceIndexPageViewModel
     string CreateLabel { get; }
 
     /// <summary>
-    ///     Gets the delete confirmation dialog, or <see langword="null" /> when resources can't be
+    ///     Gets the delete confirmation dialog, or <see langword="null" /> when records can't be
     ///     deleted.
     /// </summary>
     ResourceIndexDeleteDialogViewModel? Delete { get; }
@@ -67,13 +67,13 @@ public interface IResourceIndexPageViewModel
     string? EditLabel { get; }
 
     /// <summary>
-    ///     Gets the settings of the inline rows, or <see langword="null" /> when resources are
+    ///     Gets the settings of the inline rows, or <see langword="null" /> when records are
     ///     neither edited nor created inline.
     /// </summary>
     ResourceIndexInlineRowsViewModel? InlineRows { get; }
 
     /// <summary>
-    ///     Gets the rows on the current page: the resources, or the items a table's handler loads.
+    ///     Gets the rows on the current page: the records, or the items a table's handler loads.
     /// </summary>
     IEnumerable Items { get; }
 
@@ -114,7 +114,7 @@ public interface IResourceIndexPageViewModel
     bool RowsOnly { get; }
 
     /// <summary>
-    ///     Gets the scope tabs, or an empty list when the resource has no scopes.
+    ///     Gets the scopes, or an empty list when the resource has no scopes.
     /// </summary>
     IReadOnlyList<ResourceIndexScopeViewModel> Scopes { get; }
 

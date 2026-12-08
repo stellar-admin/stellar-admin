@@ -1,7 +1,7 @@
 ---
 name: stellar-admin-ui
 description: >-
-  Build ASP.NET Core MVC and Razor Pages UIs with the StellarAdmin.UI library. Covers setup, sa-* Tag Helpers, forms and validation, page layouts and navigation, linking an existing theme file, dark-mode toggles, using design tokens, icons, and client interactivity. Use when building or editing StellarAdmin UI markup, forms, layouts, or styling in .cshtml files, or when the user asks how to use StellarAdmin.UI. Does not cover StellarAdmin admin-panel configuration or resource workflows (use stellar-admin) or creating and editing a CSS-variable theme file (use stellar-admin-theme).
+  Build ASP.NET Core MVC and Razor Pages UIs with the StellarAdmin.UI library. Covers setup, sa-* Tag Helpers, forms and validation, page layouts and navigation, linking an existing theme file, dark-mode toggles, using foundation tokens, icons, and client interactivity. Use when building or editing StellarAdmin UI markup, forms, layouts, or styling in .cshtml files, or when the user asks how to use StellarAdmin.UI. Does not cover StellarAdmin admin-panel configuration or resource workflows (use stellar-admin) or creating and editing a theme file (use stellar-admin-theme).
 license: MIT
 metadata:
   author: StellarAdmin
@@ -29,13 +29,13 @@ The detail lives in `references/`, loaded on demand — open only what the task 
 - **`references/components/<name>.md`** — per-component reference: exact tag names, every attribute with its type / default / allowed values, and working examples taken from the StellarAdmin docs samples. Open the specific component(s) you're using.
 - **[icons](references/icons.md)** — `<sa-icon>` names, and registering custom icons or an icon pack.
 - **[javascript](references/javascript.md)** — how interactive components load their ES modules automatically, trigger parts, driving a dialog with ui-sdk's `api.open()`, the promise-based `window.stellarAdmin.alertDialog()` helper, and `window.stellarAdmin.toast` (including showing server toasts after htmx or `fetch` requests).
-- **[templated-views](references/templated-views.md)** — writing your own tag helpers that render through a Razor view, and passing content into named slots with `<sa-slot-content>` / `<sa-slot-outlet>`.
+- **[templated-views](references/templated-views.md)** — writing your own templated components that render through a Razor view, and passing content into named slots with `<sa-slot-content>` / `<sa-slot-outlet>`.
 
 For focused tasks, read the relevant workflow guide:
 
 - **[Forms](references/forms.md)** — fields, validation, model binding, and input composition.
 - **[Layout](references/layout.md)** — app shells, navigation, page structure, and cards.
-- **[Theming](references/theming.md)** — the default theme, linking a theme file, fonts, dark mode, and using the tokens in your own CSS. Creating or editing a CSS-variable theme file (choosing values from a description, brand colours, or a theme builder link) is the separate **stellar-admin-theme** skill. If it isn't installed, suggest `npx skills add stellar-admin/stellar-admin --skill stellar-admin-theme`.
+- **[Theming](references/theming.md)** — the default theme, linking a theme file, fonts, dark mode, and using foundation tokens in your own CSS. Creating or editing a theme file (choosing values from a description, brand colours, or a theme builder link) is the separate **stellar-admin-theme** skill. If it isn't installed, suggest `npx skills add stellar-admin/stellar-admin --skill stellar-admin-theme`.
 
 ## The six things to get right (details in [conventions.md](references/conventions.md))
 

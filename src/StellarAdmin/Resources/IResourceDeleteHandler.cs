@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources;
 
 /// <summary>
-///     Deletes resources.
+///     Deletes records.
 /// </summary>
 /// <typeparam name="TResource">The type of the resource.</typeparam>
 /// <remarks>
@@ -11,13 +11,13 @@ namespace StellarAdmin.Resources;
 public interface IResourceDeleteHandler<TResource>
 {
     /// <summary>
-    ///     Deletes a resource.
+    ///     Deletes a record.
     /// </summary>
-    /// <param name="id">The key of the resource to delete.</param>
+    /// <param name="id">The key of the record to delete.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>A task that returns the outcome of the operation.</returns>
     /// <remarks>
-    ///     Return <see cref="ResourceOperationResult.NotFound" /> when the resource doesn't exist.
+    ///     Return <see cref="ResourceOperationResult.NotFound" /> when the record doesn't exist.
     /// </remarks>
     Task<ResourceOperationResult> DeleteAsync(string id, CancellationToken cancellationToken);
 }

@@ -1,6 +1,6 @@
 # Widgets
 
-Widgets are blocks on the panel's home page and on resources' index, view, create and edit pages, such as stats, a chart, a list of recent records or quick links. A widget is a partial view, optionally with a handler that loads its model. The partial view renders the whole widget, including its card, heading and any controls.
+Widgets are self-contained panels on the admin panel's home page and on resources' index, view, create and edit pages, such as stats, a chart, a list of recent records or quick links. A widget is a partial view, optionally with a handler that loads its model. The partial view renders the whole widget, including its card, heading and any controls.
 
 ## Contents
 
@@ -98,7 +98,7 @@ widgets.Add<RevenueHandler>("Revenue", "_RevenueWidget", widget =>
 
 ## Inputs
 
-A widget can have its own controls, such as a period picker. Mark the properties they change with `[WidgetInput]` (`[property: WidgetInput]` on a positional record), and put the controls in `<sa-widget-form>`, named after those properties. The form loads the widget again when a control changes. Other properties keep the values from `Parameters`, whatever the request sends.
+A widget can have its own controls, such as a period selector. Mark the properties they change with `[WidgetInput]` (`[property: WidgetInput]` on a positional record), and put the controls in `<sa-widget-form>`, named after those properties. The form loads the widget again when a control changes. Other properties keep the values from `Parameters`, whatever the request sends.
 
 ```cshtml
 @model Revenue
@@ -129,7 +129,7 @@ A widget can have its own controls, such as a period picker. Mark the properties
 | `Span` | 12 | Columns of the 12-column grid, 1 to 12. The grid responds to its own width: when narrow, every widget spans the row, and at medium widths, spans up to 6 take half. |
 | `Inline` | `false` | Runs the handler while the page renders instead of after it. Inline handlers run one after another, since they share the request's services. |
 | `RefreshInterval` | none | Loads the widget again on this interval, at least one second. A failed refresh keeps what the widget showed. Widgets without a handler don't refresh. |
-| `Placement` | `Top` | Resource pages only: `WidgetPlacement.Top` above the grid, fields or form, `Aside` in a column beside it, `Bottom` below it. See [index pages](#index-pages) and [view, create and edit pages](#view-create-and-edit-pages). |
+| `Placement` | `Top` | Resource pages only: `WidgetPlacement.Top` above the data layout, fields or form, `Aside` in a column beside it, `Bottom` below it. See [index pages](#index-pages) and [view, create and edit pages](#view-create-and-edit-pages). |
 | `ShowWhen(context => ...)` | shown | Hides the widget when the delegate returns `false`, when the page renders. |
 | `RequireAuthorization(...)` | none | The same overloads as resources. A user who doesn't meet them doesn't see the widget, and its URL returns 404. |
 
@@ -142,7 +142,7 @@ Widgets in a row share its height, so cards line up.
 
 ## Index pages
 
-`Widgets(...)` on a resource's `Index(...)` adds widgets to its index page. The delegates get an `IndexWidgetContext<TResource>`, which adds the grid's `Search` (trimmed, or `null`) and `Scope` (the active scope's id, or `null` without scopes) to the page's context.
+`Widgets(...)` on a resource's `Index(...)` adds widgets to its index page. The delegates get an `IndexWidgetContext<TResource>`, which adds the index's `Search` (trimmed, or `null`) and `Scope` (the active scope's id, or `null` without scopes) to the page's context.
 
 ```csharp
 admin.AddEfCoreResource<Booking>(resource =>
@@ -161,9 +161,9 @@ admin.AddEfCoreResource<Booking>(resource =>
 });
 ```
 
-- `Top` widgets sit between the page header and the grid, `Bottom` widgets below the grid, both in a 12-column grid. `Aside` widgets stack in a 20rem column beside the grid once the page is about 56rem wide, and below the grid when narrower. `Span` doesn't matter there.
+- `Top` widgets sit between the page header and the data layout, `Bottom` widgets below the data layout, both in a 12-column grid. `Aside` widgets stack in a 20rem column beside the data layout once the page is about 56rem wide, and below it when narrower. `Span` doesn't matter there.
 - The widgets render again when the search changes, and with the page when the scope changes, so `Parameters` and `ShowWhen` see the new values. Paging and sorting leave them as they are.
-- The handler gets only what `Parameters` passes: to cover the records the grid lists, pass `Scope` and `Search` and apply the same filters in the handler.
+- The handler gets only what `Parameters` passes: to cover the records the index lists, pass `Scope` and `Search` and apply the same filters in the handler.
 - Partial views resolve from `Areas/StellarAdmin/Views/{slug}/`, then `Areas/StellarAdmin/Views/Shared/`, then `Views/Shared/`. A partial used on the home page and an index page goes in `Shared`.
 - A widget without a handler gets the `IndexWidgetContext<TResource>` as its model.
 - Index widgets load from `{slug}/widget/{name}`, which the resource's authorization covers as well as the widget's own.

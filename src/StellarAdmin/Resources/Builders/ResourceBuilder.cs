@@ -66,7 +66,7 @@ public sealed class ResourceBuilder<TResource>
     }
 
     /// <summary>
-    ///     Sets the data source that loads and saves the resource.
+    ///     Sets the data source that loads and saves the resource's records.
     /// </summary>
     /// <typeparam name="TDataSource">The type of the data source.</typeparam>
     /// <returns>The builder, so that calls can be chained.</returns>
@@ -89,7 +89,7 @@ public sealed class ResourceBuilder<TResource>
     }
 
     /// <summary>
-    ///     Sets the property that identifies a resource.
+    ///     Sets the property that identifies a record.
     /// </summary>
     /// <typeparam name="TKey">The type of the key property.</typeparam>
     /// <param name="key">An expression that selects the key property.</param>

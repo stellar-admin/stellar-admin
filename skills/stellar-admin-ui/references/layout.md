@@ -5,10 +5,10 @@ Patterns for page structure. For a component's attributes and values, open its f
 ## Contents
 
 - [The pieces, and where each belongs](#the-pieces-and-where-each-belongs)
-- [The sidebar app shell (dashboard)](#the-sidebar-app-shell-dashboard)
+- [The sidebar app shell](#the-sidebar-app-shell)
 - [The app header](#the-app-header)
 - [The page header](#the-page-header)
-- [Spacing primitives: Page Container / Stack / Group](#spacing-primitives-page-container--stack--group)
+- [Spacing components: Page Container / Stack / Group](#spacing-components-page-container--stack--group)
 - [Card composition](#card-composition)
 
 ## The pieces, and where each belongs
@@ -21,10 +21,10 @@ Patterns for page structure. For a component's attributes and values, open its f
 | Chrome | `<sa-app-header>` | App-level bar — usually the first child of the inset. |
 | Page | `<sa-page-container>` | Centers and width-constrains the page's content. |
 | Page | `<sa-page-header>` | Page title, description, actions, sub-nav. |
-| Content | `<sa-stack>` / `<sa-group>` | Vertical / horizontal spacing primitives. |
+| Content | `<sa-stack>` / `<sa-group>` | Vertical / horizontal spacing components. |
 | Content | `<sa-card>` | A raised content panel. |
 
-## The sidebar app shell (dashboard)
+## The sidebar app shell
 
 `<sa-sidebar-wrapper>` is the shell. It contains exactly two children — the `<sa-sidebar>` and the `<sa-sidebar-inset>` (your main content).
 
@@ -142,7 +142,7 @@ It works without a sidebar too — just place it at the top of the page.
 
 Don't confuse the two headers: `<sa-app-header>` is persistent app chrome that holds the sidebar trigger, whereas `<sa-page-header>` is per-page content that holds the `<h1>`.
 
-## Spacing primitives: Page Container / Stack / Group
+## Spacing components: Page Container / Stack / Group
 
 Reach for these instead of hand-rolling flex utilities, and control spacing with the `gap` / `align` / `justify` enum attributes.
 
@@ -171,7 +171,7 @@ Note there is **no `<sa-container>`** — the page wrapper is `<sa-page-containe
 
 ## Card composition
 
-Slots in fixed order: header (title / description / optional action) → content → footer.
+Parts in fixed order: header (title / description / optional action) → content → footer.
 
 ```razor
 <sa-card class="mx-auto w-full max-w-sm">
@@ -179,7 +179,7 @@ Slots in fixed order: header (title / description / optional action) → content
         <sa-card-title>Login to your account</sa-card-title>
         <sa-card-description>Enter your email below to sign in.</sa-card-description>
         <sa-card-action>
-            <!-- optional top-right slot, e.g. a sa-menu trigger -->
+            <!-- optional top-right part, e.g. a sa-menu trigger -->
         </sa-card-action>
     </sa-card-header>
     <sa-card-content>
@@ -197,7 +197,7 @@ Slots in fixed order: header (title / description / optional action) → content
 ```
 
 - **A submit button in the footer is outside the form** — the `<form>` lives in `<sa-card-content>`, so give the form an `id` and point the button at it with the native `form` attribute, as above. (It passes straight through to the `<button>`. See [conventions.md §3](conventions.md#3-unlisted-attributes-pass-straight-through).) The alternative is to wrap the whole card in the `<form>` instead.
-- `<sa-card-footer>` has a theme-driven top divider controlled by `--sa-footer-rule` (on by default), whereas `<sa-card-header class="border-b">` is an opt-in header divider that requires Tailwind's `border-b` utility or custom CSS.
+- `<sa-card-footer>` has a theme-driven top divider controlled by `--sa-footer-rule` (on by default), whereas `<sa-card-header class="border-b">` is an opt-in header divider that requires Tailwind's `border-b` utility or a theme override.
 - `size="CardSize.Small"` tightens the padding.
 - The `class` values above (`mx-auto`, `w-full`, `max-w-sm`, `flex-col gap-2`) are Tailwind utilities, so they only take effect if the app runs its own Tailwind build — see [conventions.md §4](conventions.md#4-class-is-appended-not-replaced). Without one, size and center the card with your own CSS class instead.
 - Building the form inside the card? See the [forms](forms.md) guide.

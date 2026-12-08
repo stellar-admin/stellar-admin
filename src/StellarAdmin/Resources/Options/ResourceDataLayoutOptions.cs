@@ -20,7 +20,7 @@ public abstract class ResourceDataLayoutOptions
     ///     Gets a value that indicates whether the data layout ignores the scopes.
     /// </summary>
     /// <value>
-    ///     <see langword="true" /> to hide the scopes and list every resource while the data layout
+    ///     <see langword="true" /> to hide the scopes and list every record while the data layout
     ///     is shown; otherwise, <see langword="false" />. The default is <see langword="false" />.
     /// </value>
     public bool IgnoresScopes { get; internal set; }

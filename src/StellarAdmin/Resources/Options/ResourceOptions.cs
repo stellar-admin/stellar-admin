@@ -26,7 +26,7 @@ public sealed class ResourceOptions<TResource>
     ///     Gets the delete configuration.
     /// </summary>
     /// <value>
-    ///     The configuration, or <see langword="null" /> when resources can't be deleted.
+    ///     The configuration, or <see langword="null" /> when records can't be deleted.
     /// </value>
     public ResourceDeleteOptions? Delete { get; internal set; }
 
@@ -44,7 +44,7 @@ public sealed class ResourceOptions<TResource>
     public ResourceIndexOptions Index { get; internal set; } = new();
 
     /// <summary>
-    ///     Gets the delegate that returns a resource's key as a URL value.
+    ///     Gets the delegate that returns a record's key as a URL value.
     /// </summary>
     /// <value>
     ///     The delegate, or <see langword="null" /> when no key is configured. The default is
@@ -56,7 +56,7 @@ public sealed class ResourceOptions<TResource>
     public Func<TResource, string>? KeySelector { get; internal set; }
 
     /// <summary>
-    ///     Gets or sets the label for more than one resource.
+    ///     Gets or sets the label for more than one record.
     /// </summary>
     /// <value>
     ///     The plural label. The default is the English plural of <see cref="SingularLabel" />.
@@ -89,7 +89,7 @@ public sealed class ResourceOptions<TResource>
     public ResourceSidebarItemOptions SidebarItem { get; } = new();
 
     /// <summary>
-    ///     Gets or sets the label for one resource.
+    ///     Gets or sets the label for one record.
     /// </summary>
     /// <value>
     ///     The singular label. The default is the name of the resource type split into words,
@@ -179,9 +179,9 @@ public sealed class ResourceOptions<TResource>
     private static string DefaultSingularLabel => typeof(TResource).Name.Split('`')[0].Humanize();
 
     /// <summary>
-    ///     Sets the property that identifies a resource.
+    ///     Sets the property that identifies a record.
     /// </summary>
-    /// <param name="property">The property that holds the resource's key.</param>
+    /// <param name="property">The property that holds the record's key.</param>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="property" /> is <see langword="null" />.
     /// </exception>

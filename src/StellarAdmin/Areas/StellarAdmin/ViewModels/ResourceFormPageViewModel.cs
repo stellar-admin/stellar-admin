@@ -21,19 +21,19 @@ public sealed class ResourceFormPageViewModel
     public const string BindingPrefix = nameof(Entity);
 
     /// <summary>
-    ///     Gets the label of the button that saves the new resource and opens the create page
+    ///     Gets the label of the button that saves the new record and opens the create page
     ///     again, or <see langword="null" /> when the form has no such button.
     /// </summary>
     public string? AddAnotherLabel { get; internal set; }
 
     /// <summary>
     ///     Gets the page's delete confirmation dialog, or <see langword="null" /> when the
-    ///     resource can't be deleted.
+    ///     record can't be deleted.
     /// </summary>
     public ResourceFormDeleteDialogViewModel? Delete { get; internal init; }
 
     /// <summary>
-    ///     Gets the resource or create model that the form edits.
+    ///     Gets the record or create model that the form edits.
     /// </summary>
     /// <remarks>
     ///     An overridden view can cast it to the application's type.
@@ -55,7 +55,7 @@ public sealed class ResourceFormPageViewModel
     public IReadOnlyList<FormItemOptions> Items { get; internal init; } = [];
 
     /// <summary>
-    ///     Gets the data that the field displays prepared for the current request.
+    ///     Gets the data that the displays prepared for the current request.
     /// </summary>
     public IReadOnlyDictionary<FormDisplayFieldOptions, object?> DisplayData
     {

@@ -7,7 +7,7 @@ using StellarAdmin.UI;
 namespace StellarAdmin.Resources.Options;
 
 /// <summary>
-///     Stores the configuration of a read-only form field.
+///     Stores the configuration of a display field.
 /// </summary>
 public sealed class FormDisplayFieldOptions : FormItemOptions
 {
@@ -44,7 +44,7 @@ public sealed class FormDisplayFieldOptions : FormItemOptions
     public string? FieldName { get; }
 
     /// <summary>
-    ///     Gets whether the label displays above or beside the value.
+    ///     Gets whether the label appears above or beside the value.
     /// </summary>
     /// <value>
     ///     One of the enumeration values that specifies the orientation, or

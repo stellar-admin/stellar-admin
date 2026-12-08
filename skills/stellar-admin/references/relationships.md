@@ -34,7 +34,7 @@ admin.AddEfCoreResource<Customer>(resource =>
 });
 ```
 
-- **Title.** `UseTitle` sits on the resource builder next to `UseKey`. Without it, the title is the `string` property the class's `[DisplayColumn]` names, then a `string` property called `Name` or `Title`, then the key. An empty title shows the key.
+- **Record title.** `UseTitle` sits on the resource builder next to `UseKey`. Without it, the record title is the `string` property the class's `[DisplayColumn]` names, then a `string` property called `Name` or `Title`, then the key. An empty title shows the key.
 - **Look.** `Reference(...)` has `UseDescription` and one kind of media: `UseIcon`, `UseAvatar`, `UseImage` or `UseCode`. Descriptions and media appear in `LookupSelectEditor`, `SelectEditor` and the other choice editors that support them (`RadioGroupEditor`, `CheckboxGroupEditor`, `ToggleGroupEditor` and `SegmentedControlEditor`), and media also shows in single-select triggers.
 - **EF Core resources** also have `SearchOn` (default: the index's `EnableSearch`, then the title), `OrderBy` (default: the index's `DefaultSortBy`, then the title) and `Where`, which limits the records any field may pick. Global query filters apply.
 - **Keep `UseTitle` translatable to SQL.** EF Core resources automatically include navigations that a related resource's `UseTitle` reads (such as `Category.Parent`) for index columns, display fields and record summaries, though a navigation in `UseTitle` is not automatically included for the resource's own view or edit page title unless a field or summary on that page reads it. A title EF Core can't translate (such as one calling a custom method) still shows, but items order by key, searches don't match it and a configuration problem is logged. Set `SearchOn` and `OrderBy` in that case.
@@ -73,7 +73,7 @@ fields.Add(tour => tour.GuideId).UseSelectEditor(select => select.EnableSearch()
 
 ## Foreign key as a searchable lookup
 
-For a long related list, use `LookupSelectEditor`. Opening the select popup searches on the server as the user types and pages results as the user scrolls or clicks Load more.
+For a long related list, use `LookupSelectEditor`. Opening the lookup searches on the server as the user types and pages results as the user scrolls or clicks Load more.
 
 ```csharp
 fields.Add(booking => booking.CustomerId).UseLookupSelectEditor(lookup =>
@@ -89,7 +89,7 @@ fields.Add(booking => booking.CustomerId).UseLookupSelectEditor(lookup =>
 
 ## Creating from a lookup
 
-`lookup.EnableCreate()` adds a New button that opens the related resource's create form in a sheet. Saving closes the sheet and selects the new record (or adds it to a multi-select).
+`lookup.EnableCreate()` adds a New button that opens the related resource's create form in a remote sheet. Saving closes the sheet and selects the new record (or adds it to a multi-select).
 
 ```csharp
 fields.Add(booking => booking.CustomerId).UseLookupSelectEditor(lookup => lookup.EnableCreate());
@@ -99,7 +99,7 @@ fields.Add(booking => booking.CustomerId).UseLookupSelectEditor(lookup => lookup
 - The related type (`Customer`) must be registered as a resource with `AllowCreate`. Otherwise the lookup has no New button, and a configuration problem is logged when the form renders. `EnableCreate<TResource>(placement)` names the resource explicitly.
 - The lookup's value must be that resource's key. EF Core resources report it automatically. A custom create handler must return `ResourceOperationResult.Success(key)`.
 - Users the related resource's authorization rejects don't see New.
-- The sheet's form always stacks its sections.
+- The remote sheet's form always stacks its sections.
 
 ## Lookup select settings
 
@@ -198,7 +198,7 @@ public sealed class AirportSource(AirportClient client) : LookupSource<Airport, 
 
 ## Items that depend on another field
 
-`DependsOn` makes a field's items depend on another field of the same form, such as the cities of the selected country. It works with every choice editor and `LookupSelectEditor` (single and multi-select), on create and edit pages, create sheets and inline rows. Call it once per field the items depend on. Dependencies chain (country → city → neighbourhoods).
+`DependsOn` makes a field's items depend on another field of the same form, such as the cities of the selected country. It works with every choice editor and `LookupSelectEditor` (single and multi-select), on create and edit pages, remote sheets and inline rows. Call it once per field the items depend on. Dependencies chain (country → city → neighbourhoods).
 
 ```csharp
 fields.Add(trip => trip.CountryId).UseNativeSelectEditor(select =>
@@ -216,7 +216,7 @@ fields.Add(trip => trip.CityId)
 - When the country changes, the city field reloads its items and clears its value. While the country is empty, the city field is disabled and shows "Select Country first". Override this with `.DependsOn(trip => trip.CountryId, country => country.EmptyText = "Choose a country to see its cities")`.
 - The form a filter or loader receives holds only the fields named in `DependsOn` (and the key on an edit page), while every other property has its default value. A filter that reads `trip.Region` needs `.DependsOn(trip => trip.Region)` too.
 - EF `Where<TForm>` is available on the choice and lookup items builders, with the form's type as the type argument. A related EF Core resource is filtered without it, because the editor knows the form: `select.UseResource<City>(items => items.Where((city, trip) => city.CountryId == trip.CountryId))`. A resource with a custom data source can't apply the filter: it is ignored, and a configuration problem is logged.
-- The lookup select popup names its filter ("Filtered by Country: Japan").
+- The lookup shows its active filter ("Filtered by Country: Japan").
 - Saving doesn't check that the city belongs to the country. Validate that in the app (a custom handler or `IValidatableObject` on the model) when it matters.
 - A `DependsOn` field that isn't an editable field of the same form, or that makes a cycle, is ignored and reported as a configuration problem.
 

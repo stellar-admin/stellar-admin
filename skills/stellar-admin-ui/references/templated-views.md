@@ -2,17 +2,17 @@
 
 Writing tag helpers in ASP.NET Core is powerful, but building the HTML in C# is tedious. StellarAdmin adds two pieces so you can write your own tag helpers with Razor instead:
 
-- **Templated tag helpers** render through a Razor view.
+- **Templated components** render through a Razor view.
 - **Named slots** let a caller pass content into specific spots of a tag helper's output.
 
 ## Contents
 
-- [Templated tag helpers](#templated-tag-helpers)
+- [Templated components](#templated-components)
 - [Slot outlets](#slot-outlets)
 - [Named slots in any tag helper](#named-slots-in-any-tag-helper)
 - [API reference](#api-reference)
 
-## Templated tag helpers
+## Templated components
 
 Inherit from `StellarAdminTemplatedTagHelperBase` and name the view in `ViewName`:
 
@@ -62,7 +62,7 @@ Using it is then a single element:
 
 ### Swapping the view per instance
 
-Every templated tag helper accepts a **`view`** attribute that overrides the view for that instance, so the same tag helper can render through different markup where needed:
+Every templated component accepts a **`view`** attribute that overrides the view for that instance, so the same component can render through different markup where needed:
 
 ```razor
 <docs-trip-card booking="@Model.Booking" view="_TripCardCompact" />
@@ -72,7 +72,7 @@ Because the view resolves like a partial, an app consuming a Razor Class Library
 
 ## Slot outlets
 
-A templated tag helper's view declares slots with `<sa-slot-outlet name="...">`. Its child content is the **fallback**, rendered when the caller doesn't fill the slot:
+A templated component's view declares slots with `<sa-slot-outlet name="...">`. Its child content is the **fallback**, rendered when the caller doesn't fill the slot:
 
 ```razor
 <sa-card-footer>
@@ -92,11 +92,11 @@ The caller fills it by placing a matching `<sa-slot-content>` among the tag help
 </docs-trip-card>
 ```
 
-An outlet also falls back when the view is rendered as a plain partial, outside a templated tag helper.
+An outlet also falls back when the view is rendered as a plain partial, outside a templated component.
 
 ## Named slots in any tag helper
 
-Slots aren't limited to templated tag helpers — **any StellarAdmin tag helper can host them**. The host executes its child content (which registers the `<sa-slot-content>` children with it) and reads slots back with `TryGetNamedSlot`, rendering them wherever it chooses:
+Slots aren't limited to templated components — **any StellarAdmin tag helper can host them**. The host executes its child content (which registers the `<sa-slot-content>` children with it) and reads slots back with `TryGetNamedSlot`, rendering them wherever it chooses:
 
 ```csharp
 [HtmlTargetElement("docs-booking-summary")]
@@ -137,7 +137,7 @@ Assigns its child content to a named slot on the nearest StellarAdmin ancestor t
 
 ### `<sa-slot-outlet>`
 
-Renders the content of the named slot on the hosting tag helper. When the slot is unfilled — or the view renders as a plain partial, outside a templated tag helper — it renders its own child content as the fallback instead. It renders no element of its own.
+Renders the content of the named slot on the hosting tag helper. When the slot is unfilled — or the view renders as a plain partial, outside a templated component — it renders its own child content as the fallback instead. It renders no element of its own.
 
 | Attribute | Type | Required | Description |
 |-----------|------|----------|-------------|

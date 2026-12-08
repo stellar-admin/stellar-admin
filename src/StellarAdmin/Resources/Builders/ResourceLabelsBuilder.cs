@@ -131,9 +131,9 @@ public sealed class ResourceLabelsBuilder
     }
 
     /// <summary>
-    ///     Configures the default text of the sheet that pages load content into.
+    ///     Configures the default text of the remote sheet that pages load content into.
     /// </summary>
-    /// <param name="configure">A delegate that sets the default sheet text.</param>
+    /// <param name="configure">A delegate that sets the default remote sheet text.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.

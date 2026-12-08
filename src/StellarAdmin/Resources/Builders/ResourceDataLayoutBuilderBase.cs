@@ -96,7 +96,7 @@ public abstract class ResourceDataLayoutBuilderBase<TResource, TBuilder>
         );
 
     /// <summary>
-    ///     Hides the scopes and lists every resource while the data layout is shown.
+    ///     Hides the scopes and lists every record while the data layout is shown.
     /// </summary>
     /// <returns>The builder, so that calls can be chained.</returns>
     /// <remarks>

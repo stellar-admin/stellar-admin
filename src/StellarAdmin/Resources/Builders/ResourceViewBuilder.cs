@@ -8,7 +8,7 @@ namespace StellarAdmin.Resources.Builders;
 /// <summary>
 ///     Configures a resource's view page.
 /// </summary>
-/// <typeparam name="TModel">The type of the model the page displays.</typeparam>
+/// <typeparam name="TModel">The type of the model the page shows.</typeparam>
 public sealed class ResourceViewBuilder<TModel>
 {
     private readonly Action<Action<ResourceViewOptions<TModel>>> _configure;

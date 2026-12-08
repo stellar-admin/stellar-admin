@@ -84,7 +84,7 @@ public abstract class ResourceFieldsBuilder<TResource>
     }
 
     /// <summary>
-    ///     Adds a titled section that lists read-only fields.
+    ///     Adds a titled section that lists display fields.
     /// </summary>
     /// <param name="title">The section title.</param>
     /// <returns>A builder that configures the section.</returns>
@@ -102,7 +102,7 @@ public abstract class ResourceFieldsBuilder<TResource>
     }
 
     /// <summary>
-    ///     Adds and configures a titled section that lists read-only fields.
+    ///     Adds and configures a titled section that lists display fields.
     /// </summary>
     /// <param name="title">The section title.</param>
     /// <param name="configure">A delegate that configures the section.</param>
@@ -123,7 +123,7 @@ public abstract class ResourceFieldsBuilder<TResource>
     }
 
     /// <summary>
-    ///     Adds a read-only field.
+    ///     Adds a display field.
     /// </summary>
     /// <typeparam name="TProperty">The type of the field's property.</typeparam>
     /// <param name="field">
@@ -145,7 +145,7 @@ public abstract class ResourceFieldsBuilder<TResource>
     }
 
     /// <summary>
-    ///     Adds and configures a read-only field.
+    ///     Adds and configures a display field.
     /// </summary>
     /// <typeparam name="TProperty">The type of the field's property.</typeparam>
     /// <param name="field">

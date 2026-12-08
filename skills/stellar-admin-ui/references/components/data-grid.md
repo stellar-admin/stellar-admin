@@ -10,7 +10,7 @@ generated: true
 
 | Tag | Description |
 |-----|-------------|
-| `<sa-data-grid>` | Renders a table of items, with columns declared by `sa-data-grid-column` children. |
+| `<sa-data-grid>` | Renders a data grid of items, with columns declared by `sa-data-grid-column` children. |
 | `<sa-data-grid-add-row>` | Renders a full-width row in a data grid, for a button that adds an item. |
 | `<sa-data-grid-column>` | Defines a column of a data grid. |
 | `<sa-data-grid-column-group>` | Groups data grid columns under a head that spans them. |

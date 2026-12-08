@@ -103,7 +103,7 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
     /// </summary>
     /// <typeparam name="TModel">The type of the model the create form binds to.</typeparam>
     /// <typeparam name="THandler">
-    ///     The type of the handler that creates the resource from the model.
+    ///     The type of the handler that creates the record from the model.
     /// </typeparam>
     /// <returns>A builder that configures the create page.</returns>
     /// <remarks>
@@ -132,7 +132,7 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
     /// </summary>
     /// <typeparam name="TModel">The type of the model the create form binds to.</typeparam>
     /// <typeparam name="THandler">
-    ///     The type of the handler that creates the resource from the model.
+    ///     The type of the handler that creates the record from the model.
     /// </typeparam>
     /// <param name="configure">A delegate that configures the create page.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
@@ -153,7 +153,7 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
     }
 
     /// <summary>
-    ///     Enables deletion of the resource.
+    ///     Enables deleting records.
     /// </summary>
     /// <returns>A builder that configures deletion.</returns>
     /// <remarks>
@@ -171,7 +171,7 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
     }
 
     /// <summary>
-    ///     Enables and configures deletion of the resource.
+    ///     Enables and configures deleting records.
     /// </summary>
     /// <param name="configure">A delegate that configures deletion.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
@@ -477,7 +477,7 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
     /// <remarks>
-    ///     Applies to the view and edit pages that display the resource itself, not a model of
+    ///     Applies to the view and edit pages that show the record itself, not a model of
     ///     their own. A page's own <c>Summary</c> replaces it.
     /// </remarks>
     public TBuilder Summary(Action<ResourceSummaryBuilder<TResource>> configure)

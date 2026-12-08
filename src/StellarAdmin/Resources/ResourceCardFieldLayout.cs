@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources;
 
 /// <summary>
-///     Specifies how the fields of a card in a cards layout are arranged.
+///     Specifies how the fields of a card in a cards data layout are arranged.
 /// </summary>
 public enum ResourceCardFieldLayout
 {

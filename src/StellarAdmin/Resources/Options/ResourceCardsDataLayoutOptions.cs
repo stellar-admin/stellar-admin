@@ -4,7 +4,7 @@ using StellarAdmin.Diagnostics;
 namespace StellarAdmin.Resources.Options;
 
 /// <summary>
-///     Stores the configuration of an index data layout that shows the resources as cards.
+///     Stores the configuration of an index data layout that shows the records as cards.
 /// </summary>
 public sealed class ResourceCardsDataLayoutOptions : ResourceDataLayoutOptions
 {

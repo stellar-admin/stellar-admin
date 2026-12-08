@@ -3,7 +3,7 @@ using StellarAdmin.Resources.Options;
 namespace StellarAdmin.Resources.Builders;
 
 /// <summary>
-///     Configures creating resources in a new row of a table.
+///     Configures creating records in a new row of a table.
 /// </summary>
 public sealed class ResourceInlineCreateBuilder
 {

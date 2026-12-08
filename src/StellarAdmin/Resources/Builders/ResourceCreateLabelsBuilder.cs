@@ -12,7 +12,7 @@ public sealed class ResourceCreateLabelsBuilder
 
     /// <summary>
     ///     Sets the callback that generates the default label of the button that saves a new
-    ///     resource and starts the next one.
+    ///     record and starts the next one.
     /// </summary>
     /// <value>
     ///     The default returns <c>Save and add another</c>.

@@ -129,8 +129,8 @@ Post-configuration options are in `StellarAdmin.Resources.Options`, and override
 Say so rather than inventing an API:
 
 - Custom row, page or bulk actions (row actions are view, edit, delete).
-- Index filters other than scope tabs.
-- Built-in board, map or calendar layouts (use `AddPartial`).
+- Index filters other than scopes.
+- Built-in board, map or calendar data layouts (use `AddPartial`).
 - Changing the user menu's "Log out" text or per-item auth (override `_SidebarUserMenu.cshtml`).
 - Form tabs and wizards.
 - Non-image uploads (`ImageEditor`/`RichTextEditor` images only) and automatic cleanup of replaced/removed images.

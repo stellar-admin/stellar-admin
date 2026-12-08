@@ -11,7 +11,7 @@ public sealed class ResourceIndexPagingViewModel
     public int Page { get; }
 
     /// <summary>
-    ///     Gets the number of resources on a page.
+    ///     Gets the number of records on a page.
     /// </summary>
     public int PageSize { get; }
 
@@ -21,7 +21,7 @@ public sealed class ResourceIndexPagingViewModel
     public IReadOnlyList<int> PageSizes { get; }
 
     /// <summary>
-    ///     Gets the number of resources on all pages.
+    ///     Gets the number of records on all pages.
     /// </summary>
     public long TotalCount { get; }
 

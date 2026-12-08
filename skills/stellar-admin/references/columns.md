@@ -73,7 +73,7 @@ columns.Add(booking => booking.Nights * booking.NightlyRate, column =>
 
 - A computed column has no property for a default header, so `Title` is required. Without it the column is left out ([configuration problems](configuration-problems.md)).
 - It sorts only by an expression: `Sortable()` alone leaves it unsortable, so use `Sortable(selector)`. Its title in PascalCase (`Total`) names it in sort links and in `ResourceSort.Field` for a custom data source, so two sortable columns can't share one.
-- The value is computed in memory for each row. EF Core resources load the navigations it reads from the record, such as `tour.Destinations` or `booking.Customer`, but not navigations read through a nested lambda's parameter, such as `destination.Country` inside `Select`.
+- The value is computed in memory for each record. EF Core resources load the navigations it reads from the record, such as `tour.Destinations` or `booking.Customer`, but not navigations read through a nested lambda's parameter, such as `destination.Country` inside `Select`.
 - Reading a property of a null value, or calling one of its methods, gives null (or zero or false), which shows the empty text. Extension methods such as `Select` still throw on a null collection.
 - Display fields compute values the same way ([fields](fields.md#computed-values)).
 
@@ -138,9 +138,9 @@ All built-in displays live in `StellarAdmin.Resources.Displays`. See the full li
 - **`TextDisplay`:** in a cell, line breaks show only when `LineClamp` is set.
 - **`HtmlDisplay`:** renders the HTML's plain text without formatting, clamped to `LineClamp` lines (default 2).
 - **`NumberDisplay`:** aligns the column to the end unless `Align` is set explicitly.
-- **`BadgeDisplay`:** on a collection or many-to-many navigation, shows one badge per related record named by its resource title (or `UseText<TItem>` for types that aren't resources).
+- **`BadgeDisplay`:** on a collection or many-to-many navigation, shows one badge per related record named by its record title (or `UseText<TItem>` for types that aren't resources).
 - **`ImageDisplay`:** renders a thumbnail tile (default `Size` is `Small`, 32px, and default `AspectRatio` is `Square`) with a placeholder tile for empty values and a broken-image tile if the image fails to load.
-- **`IconDisplay`:** shows the icon with its name on hover (`ShowName = true` displays the name beside the icon).
+- **`IconDisplay`:** shows the icon with its name on hover (`ShowName = true` shows the name beside the icon).
 
 Formats use the request's culture. `"C"` therefore shows the server culture's currency unless the app sets a request culture.
 
@@ -192,7 +192,7 @@ columns.Add(booking => booking.Status, column => column.UseDisplay<BookingStatus
 - The template's `Model` is the cell value (as `object?`), `Display` is the configured display, and `FormatValue()` formats the value (enum members by their `[Display(Name)]`, else their humanized names).
 - The template needs the `StellarAdmin.UI` tag helpers: put it under `Areas/StellarAdmin/Views/` with an area `_ViewImports.cshtml` ([customization](customization.md#view-imports)), or add `@addTagHelper *, StellarAdmin.UI` to it.
 - To show the same badge on a view page or as a form display field, add the same markup as `DisplayTemplates/BookingStatus.cshtml`, because display fields use `DisplayTemplates/`.
-- Alternative: mark the property `[UIHint("BookingStatus")]` and write `DisplayTemplates/Compact/BookingStatus.cshtml` with `@model BookingStatus`. The hint then applies wherever the property is displayed, and display fields require a `DisplayTemplates/BookingStatus.cshtml` too (a missing one throws).
+- Alternative: mark the property `[UIHint("BookingStatus")]` and write `DisplayTemplates/Compact/BookingStatus.cshtml` with `@model BookingStatus`. The hint then applies wherever the property is shown, and display fields require a `DisplayTemplates/BookingStatus.cshtml` too (a missing one throws).
 
 ## Empty values
 

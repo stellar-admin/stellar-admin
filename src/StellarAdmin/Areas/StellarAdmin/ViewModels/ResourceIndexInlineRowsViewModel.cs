@@ -14,7 +14,7 @@ public sealed class ResourceIndexInlineRowsViewModel
     public string? AddAnotherLabel { get; init; }
 
     /// <summary>
-    ///     Gets the number of resources added with the add another button since the new row was
+    ///     Gets the number of records added with the add another button since the new row was
     ///     first opened.
     /// </summary>
     public int AddedCount { get; init; }
@@ -25,14 +25,14 @@ public sealed class ResourceIndexInlineRowsViewModel
     public required string CancelLabel { get; init; }
 
     /// <summary>
-    ///     Gets the inline create settings, or <see langword="null" /> when resources aren't
+    ///     Gets the inline create settings, or <see langword="null" /> when records aren't
     ///     created inline.
     /// </summary>
     public ResourceInlineCreateOptions? Create { get; init; }
 
     /// <summary>
     ///     Gets the field that each column edits in a new row, by column position, or
-    ///     <see langword="null" /> when resources aren't created inline.
+    ///     <see langword="null" /> when records aren't created inline.
     /// </summary>
     /// <remarks>
     ///     An item is <see langword="null" /> for a column that doesn't edit a field.
@@ -40,14 +40,14 @@ public sealed class ResourceIndexInlineRowsViewModel
     public IReadOnlyList<FormFieldOptions?>? CreateFields { get; init; }
 
     /// <summary>
-    ///     Gets the inline edit settings, or <see langword="null" /> when resources aren't
+    ///     Gets the inline edit settings, or <see langword="null" /> when records aren't
     ///     edited inline.
     /// </summary>
     public ResourceInlineEditOptions? Edit { get; init; }
 
     /// <summary>
     ///     Gets the field that each column edits in an edited row, by column position, or
-    ///     <see langword="null" /> when resources aren't edited inline.
+    ///     <see langword="null" /> when records aren't edited inline.
     /// </summary>
     /// <remarks>
     ///     An item is <see langword="null" /> for a column that doesn't edit a field.

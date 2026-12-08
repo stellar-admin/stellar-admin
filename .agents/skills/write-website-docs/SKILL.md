@@ -40,11 +40,12 @@ New rules come from Jerrie's edits. When he edits a page, compare it against the
 
 ### Precision, terminology and formatting
 
+- **Follow the domain glossaries.** Check `GLOSSARY-MAP.md` and the context glossaries (`src/StellarAdmin/GLOSSARY.md` and `src/StellarAdmin.UI/GLOSSARY.md`) for canonical domain nouns and avoided synonyms. For example, write "admin panel" rather than "dashboard" or "admin shell", "host application" rather than "consumer app", "record" rather than "resource" for a single instance, "part" rather than "sub-component", and "theme" rather than "preset".
 - **Use exact code names and relationships.** Name the exact Tag Helper, attribute, property, parameter or type. Write method names with parentheses (`api.open()`, `UseItems()`). Describe delegates and parameters accurately without confusing an object's properties for separate parameters.
 - **Use precise developer terms consistently.** Use the same term for a concept throughout a page (prefer the API's word). Use developer terms ("select", "enable", "overloads") rather than loose everyday words.
 - **Use device-neutral interaction wording.** Prefer "activating", "selecting" and "moving focus" over mouse- or touch-specific words ("clicking", "tapping") unless literally describing a pointer interaction (such as hover, `row-click`, `Shift`+click or pointer dragging).
 - **Use the product's real name.** Write "StellarAdmin" or "StellarAdmin.UI" (or "the admin panel" in lowercase when referring to the UI), never a bare "the panel".
-- **Use precise verbs.** Prefer specific verbs ("is rendered as", "displays", "returns") over "gets", "has" or "does". Prefer "display" over "show" for on-screen UI (keep "show" when paired with "hide" or an API name like `show-error`, and use "render" next to the noun "display").
+- **Use precise verbs.** Prefer specific verbs ("renders", "shows", "returns") over "gets", "has" or "does". Treat **Display** strictly as a domain noun (per `src/StellarAdmin/docs/adr/0001-display-as-counterpart-to-editor.md`). Never alternate between "display" and "display type", and prefer "show" or "render" as the verb in prose near **Display** or **Display Field** so noun and verb senses do not collide.
 - **Formatting conventions:**
   - **Bold** for on-screen labels, always paired with the element kind: "the **Save** button", "the **Log out** item".
   - *Italics* only the first time a new term is introduced: *resources*.

@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources;
 
 /// <summary>
-///     Creates a resource from a form model.
+///     Creates a record from a form model.
 /// </summary>
 /// <typeparam name="TModel">The type of the form model.</typeparam>
 /// <remarks>
@@ -12,7 +12,7 @@ namespace StellarAdmin.Resources;
 public interface IResourceCreateHandler<TModel>
 {
     /// <summary>
-    ///     Saves a new resource from the submitted model.
+    ///     Saves a new record from the submitted model.
     /// </summary>
     /// <param name="model">The submitted model.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>

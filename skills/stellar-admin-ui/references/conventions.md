@@ -70,7 +70,7 @@ renders
 
 **Whether an arbitrary utility actually exists depends on the app's setup.** If the project runs its own Tailwind build with StellarAdmin's adapter, utilities like `w-full` and `bg-primary` work as usual (and out-rank the component's own rules, because the declared layer order puts utilities last). `stellar-admin.css` itself contains no utility classes (only `sr-only` and `size-4`), so without such a build `class="bg-primary"` silently does nothing.
 
-So: use `class` to adjust a component rather than fighting its base styles, but if the app has no Tailwind build, add your own class and style it in your own stylesheet. Read the theme's tokens there (`var(--sa-color-surface)`, `var(--sa-space-container)`). See [theming](theming.md#use-the-tokens-in-your-own-css).
+So: use `class` to adjust a component rather than fighting its base styles, but if the app has no Tailwind build, add your own class and style it in your own stylesheet. Read the foundation tokens there (`var(--sa-color-surface)`, `var(--sa-space-container)`). See [theming](theming.md#use-the-tokens-in-your-own-css).
 
 ## 5. Model binding
 
@@ -150,4 +150,4 @@ The `<ui-*>` and `<ui-sa-*>` web components and the `data-state` / `data-side` /
 
 ## 11. Theming, briefly
 
-`stellar-admin.css` is the default theme. Another theme is a file of CSS variables (`--sa-accent`, `--sa-radius`, `--sa-density`, …) linked after it. Colours, radii and spacing are CSS variables derived from them (`--sa-color-*`, `--sa-radius-*`, `--sa-space-*`), and with the Tailwind adapter also utilities like `bg-primary` and `text-muted-foreground` (subject to the Tailwind-build caveat in [§4](#4-class-is-appended-not-replaced)). Prefer these over hard-coded colours so your markup follows the theme and dark mode. Theme files and dark mode are covered by the [theming](theming.md) guide.
+`stellar-admin.css` is the default theme. Another theme is a file of theme variables (`--sa-accent`, `--sa-radius`, `--sa-density`, …) linked after it. Colours, radii and spacing are foundation tokens derived from them (`--sa-color-*`, `--sa-radius-*`, `--sa-space-*`), and with the Tailwind adapter also utilities like `bg-primary` and `text-muted-foreground` (subject to the Tailwind-build caveat in [§4](#4-class-is-appended-not-replaced)). Prefer these over hard-coded colours so your markup follows the theme and dark mode. Theme files and dark mode are covered by the [theming](theming.md) guide.

@@ -16,7 +16,7 @@ public sealed class ResourceFormDeleteDialogViewModel
     public string ConfirmLabel { get; }
 
     /// <summary>
-    ///     Gets the key of the resource to delete.
+    ///     Gets the key of the record to delete.
     /// </summary>
     public string EntityId { get; }
 

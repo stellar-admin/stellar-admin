@@ -38,7 +38,7 @@ public abstract class ResourceTableRowDetailPanelsBuilder<TResource>
     /// <param name="partialName">The partial view to render.</param>
     /// <returns>A builder that configures the panel.</returns>
     /// <remarks>
-    ///     The partial view is rendered with the index page, with the row's resource as its model.
+    ///     The partial view is rendered with the index page, with the row's record as its model.
     /// </remarks>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="title" /> or <paramref name="partialName" /> is <see langword="null" />.
@@ -57,7 +57,7 @@ public abstract class ResourceTableRowDetailPanelsBuilder<TResource>
     /// <param name="configure">A delegate that configures the panel.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
     /// <remarks>
-    ///     The partial view is rendered with the index page, with the row's resource as its model.
+    ///     The partial view is rendered with the index page, with the row's record as its model.
     /// </remarks>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="title" />, <paramref name="partialName" /> or
@@ -163,8 +163,8 @@ public abstract class ResourceTableRowDetailPanelsBuilder<TResource>
     /// <param name="partialName">The partial view to render.</param>
     /// <param name="loader">
     ///     A delegate that loads the partial's model from the request's services and the row's key
-    ///     when the panel is first shown, and returns <see langword="null" /> when the row no
-    ///     longer exists; or <see langword="null" /> to use the row itself as the model.
+    ///     when the panel is first shown, and returns <see langword="null" /> when the record no
+    ///     longer exists; or <see langword="null" /> to use the record itself as the model.
     /// </param>
     /// <returns>A builder that configures the panel.</returns>
     /// <exception cref="ArgumentNullException">

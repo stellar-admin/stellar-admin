@@ -25,7 +25,7 @@ builder.Services.AddStellarAdmin(admin =>
 | --- | --- | --- |
 | `admin.RequireAuthorization(...)` | Every admin panel route | — |
 | `app.MapStellarAdmin().RequireAuthorization(...)` | Every admin panel route (endpoint convention) | — |
-| `resource.RequireAuthorization(...)` | Every endpoint of the resource: index, create, edit, view, delete, inline rows, row details, lookups, lookup create sheet, image uploads, dependent fields, and resource widgets | Hides the resource's item |
+| `resource.RequireAuthorization(...)` | Every endpoint of the resource: index, create, edit, view, delete, inline rows, row details, lookups, lookup remote sheet, image uploads, dependent fields, and resource widgets | Hides the resource's item |
 | `widget.RequireAuthorization(...)` | The widget and its loading endpoint (on the home page or a resource page) | — |
 | `link.RequireAuthorization(...)` | **Nothing**: the destination is outside the panel | Hides the link |
 | `[Authorize]` on a host page or controller | That page | — |

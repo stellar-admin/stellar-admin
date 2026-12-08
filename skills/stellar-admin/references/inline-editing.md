@@ -63,7 +63,7 @@ admin.AddEfCoreResource<Destination>(resource =>
 - Inline editing belongs to the table that enables it. Handler tables have none.
 - `DimOtherRows` (default true) dims and locks the other rows and the page's controls (Add buttons, scopes, search, sort links and pager) while a row is edited or added, until it is saved or cancelled. With `table.EnableInlineEditing(inline => inline.DimOtherRows = false)` they stay usable, and editing or adding another row cancels the first.
 - `InlineCreatePosition`, `InlineAddButton` and `InlineRowAfterSave` are in `StellarAdmin.Resources`.
-- Inline rows need a resource key. EF Core resources have one, while `AddResource<T>` needs `UseKey`.
+- Inline rows need a key. EF Core resources have one, while `AddResource<T>` needs `UseKey`.
 
 ## Fields and columns
 
@@ -109,9 +109,9 @@ resource.AllowCreate(create =>
 
 - The row's Edit action turns the row into fields, with Save and Cancel in place of the row actions. One row is edited at a time.
 - Enter in a text field, or Ctrl+Enter or Cmd+Enter in any field, saves and Escape cancels. Cancel restores the row without a request.
-- On success the row comes back as it displays, through the index query ([after a save](#after-a-save)). Field errors appear under their cells. Errors the row can't place, such as a `ResourceOperationResult` error without a field, appear in a message under the row.
+- On success the row comes back as it renders, through the index query ([after a save](#after-a-save)). Field errors appear under their cells. Errors the row can't place, such as a `ResourceOperationResult` error without a field, appear in a message under the row.
 - While dimming is on, paging, sorting, search and scopes are locked until the row is saved or cancelled. With dimming off, they discard an unsaved row without asking.
-- A lookup column opens the lookup select popup from the row (for both single and multi-select fields). Row details stay in place while their row is edited.
+- A lookup column opens the lookup from the row (for both single and multi-select fields). Row details stay in place while their row is edited.
 - On narrow screens the grid scrolls sideways and rows stay editable.
 
 ## Editors in cells
@@ -135,4 +135,4 @@ A custom editor ([editors](editors.md#overriding-and-custom-editors)) works in a
 
 ## Custom data sources
 
-A data source registered with `AddResource<T>` works inline through its existing create and edit handlers. After a save the panel reloads the row through `ListAsync` with `ResourceListRequest.Keys` set to the saved key, formatted in the invariant culture, and no search, scope or paging. Return only the records with those keys. A source that ignores `Keys` still works, since the panel picks the row by key, but it returns more than needed.
+A data source registered with `AddResource<T>` works inline through its existing create and edit handlers. After a save the panel reloads the row through `ListAsync` with `ResourceListRequest.Keys` set to the saved key, formatted in the invariant culture, and no search, scope or paging. Return only the records with those keys. A source that ignores `Keys` still works, since the panel picks the record by key, but it returns more than needed.

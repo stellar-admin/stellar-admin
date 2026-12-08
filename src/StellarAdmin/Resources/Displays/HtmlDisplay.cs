@@ -3,7 +3,7 @@ using StellarAdmin.Diagnostics;
 namespace StellarAdmin.Resources.Displays;
 
 /// <summary>
-///     Configures how an HTML value, such as the text of a rich text field, is displayed.
+///     Shows an HTML value, such as the text of a rich text field.
 /// </summary>
 /// <remarks>
 ///     <para>

@@ -1,12 +1,12 @@
 # Index pages
 
-The index page lists a resource's records. `resource.Index(index => ...)` configures the page (title, search, scopes, widgets) and adds its data layouts. A table shows the records in a grid, with its columns, sort, paging and row details on the table's builder. An index without data layouts shows no records. Columns are in [columns](columns.md), editing and adding in the table's rows in [inline editing](inline-editing.md), and blocks above, beside or below the list in [widgets](widgets.md#index-pages). Records as cards are in [cards](cards.md), and several tables, cards or partial views with a switcher are in [data layouts](layouts.md).
+The index page lists a resource's records. `resource.Index(index => ...)` configures the page (title, search, scopes, widgets) and adds its data layouts. A table shows the records in a data grid, with its columns, sort, paging and row details on the table's builder. An index without data layouts shows no records. Columns are in [columns](columns.md), editing and adding in the table's rows in [inline editing](inline-editing.md), and panels above, beside or below the list in [widgets](widgets.md#index-pages). Records as cards are in [cards](cards.md), and several tables, cards or partial views with a switcher are in [data layouts](layouts.md).
 
 ## Contents
 
 - [Title and row action labels](#title-and-row-action-labels)
 - [Search](#search)
-- [Scopes (filter tabs)](#scopes-filter-tabs)
+- [Scopes](#scopes)
 - [Sorting](#sorting)
 - [Paging](#paging)
 - [Row details](#row-details)
@@ -27,7 +27,7 @@ resource.Index(index =>
 });
 ```
 
-Search, scope tabs, sorting and paging all update the grid in place, keep each other's state in the URL, and reset to page 1 when the search or scope changes.
+Search, scopes, sorting and paging all update the data layout in place, keep each other's state in the URL, and reset to page 1 when the search or scope changes.
 
 ## Title and row action labels
 
@@ -51,15 +51,15 @@ index.EnableSearch(term => booking =>
 - `Contains` follows the database's collation: case-sensitive on SQLite and on case-sensitive collations. For case-insensitive matching there, lower-case both sides: `term => { var lowered = term.ToLower(); return booking => booking.Reference.ToLower().Contains(lowered); }`.
 - Reference paths such as `booking.Customer!.Name` translate to joins.
 - Set the placeholder with the second argument, `search => search.Placeholder = "..."`. The default is `Search {plural label}...`.
-- The search box renders in the controls bar above the list (beside any scope tabs). Typing searches after a short pause.
+- The search box renders in the controls bar above the list (beside any scopes). Typing searches after a short pause.
 
 **Custom data sources:** call `index.EnableSearch()` (or with a placeholder callback). The text arrives as `ResourceListRequest.Search`, and the data source decides what matches.
 
-## Scopes (filter tabs)
+## Scopes
 
-Scopes are named tabs above the grid. Only one is active at a time.
+Scopes are mutually exclusive subsets of a resource's records shown above the data layout. Only one is active at a time.
 
-**EF Core:** the third argument is the filter. A scope without one shows every record:
+**EF Core:** the third argument is the predicate. A scope without one shows every record:
 
 ```csharp
 index.EnableScopes(scopes =>
@@ -72,8 +72,8 @@ index.EnableScopes(scopes =>
 });
 ```
 
-- `Add(id, title, predicate)`: the id is the URL value (`?scope=pending`), the title is the tab text. The id is not parsed. Filter text in it does nothing.
-- `DefaultScope` selects the tab used when the URL names none or an unknown id. Without it, the list is unfiltered until a tab is chosen, so set it to the unfiltered scope.
+- `Add(id, title, predicate)`: the id is the URL value (`?scope=pending`), the title is the label. The id is not parsed. Query text in it does nothing.
+- `DefaultScope` selects the scope used when the URL names none or an unknown id. Without it, all records are shown until a scope is chosen, so set it to the all-records scope.
 - The scope predicate combines with search.
 - Scopes are navigation, not authorization: a user can request any scope. Restrict records with EF global query filters or a custom data source.
 
@@ -129,7 +129,7 @@ table.EnableRowDetails("_BookingPricing", booking => new BookingPricing(booking.
 // A model loaded on expand by a handler implementing IResourceRowDetailHandler<BookingNotes>
 table.EnableRowDetails<BookingNotes, BookingNotesHandler>("_BookingNotes");
 
-// Two or more panels display in an accordion, all closed when the row expands
+// Two or more panels render in an accordion, all closed when the row expands
 table.EnableRowDetails(panels =>
 {
     panels.Add("Summary", "_BookingSummary", panel => { panel.Name = "summary"; panel.Icon = "receipt"; });
@@ -144,7 +144,7 @@ table.EnableRowDetails(panels =>
 - The first type argument is the partial's model, and the handler must implement `IResourceRowDetailHandler<TModel>` for it. The compiler checks this.
 - Put the partials in `Areas/StellarAdmin/Views/{slug}/` or `Areas/StellarAdmin/Views/Shared/`, with an area `_ViewImports.cshtml` ([customization](customization.md#view-imports)).
 - The callback overloads configure presentation: `details => { details.Emphasis = DataGridRowDetailEmphasis.Rail; details.ExpandMode = DataGridRowDetailExpandMode.Single; details.RowClick = true; }`. Other settings: `Animate`, `Divider` (`DataGridRowDetailDivider`), `Inset`, `Toggle`, `PanelLayout`. The `DataGridRowDetail*` enums are in `StellarAdmin.UI`.
-- Row details are for per-row information. Content for the whole page, such as a summary above the grid, belongs in a [widget](widgets.md#index-pages).
+- Row details are for per-row information. Content for the whole page, such as a summary above the table, belongs in a [widget](widgets.md#index-pages).
 
 ## Custom data sources
 

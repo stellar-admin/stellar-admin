@@ -1,7 +1,7 @@
 namespace StellarAdmin.Areas.StellarAdmin.ViewModels;
 
 /// <summary>
-///     Represents a scope tab of an index page.
+///     Represents a scope of an index page.
 /// </summary>
 public sealed class ResourceIndexScopeViewModel
 {
@@ -14,7 +14,7 @@ public sealed class ResourceIndexScopeViewModel
     public bool IsActive { get; }
 
     /// <summary>
-    ///     Gets the value that the tab's link puts in the query string, or
+    ///     Gets the value that the scope's link puts in the query string, or
     ///     <see langword="null" /> for the default scope.
     /// </summary>
     /// <remarks>
@@ -28,7 +28,7 @@ public sealed class ResourceIndexScopeViewModel
     public string Slug { get; }
 
     /// <summary>
-    ///     Gets the label of the tab.
+    ///     Gets the label of the scope.
     /// </summary>
     public string Title { get; }
 

@@ -7,7 +7,7 @@ namespace StellarAdmin.Resources.Builders;
 ///     Configures the columns of a table on a resource's index page.
 /// </summary>
 /// <typeparam name="TItem">
-///     The type of the table's rows: the resource, or the items a handler loads.
+///     The type of the table's rows: the resource's records, or the items a handler loads.
 /// </typeparam>
 public sealed class ResourceTableColumnsBuilder<TItem>
 {

@@ -4,7 +4,7 @@ using StellarAdmin.Resources.Options;
 namespace StellarAdmin.Resources.Builders;
 
 /// <summary>
-///     Configures the deletion of a resource.
+///     Configures record deletion.
 /// </summary>
 /// <typeparam name="TResource">The type of the resource.</typeparam>
 public sealed class ResourceDeleteBuilder<TResource>

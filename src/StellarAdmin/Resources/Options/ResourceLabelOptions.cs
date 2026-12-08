@@ -41,7 +41,7 @@ public sealed class ResourceLabelOptions
     public LookupLabelOptions Lookup { get; } = new();
 
     /// <summary>
-    ///     Gets the default text of the sheet that pages load content into.
+    ///     Gets the default text of the remote sheet that pages load content into.
     /// </summary>
     public ResourceSheetLabelOptions Sheet { get; } = new();
 

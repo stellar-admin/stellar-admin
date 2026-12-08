@@ -6,7 +6,7 @@ using StellarAdmin.UI;
 namespace StellarAdmin.Resources.Builders;
 
 /// <summary>
-///     Configures a titled form section that lists read-only fields.
+///     Configures a titled form section that lists display fields.
 /// </summary>
 /// <typeparam name="TResource">The type of the resource the form shows.</typeparam>
 public sealed class ResourceDetailsBuilder<TResource>
@@ -23,7 +23,7 @@ public sealed class ResourceDetailsBuilder<TResource>
     private DetailsVariant? _variant;
 
     /// <summary>
-    ///     Sets the supporting text displayed below the section title.
+    ///     Sets the supporting text shown below the section title.
     /// </summary>
     public string? Description
     {
@@ -42,10 +42,10 @@ public sealed class ResourceDetailsBuilder<TResource>
     }
 
     /// <summary>
-    ///     Sets whether labels display above or beside their values.
+    ///     Sets whether labels appear above or beside their values.
     /// </summary>
     /// <value>
-    ///     The default is <see cref="DetailsOrientation.Vertical" />, which displays labels above
+    ///     The default is <see cref="DetailsOrientation.Vertical" />, which shows labels above
     ///     their values.
     /// </value>
     public DetailsOrientation? Orientation
@@ -67,7 +67,7 @@ public sealed class ResourceDetailsBuilder<TResource>
     internal ResourceDetailsBuilder(string title) => _title = title;
 
     /// <summary>
-    ///     Adds a read-only field.
+    ///     Adds a display field.
     /// </summary>
     /// <typeparam name="TProperty">The type of the field's property.</typeparam>
     /// <param name="field">
@@ -87,7 +87,7 @@ public sealed class ResourceDetailsBuilder<TResource>
     }
 
     /// <summary>
-    ///     Adds and configures a read-only field.
+    ///     Adds and configures a display field.
     /// </summary>
     /// <typeparam name="TProperty">The type of the field's property.</typeparam>
     /// <param name="field">

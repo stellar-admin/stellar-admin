@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources.Editors;
 
 /// <summary>
-///     Displays an image field as an image upload and resolves the image's URL.
+///     Prepares an image editor and resolves the image's URL.
 /// </summary>
 /// <param name="editor">The editor's configuration.</param>
 /// <param name="services">The request's service provider.</param>

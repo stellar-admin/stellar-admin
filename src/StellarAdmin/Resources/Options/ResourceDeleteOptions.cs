@@ -3,7 +3,7 @@ using StellarAdmin.Diagnostics;
 namespace StellarAdmin.Resources.Options;
 
 /// <summary>
-///     Stores the configuration of resource deletion.
+///     Stores the configuration of record deletion.
 /// </summary>
 public sealed class ResourceDeleteOptions
 {

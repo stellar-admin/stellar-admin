@@ -4,9 +4,9 @@ using StellarAdmin.Resources.Options;
 namespace StellarAdmin.Resources.Builders;
 
 /// <summary>
-///     Configures the fields displayed on a resource's view page.
+///     Configures the display fields shown on a resource's view page.
 /// </summary>
-/// <typeparam name="TModel">The type of the model the page displays.</typeparam>
+/// <typeparam name="TModel">The type of the model the page shows.</typeparam>
 public abstract class ResourceViewFieldsBuilder<TModel>
 {
     private readonly Action<Action<IFormScope>> _configure;

@@ -15,7 +15,7 @@ public sealed class ResourceDataLayoutModel<TItem>
     ///     Gets the items the data layout shows.
     /// </summary>
     /// <remarks>
-    ///     A partial data layout receives every resource the scope and search select, or every item
+    ///     A partial data layout receives every record the scope and search select, or every item
     ///     its handler returns; it has no paging.
     /// </remarks>
     public IReadOnlyList<TItem> Items { get; }

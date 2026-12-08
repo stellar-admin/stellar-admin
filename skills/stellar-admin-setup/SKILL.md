@@ -114,7 +114,7 @@ builder.Services.AddStellarAdmin(admin =>
 - Register the `DbContext` with `AddDbContext` (any provider). Keys come from EF metadata (a single `int`, `long`, `Guid` or `string` property).
 - Index columns start empty, and create, edit, view and delete stay off until `AllowCreate`, `AllowEdit`, `AllowView` and `AllowDelete` are called.
 - Register a foreign key's related type as a resource so EF Core forms render a lookup select instead of a number input. Resource pages live at `/stellaradmin/{slug}` (kebab-case plural, e.g. `OrderItem` → `order-items`).
-- For non-EF entities (`AddResource<T>` with `UseDataSource<TDataSource>()`), lookups and form options, see the `stellar-admin` skill.
+- For non-EF resources (`AddResource<T>` with `UseDataSource<TDataSource>()`), lookups and form options, see the `stellar-admin` skill.
 
 ## 5. Protection (when chosen)
 
@@ -160,7 +160,7 @@ Some configuration errors only show once a page is requested. On a working insta
 
 1. `/stellaradmin` returns 200 and is styled. In Development it shows a setup checklist of the steps the app hasn't configured yet. That's expected. Raw `<sa-...>` tags in the HTML mean a view is missing its `_ViewImports.cshtml` tag helper registrations (see the `stellar-admin` skill's customization guidance).
 2. The sidebar header shows the app's name.
-3. With resources: the sidebar lists each one, `/stellaradmin/{slug}` shows the grid with the configured columns and rows, and `/stellaradmin/{slug}/create` and `/stellaradmin/{slug}/edit/{id}` render and save for resources that allow them. Foreign keys show a list of related rows, not a number box.
+3. With resources: the sidebar lists each one, `/stellaradmin/{slug}` shows the data grid with the configured columns and records, and `/stellaradmin/{slug}/create` and `/stellaradmin/{slug}/edit/{key}` render and save for resources that allow them. Foreign keys show a list of related records, not a number box.
 4. With protection: an anonymous request gets the challenge, a signed-in user without access is forbidden, an allowed user gets 200, and Log out in the sidebar footer signs them out.
 
 Configuration mistakes don't fail requests. The panel repairs what it can, hides a resource it can't (its pages return 404, with a diagnostic page in Development), and reports each mistake as a configuration problem in the log under the `StellarAdmin.Configuration` category and in the panel in Development. See the `stellar-admin` skill's configuration-problems guidance.

@@ -4,6 +4,7 @@ This repository contains the complete MIT-licensed product, samples, tests, gene
 
 ## Read before working
 
+- [Domain glossaries](GLOSSARY-MAP.md): canonical terminology across the `StellarAdmin` and `StellarAdmin.UI` contexts, plus context ADRs.
 - [Product development guide](docs/repos/stellar-admin.md): library architecture, component conventions, client assets, samples, and tests.
 - [Development and verification](docs/development.md): setup, commands, file encoding, and local environment notes.
 - [Consumer skills guide](docs/repos/skills.md): ownership and regeneration of the shipped agent guidance.
@@ -49,7 +50,7 @@ Canonical development skills live in `.agents/skills/`; `.claude/skills/` contai
 - [list-plans](.agents/skills/list-plans/SKILL.md): the outstanding plans in `docs/plans/`, each with its title, status and a one-sentence description.
 - [csharp-docs](.agents/skills/csharp-docs/SKILL.md): XML documentation wording for C# APIs, from [github/awesome-copilot](https://github.com/github/awesome-copilot/tree/main/skills/csharp-docs). The [XML documentation](docs/conventions/xml-documentation.md) convention overrides it on internal members, `<value>` and examples.
 
-See [agent setup](docs/agents.md) for discovery and handoffs. Theme variables and tokens are specified in [docs/design/tokens.md](docs/design/tokens.md).
+See [agent setup](docs/agents.md) for discovery and handoffs. Theme variables and foundation tokens are specified in [docs/design/tokens.md](docs/design/tokens.md).
 
 ## Separate website and releases
 

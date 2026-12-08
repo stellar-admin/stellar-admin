@@ -141,10 +141,10 @@ public class ResourceEditBuilder<TModel>
     }
 
     /// <summary>
-    ///     Sets the property of the model that holds the resource, when the model wraps the
-    ///     resource with fields of its own.
+    ///     Sets the property of the model that holds the record, when the model wraps the
+    ///     record with fields of its own.
     /// </summary>
-    /// <param name="propertyName">The name of the property that holds the resource.</param>
+    /// <param name="propertyName">The name of the property that holds the record.</param>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="propertyName" /> is <see langword="null" />.
     /// </exception>
@@ -152,7 +152,7 @@ public class ResourceEditBuilder<TModel>
     ///     <paramref name="propertyName" /> is empty.
     /// </exception>
     /// <remarks>
-    ///     A table's columns match the resource's fields without the property's name, so the
+    ///     A table's columns match the record's fields without the property's name, so the
     ///     <c>Product.Name</c> field is edited inline by the <c>Name</c> column.
     /// </remarks>
     protected void UseResourceProperty(string propertyName)

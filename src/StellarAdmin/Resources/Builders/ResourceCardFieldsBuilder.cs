@@ -16,7 +16,7 @@ public sealed class ResourceCardFieldsBuilder<TResource>
     ///     Sets how the fields are arranged.
     /// </summary>
     /// <value>
-    ///     The data layout. The default is <see cref="ResourceCardFieldLayout.Rows" />.
+    ///     The field layout. The default is <see cref="ResourceCardFieldLayout.Rows" />.
     /// </value>
     public ResourceCardFieldLayout Layout
     {

@@ -17,7 +17,7 @@ public sealed class ResourceIndexQuery
     public int? Page { get; set; }
 
     /// <summary>
-    ///     Gets or sets the requested number of resources on a page.
+    ///     Gets or sets the requested number of records on a page.
     /// </summary>
     public int? PageSize { get; set; }
 

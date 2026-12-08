@@ -75,7 +75,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     ) => ConfigureDefaultSort(field, ResourceSortDirection.Descending);
 
     /// <summary>
-    ///     Creates resources in a new row of the table.
+    ///     Creates records in a new row of the table.
     /// </summary>
     /// <returns>A builder that configures the new row.</returns>
     /// <remarks>
@@ -94,7 +94,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     }
 
     /// <summary>
-    ///     Creates resources in a new row of the table, and configures the row.
+    ///     Creates records in a new row of the table, and configures the row.
     /// </summary>
     /// <param name="configure">A delegate that configures the new row.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
@@ -117,7 +117,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     }
 
     /// <summary>
-    ///     Edits resources in their row of the table.
+    ///     Edits records in their row of the table.
     /// </summary>
     /// <returns>A builder that configures the edited rows.</returns>
     /// <remarks>
@@ -135,7 +135,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     }
 
     /// <summary>
-    ///     Edits resources in their row of the table, and configures the edited rows.
+    ///     Edits records in their row of the table, and configures the edited rows.
     /// </summary>
     /// <param name="configure">A delegate that configures the edited rows.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
@@ -191,7 +191,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     /// <param name="partialName">The partial view to render.</param>
     /// <returns>A builder that configures the rows.</returns>
     /// <remarks>
-    ///     The partial view is rendered with the table, with the row's resource as its model.
+    ///     The partial view is rendered with the table, with the row's record as its model.
     /// </remarks>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="partialName" /> is <see langword="null" />.
@@ -209,7 +209,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     /// <param name="configure">A delegate that configures the rows.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
     /// <remarks>
-    ///     The partial view is rendered with the table, with the row's resource as its model.
+    ///     The partial view is rendered with the table, with the row's record as its model.
     /// </remarks>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="partialName" /> or <paramref name="configure" /> is
@@ -358,8 +358,8 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     /// <param name="partialName">The partial view to render.</param>
     /// <param name="loader">
     ///     A delegate that loads the partial's model from the request's services and the row's key
-    ///     when the row is expanded, and returns <see langword="null" /> when the row no longer
-    ///     exists; or <see langword="null" /> to use the row itself as the model.
+    ///     when the row is expanded, and returns <see langword="null" /> when the record no longer
+    ///     exists; or <see langword="null" /> to use the record itself as the model.
     /// </param>
     /// <returns>A builder that configures the rows.</returns>
     /// <exception cref="ArgumentNullException">

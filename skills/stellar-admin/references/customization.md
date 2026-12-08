@@ -45,7 +45,7 @@ Add a view named after the action in a folder named by the resource's **slug**: 
 
 - Models are in `StellarAdmin.Areas.StellarAdmin.ViewModels`. Use these public types, not the interfaces in `.Internal`.
 - Lookup is normal MVC view lookup, so `Areas/StellarAdmin/Views/Shared/ResourceIndex.cshtml` overrides the index of every resource.
-- Override to add to a page. Keep `<sa-index-page>`, `<sa-form-page>` or `<sa-view-page>` to render the standard content rather than rebuilding grids and forms.
+- Override to add to a page. Keep `<sa-index-page>`, `<sa-form-page>` or `<sa-view-page>` to render the standard content rather than rebuilding data grids and forms.
 
 ## Home page
 
@@ -102,7 +102,7 @@ builder.Services.AddStellarAdmin(admin =>
 
 ## Add content to a generated page
 
-For summaries, stats or panels above, beside or below a list, prefer [widgets](widgets.md#index-pages) (such as `WidgetPlacement.Top`). Use a page override for custom markup outside widget slots or for custom header actions.
+For summaries, stats or panels above, beside or below a list, prefer [widgets](widgets.md#index-pages) (such as `WidgetPlacement.Top`). Use a page override for custom markup outside widget placements or for custom header actions.
 
 A summary above the Bookings list:
 
@@ -125,10 +125,10 @@ A summary above the Bookings list:
 <sa-index-page model="Model" />
 ```
 
-- `Model.Items` holds only the current page of rows, so compute totals with your own query, as above.
-- `sa-index-page` has no slot between its header and the grid. Content goes above or below the whole page, or into the header action slots.
+- `Model.Items` holds only the current page of records, so compute totals with your own query, as above.
+- `sa-index-page` has no slot between its header and the data layout. Content goes above or below the whole page, or into the header action slots.
 - Set `ViewData["Title"]` yourself. The built-in view sets it to `Model.Title`.
-- Search, scopes, sorting and paging keep working: they replace only the grid.
+- Search, scopes, sorting and paging keep working: they replace only the data layout.
 - Don't put page-level content in row details, because those render once per row.
 
 ## Page tag helpers and slots

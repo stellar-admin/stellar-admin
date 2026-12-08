@@ -21,7 +21,7 @@ public sealed class ResourceIndexBuilder<TResource>
         : base(services) { }
 
     /// <summary>
-    ///     Adds a data layout that shows the resources as cards.
+    ///     Adds a data layout that shows the records as cards.
     /// </summary>
     /// <param name="key">The key that identifies the data layout in the page's URL.</param>
     /// <returns>A builder that configures the cards.</returns>
@@ -39,7 +39,7 @@ public sealed class ResourceIndexBuilder<TResource>
     }
 
     /// <summary>
-    ///     Adds and configures a data layout that shows the resources as cards.
+    ///     Adds and configures a data layout that shows the records as cards.
     /// </summary>
     /// <param name="key">The key that identifies the data layout in the page's URL.</param>
     /// <param name="configure">A delegate that configures the cards.</param>
@@ -132,16 +132,16 @@ public sealed class ResourceIndexBuilder<TResource>
     }
 
     /// <summary>
-    ///     Adds a data layout that renders the resources with a partial view.
+    ///     Adds a data layout that renders the records with a partial view.
     /// </summary>
     /// <param name="key">The key that identifies the data layout in the page's URL.</param>
     /// <param name="partialName">
     ///     The name of the partial view, which receives a
-    ///     <see cref="ResourceDataLayoutModel{TItem}" /> of the resources.
+    ///     <see cref="ResourceDataLayoutModel{TItem}" /> of the records.
     /// </param>
     /// <returns>A builder that configures the data layout.</returns>
     /// <remarks>
-    ///     The partial view receives every resource the scope and search select; a partial has no
+    ///     The partial view receives every record the scope and search select; a partial has no
     ///     paging.
     /// </remarks>
     /// <exception cref="ArgumentNullException">
@@ -160,17 +160,17 @@ public sealed class ResourceIndexBuilder<TResource>
     }
 
     /// <summary>
-    ///     Adds and configures a data layout that renders the resources with a partial view.
+    ///     Adds and configures a data layout that renders the records with a partial view.
     /// </summary>
     /// <param name="key">The key that identifies the data layout in the page's URL.</param>
     /// <param name="partialName">
     ///     The name of the partial view, which receives a
-    ///     <see cref="ResourceDataLayoutModel{TItem}" /> of the resources.
+    ///     <see cref="ResourceDataLayoutModel{TItem}" /> of the records.
     /// </param>
     /// <param name="configure">A delegate that configures the data layout.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
     /// <remarks>
-    ///     The partial view receives every resource the scope and search select; a partial has no
+    ///     The partial view receives every record the scope and search select; a partial has no
     ///     paging.
     /// </remarks>
     /// <exception cref="ArgumentNullException">
@@ -267,7 +267,7 @@ public sealed class ResourceIndexBuilder<TResource>
     }
 
     /// <summary>
-    ///     Adds a data layout that shows the resources in a table.
+    ///     Adds a data layout that shows the records in a table.
     /// </summary>
     /// <param name="key">The key that identifies the data layout in the page's URL.</param>
     /// <returns>A builder that configures the table.</returns>
@@ -285,7 +285,7 @@ public sealed class ResourceIndexBuilder<TResource>
     }
 
     /// <summary>
-    ///     Adds and configures a data layout that shows the resources in a table.
+    ///     Adds and configures a data layout that shows the records in a table.
     /// </summary>
     /// <param name="key">The key that identifies the data layout in the page's URL.</param>
     /// <param name="configure">A delegate that configures the table.</param>
@@ -368,13 +368,13 @@ public sealed class ResourceIndexBuilder<TResource>
     }
 
     /// <summary>
-    ///     Enables scopes, which filter the index with tabs.
+    ///     Enables scopes on the index page.
     /// </summary>
     /// <returns>A builder that configures the scopes.</returns>
     public ResourceScopesBuilder<TResource> EnableScopes() => new(Services);
 
     /// <summary>
-    ///     Enables and configures scopes, which filter the index with tabs.
+    ///     Enables and configures scopes on the index page.
     /// </summary>
     /// <param name="configure">A delegate that configures the scopes.</param>
     /// <returns>The builder, so that calls can be chained.</returns>

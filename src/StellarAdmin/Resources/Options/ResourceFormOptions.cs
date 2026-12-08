@@ -10,10 +10,10 @@ namespace StellarAdmin.Resources.Options;
 public abstract class ResourceFormOptions : IFormScope
 {
     /// <summary>
-    ///     Gets every read-only field of the form, in display order.
+    ///     Gets every display field of the form, in the order they appear.
     /// </summary>
     /// <value>
-    ///     The read-only fields, including those inside sections, groups and details sections.
+    ///     The display fields, including those inside sections, groups and details sections.
     /// </value>
     public IReadOnlyList<FormDisplayFieldOptions> DisplayFields =>
         EnumerateDisplayFields(Items).ToArray();

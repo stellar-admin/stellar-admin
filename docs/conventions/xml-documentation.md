@@ -27,7 +27,7 @@ Follow the [csharp-docs](../../.agents/skills/csharp-docs/SKILL.md) skill for wo
 - **Do not document `internal` types or members.** Leave them uncommented. If an internal type needs explanation, use `//` comments. Enum-extension classes are `internal` and undocumented, since they are plumbing, not API.
 - **Add `<value>` only when it adds something** the summary doesn't say, such as the default, what `true` means, the units or the format. Leave it out when it would repeat the summary.
 - **Default values go in `<value>`**, as a separate sentence: "The default is `<see langword="false" />`." A property with a default always gets a `<value>`.
-- **Behaviour notes go in `<remarks>`**, such as "Ignored when bound with `asp-for`" or "Requires `stellar-admin.js`."
+- **Behaviour notes go in `<remarks>`**, such as "Ignored when bound with `asp-for`" or "Renders nothing when no slots are filled."
 - **No `<example>` blocks.** Examples live in the website docs, the DocsSamples and the consumer skills.
 
 ## Formatting

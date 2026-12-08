@@ -1,7 +1,7 @@
 namespace StellarAdmin.Resources.Displays;
 
 /// <summary>
-///     Provides the base class for field display handlers.
+///     Provides the base class for display handlers.
 /// </summary>
 /// <typeparam name="TDisplay">
 ///     The type of the display that the handler prepares data for.

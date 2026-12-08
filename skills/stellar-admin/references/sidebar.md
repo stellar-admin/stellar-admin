@@ -1,6 +1,6 @@
 # Sidebar and host pages
 
-The sidebar lists each resource and any custom links, in groups, under a header with the panel's name and above the signed-in user's menu. The app's own Razor Pages and MVC views can render inside the admin layout.
+The sidebar lists each resource and any custom links, in groups, under a header with the panel's name and above the signed-in user's menu. The host application's own Razor Pages and MVC views can render inside the admin layout.
 
 ## Contents
 
@@ -36,7 +36,7 @@ admin.AddEfCoreResource<Booking>(resource =>
 | `Group` | `"Resources"` |
 | `Order` | None. Items with an order come first, ascending. The rest follow in the order they're added. |
 | `Label` | The plural label |
-| `Icon` | None. An icon name from the app's icon set (Lucide by default), shown before the label in the sidebar and command palette. |
+| `Icon` | None. An icon name from the app's icon packs (Lucide by default), shown before the label in the sidebar and command palette. |
 | `Visible` | `true`. Hiding the item does not disable or protect the pages. |
 
 Items for resources the user isn't authorized for are hidden automatically ([authorization](authorization.md)).
@@ -65,7 +65,7 @@ admin.AddSidebarLink("Help centre", SidebarLinkTarget.Url("https://help.voyager.
 });
 ```
 
-- `SidebarLinkTarget.Page(page, area)` and `Action(action, controller, area)` resolve outside any area unless an area is given, so they reach the host app's pages. `Url(url)` takes absolute URLs and `~/` paths.
+- `SidebarLinkTarget.Page(page, area)` and `Action(action, controller, area)` resolve outside any area unless an area is given, so they reach the host application's pages. `Url(url)` takes absolute URLs and `~/` paths.
 - Link builder: `Group`, `Icon`, `Order`, `OpenInNewTab`, `RequireAuthorization(...)`.
 - `link.RequireAuthorization` hides the link from users who don't satisfy it. It **does not protect the destination**. Protect host pages with `[Authorize]`.
 - Links appear in the command palette too.
@@ -158,7 +158,7 @@ admin.ConfigureBranding(branding =>
 
 The logo is one of three kinds, so only one can be set:
 
-- `BrandingLogo.Icon("compass")`: an icon from the app's icon set, in an accent-coloured tile beside the title.
+- `BrandingLogo.Icon("compass")`: an icon from the app's icon packs, in an accent-coloured tile beside the title.
 - `BrandingLogo.Image("~/img/logo.svg")`: a square image beside the title.
 - `BrandingLogo.Wordmark("~/img/wordmark.svg")`: an image that replaces the title and subtitle, as tall as the two lines it replaces and up to the sidebar's width. The title becomes its alt text. It's centered by default. A wordmark with a `Subtitle` doesn't show the subtitle, and a configuration problem is logged.
 

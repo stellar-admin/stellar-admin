@@ -8,7 +8,7 @@ namespace StellarAdmin.UI;
 ///     Renders the content supplied for a named slot.
 /// </summary>
 /// <remarks>
-///     Use inside the view of a templated tag helper. The element renders its own child content
+///     Use inside the view of a templated component. The element renders its own child content
 ///     when no <c>&lt;sa-slot-content&gt;</c> fills the slot.
 /// </remarks>
 [HtmlTargetElement("sa-slot-outlet", TagStructure = TagStructure.NormalOrSelfClosing)]

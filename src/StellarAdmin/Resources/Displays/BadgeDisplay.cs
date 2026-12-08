@@ -8,7 +8,7 @@ namespace StellarAdmin.Resources.Displays;
 /// <remarks>
 ///     A collection shows a badge for each item, and a dictionary a badge for each entry, such as
 ///     <c>pt: Passeio por Lisboa</c>. To choose the badge by value, write a display template that
-///     switches on it. To show a property of each item, such as the name of a related entity, call
+///     switches on it. To show a property of each item, such as the name of a related record, call
 ///     <see cref="UseText{TItem}(Func{TItem, string})" />.
 /// </remarks>
 public sealed class BadgeDisplay : FieldDisplay

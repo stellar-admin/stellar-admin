@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     Provides the base class for tag helpers that render a view.
+///     Provides the base class for templated components that render a view.
 /// </summary>
 /// <remarks>
 ///     The view is found like a partial view, so an application can replace the markup with its
@@ -24,7 +24,7 @@ public abstract class StellarAdminTemplatedTagHelperBase : StellarAdminTagHelper
     /// </summary>
     /// <value>
     ///     The name of the view, or a path relative to the application root. The default is the
-    ///     tag helper's own view.
+    ///     component's own view.
     /// </value>
     [HtmlAttributeName("view")]
     public string? View { get; set; }

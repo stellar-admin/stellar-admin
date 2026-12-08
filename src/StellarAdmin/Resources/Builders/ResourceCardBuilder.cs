@@ -212,8 +212,8 @@ public sealed class ResourceCardBuilder<TResource>
     /// <param name="title">An expression that selects a record's title.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
     /// <remarks>
-    ///     Without it, the card shows the resource's title, or the record's key when the resource
-    ///     has no title.
+    ///     Without it, the card shows the record title, or the record's key when the resource
+    ///     has no record title.
     /// </remarks>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="title" /> is <see langword="null" />.

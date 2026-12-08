@@ -24,7 +24,7 @@ public abstract class ResourceViewOptions : IFormScope
     public IReadOnlyList<FormItemOptions> Items => MutableItems;
 
     /// <summary>
-    ///     Gets the type of the model the page displays.
+    ///     Gets the type of the model the page shows.
     /// </summary>
     public abstract Type ModelType { get; }
 

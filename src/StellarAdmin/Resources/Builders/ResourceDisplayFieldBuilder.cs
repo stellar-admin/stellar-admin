@@ -8,7 +8,7 @@ using StellarAdmin.UI;
 namespace StellarAdmin.Resources.Builders;
 
 /// <summary>
-///     Configures a read-only form field.
+///     Configures a display field.
 /// </summary>
 public sealed class ResourceDisplayFieldBuilder
 {
@@ -35,7 +35,7 @@ public sealed class ResourceDisplayFieldBuilder
     }
 
     /// <summary>
-    ///     Sets whether the label displays above or beside the value.
+    ///     Sets whether the label appears above or beside the value.
     /// </summary>
     /// <value>
     ///     The default is the orientation of the field's section, or

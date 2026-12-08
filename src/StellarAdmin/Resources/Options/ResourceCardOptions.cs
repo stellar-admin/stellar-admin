@@ -46,7 +46,7 @@ public sealed class ResourceCardOptions
     ///     Gets how the fields are arranged.
     /// </summary>
     /// <value>
-    ///     The data layout. The default is <see cref="ResourceCardFieldLayout.Rows" />.
+    ///     The field layout. The default is <see cref="ResourceCardFieldLayout.Rows" />.
     /// </value>
     public ResourceCardFieldLayout FieldLayout { get; internal set; }
 
@@ -73,8 +73,8 @@ public sealed class ResourceCardOptions
     ///     Gets the expression that selects the card's title.
     /// </summary>
     /// <value>
-    ///     The expression, or <see langword="null" /> when the resource has no title. The default
-    ///     is the resource's title.
+    ///     The expression, or <see langword="null" /> when the resource has no record title. The
+    ///     default is the record title.
     /// </value>
     public LambdaExpression? TitleField { get; internal set; }
 

@@ -20,7 +20,7 @@
 | [Chip](components/chip.md) | `<sa-chip>`, `<sa-chip-group>`, `<sa-chip-remove>` | Renders a compact token for a selected or entered value. |
 | [Collapsible](components/collapsible.md) | `<sa-collapsible>`, `<sa-collapsible-panel>`, `<sa-collapsible-trigger>` | Renders a container whose panel can be expanded or collapsed. |
 | [Command](components/command.md) | `<sa-command>`, `<sa-command-dialog>`, `<sa-command-empty>`, … | Renders a searchable menu of commands or options that the keyboard navigates from one search input. |
-| [DataGrid](components/data-grid.md) | `<sa-data-grid>`, `<sa-data-grid-add-row>`, `<sa-data-grid-column>`, … | Renders a table of items, with columns declared by `sa-data-grid-column` children. |
+| [DataGrid](components/data-grid.md) | `<sa-data-grid>`, `<sa-data-grid-add-row>`, `<sa-data-grid-column>`, … | Renders a data grid of items, with columns declared by `sa-data-grid-column` children. |
 | [Details](components/details.md) | `<sa-details>`, `<sa-display-field>` | Lays out `sa-display-field` elements in a description list. |
 | [Dialog](components/dialog.md) | `<sa-dialog>`, `<sa-dialog-close>`, `<sa-dialog-content>`, … | Renders a modal window over the page. |
 | [DictionaryEditor](components/dictionary-editor.md) | `<sa-dictionary-editor>` | Renders an editor for a dictionary of keys and values, with a row per entry. |

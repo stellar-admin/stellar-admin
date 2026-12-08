@@ -3,17 +3,17 @@ using StellarAdmin.UI;
 namespace StellarAdmin.Resources.Options;
 
 /// <summary>
-///     Stores the configuration of a titled form section that lists read-only fields.
+///     Stores the configuration of a titled form section that lists display fields.
 /// </summary>
 public sealed class FormDetailsOptions : FormItemOptions
 {
     /// <summary>
-    ///     Gets the supporting text displayed below the section's title.
+    ///     Gets the supporting text shown below the section's title.
     /// </summary>
     public string? Description { get; internal set; }
 
     /// <summary>
-    ///     Gets the section's read-only fields, in display order.
+    ///     Gets the section's display fields, in the order they appear.
     /// </summary>
     public IReadOnlyList<FormDisplayFieldOptions> Fields => MutableFields;
 
@@ -27,11 +27,11 @@ public sealed class FormDetailsOptions : FormItemOptions
     public FormSectionLayout? Layout { get; internal set; }
 
     /// <summary>
-    ///     Gets whether labels display above or beside their values.
+    ///     Gets whether labels appear above or beside their values.
     /// </summary>
     /// <value>
     ///     One of the enumeration values that specifies the orientation, or
-    ///     <see langword="null" /> to display labels above their values.
+    ///     <see langword="null" /> to show labels above their values.
     /// </value>
     public DetailsOrientation? Orientation { get; internal set; }
 

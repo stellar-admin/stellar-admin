@@ -26,7 +26,7 @@ A form field is a `<sa-field>` composing, **in this order**: label → input →
 </sa-field>
 ```
 
-Any StellarAdmin input goes in the input slot: `<sa-input>`, `<sa-select>`, `<sa-native-select>`, `<sa-textarea>`, `<sa-switch>`, `<sa-slider>`, `<sa-toggle>`, `<sa-toggle-group>`, `<sa-segmented-control>`, `<sa-input-otp>`, `<sa-icon-picker>`, `<sa-image-upload>`, `<sa-rich-text-editor>`, `<sa-list-editor>`, or `<sa-dictionary-editor>`.
+Any StellarAdmin input goes in the input position: `<sa-input>`, `<sa-select>`, `<sa-native-select>`, `<sa-textarea>`, `<sa-switch>`, `<sa-slider>`, `<sa-toggle>`, `<sa-toggle-group>`, `<sa-segmented-control>`, `<sa-input-otp>`, `<sa-icon-picker>`, `<sa-image-upload>`, `<sa-rich-text-editor>`, `<sa-list-editor>`, or `<sa-dictionary-editor>`.
 
 ### Which label tag?
 

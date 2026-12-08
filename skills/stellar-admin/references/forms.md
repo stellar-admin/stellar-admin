@@ -1,6 +1,6 @@
 # Create and edit forms
 
-`resource.AllowCreate(create => ...)` and `resource.AllowEdit(edit => ...)` generate the create and edit pages from the fields you configure. Don't write these pages by hand. Choosing inputs is covered in [editors](editors.md), read-only values in [fields](fields.md), and foreign keys in [relationships](relationships.md). A small resource can be edited and added in the index grid's rows instead ([inline editing](inline-editing.md)). Blocks above, beside or below a form, such as context for the record being edited, are [widgets](widgets.md#view-create-and-edit-pages).
+`resource.AllowCreate(create => ...)` and `resource.AllowEdit(edit => ...)` generate the create and edit pages from the fields you configure. Don't write these pages by hand. Choosing editors is covered in [editors](editors.md), display fields in [fields](fields.md), and foreign keys in [relationships](relationships.md). A small resource can be edited and added in the index table's rows instead ([inline editing](inline-editing.md)). Panels above, beside or below a form, such as context for the record being edited, are [widgets](widgets.md#view-create-and-edit-pages).
 
 ## Contents
 
@@ -28,7 +28,7 @@ resource.AllowCreate(create => create.Fields(fields =>
 
 - Fields start empty. Only configured fields are shown and bound. Other properties keep their values (the factory's on create, the stored values on edit).
 - A field selects a settable property of the model (or of a wrapped entity or EF Core owned/complex type). An EF Core many-to-many navigation is the exception: it needs no setter ([relationships](relationships.md#many-to-many-with-lookupselecteditor)). Paths through reference navigations to other entities (`b => b.Customer.Name`) are only for display fields.
-- The input comes from the property's type and data annotations unless an editor method such as `UseTextareaEditor()` chooses one ([editors](editors.md)).
+- The editor comes from the property's type and data annotations unless an editor method such as `UseTextareaEditor()` chooses one ([editors](editors.md)).
 - Label: `field.Title`, else `[Display(Name)]`, else the property name split into words (`DepartureDate` reads "Departure Date"), as index headers show it.
 - Validation and binding messages name a field by its label, `Title` included ("The Departure Date field is required.").
 - Help text: `field.Description`, else `[Display(Description)]`.
@@ -92,7 +92,7 @@ resource.AllowCreate(create =>
 - It is off by default. One call covers the create page and, with a table's `EnableInlineCreate()`, the inline create row ([inline editing](inline-editing.md#save-and-add-another)).
 - `KeepForNext` must name an editable field of the create form. Otherwise it is ignored and a configuration problem is logged.
 - The toast text is `index.CreatedMessage` ([inline editing](inline-editing.md#labels)), and the default label comes from `labels.Create(create => create.AddAnotherLabel = ...)`.
-- The create sheet opened from a lookup has no such button: it closes and selects the created item.
+- The remote sheet opened from a lookup has no such button: it closes and selects the created record.
 
 Create and edit pages also take keyboard shortcuts: Ctrl+Enter or Cmd+Enter saves, and Ctrl+Shift+Enter or Cmd+Shift+Enter saves and adds another. A plain Enter in a field still presses the submit button, not "Save and add another".
 
@@ -159,18 +159,18 @@ edit.Fields(fields =>
 | Group (`AddGroup(...)`) | Everything on the form, plus `ColumnSpan`, `ColumnSpanFull`, `ColumnStart` (no title or border) |
 | Field | `Title`, `Description`, `ReadOnly`, `Disabled`, `Use…Editor` methods, `UseEditor<TEditor>`, `DependsOn`, `ColumnSpan`, `ColumnSpanFull`, `ColumnStart` |
 
-- Breakpoints: `Base`, `Small` (30rem), `Medium` (40rem), `Large` (56rem). They measure the grid's own width, not the viewport, so a narrow section or the create sheet keeps fewer columns.
+- Breakpoints: `Base`, `Small` (30rem), `Medium` (40rem), `Large` (56rem). They measure the grid's own width, not the viewport, so a narrow section or a remote sheet keeps fewer columns.
 - `Columns(n)` is one column below `Medium` and `n` from `Medium`. `Columns(columns => columns.Small(2).Large(3))` sets each breakpoint, and unset ones inherit from the next smaller. Counts are 1 to 12 (default 1).
 - `ColumnSpan(n)`, `ColumnSpan(span => span.Medium(2))`, `ColumnSpanFull()` (and `BaseFull()`, `SmallFull()`, `MediumFull()`, `LargeFull()` on the span builder). A span wider than the grid is reduced.
 - `ColumnStart(n)` or `ColumnStart(start => start.Medium(1).Large(3))` places an item, with 1 starting a new row. `SmallAuto()`, `MediumAuto()` and `LargeAuto()` return to normal flow.
 - Items fill the grid in configuration order, which is also the tab order.
-- Sections nest, and a section or group can hold display fields beside inputs. There are no tabs or wizard steps.
+- Sections nest, and a section or group can hold display fields beside editable fields. There are no tabs or wizard steps.
 
 ## Validation
 
 Model validation runs on every post, including data annotations (`[Required]`, `[StringLength]`, `[Range]`, `[EmailAddress]`, `[Compare]`) and `IValidatableObject`. Invalid posts redisplay the form with the entered values and errors and don't reach the data source. Errors returned by a data source or handler through `ResourceOperationResult.ValidationFailed(field, message)` are shown the same way ([resources](resources.md#operation-results)).
 
-Inputs post as `Entity.{Property}` (with a `Sheet` prefix in a lookup create sheet), which matters only for tests posting forms directly. Every post needs the page's antiforgery token.
+Inputs post as `Entity.{Property}` (with a `Sheet` prefix in a lookup remote sheet), which matters only for tests posting forms directly. Every post needs the page's antiforgery token.
 
 ## EF Core form events
 
@@ -200,7 +200,7 @@ resource.AllowEdit(edit =>
 
 | Event | Runs | Use for |
 | --- | --- | --- |
-| `OnInitialized` (create) | After the factory, wherever a create form is shown: the create page, a new inline row, a lookup's create sheet, the next form after save and add another (before the kept values). Not for a submitted form. | Defaults the user sees and can change, from services or the database. |
+| `OnInitialized` (create) | After the factory, wherever a create form is shown: the create page, a new inline row, a lookup's remote sheet, the next form after save and add another (before the kept values). Not for a submitted form. | Defaults the user sees and can change, from services or the database. |
 | `OnCreating`, `OnUpdating` | After the form's values are on the entity the context tracks, before `SaveChanges`, in one transaction with the save. | Audit rows (`context.Db.Add(...)`), values the form doesn't show (`CreatedBy`), rules, saving through a service. |
 | `OnCreated`, `OnUpdated` | After the save is committed. | Emails and other side effects. An exception is logged and the form continues as saved. |
 | `OnLoaded` (edit) | Each time the edit form loads the record, including before a submitted form is bound. | Filling form-only fields of a wrapped model. |
@@ -291,7 +291,7 @@ public sealed class NewCustomerHandler(VoyagerDbContext db) : IResourceCreateHan
 
 - A create handler implements `IResourceCreateHandler<TModel>`. An edit handler implements `IResourceEditHandler<TModel>` with `FindAsync(id, ...)` (return the form model, or null when missing) and `UpdateAsync(id, model, ...)`. Use the route `id`, not a key on the model.
 - Handlers are registered as scoped services automatically and take services through their constructors. They replace the resource's own create or edit, and work with EF Core resources too.
-- Return `Success(key)` from create so a lookup's "New" sheet can select the created record.
+- Return `Success(key)` from create so a lookup's remote sheet can select the created record.
 - Mark passwords `[DataType(DataType.Password)]` so they are left empty when the form redisplays.
 - With a custom data source, the handler is also the place for save-time side effects.
 - Labels and titles still come from the resource.

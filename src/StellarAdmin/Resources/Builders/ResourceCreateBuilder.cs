@@ -75,7 +75,7 @@ public class ResourceCreateBuilder<TModel>
     }
 
     /// <summary>
-    ///     Adds a button that saves the new resource and starts the next one.
+    ///     Adds a button that saves the new record and starts the next one.
     /// </summary>
     /// <returns>A builder that configures saving and adding another.</returns>
     /// <remarks>
@@ -90,7 +90,7 @@ public class ResourceCreateBuilder<TModel>
     }
 
     /// <summary>
-    ///     Adds and configures a button that saves the new resource and starts the next one.
+    ///     Adds and configures a button that saves the new record and starts the next one.
     /// </summary>
     /// <param name="configure">A delegate that configures saving and adding another.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
@@ -205,10 +205,10 @@ public class ResourceCreateBuilder<TModel>
     }
 
     /// <summary>
-    ///     Sets the property of the model that holds the resource, when the model wraps the
-    ///     resource with fields of its own.
+    ///     Sets the property of the model that holds the record, when the model wraps the
+    ///     record with fields of its own.
     /// </summary>
-    /// <param name="propertyName">The name of the property that holds the resource.</param>
+    /// <param name="propertyName">The name of the property that holds the record.</param>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="propertyName" /> is <see langword="null" />.
     /// </exception>
@@ -216,7 +216,7 @@ public class ResourceCreateBuilder<TModel>
     ///     <paramref name="propertyName" /> is empty.
     /// </exception>
     /// <remarks>
-    ///     A table's columns match the resource's fields without the property's name, so the
+    ///     A table's columns match the record's fields without the property's name, so the
     ///     <c>Product.Name</c> field is edited inline by the <c>Name</c> column.
     /// </remarks>
     protected void UseResourceProperty(string propertyName)

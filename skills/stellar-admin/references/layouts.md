@@ -73,14 +73,14 @@ Every data layout builder has `Title` and `Icon`. `Title` is the segment's toolt
 
 ## Partial views
 
-`AddPartial(key, partialName)` renders a partial view instead of the grid, with every record that the search and scope select (no sort, no paging). Its model is `ResourceDataLayoutModel<TResource>` (namespace `StellarAdmin.Resources`):
+`AddPartial(key, partialName)` renders a partial view instead of a table or cards, with every record that the search and scope select (no sort, no paging). Its model is `ResourceDataLayoutModel<TResource>` (namespace `StellarAdmin.Resources`):
 
 | Member | Value |
 | --- | --- |
 | `Items` | The records (or a handler's items) |
 | `Request` | The `ResourceListRequest`: `Layout`, `Search`, `Scope` |
 | `GetViewUrl(item)`, `GetEditUrl(item)` | The record's view or edit page, or `null` when there is none |
-| `GetIndexUrl(values)` | The index with the current layout, search and scope. `new { layout = "finance" }` adds or replaces values |
+| `GetIndexUrl(values)` | The index with the current data layout, search and scope. `new { layout = "finance" }` adds or replaces values |
 
 ```csharp
 index.AddPartial("by-status", "_BookingsByStatus");
@@ -178,7 +178,7 @@ index.AddTable<DestinationRevenue, DestinationRevenueHandler>("revenue", table =
 index.AddPartial<DestinationRevenue, DestinationRevenueHandler>("revenue-cards", "_RevenueCards");
 ```
 
-- A handler table or handler cards sort and page through the handler: `request.Sort.Field` is the column's property name, `request.Sort.Selector` its sort expression over the row type, `request.Paging` the page. Return the total of all items so the pager counts pages.
+- A handler table or handler cards sort and page through the handler: `request.Sort.Field` is the column's property name, `request.Sort.Selector` its sort expression over the item type, `request.Paging` the page. Return the total of all items so the pager counts pages.
 - A handler partial's request has no `Sort` or `Paging`, so return every item. Its model is `ResourceDataLayoutModel<TItem>`.
 - Handler tables have no row details and no inline editing.
 
