@@ -41,11 +41,11 @@ resource.AllowCreate(create => create.Fields(fields =>
 | --- | --- | --- |
 | `Title` | `Create {singular label}` | The record's title (`UseTitle` or convention), else `Edit {singular label}` |
 | `SubmitLabel` | `Create {singular label}` | `Save {singular label}` |
-| `SectionLayout` | The app-wide forms setting | The app-wide forms setting |
+| `SectionLayout` | The app-wide forms setting (`Split` by default) | The app-wide forms setting (`Split` by default) |
 
 The edit page also shows the resource's record summary under its title. Call `edit.Summary(...)` to replace it or `edit.Summary(summary => summary.Clear())` to hide it ([view pages](view-pages.md#record-summary)).
 
-`SectionLayout` is a `FormSectionLayout` from `StellarAdmin.UI`: `Stacked`, `Split` (title and description beside the fields) or `Card`. Set it for every form with `admin.ConfigureUI(ui => ui.ConfigureForms(forms => forms.SectionLayout = FormSectionLayout.Card))`, or per section with `section.Layout`.
+`SectionLayout` is a `FormSectionLayout` from `StellarAdmin.UI`: `Split` (the default, title and description beside the fields), `Stacked` or `Card`. Leave it unset when you want `Split`. Set another default for every form and view page with `admin.ConfigureUI(ui => ui.ConfigureForms(forms => forms.SectionLayout = FormSectionLayout.Card))`, or override one section with `section.Layout`.
 
 ## Defaults and generated values
 
@@ -64,6 +64,7 @@ resource.AllowCreate(create =>
 ```
 
 - Without a factory, `DateOnly` and `DateTime` fields start at 0001-01-01.
+- Initialize required EF Core owned or complex types in `UseFactory` as well (for example `Address = new Address { ... }`) so nested fields don't bind against a null object on create.
 - The factory runs for both the GET and the POST, so a generated value shown on the form (as a display field) is regenerated on save. Generate values that must match what the user saw in a create handler instead.
 - Values the database generates (identity keys, defaults) need nothing.
 

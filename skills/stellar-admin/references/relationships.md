@@ -213,7 +213,7 @@ fields.Add(trip => trip.CityId)
             items => items.Where<Trip>((city, trip) => city.CountryId == trip.CountryId)));
 ```
 
-- When the country changes, the city field reloads its items and clears its value. While the country is empty, the city field is disabled and shows "Select Country first". Override this with `.DependsOn(trip => trip.CountryId, country => country.EmptyText = "Choose a country to see its cities")`.
+- When the country changes, the city field reloads its items and clears its value. While the country is empty, the city field is disabled and shows "Select Country first". Override this with `.DependsOn(trip => trip.CountryId, country => country.EmptyText = "Choose a country to see its cities")`. Empty means `null`, blank text, an empty collection, or a default value type such as `0` or `default(DateOnly)`. A `bool` or non-nullable enum always has a value and never disables the dependent field, so chaining a toggle or checkbox in `DependsOn` works as expected.
 - The form a filter or loader receives holds only the fields named in `DependsOn` (and the key on an edit page), while every other property has its default value. A filter that reads `trip.Region` needs `.DependsOn(trip => trip.Region)` too.
 - EF `Where<TForm>` is available on the choice and lookup items builders, with the form's type as the type argument. A related EF Core resource is filtered without it, because the editor knows the form: `select.UseResource<City>(items => items.Where((city, trip) => city.CountryId == trip.CountryId))`. A resource with a custom data source can't apply the filter: it is ignored, and a configuration problem is logged.
 - The lookup shows its active filter ("Filtered by Country: Japan").

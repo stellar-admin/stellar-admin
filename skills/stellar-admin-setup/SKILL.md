@@ -37,7 +37,7 @@ Copy this list and tick it off:
 - [ ] 4. Chosen resources added, if any
 - [ ] 5. Chosen protection added, if any
 - [ ] 6. Chosen name, logo and theme added, if any
-- [ ] 7. Built and reported what was configured and what was skipped
+- [ ] 7. Built, verified by running the app and checking logs for StellarAdmin.Configuration problems, and reported what was configured and what was skipped
 ```
 
 ## 1. Ask first
@@ -64,7 +64,7 @@ dotnet add package StellarAdmin.EntityFrameworkCore   # only when resources come
 
 ## 3. Register and map the panel
 
-`AddStellarAdmin` registers MVC, the panel and the UI components. A panel without resources is valid: it renders with an empty sidebar.
+`AddStellarAdmin` registers MVC, the panel and the UI components. `builder.Services.AddStellarAdmin()` works without a callback when nothing is configured yet. A panel without resources is valid: it renders with an empty sidebar.
 
 ```csharp
 using StellarAdmin;
@@ -152,7 +152,7 @@ Stylesheets load after the panel's own in registration order, and `admin.AddScri
 
 ## 7. Report
 
-Tell the user what was configured and what was skipped. When the panel has no protection, say plainly that anyone who can reach the app can use it. When no resources were added, say that the `stellar-admin` skill adds them later.
+Build and run the app, request the panel URL (and any added resource pages) to confirm HTTP 200, styled markup without literal `<sa-*>` tags, and no `StellarAdmin.Configuration` warnings or errors in the console log, and fix any reported problems before finishing. Then tell the user what was configured and what was skipped. When the panel has no protection, say plainly that anyone who can reach the app can use it. When no resources were added, say that the `stellar-admin` skill adds them later.
 
 ## What a working install looks like
 

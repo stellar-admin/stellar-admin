@@ -60,7 +60,7 @@ builder.Services.AddStellarAdmin(admin =>
 
     admin.AddEfCoreResource<Booking>(r =>
     {
-        r.SidebarItem(s => { s.Group = "Sales"; s.Order = 1; });
+        r.SidebarItem(s => { s.Group = "Sales"; s.Order = 1; s.Icon = "plane"; });
         r.Index(i =>
         {
             i.EnableSearch(t => b => b.Reference.Contains(t) || b.Customer!.Name.Contains(t));
@@ -92,7 +92,8 @@ When `Program.cs` grows, split resources into extension methods under `Admin/` (
 - [ ] AllowCreate/AllowEdit with Fields (register FK types as resources, or use UseItems)
 - [ ] UseFactory for defaults (dates, generated codes) instead of hidden fields
 - [ ] AllowView (at least one field) and AllowDelete, if wanted
-- [ ] Sidebar group/order/icon and per-resource RequireAuthorization if needed
+- [ ] Sidebar group, order and icon (Lucide by default, give every item in a group an icon or none) and per-resource RequireAuthorization if needed
+- [ ] Build, run the app, open or request the resource pages, and fix any StellarAdmin.Configuration problems logged or shown in the Development pill
 ```
 
 ## Namespaces
@@ -122,7 +123,7 @@ Post-configuration options are in `StellarAdmin.Resources.Options`, and override
 - **Auth drives user menu, logout and host pages.** The user menu shows only for signed-in users, logout signs out of the default authenticate scheme unless configured otherwise, and host pages (`Layout = StellarAdminLayouts.Default`) still need `[Authorize]` ([sidebar](references/sidebar.md)).
 - **Display fields vs inputs and `UseFactory` defaults.** Use `AddDisplayField`/`AddDetails` for unedited values (`ReadOnly()`/`Disabled()` keep the editor, and `ReadOnly(predicate)` runs at render time). Set default dates (`0001-01-01` otherwise) and generated codes in `create.UseFactory(...)` ([fields](references/fields.md#read-only-and-disabled-editable-fields)).
 - **Inferred labels.** `DepartureDate` reads "Departure Date" (override via `[Display(Name)]`/`Title`), and a resource-backed FK uses that resource's singular label.
-- **Configuration problems are reported, not thrown.** Invalid config is worked around, logged under `StellarAdmin.Configuration` and listed in the Development pill (fix every listed problem). Missing `_ViewImports.cshtml` fails silently ([configuration-problems](references/configuration-problems.md)).
+- **Configuration problems are reported, not thrown.** Invalid config is worked around, logged under `StellarAdmin.Configuration` and listed in the Development pill. Run the app and check the logs (not just `dotnet build`), and fix every listed problem. Missing `_ViewImports.cshtml` fails silently ([configuration-problems](references/configuration-problems.md)).
 
 ## Not supported
 

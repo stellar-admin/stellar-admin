@@ -28,6 +28,7 @@ resource.Index(index =>
 
     index.AddTable("bookings", table =>
     {
+        table.Icon = "table";
         table.Columns(columns =>
         {
             columns.Add(booking => booking.Reference);
@@ -43,12 +44,16 @@ resource.Index(index =>
         table.EnablePaging(paging => paging.PageSize = 50);
         table.RowActions(actions => actions.Delete = false);
     });
-    index.AddCards("cards", cards => cards.Card(card =>
+    index.AddCards("cards", cards =>
     {
-        card.Title(booking => booking.Reference);
-        card.Badge(booking => booking.Status);
-        card.Stats(stats => stats.Add(booking => booking.TotalAmount));
-    }));
+        cards.Icon = "layout-grid";
+        cards.Card(card =>
+        {
+            card.Title(booking => booking.Reference);
+            card.Badge(booking => booking.Status);
+            card.Stats(stats => stats.Add(booking => booking.TotalAmount));
+        });
+    });
 });
 ```
 

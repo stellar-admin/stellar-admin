@@ -98,7 +98,7 @@ table.DefaultSortBy(booking => booking.DepartureDate);               // ascendin
 // or table.DefaultSortByDescending(booking => booking.Total);
 ```
 
-- The default sort must name a sortable column. Otherwise the list uses the data source's order and a configuration problem is reported.
+- The default sort must select the property path of a sortable property column (not the expression passed to `Sortable(selector)`). A table cannot default-sort by a computed column, unlike cards. Otherwise the list uses the data source's order and a configuration problem is reported.
 - Clicking a header toggles the direction.
 - EF Core breaks ties with the primary key.
 

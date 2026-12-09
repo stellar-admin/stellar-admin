@@ -265,6 +265,7 @@ columns.Add(destination => destination.Photo, column => column.UseDisplay<ImageD
 - `ResolveUrl` has a synchronous overload and `ResolveUrl(async (value, services, ct) => ...)`. In the grid it runs once per row, so compute the URL rather than querying for it.
 - Replace and remove take effect when the form saves, and can be undone until then. StellarAdmin never deletes images: replaced, removed and abandoned uploads stay where `StoreImage` put them, so clean up files no record references in the app.
 - In an inline row the editor is a thumbnail button with a remove badge regardless of `Layout`. The row's Save waits for a running upload.
+- When the backing property is named `*Url` or `*Path` (or has `[Display(Name = "... URL")]`), set `field.Title` and `column.Title` (for example `"Photo"` or `"Logo"`) so forms, view pages and table headers don't label the upload or preview as a URL.
 
 ## Rich text
 

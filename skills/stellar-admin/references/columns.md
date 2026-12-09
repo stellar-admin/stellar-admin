@@ -32,7 +32,7 @@ table.Columns(columns =>
 
 | Column builder member | Effect |
 | --- | --- |
-| `Title` | Header text. Defaults to `[Display(Name)]`, else the property name split into words, as form labels show it. |
+| `Title` | Header text. Defaults to `[Display(Name)]`, else the property name split into words, as form labels show it. An empty string (`""`) is treated as unset and falls back to the default, so give thumbnail columns a short title such as `"Photo"` or `"Image"`. |
 | `Align` | `DataGridColumnAlign.Start`, `Center` or `End` for the header and cells ([alignment](#alignment)). |
 | `EmptyText` | Text for null or empty values. |
 | `Sortable()` / `Sortable(selector)` | Opts into sorting by the column's value, or by another expression ([index-pages](index-pages.md#sorting)). |
@@ -72,7 +72,7 @@ columns.Add(booking => booking.Nights * booking.NightlyRate, column =>
 ```
 
 - A computed column has no property for a default header, so `Title` is required. Without it the column is left out ([configuration problems](configuration-problems.md)).
-- It sorts only by an expression: `Sortable()` alone leaves it unsortable, so use `Sortable(selector)`. Its title in PascalCase (`Total`) names it in sort links and in `ResourceSort.Field` for a custom data source, so two sortable columns can't share one.
+- It sorts only by an expression: `Sortable()` alone leaves it unsortable, so use `Sortable(selector)`. Its title in PascalCase (`Total`) names it in sort links and in `ResourceSort.Field` for a custom data source, so two sortable columns can't share one. Because `table.DefaultSortBy` only accepts a property path matching a column's own property, a table cannot default-sort by a computed column (use a sortable property column for the default sort, or `cards.DefaultSortBy` on cards).
 - The value is computed in memory for each record. EF Core resources load the navigations it reads from the record, such as `tour.Destinations` or `booking.Customer`, but not navigations read through a nested lambda's parameter, such as `destination.Country` inside `Select`.
 - Reading a property of a null value, or calling one of its methods, gives null (or zero or false), which shows the empty text. Extension methods such as `Select` still throw on a null collection.
 - Display fields compute values the same way ([fields](fields.md#computed-values)).

@@ -22,6 +22,7 @@ resource.Index(index =>
 {
     index.AddCards("trips", cards =>
     {
+        cards.Icon = "layout-grid";
         cards.DefaultSortBy(trip => trip.Title);
         cards.EnablePaging(paging => paging.PageSize = 12);
         cards.Card(card =>
@@ -45,7 +46,7 @@ resource.Index(index =>
 });
 ```
 
-- `AddCards(key)` returns the cards builder, and `AddCards(key, configure)` returns the index builder. Keys follow the data layout rules ([data layouts](layouts.md#adding-data-layouts)).
+- `AddCards(key)` returns the cards builder, and `AddCards(key, configure)` returns the index builder. Keys follow the data layout rules ([data layouts](layouts.md#adding-data-layouts)). Set `cards.Icon` (for example `"layout-grid"`) when switching between data layouts so the switcher shows icons.
 - A card shows only the parts you configure, except the title.
 - Cards fill as many columns as fit the page.
 

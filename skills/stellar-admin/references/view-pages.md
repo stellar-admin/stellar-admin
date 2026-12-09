@@ -6,7 +6,6 @@
 resource.AllowView(view =>
 {
     view.Title = "Booking";
-    view.SectionLayout = FormSectionLayout.Split;
     view.Fields(fields =>
     {
         fields.Columns(2);
@@ -37,7 +36,7 @@ resource.AllowView(view =>
 
 - **Fields are required.** `AllowView()` without `view.Fields(...)` leaves the resource without a view page and logs a configuration problem ([configuration problems](configuration-problems.md)). Every property must be listed. There is no "all fields" option.
 - Every field is a display field: `fields.Add` returns the display field builder (`Title`, `EmptyText`, `Orientation`, `UseDisplay`, `UseBuiltInRendering`, spans and starts). Rendering and displays are in [fields](fields.md).
-- Layout uses the same `Columns`, `AddSection`, `AddGroup`, spans and starts as forms ([forms](forms.md#layout-columns-sections-and-groups)). Sections take `Description`, `Layout`, `Orientation`, `Columns`, `ColumnSpan` and `ColumnStart`. A section's `Orientation` applies to the fields inside it. View pages have no `AddDetails`. Use sections.
+- Layout uses the same `Columns`, `AddSection`, `AddGroup`, spans and starts as forms ([forms](forms.md#layout-columns-sections-and-groups)). Sections take `Description`, `Layout`, `Orientation`, `Columns`, `ColumnSpan` and `ColumnStart`. A section's `Orientation` applies to the fields inside it. `view.SectionLayout` defaults to the app-wide forms setting (`FormSectionLayout.Split`), so set it only to switch to `Stacked` or `Card`. View pages have no `AddDetails`. Use sections.
 - References (`booking.Customer!.Email`) are loaded with the record for EF Core resources. A related record of a registered resource (`booking => booking.Customer`) shows its title, and a collection of them shows in badges with `UseDisplay<BadgeDisplay>()` ([relationships](relationships.md#showing-related-values)).
 - A custom display used here needs `DisplayTemplates/{TemplateName}.cshtml` (index cells use `DisplayTemplates/Compact/`).
 - The header shows Delete (with `AllowDelete`), Back and Edit (with `AllowEdit`).

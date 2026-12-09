@@ -193,7 +193,11 @@ public static class GuidesAdmin
     public static StellarAdminBuilder AddGuides(this StellarAdminBuilder admin) =>
         admin.AddEfCoreResource<Guide>(resource =>
         {
-            resource.SidebarItem(item => item.Group = "Operations");
+            resource.SidebarItem(item =>
+            {
+                item.Group = "Operations";
+                item.Icon = "compass";
+            });
             // index, forms, view and delete as above
         });
 }
