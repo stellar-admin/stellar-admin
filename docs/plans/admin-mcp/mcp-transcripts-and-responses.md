@@ -223,7 +223,7 @@ This companion document to [admin-mcp.md](../admin-mcp.md) provides realistic `t
       "type": "reference",
       "nullable": true,
       "referenceResource": "categories",
-      "description": "Shallow { id, title } reference. Filter using 'categoryId'.",
+      "description": "Shallow { key, title } reference. Filter using 'categoryId'.",
       "filterable": false,
       "sortable": false,
       "includeInListByDefault": true
@@ -350,7 +350,7 @@ This companion document to [admin-mcp.md](../admin-mcp.md) provides realistic `t
   "pageSize": 10,
   "totalCount": 2,
   "hasMore": false,
-  "items": [
+  "records": [
     {
       "key": "42",
       "title": "Outdoor Gear / Alpine 40L Backpack",
@@ -360,7 +360,7 @@ This companion document to [admin-mcp.md](../admin-mcp.md) provides realistic `t
         "name": "Alpine 40L Backpack",
         "price": 129.00,
         "stockQuantity": 4,
-        "category": { "id": 3, "title": "Outdoor Gear" }
+        "category": { "key": "3", "title": "Outdoor Gear" }
       }
     },
     {
@@ -372,7 +372,7 @@ This companion document to [admin-mcp.md](../admin-mcp.md) provides realistic `t
         "name": "Weekender Carry-On Backpack",
         "price": 89.50,
         "stockQuantity": 7,
-        "category": { "id": 5, "title": "Travel Packs" }
+        "category": { "key": "5", "title": "Travel Packs" }
       }
     }
   ]
@@ -408,10 +408,10 @@ This companion document to [admin-mcp.md](../admin-mcp.md) provides realistic `t
     "price": 129.00,
     "stockQuantity": 4,
     "categoryId": 3,
-    "category": { "id": 3, "title": "Outdoor Gear" },
+    "category": { "key": "3", "title": "Outdoor Gear" },
     "tags": [
-      { "id": 1, "title": "Bestseller" },
-      { "id": 6, "title": "Carry-On" }
+      { "key": "1", "title": "Bestseller" },
+      { "key": "6", "title": "Carry-On" }
     ],
     "longDescription": "Weather-resistant 40-liter alpine pack with aluminum frame stay and hydration sleeve."
   }
@@ -499,7 +499,7 @@ Every error returns a structured machine-readable code and actionable valid opti
 
 ### Business rule validation failure BEFORE staging
 
-When `OnUpdating` or `DataAnnotations` fails, the server rejects immediately without creating a broken item in the Admin UI Approvals inbox.
+When `OnUpdating` or `DataAnnotations` fails, the server rejects immediately without creating a broken proposal in the Admin Panel Approvals inbox.
 
 **Request:**
 
@@ -698,7 +698,7 @@ When an `OperationsLead` adjusts `stockQuantity` on `products`, `RequireApproval
   "reason": "Discontinued seasonal SKU with zero open orders.",
   "reviewUrl": "https://admin.voyager.example.com/stellaradmin/approvals/cr_01JFK9Z0P4K7M1R2C8D9E3F5A1",
   "expiresAtUtc": "2026-12-09T09:30:00Z",
-  "nextStep": "A human admin must approve this deletion in the StellarAdmin UI before the record is removed."
+  "nextStep": "A human admin must approve this deletion in the Admin Panel before the record is removed."
 }
 ```
 
@@ -847,7 +847,7 @@ When an `OperationsLead` adjusts `stockQuantity` on `products`, `RequireApproval
     {
       "slug": "category-summary",
       "title": "Category summary",
-      "source": "resource-layout",
+      "source": "resource-data-layout",
       "resource": "products",
       "description": "Per-category product counts and average prices, optionally filtered by product scope and search.",
       "parameters": {

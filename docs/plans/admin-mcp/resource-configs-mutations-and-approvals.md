@@ -4,7 +4,7 @@ This companion document to [admin-mcp.md](../admin-mcp.md) demonstrates `UI != M
 
 ## Scenario 7: Full UI CRUD, read-only MCP (`Customer`)
 
-Enabling `AllowCreate`, `AllowEdit`, and `AllowDelete` on the resource enables the human-facing Admin UI forms and delete dialogs only. Because `EnableMcp(...)` does not opt into any MCP mutations, agents can search and inspect customers but cannot create, modify, or delete them.
+Enabling `AllowCreate`, `AllowEdit`, and `AllowDelete` on the resource enables the human-facing Admin Panel forms and delete dialogs only. Because `EnableMcp(...)` does not opt into any MCP mutations, agents can search and inspect customers but cannot create, modify, or delete them.
 
 ```csharp
 admin.AddResource<Customer>(resource =>
@@ -13,7 +13,7 @@ admin.AddResource<Customer>(resource =>
     resource.UseKey(c => c.Id);
     resource.UseTitle(c => c.Name);
 
-    // Human Admin UI: full CRUD with PasswordConfirmation and form sections
+    // Human Admin Panel: full CRUD with PasswordConfirmation and form sections
     resource.AllowCreate<CreateCustomerModel, CreateCustomerHandler>(create =>
         create.Fields(fields =>
         {
@@ -68,7 +68,7 @@ admin.AddEfCoreResource<Tag>(resource =>
         {
             create.Fields(fields =>
             {
-                fields.Add(t => t.Name, f => f.Description = "Display label shown on product badges.");
+                fields.Add(t => t.Name, f => f.Description = "Label shown on product badges.");
                 fields.Add(t => t.Slug, f => f.Description = "Lowercase URL slug (e.g. 'summer-sale').");
             });
 
@@ -91,7 +91,7 @@ admin.AddEfCoreResource<Tag>(resource =>
             // Patch semantics: agents may update Name only; Slug stays immutable via MCP
             edit.Fields(fields =>
             {
-                fields.Add(t => t.Name, f => f.Description = "Updated display label.");
+                fields.Add(t => t.Name, f => f.Description = "Updated badge label.");
             });
         });
 
@@ -102,7 +102,7 @@ admin.AddEfCoreResource<Tag>(resource =>
 
 ## Scenario 9: Always-staged mutations with mandatory reason (`Product`)
 
-Sensitive catalog edits and deletes never touch the database directly when invoked by an AI agent. Instead, StellarAdmin validates the input immediately (running allowlists, `DataAnnotations`, and `OnUpdating` domain rules so invalid proposals fail fast with `isError: true`), then stages a pending change request in the Admin UI Approvals inbox and returns a `pending_approval` receipt with a `reviewUrl`.
+Sensitive catalog edits and deletes never touch the database directly when invoked by an AI agent. Instead, StellarAdmin validates the input immediately (running allowlists, `DataAnnotations`, and `OnUpdating` domain rules so invalid proposals fail fast with `isError: true`), then stages a pending change request in the Admin Panel Approvals inbox and returns a `pending_approval` receipt with a `reviewUrl`.
 
 ```csharp
 admin.AddEfCoreResource<Product>(resource =>
@@ -170,7 +170,7 @@ admin.AddEfCoreResource<Product>(resource =>
 
 ## Scenario 10: Conditional, threshold-based, and role-based approval (`Product` / `Order`)
 
-Instead of an all-or-nothing boolean, `RequireApprovalWhen(...)` inspects the caller's `ClaimsPrincipal`, the original entity, and the proposed changes. Small routine updates from trusted operators execute immediately, while high-risk edits or autonomous bot accounts route to the Approval Queue.
+Instead of an all-or-nothing boolean, `RequireApprovalWhen(...)` inspects the caller's `ClaimsPrincipal`, the original entity, and the proposed changes. Small routine updates from trusted operators execute immediately, while high-risk edits or autonomous bot accounts route to the Admin Panel Approval Queue.
 
 ```csharp
 admin.AddEfCoreResource<Product>(resource =>
@@ -330,12 +330,12 @@ admin.AddEfCoreResource<ApplicationUser>("users", resource =>
 
 ## Scenario 12: Tier 2 operational insights and Tier 3 shared domain actions
 
-### Tier 2: Exposing widgets and summary layouts as read-only MCP insights
+### Tier 2: Exposing Widgets and summary Data Layouts as read-only MCP insights
 
-Existing `IWidgetHandler` widgets and custom summary layouts already return typed C# models independent of their Razor views. Opting them into MCP lets agents answer aggregate questions (`"What is our average price by category?"`) in a single compact call instead of paginating hundreds of rows.
+Existing `IWidgetHandler` Widgets and custom summary Data Layouts already return typed C# models independent of their Razor views. Opting them into MCP lets agents answer aggregate questions (`"What is our average price by category?"`) in a single compact call instead of paginating hundreds of records.
 
 ```csharp
-// Home dashboard widgets opted into MCP insights
+// Home page Widgets opted into MCP insights
 admin.ConfigureHomePage(home =>
     home.Widgets(widgets =>
     {
@@ -361,7 +361,7 @@ admin.ConfigureHomePage(home =>
         });
     }));
 
-// Resource index widgets and custom summary layouts opted into MCP insights
+// Resource index Widgets and custom summary Data Layouts opted into MCP insights
 admin.AddEfCoreResource<Product>(resource =>
 {
     resource.Index(index =>
@@ -395,7 +395,7 @@ admin.AddEfCoreResource<Product>(resource =>
 
 ### Tier 3: Shared domain action promoted to a named MCP tool (`refund_order`)
 
-When a workflow involves irreversible financial side effects, external API calls, or state transitions, model it once as a typed resource action (shared between Admin UI and MCP) rather than exposing raw status field writes. In the UI it renders as a row button plus confirmation modal, while in MCP it can be promoted as a focused, strongly typed named tool (`refund_order`) with its own `destructiveHint: true` annotation and conditional approval policy.
+When a workflow involves irreversible financial side effects, external API calls, or state transitions, model it once as a typed resource action (shared between the Admin Panel and MCP) rather than exposing raw status field writes. In the Admin Panel it renders as a record action button plus confirmation dialog or Remote Sheet, while in MCP it can be promoted as a focused, strongly typed named tool (`refund_order`) with its own `destructiveHint: true` annotation and conditional approval policy.
 
 ```csharp
 public sealed class RefundOrderInput
@@ -444,7 +444,7 @@ public sealed class RefundOrderAction(IPaymentGateway payments, ApplicationDbCon
 }
 ```
 
-Registering the action on `Order` so it works in both Admin UI and MCP (promoted to a dedicated `refund_order` tool):
+Registering the action on `Order` so it works in both the Admin Panel and MCP (promoted to a dedicated `refund_order` tool):
 
 ```csharp
 admin.AddEfCoreResource<Order>(resource =>
@@ -459,7 +459,7 @@ admin.AddEfCoreResource<Order>(resource =>
             action.Destructive = true;
             action.Icon = "rotate-ccw";
 
-            // UI modal fields
+            // Admin Panel dialog / Remote Sheet fields
             action.Fields(fields =>
             {
                 fields.Add(i => i.Amount);

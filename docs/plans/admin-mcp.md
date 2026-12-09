@@ -2,18 +2,18 @@
 
 Status: proposed (2026-12-08). Research and design exploration — not yet finalized for implementation.
 
-Position StellarAdmin not just as an ASP.NET Core admin UI, but also as an Admin MCP server built on the same resource registration. This document captures our codebase audit, industry research, and emerging developer experience (DX) design as we iterate toward an executable plan.
+Position StellarAdmin not just as an ASP.NET Core Admin Panel, but also as an Admin MCP server built on the same resource registration. This document captures our codebase audit, industry research, and emerging developer experience (DX) design as we iterate toward an executable plan.
 
 ## Goal and positioning
 
 The goal is **not** to mechanically turn every entity into five REST-shaped MCP tools (`list_products`, `create_product`, and so on). Research across admin panels, headless CMSs, and production SaaS MCP servers shows that per-entity CRUD generation fails quickly once an application grows past a handful of entities.
 
-Instead, the goal is to give AI agents a **safe, constant-size, schema-aware operational interface** over the same business domain already modeled for human operators—paired with StellarAdmin's unique advantage of owning **both** the Admin UI and the Admin MCP:
+Instead, the goal is to give AI agents a **safe, constant-size, schema-aware operational interface** over the same business domain already modeled for human operators—paired with StellarAdmin's unique advantage of owning **both** the Admin Panel and the Admin MCP:
 
 - **Zero-bloat exploration and querying** through a small, fixed set of risk-separated generic resource tools with explicit MCP field selection, shared or MCP-specific scopes and search, flat structured filters, sorting, and bounded pagination.
 - **Strict separation between UI and MCP mutations** so enabling a human-facing UI form (`AllowCreate`, `AllowEdit`, `AllowDelete`) never silently hands an AI agent write or delete privileges.
-- **Human-in-the-loop staged mutations** where sensitive MCP creates, updates, or deletes can be staged as pending change requests—complete with before/after diffs and the agent's stated reason—for human admins to review, approve, or decline inside the StellarAdmin UI.
-- **Token-efficient operational insights** by exposing existing typed dashboard/resource widgets and custom summary data layouts so agents do not have to paginate raw rows to answer aggregate questions.
+- **Human-in-the-loop staged mutations** where sensitive MCP creates, updates, or deletes can be staged as pending change requests—complete with before/after diffs and the agent's stated reason—for human admins to review, approve, or decline inside the Admin Panel.
+- **Token-efficient operational insights** by exposing existing typed home page and resource Widgets and custom summary Data Layouts so agents do not have to paginate raw records to answer aggregate questions.
 - **Safe domain workflows** by promoting custom resource actions (once designed for both UI and MCP) as focused, strongly typed domain tools.
 - **Defense-in-depth guardrails by default**, including per-user authorization, read-only default per resource, first-class read-only mode, explicit delete gating, strict field-level projection, and audit logging.
 
@@ -25,7 +25,7 @@ Inspecting `src/StellarAdmin/` and `src/StellarAdmin.EntityFrameworkCore/` shows
 - **EF Core execution engine:** `EfCoreResourceDataSource<TEntity>` already implements listing with scopes, search predicates, dynamic `Include(...)` inference from `LambdaExpression` fields, expression-based `OrderBy` / `OrderByDescending`, paging, create/edit save events inside transactions, and `CopyFieldsAsync`. `StellarAdmin.EntityFrameworkCore` also already inspects EF Core's `IEntityType` metadata (primary keys, foreign keys, owned types, concurrency tokens, generated values, and many-to-many navigations).
 - **Declarative capability and schema metadata:** `ResourceOptions<TResource>` already records `SingularLabel`, `PluralLabel`, `KeySelector`, `KeyPropertyName`, `Title` (`UseTitle`), scopes, search, and lookup references (`ResourceReference`), which format human-readable record titles alongside IDs.
 - **Authorization metadata:** Panel-level (`StellarAdminOptions.AuthorizationMetadata`) and resource-level (`ResourceAuthorizationOptions<TResource>.Metadata`) requirements already live as standard ASP.NET Core authorization metadata.
-- **Typed read models beyond CRUD:** Widget handlers (`IWidgetHandler<TModel>` and `IWidgetHandler<TParameters, TModel>`) and custom index layout handlers (such as `CategorySummaryHandler` and `ProductPriceCheckHandler` in `sandbox/AdminPlayground/Resources/Products/ProductResourceRegistration.cs`) already return typed models independent of their Razor partials.
+- **Typed read models beyond CRUD:** Widget handlers (`IWidgetHandler<TModel>` and `IWidgetHandler<TParameters, TModel>`) and custom index Data Layout handlers (such as `CategorySummaryHandler` and `ProductPriceCheckHandler` in `sandbox/AdminPlayground/Resources/Products/ProductResourceRegistration.cs`) already return typed models independent of their Razor partials.
 
 ## Architectural seams to address
 
@@ -33,7 +33,7 @@ Before any MCP transport plugs into StellarAdmin, five seams need clean support 
 
 1. **Expose a resource registry and descriptor.** `ResourceRegistration` (`src/StellarAdmin/Resources/ResourceRegistration.cs`) is currently `internal` and focused on MVC controllers and sidebar items. Exposing a structured `IResourceRegistry` and `ResourceDescriptor` lets an MCP layer enumerate registered resources, inspect MCP field/scope/search/filter/sort metadata, and dispatch typed operations without controller coupling.
 2. **Lift shared query definitions (`Scopes` and `Search`) and extend `ResourceListRequest` for structured filters.** Today `EnableScopes` and `EnableSearch` live on `resource.Index(...)`, and `Sortable()` lives on individual `index.AddTable(...)` columns. Moving shared `EnableScopes` and `EnableSearch` up to `resource.*` (while keeping `index` and `mcp` able to define surface-only overrides) and extending `ResourceListRequest` / `EfCoreResourceDataSource.Narrow` with flat structured filter predicates gives MCP full query power without coupling it to UI tables.
-3. **Enforce explicit field-projected JSON serialization.** Entities must never be raw-serialized directly to JSON, both to avoid EF Core navigation cycles and to prevent leaking unconfigured or newly added properties (such as `PasswordHash` or `InternalCostPrice`). MCP reads should project strictly from the resource's explicitly configured MCP field list, rendering related navigations as shallow `{ id, title }` references.
+3. **Enforce explicit field-projected JSON serialization.** Entities must never be raw-serialized directly to JSON, both to avoid EF Core navigation cycles and to prevent leaking unconfigured or newly added properties (such as `PasswordHash` or `InternalCostPrice`). MCP reads should project strictly from the resource's explicitly configured MCP field list, rendering related navigations as shallow `{ key, title }` References.
 4. **Build a clean, transport-neutral JSON binding and execution pipeline for MCP writes.** Because MCP mutations are configured separately from UI forms (`UI != MCP`), MCP writes do not need to emulate MVC's `TryUpdateModelAsync`, form sections, `DisplayField`, `IconEditor`, or UI-only wrapper models (like `PasswordConfirmation` or `IToastNotifier` hooks in UI events). Instead, MCP create/edit/delete needs its own lightweight JSON binder, patch semantics on update (modifying only supplied allowlisted fields), `DataAnnotations` validation scoped to configured MCP fields, many-to-many relation binding, and a clean interception seam so mutations can either execute immediately or be routed to a staged approval queue.
 5. **Handle UI-only services safely if handlers or events are shared.** If an application intentionally shares a create/edit handler or save event between UI and MCP that resolves a UI service like `IToastNotifier`, providing a safe no-op or message-capturing implementation outside MVC requests prevents runtime crashes.
 
@@ -134,7 +134,7 @@ Rather than having MCP implicitly fall back to UI index settings, each level of 
 | Scope | Responsibility |
 | --- | --- |
 | **`resource.*` (shared domain)** | Data source (`AddEfCoreResource` / `UseDataSource`), identity (`UseKey`, `UseTitle`, `SingularLabel`, `PluralLabel`, `Description`), shared `EnableScopes(...)`, shared `EnableSearch(...)`, base authorization, and future shared domain actions |
-| **`resource.Index(...)`, `AllowView`, `AllowCreate`, `AllowEdit`, `AllowDelete`, `SidebarItem` (UI-only)** | Sidebar navigation, HTML layouts (`AddTable`, `AddCards`, `AddPartial`), narrow UI columns, row details, widgets, UI forms/sections/editors/toasts, and optional UI-only `EnableScopes` / `EnableSearch` overrides |
+| **`resource.Index(...)`, `AllowView`, `AllowCreate`, `AllowEdit`, `AllowDelete`, `SidebarItem` (UI-only)** | Sidebar navigation, HTML Data Layouts (`AddTable`, `AddCards`, `AddPartial`), narrow UI columns, Row Details, Widgets, UI forms/sections/Editors/toasts, and optional UI-only `EnableScopes` / `EnableSearch` overrides |
 | **`resource.EnableMcp(...)` (MCP-only)** | Explicit MCP fields, MCP filtering and sorting rules, optional MCP-only `EnableScopes` / `EnableSearch` overrides, MCP-only authorization/descriptions, and explicitly opted-in MCP mutations (including approval policies) |
 
 A natural consequence of keeping `index` strictly UI-only is that **MCP-only resources** (such as `AuditLog` or `WebhookDelivery`) work cleanly out of the box by omitting `Index` and `SidebarItem`.
@@ -149,7 +149,7 @@ Instead, MCP field exposure should be **explicit**—consistent with `Columns`, 
 mcp.Fields(fields =>
 {
     fields.AddAll().Exclude(p => p.InternalCostPrice);
-    fields.Add(p => p.Category); // shallow { id, title } reference
+    fields.Add(p => p.Category); // shallow { key, title } Reference
     fields.Configure(p => p.Details.Sku, f => f.Description = "Warehouse SKU, e.g. WDG-001.");
 });
 ```
@@ -171,7 +171,7 @@ UI `AllowCreate(...)`, `AllowEdit(...)`, and `AllowDelete()` must **not** dictat
 A constant ~7–8 tools regardless of whether an app registers 3 or 80 resources:
 
 - **Discovery (`readOnlyHint: true`, `idempotentHint: true`):** `list_resources` and `describe_resource` (returning scopes, search hint, fields with types/enums/`referenceResource`, per-field filter operators, sortable fields, and write schemas when enabled).
-- **Read (`readOnlyHint: true`, `idempotentHint: true`):** `list_records` using the layered query shape (`resource`, optional `scope`, optional `search`, optional flat `filters: [{ field, op, value }]` AND-ed, optional `sort: { field, direction }`, optional `fields` projection, `page`, and server-capped `pageSize`) returning `items`, `totalCount`, and `hasMore`. `get_record` returns all configured MCP fields for a single record plus title and reference labels.
+- **Read (`readOnlyHint: true`, `idempotentHint: true`):** `list_records` using the layered query shape (`resource`, optional `scope`, optional `search`, optional flat `filters: [{ field, op, value }]` AND-ed, optional `sort: { field, direction }`, optional `fields` projection, `page`, and server-capped `pageSize`) returning `records`, `totalCount`, and `hasMore`. `get_record` returns all configured MCP fields for a single record plus Record Title and Reference titles.
 - **Write (`readOnlyHint: false`, `destructiveHint: false`):** `create_record` and `update_record` (patch semantics updating only supplied MCP-allowlisted fields). Omitted from `tools/list` when no resource visible to the user allows that MCP operation.
 - **Destructive (`readOnlyHint: false`, `destructiveHint: true`):** `delete_record` (separate tool, omitted from `tools/list` when no resource visible to the user allows MCP deletion).
 
@@ -193,17 +193,17 @@ Example `list_records` call:
 }
 ```
 
-#### Tier 2: Operational insights from widgets and custom summary layouts
+#### Tier 2: Operational insights from Widgets and custom summary Data Layouts
 
-Expose opted-in `IWidgetHandler` widgets (home, index, and record widgets such as `CatalogStatsHandler`, `TopCategoriesHandler`, and `ProductPriceSummaryHandler`) and custom summary data layouts (such as `CategorySummaryHandler` and `ProductPriceCheckHandler`) as read-only MCP capabilities—either via a generic `list_insights` / `get_insight` pair or promoted named read-only tools. This solves the aggregation gap without raw SQL exposure.
+Expose opted-in `IWidgetHandler` Widgets (home page, index, and record Widgets such as `CatalogStatsHandler`, `TopCategoriesHandler`, and `ProductPriceSummaryHandler`) and custom summary Data Layouts (such as `CategorySummaryHandler` and `ProductPriceCheckHandler`) as read-only MCP capabilities—either via a generic `list_insights` / `get_insight` pair or promoted named read-only tools. This solves the aggregation gap without raw SQL exposure.
 
 #### Tier 3: First-class domain actions
 
-Custom row and page actions are already the top item in [admin-panel-backlog.md](admin-panel-backlog.md). Designing typed resource actions once for both UI and MCP lets an action render as a button + modal form in the admin panel and surface in MCP (either via `list_actions` / `run_action` or promoted as dedicated named, strongly typed MCP tools such as `refund_order` with bespoke descriptions and `destructiveHint` metadata).
+Custom record and page actions are already the top item in [admin-panel-backlog.md](admin-panel-backlog.md). Designing typed resource actions once for both the Admin Panel and MCP lets an action render as a button plus dialog or Remote Sheet in the Admin Panel and surface in MCP (either via `list_actions` / `run_action` or promoted as dedicated named, strongly typed MCP tools such as `refund_order` with bespoke descriptions and `destructiveHint` metadata).
 
-### 5. Staged mutations and Admin UI Approval Queue (HITL control plane)
+### 5. Staged mutations and Admin Panel Approval Queue (HITL control plane)
 
-Because StellarAdmin owns both the Admin UI and the Admin MCP, it can turn MCP mutations into a first-class **human-in-the-loop (HITL) control plane**—a major differentiator over standalone MCP servers:
+Because StellarAdmin owns both the Admin Panel and the Admin MCP, it can turn MCP mutations into a first-class **human-in-the-loop (HITL) control plane**—a major differentiator over standalone MCP servers:
 
 - For chosen resources, operations, or users/roles, `create_record`, `update_record`, `delete_record` (and future domain actions) do **not** apply immediately. Instead, StellarAdmin **stages** a pending change request and returns a non-blocking receipt to the agent immediately (avoiding MCP client timeouts):
 
@@ -217,13 +217,13 @@ Because StellarAdmin owns both the Admin UI and the Admin MCP, it can turn MCP m
 }
 ```
 
-- An admin opens the built-in **Approvals** inbox inside StellarAdmin's UI, inspects the target record, **before/after field diff**, requester/agent identity, and the agent's stated **reason**, and clicks **Approve** or **Decline** (with optional reviewer comment). Only on approval does StellarAdmin execute the underlying mutation.
+- An admin opens the built-in **Approvals** inbox inside the Admin Panel, inspects the target record, **before/after field diff**, requester/agent identity, and the agent's stated **reason**, and clicks **Approve** or **Decline** (with optional reviewer comment). Only on approval does StellarAdmin execute the underlying mutation.
 - **Core engineering requirements for staged approvals:**
   - **Non-blocking receipt + status tool:** Never block an MCP tool call waiting for human input. Return `pending_approval` with a `reviewUrl` immediately, and optionally provide a read-only `get_change_request` tool so agents can check whether a proposal was approved or declined.
   - **Validate before staging (and again on apply):** Run field allowlists, `DataAnnotations`, and business validation when staging so agents get immediate self-correcting `isError: true` feedback instead of flooding the inbox with invalid proposals, then re-validate at apply time.
   - **Stale-data / concurrency conflict detection:** Capture original field values (or concurrency token) at stage time so the review UI can warn the admin if the underlying record changed while the proposal sat in the queue.
-  - **Strict isolation from self-approval:** MCP tools can submit, inspect, or cancel pending requests, never approve them. Approval only runs through the authenticated Admin UI (and can optionally enforce four-eyes separation from the requester).
-  - **Pluggable storage (`IStagedChangeStore`):** Keep core storage-agnostic with an opt-in EF Core implementation so apps that do not enable staging incur zero schema overhead.
+  - **Strict isolation from self-approval:** MCP tools can submit, inspect, or cancel pending requests, never approve them. Approval only runs through the authenticated Admin Panel (and can optionally enforce four-eyes separation from the requester).
+  - **Pluggable storage (`IStagedChangeStore`):** Keep core storage-agnostic with an opt-in EF Core implementation so Host Applications that do not enable staging incur zero schema overhead.
   - **Clean phasing:** Designing v1 MCP writes around an execution pipeline with an interception seam allows staged approvals to layer on cleanly without reworking the core registration or tool contracts.
 
 ### Combined registration sketch
@@ -309,9 +309,9 @@ admin.AddEfCoreResource<Product>(resource =>
 
 Concrete C# configuration sketches and MCP protocol examples live in separate companion files under `docs/plans/admin-mcp/`:
 
-- [Host setup, endpoints, security, and approvals](admin-mcp/host-setup-and-security.md): `Program.cs` setup, cookie UI vs. OAuth/Bearer MCP auth separation, dual `/readonly` and full endpoints, global kill-switches, audit sinks, and the Approvals inbox configuration.
-- [Resource configurations: cascading rules and read scenarios](admin-mcp/resource-configs-cascading-and-reads.md): Cascading matrix (`resource.*` -> `index.*` / `mcp.*`) and six read scenarios covering shared scopes/search, divergent UI vs. MCP overrides, strict allowlists on sensitive entities, MCP-only resources, UI-only resources, and custom non-EF Core data sources.
-- [Resource configurations: mutations, staged approvals, insights, and domain actions](admin-mcp/resource-configs-mutations-and-approvals.md): Six scenarios covering `UI != MCP` read-only protection, direct low-risk writes, always-staged mutations, conditional threshold/role-based approvals, custom MCP write models/handlers, Tier 2 widget/layout insights, and a Tier 3 promoted domain action (`refund_order`).
+- [Host setup, endpoints, security, and approvals](admin-mcp/host-setup-and-security.md): `Program.cs` setup, cookie Admin Panel vs. OAuth/Bearer MCP auth separation, dual `/readonly` and full endpoints, global kill-switches, audit sinks, and the Approvals inbox configuration.
+- [Resource configurations: cascading rules and read scenarios](admin-mcp/resource-configs-cascading-and-reads.md): Cascading matrix (`resource.*` -> `index.*` / `mcp.*`) and six read scenarios covering shared scopes/search, divergent Admin Panel vs. MCP overrides, strict allowlists on sensitive entities, MCP-only resources, Admin Panel-only resources, and custom non-EF Core data sources.
+- [Resource configurations: mutations, staged approvals, insights, and domain actions](admin-mcp/resource-configs-mutations-and-approvals.md): Six scenarios covering `UI != MCP` read-only protection, direct low-risk writes, always-staged mutations, conditional threshold/role-based approvals, custom MCP write models/handlers, Tier 2 Widget and Data Layout insights, and a Tier 3 promoted domain action (`refund_order`).
 - [MCP tool catalog, annotations, and schemas](admin-mcp/mcp-tools-catalog.md): `initialize` payload, per-user dynamic tool pruning matrix, full `tools/list` JSON definitions with `ToolAnnotations` and schemas, and optional MCP Resource Templates.
 - [MCP request and response samples](admin-mcp/mcp-transcripts-and-responses.md): Realistic `tools/call` requests and responses covering progressive discovery, layered `list_records`, `get_record`, self-correcting `isError: true` validation errors, direct writes, staged `pending_approval` receipts, `get_change_request` outcomes, insights, and `refund_order`.
 
@@ -340,8 +340,8 @@ These decisions remain open and should be settled before drafting an executable 
 ### 4. Safety, auth, and observability defaults
 
 - **Read-only mode:** Should `StellarAdmin.Mcp` support a first-class global read-only endpoint or option (like Linear's `/mcp/readonly` or Directus's global delete kill-switch) that guarantees no mutating tools are advertised or executable regardless of per-resource config?
-- **Authentication:** How should `MapStellarAdminMcp(...)` interact with `admin.RequireAuthorization(...)` when the host's admin UI uses Identity cookies while MCP clients use OAuth 2.1 / JWT Bearer / scoped API keys?
-- **Audit and lifecycle hooks:** Should v1 include an `IMcpAuditSink` / `OnToolExecuted` hook (recording caller identity, tool, resource, record ID, duration, and outcome) so host apps can log agent activity immediately?
+- **Authentication:** How should `MapStellarAdminMcp(...)` interact with `admin.RequireAuthorization(...)` when the Host Application's Admin Panel uses Identity cookies while MCP clients use OAuth 2.1 / JWT Bearer / scoped API keys?
+- **Audit and lifecycle hooks:** Should v1 include an `IMcpAuditSink` / `OnToolExecuted` hook (recording caller identity, tool, resource, record key, duration, and outcome) so Host Applications can log agent activity immediately?
 - **Per-resource vs. generic tool mode:** Should we commit strictly to the fixed generic toolset (plus named domain actions), or also allow an opt-in per-resource tool mode for tiny 2–5 resource apps?
 
 ### 5. Staged approvals design details
@@ -353,4 +353,4 @@ These decisions remain open and should be settled before drafting an executable 
 
 - **Resource and scope descriptions:** Adding optional `Description` properties on resources and scopes (matching `FormFieldOptions.Description`) benefits both UI hints and `describe_resource` output.
 - **Structured index filters** and **custom resource actions** (both on [admin-panel-backlog.md](admin-panel-backlog.md)): Designing these alongside MCP ensures filters map cleanly across UI and `list_records`, and actions map cleanly to dedicated domain MCP tools (and staged approvals).
-- **MCP Resources and Prompts:** Decide whether to emit read-only MCP Resources/Templates (`stellar://resources`, `stellar://resources/{slug}/schema`, `stellar://records/{slug}/{id}`) alongside the read-only tools in v1 or defer them to a later phase.
+- **MCP Resources and Prompts:** Decide whether to emit read-only MCP Resources/Templates (`stellar://resources`, `stellar://resources/{slug}/schema`, `stellar://records/{slug}/{key}`) alongside the read-only tools in v1 or defer them to a later phase.
