@@ -17,7 +17,7 @@ Configuration flows strictly downward from the shared domain level (`resource.*`
 
 ## Scenario 1: Shared scopes and search cascading to both UI and MCP (`Product`)
 
-Define identity, description, scopes, and search once on `resource.*`. The Admin UI renders a compact 4-column table, while MCP exposes the full entity minus internal cost pricing, plus shallow `{ id, title }` navigation references and rich descriptions for `describe_resource`.
+Define identity, description, scopes, and search once on `resource.*`. The Admin Panel renders a compact 4-column table Data Layout, while MCP exposes the full entity minus internal cost pricing, plus shallow `{ key, title }` References and rich descriptions for `describe_resource`.
 
 ```csharp
 using AdminPlayground.Data;
@@ -52,7 +52,7 @@ internal static class ProductResourceRegistration
                 search => search.Placeholder = "Search by product name or SKU..."
             );
 
-            // 2. Admin UI layer (narrow human-friendly table, inherits shared scopes and search)
+            // 2. Admin Panel layer (narrow human-friendly table, inherits shared scopes and search)
             resource.SidebarItem(item =>
             {
                 item.Group = "Commerce";
@@ -94,7 +94,7 @@ internal static class ProductResourceRegistration
                         .Exclude(p => p.InternalCostPrice)
                         .Exclude(p => p.SupplierContractNotes);
 
-                    // Explicit navigation references (serialized as shallow { id, title } objects, never full graphs)
+                    // Explicit References (serialized as shallow { key, title } objects, never full graphs)
                     fields.Add(p => p.Category);
                     fields.Add(p => p.Tags);
 
@@ -123,9 +123,9 @@ internal static class ProductResourceRegistration
 }
 ```
 
-## Scenario 2: Divergent UI vs. MCP overrides (`Order`)
+## Scenario 2: Divergent Admin Panel vs. MCP overrides (`Order`)
 
-Here, `resource.*` provides a sensible baseline, then `index.*` overrides scopes for the warehouse fulfillment team while `mcp.*` overrides both scopes and search with definitions tuned for support and operations agents. Calling `index.EnableScopes(...)` never affects MCP, and calling `mcp.EnableScopes(...)` never affects the Admin UI.
+Here, `resource.*` provides a sensible baseline, then `index.*` overrides scopes for the warehouse fulfillment team while `mcp.*` overrides both scopes and search with definitions tuned for support and operations agents. Calling `index.EnableScopes(...)` never affects MCP, and calling `mcp.EnableScopes(...)` never affects the Admin Panel.
 
 ```csharp
 using AdminPlayground.Data;
@@ -300,9 +300,9 @@ internal static class UserResourceRegistration
 }
 ```
 
-## Scenario 4: MCP-only resource with no Admin UI (`WebhookDelivery`)
+## Scenario 4: MCP-only resource with no Admin Panel screens (`WebhookDelivery`)
 
-Because `index.*` and `SidebarItem` are strictly UI-only, diagnostic or high-volume operational resources can be exposed exclusively to AI troubleshooting agents without cluttering the human admin sidebar or maintaining table columns.
+Because `index.*` and `SidebarItem` are strictly Admin Panel UI-only, diagnostic or high-volume operational resources can be exposed exclusively to AI troubleshooting agents without cluttering the human admin sidebar or maintaining table columns.
 
 ```csharp
 using AdminPlayground.Data;
@@ -361,7 +361,7 @@ internal static class WebhookDeliveryResourceRegistration
 }
 ```
 
-## Scenario 5: UI-only resource invisible to MCP (`FieldEditorGallery`)
+## Scenario 5: Admin Panel-only resource invisible to MCP (`FieldEditorGallery`)
 
 Omitting `EnableMcp(...)` guarantees the resource never appears in `list_resources`, never appears in any tool's `resource` enum, and cannot be queried or described through MCP.
 

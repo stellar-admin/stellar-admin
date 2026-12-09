@@ -1,13 +1,13 @@
 # Host setup, endpoints, security, and approvals
 
-This companion document to [admin-mcp.md](../admin-mcp.md) demonstrates host-level C# configuration in `Program.cs` for `StellarAdmin.Mcp`. It covers endpoint mapping, separating human UI authentication from agent MCP authentication, global safety kill-switches, read-only endpoints, audit logging, and the Admin UI Approval Queue.
+This companion document to [admin-mcp.md](../admin-mcp.md) demonstrates Host Application C# configuration in `Program.cs` for `StellarAdmin.Mcp`. It covers endpoint mapping, separating Admin Panel authentication from agent MCP authentication, global safety kill-switches, read-only endpoints, audit logging, and the Admin Panel Approval Queue.
 
 > [!NOTE]
 > All C# examples in this folder are illustrative design sketches following [options-builders.md](../../conventions/options-builders.md). Exact method and type names remain subject to iteration before implementation.
 
-## 1. Standard setup: Admin UI (cookies) + Admin MCP (Bearer / OAuth 2.1)
+## 1. Standard setup: Admin Panel (cookies) + Admin MCP (Bearer / OAuth 2.1)
 
-A typical ASP.NET Core host authenticates human admins with Identity cookies on `/stellaradmin`, while AI agents connect to `/stellaradmin/mcp` with OAuth 2.1 / JWT Bearer tokens or scoped API keys. Keeping UI and MCP endpoints distinct lets each surface enforce its own authentication scheme, authorization policy, and rate limiter.
+A typical ASP.NET Core Host Application authenticates human admins with Identity cookies on `/stellaradmin`, while AI agents connect to `/stellaradmin/mcp` with OAuth 2.1 / JWT Bearer tokens or scoped API keys. Keeping Admin Panel and MCP endpoints distinct lets each surface enforce its own authentication scheme, authorization policy, and rate limiter.
 
 ```csharp
 using AdminPlayground.Data;
@@ -92,7 +92,7 @@ builder.Services.AddStellarAdmin(admin =>
             };
         });
 
-        // Enable the human-in-the-loop staged approval pipeline and built-in Admin UI Approvals inbox
+        // Enable the human-in-the-loop staged approval pipeline and built-in Admin Panel Approvals inbox
         mcp.EnableApprovals(approvals =>
         {
             // Opt-in EF Core store for pending change requests (zero schema impact when approvals are disabled)
@@ -107,7 +107,7 @@ builder.Services.AddStellarAdmin(admin =>
             // Prevent the user who triggered an MCP request from approving their own change in the UI
             approvals.AllowSelfApproval = false;
 
-            // Who can view and act on the Approvals inbox inside the Admin UI
+            // Who can view and act on the Approvals inbox inside the Admin Panel
             approvals.RequireReviewerAuthorization(policy =>
                 policy.RequireRole("Administrator", "OperationsLead"));
 
@@ -203,7 +203,7 @@ admin.AddMcp(mcp =>
 
 ## 4. Custom audit sink and approval store contracts
 
-Both observability and approval persistence stay pluggable so host apps can route audit records to Serilog, OpenTelemetry, or a dedicated audit table, and store staged proposals in SQL, Redis, or an external workflow engine.
+Both observability and approval persistence stay pluggable so Host Applications can route audit records to Serilog, OpenTelemetry, or a dedicated audit table, and store staged proposals in SQL, Redis, or an external workflow engine.
 
 ```csharp
 public sealed class DatabaseMcpAuditSink(ApplicationDbContext db) : IMcpAuditSink

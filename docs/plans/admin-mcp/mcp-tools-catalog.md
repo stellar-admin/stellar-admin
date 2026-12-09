@@ -22,7 +22,7 @@ When an MCP client connects to `/stellaradmin/mcp`, the server advertises its ca
     "name": "Voyager Travel Admin",
     "version": "1.0.0"
   },
-  "instructions": "You are connected to the Voyager Travel operations admin server. Always call describe_resource before querying or modifying a resource for the first time in a session. Prefer named scopes and insights over paginating raw records. Some writes and deletes return status 'pending_approval' with a reviewUrl for a human admin to approve in the StellarAdmin UI."
+  "instructions": "You are connected to the Voyager Travel operations admin server. Always call describe_resource before querying or modifying a resource for the first time in a session. Prefer named scopes and insights over paginating raw records. Some writes and deletes return status 'pending_approval' with a reviewUrl for a human admin to approve in the Admin Panel."
 }
 ```
 
@@ -37,7 +37,7 @@ Via `WithListToolsHandler`, `StellarAdmin.Mcp` computes `tools/list` dynamically
 | **Operations Operator** (can edit products & tags, invite users, refund orders) | Discovery + Read + `create_record`, `update_record`, `get_change_request`, `cancel_change_request`, Insights + `refund_order` | `["products", "orders", "customers", "tags", "users"]` | `["products", "tags"]` | *(tool omitted)* |
 | **Administrator** (full access) | Full catalog below (12 tools total) | `["products", "orders", "customers", "tags", "users", "webhook-deliveries"]` | `["products", "tags"]` | `["products"]` |
 
-Notice that even with approvals enabled, there is intentionally **no** `approve_change_request` or `decline_change_request` MCP tool. Approvals can only be executed by an authenticated human reviewer inside the StellarAdmin UI.
+Notice that even with approvals enabled, there is intentionally **no** `approve_change_request` or `decline_change_request` MCP tool. Approvals can only be executed by an authenticated human reviewer inside the Admin Panel.
 
 ## 3. Complete `tools/list` response (Administrator session)
 
@@ -182,7 +182,7 @@ Every tool sets all four `annotations` explicitly (`readOnlyHint`, `destructiveH
             "minimum": 1,
             "maximum": 100,
             "default": 25,
-            "description": "Items per page, capped by the server maximum."
+            "description": "Records per page, capped by the server maximum."
           }
         },
         "required": ["resource"],
@@ -191,7 +191,7 @@ Every tool sets all four `annotations` explicitly (`readOnlyHint`, `destructiveH
     },
     {
       "name": "get_record",
-      "description": "Fetches a single record by its key, returning all MCP-configured fields including long text fields omitted from list defaults and shallow { id, title } references for related records.",
+      "description": "Fetches a single record by its key, returning all MCP-configured fields including long text fields omitted from list defaults and shallow { key, title } references for related records.",
       "annotations": {
         "title": "Get single record",
         "readOnlyHint": true,
@@ -209,7 +209,7 @@ Every tool sets all four `annotations` explicitly (`readOnlyHint`, `destructiveH
           },
           "key": {
             "type": "string",
-            "description": "Record primary key as a string (e.g. '42' or a GUID)."
+            "description": "Record key as a string (e.g. '42' or a GUID)."
           }
         },
         "required": ["resource", "key"],
@@ -267,7 +267,7 @@ Every tool sets all four `annotations` explicitly (`readOnlyHint`, `destructiveH
           },
           "key": {
             "type": "string",
-            "description": "Primary key of the record to update."
+            "description": "Key of the record to update."
           },
           "data": {
             "type": "object",
@@ -284,7 +284,7 @@ Every tool sets all four `annotations` explicitly (`readOnlyHint`, `destructiveH
     },
     {
       "name": "delete_record",
-      "description": "Deletes an existing record on a resource that explicitly allows MCP deletion. Depending on resource policy, deletion either runs immediately or stages a pending change request for human approval in the Admin UI.",
+      "description": "Deletes an existing record on a resource that explicitly allows MCP deletion. Depending on resource policy, deletion either runs immediately or stages a pending change request for human approval in the Admin Panel.",
       "annotations": {
         "title": "Delete record",
         "readOnlyHint": false,
@@ -302,7 +302,7 @@ Every tool sets all four `annotations` explicitly (`readOnlyHint`, `destructiveH
           },
           "key": {
             "type": "string",
-            "description": "Primary key of the record to delete."
+            "description": "Key of the record to delete."
           },
           "reason": {
             "type": "string",
@@ -363,7 +363,7 @@ Every tool sets all four `annotations` explicitly (`readOnlyHint`, `destructiveH
     },
     {
       "name": "list_insights",
-      "description": "Lists read-only operational summaries, dashboard widgets, and aggregated reports exposed via MCP. Use these instead of paginating raw rows to answer aggregate questions.",
+      "description": "Lists read-only operational summaries, home page and resource widgets, and aggregated Data Layouts exposed via MCP. Use these instead of paginating raw records to answer aggregate questions.",
       "annotations": {
         "title": "List operational insights",
         "readOnlyHint": true,
@@ -406,7 +406,7 @@ Every tool sets all four `annotations` explicitly (`readOnlyHint`, `destructiveH
     },
     {
       "name": "refund_order",
-      "description": "Issues a full or partial payment refund for a paid or fulfilled order via the payment gateway. Refunds of $100.00 or more are staged for human approval in the StellarAdmin UI.",
+      "description": "Issues a full or partial payment refund for a paid or fulfilled order via the payment gateway. Refunds of $100.00 or more are staged for human approval in the Admin Panel.",
       "annotations": {
         "title": "Issue order refund",
         "readOnlyHint": false,
@@ -419,7 +419,7 @@ Every tool sets all four `annotations` explicitly (`readOnlyHint`, `destructiveH
         "properties": {
           "key": {
             "type": "string",
-            "description": "Order primary key."
+            "description": "Order record key."
           },
           "amount": {
             "type": "number",
@@ -469,7 +469,7 @@ For MCP clients that support pinning resources into context (such as IDE clients
     {
       "uriTemplate": "stellar://records/{slug}/{key}",
       "name": "Resource record",
-      "description": "Single MCP-projected record by resource slug and primary key.",
+      "description": "Single MCP-projected record by resource slug and record key.",
       "mimeType": "application/json"
     }
   ]
