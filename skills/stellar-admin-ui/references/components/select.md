@@ -64,7 +64,7 @@ Place `<sa-select-clear>` as a direct child of `<sa-select>` beside `<sa-select-
 | `placeholder` | `string` | — | — |
 | `presentation` | `SelectPresentation` | `Popover` | `Popover`, `Sheet`, `Auto` |
 | `readonly` | `bool` | `false` | `true`, `false` |
-| `required` | `bool` | — | `true`, `false` |
+| `required` | `bool` | `false` | `true`, `false` |
 | `size` | `SelectSize` | `Default` | `Default`, `Small` |
 | `status` | `SelectStatus` | `Idle` | `Idle`, `Loading`, `Error` |
 | `value` | `string` | — | — |

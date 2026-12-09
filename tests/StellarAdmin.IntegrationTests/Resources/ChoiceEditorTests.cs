@@ -410,7 +410,7 @@ public class ChoiceEditorTests
             .IsEqualTo("Business");
         var seats = document.RequiredElement("ui-segmented-control[name='Entity.Seat']");
         await Assert.That(seats.ClassList.Contains("seat-buttons")).IsTrue();
-        await Assert.That(seats.HasAttribute("required")).IsTrue();
+        await Assert.That(seats.HasAttribute("required")).IsFalse();
         await Assert.That(seats.QuerySelectorAll("ui-segmented-control-item").Length).IsEqualTo(2);
     }
 

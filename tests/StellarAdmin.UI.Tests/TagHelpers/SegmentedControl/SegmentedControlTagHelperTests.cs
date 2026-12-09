@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using StellarAdmin.UI.Tests.Support;
 
@@ -301,5 +303,50 @@ public class SegmentedControlTagHelperTests
         await Assert.That(firstScripts.Length).IsEqualTo(1);
         await Assert.That(firstScripts[0].GetAttribute("src")).EndsWith("/js/segmented-control.js");
         await Assert.That(secondScripts.Length).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task ProcessAsync_ModelBoundRequiredProperty_DoesNotEmitRequiredUnlessExplicitlySet()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var model = new RequiredChoiceModel();
+        var containerExplorer = context.Metadata.GetModelExplorerForType(
+            typeof(RequiredChoiceModel),
+            model
+        );
+        var sut = new SegmentedControlTagHelper(context.Generator)
+        {
+            ViewContext = context.ViewContext,
+            For = new ModelExpression(
+                nameof(RequiredChoiceModel.Cabin),
+                containerExplorer.GetExplorerForProperty(nameof(RequiredChoiceModel.Cabin))
+            ),
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(
+            sut,
+            parent =>
+                TagHelperRenderer.RenderChildAsync(
+                    new SegmentedControlItemTagHelper(context.Generator)
+                    {
+                        ViewContext = context.ViewContext,
+                        Value = "economy",
+                    },
+                    parent
+                )
+        );
+
+        // Assert
+        var control = html.QuerySelector("ui-segmented-control");
+        await Assert.That(control?.HasAttribute("required")).IsFalse();
+        await Assert.That(control?.HasAttribute("data-required")).IsFalse();
+    }
+
+    private sealed class RequiredChoiceModel
+    {
+        [Required]
+        public string Cabin { get; set; } = "";
     }
 }

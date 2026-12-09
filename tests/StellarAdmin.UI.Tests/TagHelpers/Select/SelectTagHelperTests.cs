@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using StellarAdmin.UI.Tests.Support;
@@ -521,8 +522,69 @@ public sealed class SelectTagHelperTests
         await Assert.That(html.QuerySelector("ui-select-item[data-selected]")).IsNull();
     }
 
+    [Test]
+    public async Task ProcessAsync_ModelBoundRequiredProperty_DoesNotEmitRequiredUnlessExplicitlySet()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var model = new RequiredSelectionModel();
+        var containerExplorer = context.Metadata.GetModelExplorerForType(
+            typeof(RequiredSelectionModel),
+            model
+        );
+        var sut = new SelectTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            For = new ModelExpression(
+                nameof(RequiredSelectionModel.Country),
+                containerExplorer.GetExplorerForProperty(nameof(RequiredSelectionModel.Country))
+            ),
+            Items = [new("South Africa", "za"), new("Netherlands", "nl")],
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var root = html.QuerySelector("ui-select");
+        var trigger = html.QuerySelector("button[data-slot=select-trigger]");
+        await Assert.That(root?.HasAttribute("required")).IsFalse();
+        await Assert.That(root?.HasAttribute("data-required")).IsFalse();
+        await Assert.That(trigger?.HasAttribute("data-required")).IsFalse();
+    }
+
+    [Test]
+    public async Task ProcessAsync_WhenRequiredIsTrue_EmitsRequiredAndDataRequired()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var sut = new SelectTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            Name = "country",
+            Required = true,
+            Items = [new("South Africa", "za"), new("Netherlands", "nl")],
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var root = html.QuerySelector("ui-select");
+        var trigger = html.QuerySelector("button[data-slot=select-trigger]");
+        await Assert.That(root?.HasAttribute("required")).IsTrue();
+        await Assert.That(root?.HasAttribute("data-required")).IsTrue();
+        await Assert.That(trigger?.HasAttribute("data-required")).IsTrue();
+    }
+
     private sealed class ForeignKeyModel
     {
         public int TravellerId { get; set; }
+    }
+
+    private sealed class RequiredSelectionModel
+    {
+        [Required]
+        public string Country { get; set; } = "";
     }
 }

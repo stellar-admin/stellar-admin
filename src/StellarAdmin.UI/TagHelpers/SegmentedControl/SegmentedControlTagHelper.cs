@@ -74,7 +74,7 @@ public sealed class SegmentedControlTagHelper : FieldInputBaseTagHelper<Segmente
     /// </summary>
     /// <value>
     ///     <see langword="true" /> if an option must be selected; otherwise,
-    ///     <see langword="false" />. The default is whether the bound property is required.
+    ///     <see langword="false" />. The default is <see langword="false" />.
     /// </value>
     [HtmlAttributeName("required")]
     public bool? Required { get; set; }
@@ -105,7 +105,7 @@ public sealed class SegmentedControlTagHelper : FieldInputBaseTagHelper<Segmente
         var name = ResolveName();
         var effectiveDisabled = Disabled == true;
         var effectiveReadOnly = !effectiveDisabled && ReadOnly == true;
-        var effectiveRequired = Required ?? For?.Metadata.IsRequired ?? false;
+        var effectiveRequired = Required == true;
         var effectiveOrientation = Orientation ?? SegmentedControlOrientation.Horizontal;
         var orientationText = effectiveOrientation.GetDataAttributeText();
         var invalid =

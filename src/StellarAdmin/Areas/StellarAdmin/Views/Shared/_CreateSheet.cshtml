@@ -29,7 +29,7 @@
 
     @* Without settling, htmx doesn't copy the old fields' attributes onto the new ones, which would reset the value of
        the invalid field that the component focuses *@
-    <form method="post" action="@Model.PostUrl" asp-antiforgery="true" hx-post="@Model.PostUrl" hx-target="closest [data-sheet='content']"
+    <form method="post" action="@Model.PostUrl" asp-antiforgery="true" novalidate hx-post="@Model.PostUrl" hx-target="closest [data-sheet='content']"
           hx-swap="innerHTML settle:0" class="flex min-h-0 flex-1 flex-col">
         <div class="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
             <sa-field-group>

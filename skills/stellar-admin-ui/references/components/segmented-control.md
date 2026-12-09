@@ -17,7 +17,7 @@ The component renders the `<ui-segmented-control>` web component (`@ui-sdk/web/s
 
 Listen for the `valuechange` event on `<sa-segmented-control>` and read `event.detail.value`.
 
-The control supports horizontal (default) and vertical (`orientation="SegmentedControlOrientation.Vertical"`) layouts, `loop` (default `true`, arrow-key wrapping), `readonly` (focusable, keeps appearance, and posts its value), `disabled` (on the parent or an individual item), `required` (defaults to bound model metadata), and `form` (associates the control with a form by `id` when placed outside the `<form>`).
+The control supports horizontal (default) and vertical (`orientation="SegmentedControlOrientation.Vertical"`) layouts, `loop` (default `true`, arrow-key wrapping), `readonly` (focusable, keeps appearance, and posts its value), `disabled` (on the parent or an individual item), `required` (default `false`), and `form` (associates the control with a form by `id` when placed outside the `<form>`).
 <!-- structure:end -->
 
 ## Tags
@@ -38,7 +38,7 @@ The control supports horizontal (default) and vertical (`orientation="SegmentedC
 | `loop` | `bool` | `true` | `true`, `false` |
 | `orientation` | `SegmentedControlOrientation` | `Horizontal` | `Horizontal`, `Vertical` |
 | `readonly` | `bool` | `false` | `true`, `false` |
-| `required` | `bool` | — | `true`, `false` |
+| `required` | `bool` | `false` | `true`, `false` |
 | `value` | `string` | — | — |
 | `class-names` | `SegmentedControlClassNames` | — | — |
 

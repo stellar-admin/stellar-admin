@@ -207,7 +207,7 @@ public sealed class SelectTagHelper : FieldInputBaseTagHelper<SelectClassNames>
     /// </summary>
     /// <value>
     ///     <see langword="true" /> if a selection is required; otherwise, <see langword="false" />.
-    ///     The default is whether the bound property is required.
+    ///     The default is <see langword="false" />.
     /// </value>
     [HtmlAttributeName("required")]
     public bool? Required { get; set; }
@@ -264,7 +264,7 @@ public sealed class SelectTagHelper : FieldInputBaseTagHelper<SelectClassNames>
         var effectiveSize = Size ?? SelectSize.Default;
         var effectiveDisabled = Disabled == true;
         var effectiveReadOnly = !effectiveDisabled && ReadOnly == true;
-        var effectiveRequired = Required ?? For?.Metadata.IsRequired ?? false;
+        var effectiveRequired = Required == true;
         var effectiveMultiple =
             Multiple
             ?? (For != null && ChoiceGroupValue.ElementType(For.Metadata.ModelType) != null);

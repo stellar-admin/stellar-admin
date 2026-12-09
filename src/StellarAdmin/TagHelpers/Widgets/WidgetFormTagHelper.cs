@@ -31,6 +31,7 @@ public sealed class WidgetFormTagHelper : TagHelper
     {
         output.TagName = "form";
         output.TagMode = TagMode.StartTagAndEndTag;
+        output.Attributes.SetAttribute("novalidate", "");
         output.Attributes.SetAttribute("data-slot", "widget-form");
         if (ViewContext.ViewData[ViewDataKeys.Widget] is not WidgetViewModel { Url: { } url })
         {

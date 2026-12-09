@@ -37,7 +37,7 @@
         Func<object?, object> form = @<text>
             @* Ctrl+Enter or Cmd+Enter submits the form, and Ctrl+Shift+Enter or Cmd+Shift+Enter saves and adds another. After
                adding another, the form focuses its first field *@
-            <form method="post" id="resource-form" data-resource-form data-focus-first-field="@(Model.FocusFirstField ? "true" : "false")">
+            <form method="post" id="resource-form" novalidate data-resource-form data-focus-first-field="@(Model.FocusFirstField ? "true" : "false")">
                 <sa-field-group>
                     @Html.ValidationSummary(excludePropertyErrors: true)
 

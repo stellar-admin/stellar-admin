@@ -246,6 +246,7 @@ public class LookupCreateTests
             .That(sheet.RequiredElement("ui-dialog-title.sa-sheet-title").TextContent)
             .IsEqualTo("Create Category");
         var form = sheet.RequiredElement("form");
+        await Assert.That(form.HasAttribute("novalidate")).IsTrue();
         await Assert.That(form.GetAttribute("hx-post")).IsEqualTo(CreateSheetUrl);
         await Assert
             .That(form.GetAttribute("hx-target"))

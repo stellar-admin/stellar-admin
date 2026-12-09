@@ -202,6 +202,7 @@ public class HomePageWidgetTests
         );
 
         // Assert
+        await Assert.That(form.HasAttribute("novalidate")).IsTrue();
         await Assert.That(form.GetAttribute("hx-target")).IsEqualTo("closest [data-slot='widget']");
         await Assert
             .That(changed.TextContents("[data-test='sales']"))

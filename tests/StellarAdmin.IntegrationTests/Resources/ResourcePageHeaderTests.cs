@@ -79,6 +79,7 @@ public class ResourcePageHeaderTests
         var actions = document.RequiredElement("[data-slot='page-header-actions']");
         var form = document.RequiredElement("form[data-resource-form]");
         await Assert.That(form.Id).IsEqualTo("resource-form");
+        await Assert.That(form.HasAttribute("novalidate")).IsTrue();
         await Assert.That(form.QuerySelector("button[type='submit']")).IsNull();
         await Assert
             .That(actions.RequiredElement("[data-form-submit]").GetAttribute("form"))
