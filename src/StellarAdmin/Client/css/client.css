@@ -1768,4 +1768,14 @@
     text-underline-offset: 2px;
     cursor: pointer;
   }
+
+  #index-page-data-grid > .validation-summary-errors {
+    width: auto;
+    margin: calc(3 * var(--sa-unit)) var(--_card-p);
+  }
+
+  .sa-resource-form :is(.validation-summary-errors, [aria-invalid="true"], .input-validation-error),
+  .sa-resource-view .validation-summary-errors {
+    scroll-margin-top: calc(var(--_page-header-height, 0px) + 5 * var(--sa-unit));
+  }
 }

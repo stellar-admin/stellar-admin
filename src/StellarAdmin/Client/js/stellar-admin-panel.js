@@ -275,18 +275,51 @@ const stickyHeaders = new ResizeObserver((entries) => {
   }
 });
 const measureStickyHeaders = (root) =>
-  root
-    .querySelectorAll?.(".sa-page-header[data-sticky]")
-    .forEach((header) => stickyHeaders.observe(header));
+  root.querySelectorAll?.(".sa-page-header[data-sticky]").forEach((header) => {
+    header.parentElement?.style.setProperty("--_page-header-height", `${header.offsetHeight}px`);
+    stickyHeaders.observe(header);
+  });
 measureStickyHeaders(document);
 document.addEventListener("htmx:load", (event) => measureStickyHeaders(event.target));
 
-document
-  .querySelector("form[data-focus-first-field='true']")
-  ?.querySelector(
-    "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *)",
+const firstFieldSelector =
+  "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *)";
+
+const invalidFieldSelector =
+  "[aria-invalid='true']:not([hidden] *), .input-validation-error:not([hidden] *)";
+
+// Focuses the target itself, or the first focusable control inside a non-focusable invalid container, and brings it into view
+function focusTarget(element) {
+  if (!element) {
+    return;
+  }
+
+  const focusable = element.matches?.(
+    "input, select, textarea, button, [tabindex], [contenteditable]",
   )
-  ?.focus();
+    ? element
+    : (element.querySelector?.(firstFieldSelector) ?? element);
+  focusable.focus();
+  focusable.scrollIntoView({ block: "nearest" });
+}
+
+// On a rejected form or view page, move focus to the first invalid field or the summary alert; after adding another,
+// focus the first field
+function focusResourcePage(root) {
+  const form = root.querySelector?.("form[data-resource-form]");
+  if (!form) {
+    focusTarget(root.querySelector?.(".sa-resource-view .validation-summary-errors"));
+    return;
+  }
+
+  focusTarget(
+    form.querySelector(invalidFieldSelector) ??
+      form.querySelector(".validation-summary-errors") ??
+      (form.dataset.focusFirstField === "true" ? form.querySelector(firstFieldSelector) : null),
+  );
+}
+
+focusResourcePage(document);
 
 // Index grid inline rows. One row is edited at a time: Edit or Add cancels the row being edited first. In the row,
 // Enter in a text field or Ctrl+Enter saves and Escape cancels, focusing the row's Edit button or the Add button again.
@@ -762,16 +795,15 @@ class AdminCreateSheet extends HTMLElement {
     }
   }
 
-  // The first field with an error has focus, or else the first field. After a swap, htmx puts focus back on the
-  // element with the previously focused id, so this waits until it has.
+  // The first field with an error has focus, then a summary alert, or else the first field. After a swap, htmx puts
+  // focus back on the element with the previously focused id, so this waits until it has.
   connectedCallback() {
     queueMicrotask(() => {
-      const field =
-        this.querySelector("[aria-invalid='true'], .input-validation-error") ??
-        this.querySelector(
-          "input:not([type='hidden'], [disabled], [hidden] *), select:not([disabled], [hidden] *), textarea:not([disabled], [hidden] *), [data-slot='select-trigger']:not([disabled], [hidden] *)",
-        );
-      field?.focus();
+      focusTarget(
+        this.querySelector(invalidFieldSelector) ??
+          this.querySelector(".validation-summary-errors") ??
+          this.querySelector(firstFieldSelector),
+      );
     });
   }
 }

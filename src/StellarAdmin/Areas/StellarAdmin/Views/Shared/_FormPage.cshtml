@@ -39,7 +39,7 @@
                adding another, the form focuses its first field *@
             <form method="post" id="resource-form" novalidate data-resource-form data-focus-first-field="@(Model.FocusFirstField ? "true" : "false")">
                 <sa-field-group>
-                    @Html.ValidationSummary(excludePropertyErrors: true)
+                    <partial name="_ValidationSummary" />
 
                     <sa-slot-outlet name="pre-form-fields"/>
 

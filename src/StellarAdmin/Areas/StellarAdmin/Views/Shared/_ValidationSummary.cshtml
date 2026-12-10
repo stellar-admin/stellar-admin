@@ -1,0 +1,23 @@
+@{
+    var errors = ViewData.ModelState.TryGetValue(ViewData.TemplateInfo.HtmlFieldPrefix, out var entry)
+        ? entry.Errors
+            .Select(error => string.IsNullOrEmpty(error.ErrorMessage) ? error.Exception?.Message : error.ErrorMessage)
+            .Where(message => !string.IsNullOrEmpty(message))
+            .ToArray()
+        : [];
+}
+
+@if (errors.Length > 0)
+{
+    <sa-alert variant="AlertVariant.Destructive" class="validation-summary-errors" tabindex="-1">
+        <sa-icon name="circle-alert" />
+        <sa-alert-description>
+            <ul>
+                @foreach (var message in errors)
+                {
+                    <li>@message</li>
+                }
+            </ul>
+        </sa-alert-description>
+    </sa-alert>
+}

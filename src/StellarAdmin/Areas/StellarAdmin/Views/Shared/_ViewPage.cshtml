@@ -27,7 +27,7 @@
         </sa-page-header-actions>
     </sa-page-header>
 
-    @Html.ValidationSummary(excludePropertyErrors: true)
+    <partial name="_ValidationSummary" />
 
     @if (widgets?.Top is { Count: > 0 } top)
     {

@@ -7,6 +7,8 @@ namespace StellarAdmin.Areas.StellarAdmin.Controllers;
 
 internal sealed partial class ResourceController<TResource>
 {
+    private const string DeleteFailedToastTitle = "This record couldn't be deleted.";
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(
@@ -89,6 +91,8 @@ internal sealed partial class ResourceController<TResource>
             {
                 ModelState.AddModelError(string.Empty, message);
             }
+
+            NotifySummaryErrors(DeleteFailedToastTitle);
         }
     }
 

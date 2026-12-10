@@ -33,7 +33,7 @@
           hx-swap="innerHTML settle:0" class="flex min-h-0 flex-1 flex-col">
         <div class="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
             <sa-field-group>
-                @Html.ValidationSummary(excludePropertyErrors: true)
+                <partial name="_ValidationSummary" />
 
                 @* Shown by the component when the form could not be posted *@
                 <sa-alert variant="AlertVariant.Destructive" data-create-sheet="error" hidden>

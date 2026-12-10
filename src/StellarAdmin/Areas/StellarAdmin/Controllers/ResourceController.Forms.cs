@@ -26,6 +26,7 @@ internal sealed partial class ResourceController<TResource>
 
     // Shown when a create or update handler throws
     private const string SaveFailedMessage = "This record couldn't be saved. Try again.";
+    private const string SaveFailedToastTitle = "This record couldn't be saved.";
 
     [HttpGet]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
@@ -85,6 +86,7 @@ internal sealed partial class ResourceController<TResource>
 
         if (result is not { IsSuccess: true })
         {
+            NotifySummaryErrors(SaveFailedToastTitle);
             return await CreateView(resource, cancellationToken);
         }
 
@@ -375,6 +377,7 @@ internal sealed partial class ResourceController<TResource>
         );
         if (!valid)
         {
+            NotifySummaryErrors(SaveFailedToastTitle);
             return await EditView(resource, id, recordTitle, summary, cancellationToken);
         }
 
@@ -392,6 +395,7 @@ internal sealed partial class ResourceController<TResource>
                 _resourceOptions.Edit.Fields,
                 ResourceFormPageViewModel.BindingPrefix
             );
+            NotifySummaryErrors(SaveFailedToastTitle);
             return await EditView(resource, id, recordTitle, summary, cancellationToken);
         }
 

@@ -8,7 +8,7 @@
      hx-select:inherited="#index-page-data-grid"
      hx-swap:inherited="outerHTML"
      hx-select-oob:inherited="#index-page-search, #index-page-scopes">
-    @Html.ValidationSummary(excludePropertyErrors: true)
+    <partial name="_ValidationSummary" />
     @if (Model.PartialLayout is { } partialLayout)
     {
         <div class="sa-resource-index-partial" hx-boost:inherited="false">

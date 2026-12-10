@@ -12,6 +12,7 @@ using Microsoft.Extensions.Options;
 using StellarAdmin.Diagnostics;
 using StellarAdmin.Resources;
 using StellarAdmin.Resources.Options;
+using StellarAdmin.UI.Toasts;
 using StellarAdmin.Widgets;
 
 namespace StellarAdmin.Areas.StellarAdmin.Controllers;
@@ -183,6 +184,39 @@ internal sealed partial class ResourceController<TResource>(
             "edit" when _resourceOptions.KeySelector is not null => _resourceOptions.Edit,
             _ => null,
         };
+
+    // Queues an error toast for model-level errors so failures are noticed alongside the alert at the top of the page
+    private void NotifySummaryErrors(string fallbackTitle)
+    {
+        if (!ModelState.TryGetValue(string.Empty, out var entry) || entry.Errors.Count == 0)
+        {
+            return;
+        }
+
+        var messages = entry
+            .Errors.Select(error =>
+                string.IsNullOrEmpty(error.ErrorMessage)
+                    ? error.Exception?.Message
+                    : error.ErrorMessage
+            )
+            .Where(message => !string.IsNullOrEmpty(message))
+            .Distinct()
+            .ToArray();
+        if (messages.Length == 0)
+        {
+            return;
+        }
+
+        var toasts = HttpContext.RequestServices.GetRequiredService<IToastNotifier>();
+        if (messages.Length == 1)
+        {
+            toasts.Error(messages[0]!);
+        }
+        else
+        {
+            toasts.Error(fallbackTitle, "Review the errors at the top of the page.");
+        }
+    }
 
     private ViewResult ResourceView(string action, object model)
     {
