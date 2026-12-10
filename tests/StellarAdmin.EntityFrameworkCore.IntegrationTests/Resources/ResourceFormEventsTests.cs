@@ -135,6 +135,131 @@ public class ResourceFormEventsTests
     }
 
     [Test]
+    public async Task OnCreating_FailByFieldName_ShowsErrorOnFieldAndSavesNothing()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+            resource.AllowCreate(create =>
+            {
+                create.Fields(fields =>
+                {
+                    fields.Add(product => product.Name);
+                    fields.Add(product => product.Price);
+                });
+                create.Events(events =>
+                    events.OnCreating = (context, _) =>
+                    {
+                        context.Fail("Price", "Price rejected by path.");
+
+                        return Task.CompletedTask;
+                    }
+                );
+            })
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products/create");
+        values["Entity.Name"] = "Rejected by path";
+        values["Entity.Price"] = "500";
+
+        // Act
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/create",
+            new FormUrlEncodedContent(values)
+        );
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert
+            .That(document.QuerySelector("[data-valmsg-for='Entity.Price']")!.TextContent)
+            .Contains("Price rejected by path.");
+        await Assert.That(document.QuerySelector(".validation-summary-errors")).IsNull();
+        using var scope = sut.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+        await Assert
+            .That(await db.Set<Product>().AnyAsync(product => product.Name == "Rejected by path"))
+            .IsFalse();
+    }
+
+    [Test]
+    [Arguments(null)]
+    [Arguments("")]
+    [Arguments("   ")]
+    public async Task OnCreating_FailByEmptyFieldName_ShowsErrorInSummary(string? fieldName)
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+            resource.AllowCreate(create =>
+            {
+                create.Fields(fields => fields.Add(product => product.Name));
+                create.Events(events =>
+                    events.OnCreating = (context, _) =>
+                    {
+                        context.Fail(fieldName, "Whole-form failure.");
+
+                        return Task.CompletedTask;
+                    }
+                );
+            })
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products/create");
+        values["Entity.Name"] = "Summary failure";
+
+        // Act
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/create",
+            new FormUrlEncodedContent(values)
+        );
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert
+            .That(document.QuerySelector(".validation-summary-errors")?.TextContent)
+            .Contains("Whole-form failure.");
+        await Assert
+            .That(document.QuerySelector("[data-valmsg-for='Entity.Name']")?.TextContent.Trim())
+            .IsEqualTo("");
+    }
+
+    [Test]
+    public async Task OnCreating_FailByUnmatchedFieldName_ShowsErrorInSummary()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+            resource.AllowCreate(create =>
+            {
+                create.Fields(fields => fields.Add(product => product.Name));
+                create.Events(events =>
+                    events.OnCreating = (context, _) =>
+                    {
+                        context.Fail("Price", "Unshown field failure.");
+
+                        return Task.CompletedTask;
+                    }
+                );
+            })
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products/create");
+        values["Entity.Name"] = "Unmatched path";
+
+        // Act
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/create",
+            new FormUrlEncodedContent(values)
+        );
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert
+            .That(document.QuerySelector(".validation-summary-errors")?.TextContent)
+            .Contains("Unshown field failure.");
+    }
+
+    [Test]
     public async Task OnCreating_FailAfterSavingItself_RollsBackTheSave()
     {
         // Arrange

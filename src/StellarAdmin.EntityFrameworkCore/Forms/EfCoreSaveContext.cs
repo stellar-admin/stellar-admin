@@ -58,6 +58,29 @@ public sealed class EfCoreSaveContext<TEntity, TModel> : EfCoreFormContext<TEnti
     }
 
     /// <summary>
+    ///     Rejects the save with an error on a field identified by its property path.
+    /// </summary>
+    /// <param name="fieldName">
+    ///     The property path of the field on the model, such as <c>Domain</c> or
+    ///     <c>Setting.Provider</c>, or <see langword="null" /> or white space for an error on the
+    ///     whole form.
+    /// </param>
+    /// <param name="message">The error message.</param>
+    /// <exception cref="ArgumentException">
+    ///     <paramref name="message" /> is <see langword="null" />, empty or white space.
+    /// </exception>
+    /// <remarks>
+    ///     Nothing is saved, including what the event saved itself. An error on a property that
+    ///     the form has no field for is shown for the whole form.
+    /// </remarks>
+    public void Fail(string? fieldName, string message)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(message);
+
+        _errors.Add(new(string.IsNullOrWhiteSpace(fieldName) ? null : fieldName.Trim(), message));
+    }
+
+    /// <summary>
     ///     Rejects the save with an error on a field.
     /// </summary>
     /// <typeparam name="TValue">The type of the field's value.</typeparam>

@@ -1,6 +1,6 @@
 # Field value conversion and validator integration
 
-Status: in progress (2026-12-10). Stage 0 ("Before" baseline) and Stage 1 (`HasConversion`) complete; ready for Stage 2.
+Status: in progress (2026-12-10). Stage 0 ("Before" baseline), Stage 1 (`HasConversion`), and Stage 2 (string-path `Fail` and `ScopeValidationErrors` fix) complete; ready for Stage 3.
 
 Make it unnecessary to write a wrapper form model and manual save hooks when an entity property is stored in one shape (such as a space-delimited string) and edited in another (such as a multi-select), and let applications plug existing async validators (such as FluentValidation `AbstractValidator<TEntity>`) directly into StellarAdmin with inline field errors.
 
@@ -201,10 +201,19 @@ Enable dynamic runtime property paths in `EfCoreSaveContext` for callers who do 
    - When a wrapped form model's entity property (e.g. `Entity.Setting`) implements `IValidatableObject` and returns a model-level error (no `MemberNames`), MVC keys it as `Entity.Setting`. Today `ScopeValidationErrors` treats `Entity.Setting` as an unrelated property because it starts with `Entity.` and silently drops it.
    - Recognize the wrapped `ResourcePropertyName` key (`{prefix}.{ResourcePropertyName}`) as a model-level error and move it to the form summary.
 
-### Stage 2 milestone on the reproducing scenario
+### Stage 2 milestone on the reproducing scenario (completed 2026-12-10)
 
-- Update the scenario's manual validator loop to call `context.Fail(error.PropertyName, error.ErrorMessage)` and assert that errors now render inline under `Domain` and `Provider`, while model-level errors render in the summary.
-- Add unit and integration tests for `Fail(string?, string)`, unmatched paths falling back to summary, and wrapped-entity `IValidatableObject` model-level errors.
+Added `EfCoreSaveContext<TEntity, TModel>.Fail(string? fieldName, string message)` in `src/StellarAdmin.EntityFrameworkCore/Forms/EfCoreSaveContext.cs` (treating `null`/whitespace `fieldName` as a form-level error and keeping paths model-relative) with its entry in `src/StellarAdmin.EntityFrameworkCore/PublicAPI.Unshipped.txt`, and fixed `ScopeValidationErrors` in `src/StellarAdmin/Areas/StellarAdmin/Controllers/ResourceController.Binding.cs` so container keys that hold configured fields (such as a wrapped entity's model-level `IValidatableObject` error at `Entity.Setting`) move to the validation summary instead of being dropped.
+
+Updated both `tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/Resources/AncillariesSettingScenarioTests.cs` and `sandbox/AdminPlayground/Resources/AncillariesSettings/AncillariesSettingResourceRegistration.cs` to pass `error.PropertyName` into `context.Fail(error.PropertyName, error.ErrorMessage)`, asserting that `Domain` and `Provider` errors render inline while model-level errors stay in the summary.
+
+Added integration tests in `tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/Resources/ResourceFormEventsTests.cs`, `tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/Resources/ResourceWrappedModelTests.cs`, and `tests/StellarAdmin.IntegrationTests/Resources/ResourceCustomEditTests.cs` covering matching field paths, null/empty/whitespace paths, unmatched paths falling back to the summary, nested wrapped-model paths, wrapped-entity `IValidatableObject` model-level errors moving to the summary, and unconfigured required properties on wrapped entities remaining ignored.
+
+Verification (2026-12-10):
+- `dotnet build sandbox/AdminPlayground/AdminPlayground.csproj` — succeeded (0 warnings, 0 errors).
+- `dotnet test --project tests/StellarAdmin.Tests/StellarAdmin.Tests.csproj` — 437/437 passed.
+- `dotnet test --project tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj` — 820/820 passed.
+- `dotnet test --project tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/StellarAdmin.EntityFrameworkCore.IntegrationTests.csproj` — 202/202 passed.
 
 ---
 

@@ -149,6 +149,7 @@ internal sealed partial class ResourceController<TResource>
         var boundFields = formFields
             .Where(field => field.Binder is not null && fields.Contains(field.FieldName))
             .ToArray();
+        var editableFields = fields;
         fields = fields
             .Except(boundFields.Select(field => field.FieldName), StringComparer.Ordinal)
             .ToHashSet(StringComparer.Ordinal);
@@ -178,6 +179,7 @@ internal sealed partial class ResourceController<TResource>
         {
             ScopeValidationErrors(
                 fields,
+                editableFields,
                 formFields
                     .Where(CollectionEditorValidator.ShowsRowErrors)
                     .Select(field => field.FieldName),
@@ -348,10 +350,12 @@ internal sealed partial class ResourceController<TResource>
     // Validation checks the whole model, but the form only sets its configured fields. The errors of
     // other properties are dropped, such as a required navigation whose foreign key is a field, and
     // the data source still rejects what it can't save. An error no field displays, such as the
-    // model's own, moves to the summary so a submission never fails without a message. A list or
-    // dictionary editor shows an item's error, such as Highlights[2], under its row.
+    // model's own or a container of configured fields like a wrapped entity, moves to the summary
+    // so a submission never fails without a message. A list or dictionary editor shows an item's
+    // error, such as Highlights[2], under its row.
     private void ScopeValidationErrors(
         HashSet<string> fields,
+        HashSet<string> allFields,
         IEnumerable<string> rowFields,
         string prefix
     )
@@ -359,6 +363,9 @@ internal sealed partial class ResourceController<TResource>
         var fieldKeys = fields
             .Select(field => ModelNames.CreatePropertyModelName(prefix, field))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var allFieldKeys = allFields
+            .Select(field => ModelNames.CreatePropertyModelName(prefix, field))
+            .ToArray();
         var rowFieldKeys = rowFields
             .Where(fields.Contains)
             .Select(field => ModelNames.CreatePropertyModelName(prefix, field))
@@ -382,8 +389,12 @@ internal sealed partial class ResourceController<TResource>
                 key.StartsWith(fieldKey + ".", StringComparison.OrdinalIgnoreCase)
                 || key.StartsWith(fieldKey + "[", StringComparison.OrdinalIgnoreCase)
             );
+            var containsField = allFieldKeys.Any(fieldKey =>
+                fieldKey.StartsWith(key + ".", StringComparison.OrdinalIgnoreCase)
+            );
             var otherProperty =
                 !withinField
+                && !containsField
                 && (
                     prefix.Length == 0
                     || key.StartsWith(prefix + ".", StringComparison.OrdinalIgnoreCase)

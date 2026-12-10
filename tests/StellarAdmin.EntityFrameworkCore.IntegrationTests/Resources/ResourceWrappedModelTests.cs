@@ -209,6 +209,53 @@ public class ResourceWrappedModelTests
     }
 
     [Test]
+    public async Task Edit_FailByNestedFieldName_ShowsErrorUnderEntityField()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+            resource.AllowEdit<EditProductModel>(
+                model => model.Product,
+                edit =>
+                {
+                    edit.Fields(fields =>
+                    {
+                        fields.Add(model => model.Product.Name);
+                        fields.Add(model => model.Product.Price);
+                        fields.Add(model => model.Reason);
+                    });
+                    edit.Events(events =>
+                        events.OnUpdating = (context, _) =>
+                        {
+                            context.Fail("Product.Price", "Rejected by nested path.");
+
+                            return Task.CompletedTask;
+                        }
+                    );
+                }
+            )
+        );
+        using var client = sut.CreateClient();
+        var values = (await PrepareForm(client, "/stellaradmin/products/edit/2")).ToList();
+        values.Add(new("Entity.Product.Name", "Green apple"));
+        values.Add(new("Entity.Product.Price", "22"));
+        values.Add(new("Entity.Reason", "Because"));
+
+        // Act
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/edit/2",
+            new FormUrlEncodedContent(values)
+        );
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert
+            .That(document.QuerySelector("[data-valmsg-for='Entity.Product.Price']")!.TextContent)
+            .Contains("Rejected by nested path.");
+        await Assert.That(document.QuerySelector(".validation-summary-errors")).IsNull();
+    }
+
+    [Test]
     public async Task Edit_ValidatableModelErrorOnEntityField_ShowsUnderField()
     {
         // Arrange

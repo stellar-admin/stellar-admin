@@ -17,9 +17,10 @@ using static StellarAdmin.Testing.FormTestHelpers;
 
 namespace StellarAdmin.EntityFrameworkCore.IntegrationTests.Resources;
 
-// Reproduces the motivating customer scenario after Stage 1 (HasConversion): an EF Core entity
+// Reproduces the motivating customer scenario after Stage 2 (string-path Fail): an EF Core entity
 // storing a space-delimited string column edited directly with a dependent multi-select
-// SelectEditor via HasConversion, still using manual save-event validation until Stages 2 and 3.
+// SelectEditor via HasConversion, passing runtime validator property names to context.Fail until
+// Stage 3 replaces the manual save-event loops.
 public class AncillariesSettingScenarioTests
 {
     private const string CreateUrl = "/stellaradmin/ancillaries-settings/create";
@@ -177,7 +178,7 @@ public class AncillariesSettingScenarioTests
     }
 
     [Test]
-    public async Task Create_OverlappingDomains_RejectsWithoutPersistingAndShowsErrorInSummaryOnly()
+    public async Task Create_OverlappingDomains_RejectsWithoutPersistingAndShowsErrorOnDomainField()
     {
         // Arrange
         await using var sut = await CreateHostAsync();
@@ -194,11 +195,9 @@ public class AncillariesSettingScenarioTests
         // Assert
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
         await Assert
-            .That(document.QuerySelector(".validation-summary-errors")?.TextContent)
-            .Contains("Domains already configured for Alpha: AU.");
-        await Assert
             .That(document.QuerySelector("[data-valmsg-for='Entity.Domain']")?.TextContent.Trim())
-            .IsEqualTo("");
+            .Contains("Domains already configured for Alpha: AU.");
+        await Assert.That(document.QuerySelector(".validation-summary-errors")).IsNull();
 
         using var scope = sut.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AncillariesDbContext>();
@@ -206,7 +205,7 @@ public class AncillariesSettingScenarioTests
     }
 
     [Test]
-    public async Task Edit_OverlappingDomains_RejectsWithoutPersistingAndShowsErrorInSummaryOnly()
+    public async Task Edit_OverlappingDomains_RejectsWithoutPersistingAndShowsErrorOnDomainField()
     {
         // Arrange
         await using var sut = await CreateHostAsync();
@@ -226,11 +225,9 @@ public class AncillariesSettingScenarioTests
         // Assert
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
         await Assert
-            .That(document.QuerySelector(".validation-summary-errors")?.TextContent)
-            .Contains("Domains already configured for Alpha: JP.");
-        await Assert
             .That(document.QuerySelector("[data-valmsg-for='Entity.Domain']")?.TextContent.Trim())
-            .IsEqualTo("");
+            .Contains("Domains already configured for Alpha: JP.");
+        await Assert.That(document.QuerySelector(".validation-summary-errors")).IsNull();
 
         using var scope = sut.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AncillariesDbContext>();
@@ -239,7 +236,7 @@ public class AncillariesSettingScenarioTests
     }
 
     [Test]
-    public async Task Create_MultipleValidatorErrors_AccumulatesAllErrorsInSummaryOnly()
+    public async Task Create_MultipleValidatorErrors_ShowsEachErrorOnItsField()
     {
         // Arrange
         await using var sut = await CreateHostAsync();
@@ -254,15 +251,13 @@ public class AncillariesSettingScenarioTests
 
         // Assert
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
-        var summary = document.QuerySelector(".validation-summary-errors")?.TextContent;
-        await Assert.That(summary).Contains("Provider is not allowed.");
-        await Assert.That(summary).Contains("Select at least one domain.");
         await Assert
             .That(document.QuerySelector("[data-valmsg-for='Entity.Provider']")?.TextContent.Trim())
-            .IsEqualTo("");
+            .Contains("Provider is not allowed.");
         await Assert
             .That(document.QuerySelector("[data-valmsg-for='Entity.Domain']")?.TextContent.Trim())
-            .IsEqualTo("");
+            .Contains("Select at least one domain.");
+        await Assert.That(document.QuerySelector(".validation-summary-errors")).IsNull();
 
         using var scope = sut.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AncillariesDbContext>();
@@ -290,6 +285,12 @@ public class AncillariesSettingScenarioTests
         await Assert
             .That(document.QuerySelector(".validation-summary-errors")?.TextContent)
             .Contains("Beta allows at most two domains per setting.");
+        await Assert
+            .That(document.QuerySelector("[data-valmsg-for='Entity.Provider']")?.TextContent.Trim())
+            .IsEqualTo("");
+        await Assert
+            .That(document.QuerySelector("[data-valmsg-for='Entity.Domain']")?.TextContent.Trim())
+            .IsEqualTo("");
 
         using var scope = sut.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AncillariesDbContext>();
@@ -387,7 +388,7 @@ public class AncillariesSettingScenarioTests
                             );
                             foreach (var error in result.Errors)
                             {
-                                context.Fail(error.ErrorMessage);
+                                context.Fail(error.PropertyName, error.ErrorMessage);
                             }
                         }
                     );
@@ -408,7 +409,7 @@ public class AncillariesSettingScenarioTests
                             );
                             foreach (var error in result.Errors)
                             {
-                                context.Fail(error.ErrorMessage);
+                                context.Fail(error.PropertyName, error.ErrorMessage);
                             }
                         }
                     );

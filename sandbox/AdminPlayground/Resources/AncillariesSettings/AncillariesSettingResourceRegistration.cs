@@ -75,7 +75,7 @@ internal static class AncillariesSettingResourceRegistration
                         );
                         foreach (var error in result.Errors)
                         {
-                            context.Fail(error.ErrorMessage);
+                            context.Fail(error.PropertyName, error.ErrorMessage);
                         }
                     }
                 );
@@ -96,7 +96,7 @@ internal static class AncillariesSettingResourceRegistration
                         );
                         foreach (var error in result.Errors)
                         {
-                            context.Fail(error.ErrorMessage);
+                            context.Fail(error.PropertyName, error.ErrorMessage);
                         }
                     }
                 );
