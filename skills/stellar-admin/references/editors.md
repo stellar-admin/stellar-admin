@@ -61,7 +61,7 @@ fields.Add(booking => booking.Notes, field =>
 | Image stored as a file name, key or URL | `ImageEditor` ([images](#images)) |
 | Name of an icon (an amenity's or a category's icon) | `IconEditor` ([icons](#icons)) |
 
-Use each built-in editor's `Use…Editor` method rather than `UseEditor<T>` (choice, dictionary and lookup editors have internal constructors, so `UseEditor<NativeSelectEditor>` doesn't compile). There is no general file upload, colour or tag-input editor, and no editor for a list of records or complex values.
+Use each built-in editor's `Use…Editor` method rather than `UseEditor<T>` (choice, dictionary and lookup editors have internal constructors, so `UseEditor<NativeSelectEditor>` doesn't compile). There is no general file upload, colour or tag-input editor, and no editor for a list of records or complex values. To pair an editor with a property stored in a different shape (such as editing a delimited string with a multi-select `SelectEditor`), call `HasConversion(convert, convertBack)` on the field ([value conversion](forms.md#value-conversion)).
 
 A `string` without `[DataType]` gets a single-line text input regardless of length. Long text (descriptions, bios, notes, often with no `MaxLength` or a large one) needs `TextareaEditor`, or `RichTextEditor` when stored values contain HTML tags or app views render the property with `Html.Raw`. Use `RichTextEditor` only for HTML because plain text loses its line breaks.
 

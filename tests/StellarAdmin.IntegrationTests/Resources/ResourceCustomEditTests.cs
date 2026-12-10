@@ -280,6 +280,67 @@ public class ResourceCustomEditTests
             .Contains("A discontinued product can't be edited.");
     }
 
+    [Test]
+    public async Task WrappedEntityModelError_ShowsInSummaryWithoutPersisting()
+    {
+        // Arrange
+        var state = new ProductState([new(7, "Notebook", 8.50m)]);
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            state,
+            resource =>
+            {
+                resource.UseKey(product => product.Id);
+                resource.AllowEdit<WrappedCheckedProductModel, WrappedCheckedProductHandler>(edit =>
+                    edit.Fields(fields => fields.Add(model => model.Product.ProductName))
+                );
+            }
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products/edit/7");
+        values["Entity.Product.ProductName"] = "Discontinued";
+        using var content = new FormUrlEncodedContent(values);
+
+        // Act
+        using var response = await client.PostAsync("/stellaradmin/products/edit/7", content);
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(state.UpdateCalls).IsEqualTo(0);
+        var document = await response.ReadDocumentAsync();
+        await Assert
+            .That(document.RequiredElement(".validation-summary-errors").TextContent)
+            .Contains("A discontinued product can't be edited.");
+    }
+
+    [Test]
+    public async Task WrappedEntityUnconfiguredRequiredProperty_DoesNotBlockSave()
+    {
+        // Arrange
+        var state = new ProductState([new(7, "Notebook", 8.50m)]);
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            state,
+            resource =>
+            {
+                resource.UseKey(product => product.Id);
+                resource.AllowEdit<WrappedUnconfiguredModel, WrappedUnconfiguredHandler>(edit =>
+                    edit.Fields(fields => fields.Add(model => model.Product.ProductName))
+                );
+            }
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products/edit/7");
+        values["Entity.Product.ProductName"] = "Updated notebook";
+        using var content = new FormUrlEncodedContent(values);
+
+        // Act
+        using var response = await client.PostAsync("/stellaradmin/products/edit/7", content);
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(state.UpdateCalls).IsEqualTo(1);
+        await Assert.That(state.Products.Single().Name).IsEqualTo("Updated notebook");
+    }
+
     private static void Configure(ResourceBuilder<Product> resource)
     {
         resource.UseKey(product => product.Id);
@@ -309,6 +370,90 @@ public class ResourceCustomEditTests
                 yield return new ValidationResult("A discontinued product can't be edited.");
             }
         }
+    }
+
+    public sealed class UnconfiguredRequiredProductModel
+    {
+        public int Id { get; set; }
+
+        public decimal Price { get; set; }
+
+        public string ProductName { get; set; } = "";
+
+        [Required]
+        public string UnconfiguredRequired { get; set; } = "";
+    }
+
+    public sealed class WrappedCheckedProductModel
+    {
+        public CheckedProductModel Product { get; set; } = new();
+    }
+
+    public sealed class WrappedCheckedProductHandler(ProductDataSource source)
+        : IResourceEditHandler<WrappedCheckedProductModel>
+    {
+        public async Task<WrappedCheckedProductModel?> FindAsync(
+            string id,
+            CancellationToken cancellationToken
+        ) =>
+            await source.FindAsync(id, cancellationToken) is { } product
+                ? new()
+                {
+                    Product = new()
+                    {
+                        Id = product.Id,
+                        Price = product.Price,
+                        ProductName = product.Name,
+                    },
+                }
+                : null;
+
+        public Task<ResourceOperationResult> UpdateAsync(
+            string id,
+            WrappedCheckedProductModel model,
+            CancellationToken cancellationToken
+        ) =>
+            source.UpdateAsync(
+                id,
+                new(model.Product.Id, model.Product.ProductName, model.Product.Price),
+                cancellationToken
+            );
+    }
+
+    public sealed class WrappedUnconfiguredModel
+    {
+        public UnconfiguredRequiredProductModel Product { get; set; } = new();
+    }
+
+    public sealed class WrappedUnconfiguredHandler(ProductDataSource source)
+        : IResourceEditHandler<WrappedUnconfiguredModel>
+    {
+        public async Task<WrappedUnconfiguredModel?> FindAsync(
+            string id,
+            CancellationToken cancellationToken
+        ) =>
+            await source.FindAsync(id, cancellationToken) is { } product
+                ? new()
+                {
+                    Product = new()
+                    {
+                        Id = product.Id,
+                        Price = product.Price,
+                        ProductName = product.Name,
+                    },
+                }
+                : null;
+
+        public Task<ResourceOperationResult> UpdateAsync(
+            string id,
+            WrappedUnconfiguredModel model,
+            CancellationToken cancellationToken
+        ) =>
+            source.UpdateAsync(
+                id,
+                new(model.Product.Id, model.Product.ProductName, model.Product.Price),
+                cancellationToken
+            );
     }
 
     public sealed class CheckedProductHandler(ProductDataSource source)

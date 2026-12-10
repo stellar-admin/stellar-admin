@@ -1,6 +1,7 @@
 using AdminPlayground.Dashboard;
 using AdminPlayground.Data;
 using AdminPlayground.Resources.Amenities;
+using AdminPlayground.Resources.AncillariesSettings;
 using AdminPlayground.Resources.Categories;
 using AdminPlayground.Resources.Customers;
 using AdminPlayground.Resources.Departments;
@@ -16,6 +17,7 @@ using AdminPlayground.Resources.Trips;
 using AdminPlayground.Resources.Users;
 using Microsoft.EntityFrameworkCore;
 using StellarAdmin;
+using StellarAdmin.Resources;
 using StellarAdmin.Sidebar;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -41,6 +43,8 @@ builder
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddSingleton<CustomerDataSource>();
+builder.Services.AddScoped<IExternalValidator<AncillariesSetting>, AncillariesSettingValidator>();
+builder.Services.AddScoped(typeof(IResourceValidator<>), typeof(ExternalResourceValidator<>));
 builder.Services.AddStellarAdmin(admin =>
 {
     admin.AddStylesheet(
@@ -90,6 +94,7 @@ builder.Services.AddStellarAdmin(admin =>
     admin.AddProductResource();
     admin.AddCategoryResource();
     admin.AddTagResource();
+    admin.AddAncillariesSettingResource();
     admin.AddFieldEditorGallery();
     admin.AddFormLayoutGallery();
     admin.AddMisconfiguredExcursionResource();

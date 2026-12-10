@@ -17,6 +17,47 @@ namespace AdminPlayground.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.11");
 
+            modelBuilder.Entity("AdminPlayground.Data.AncillariesSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Domain")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AncillariesSettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Domain = "AU NZ",
+                            Provider = "Alpha"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Domain = "US CA",
+                            Provider = "Beta"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Domain = "JP",
+                            Provider = "Alpha"
+                        });
+                });
+
             modelBuilder.Entity("AdminPlayground.Data.ApplicationRole", b =>
                 {
                     b.Property<string>("Id")

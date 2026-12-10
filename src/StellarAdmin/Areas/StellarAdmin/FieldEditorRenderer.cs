@@ -32,12 +32,16 @@ internal static class FieldEditorRenderer
                 );
         }
 
-        return field.Binder is null
-            ? explorer
-            : explorer.Container.GetExplorerForExpression(
-                explorer.Metadata,
-                field.GetValue(model, services)
-            );
+        if (field.Binder is null)
+        {
+            return explorer;
+        }
+
+        var metadata = ConvertedFieldMetadata.ForField(field, metadataProvider, services);
+        return explorer.Container.GetExplorerForExpression(
+            metadata,
+            field.GetValue(model, services)
+        );
     }
 
     // A form's field, from the editor data and templates the form prepared. A field whose items depend on other fields
@@ -63,7 +67,7 @@ internal static class FieldEditorRenderer
                 EditorData = editorData,
                 Editor = field.Editor,
                 FieldName = field.FieldName,
-                IsBound = field.Binder is not null,
+                IsBound = field.Binder is { RequiresSetter: false },
                 IsDisabled = field.IsDisabled,
                 IsReadOnly = field.IsReadOnly(model),
                 Title = FieldLabels.Get(

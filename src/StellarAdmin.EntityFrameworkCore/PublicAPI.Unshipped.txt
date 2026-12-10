@@ -89,6 +89,7 @@ StellarAdmin.EntityFrameworkCore.EfCoreResourceEditBuilder<TEntity, TModel>.UseE
 StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity, TModel>
 StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity, TModel>.Entry.get -> Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<TEntity!>!
 StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity, TModel>.Fail(string! message) -> void
+StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity, TModel>.Fail(string? fieldName, string! message) -> void
 StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity, TModel>.Fail<TValue>(System.Linq.Expressions.Expression<System.Func<TModel, TValue>!>! field, string! message) -> void
 StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity, TModel>.Handled() -> void
 virtual StellarAdmin.EntityFrameworkCore.EfCoreCreateEvents<TEntity, TModel>.CreatingAsync(StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity!, TModel>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

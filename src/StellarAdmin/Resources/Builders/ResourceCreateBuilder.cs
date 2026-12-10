@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using StellarAdmin.Diagnostics;
 using StellarAdmin.Resources.Options;
 using StellarAdmin.UI;
@@ -152,6 +153,26 @@ public class ResourceCreateBuilder<TModel>
     }
 
     /// <summary>
+    ///     Adds a validator that runs before the create form saves a record.
+    /// </summary>
+    /// <typeparam name="TValidator">The type of the validator.</typeparam>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <remarks>
+    ///     Registers <typeparamref name="TValidator" /> as a scoped service if it isn't registered
+    ///     already. Validators registered in dependency injection as
+    ///     <see cref="IResourceValidator{TResource}" /> also run automatically without calling this
+    ///     method; a validator registered both ways runs once.
+    /// </remarks>
+    public ResourceCreateBuilder<TModel> UseValidator<TValidator>()
+        where TValidator : class, IResourceValidator<TModel>
+    {
+        _services.TryAddScoped<TValidator>();
+        _configure(options => options.ValidatorTypes.Add(typeof(TValidator)));
+
+        return this;
+    }
+
+    /// <summary>
     ///     Configures the widgets shown on the create page.
     /// </summary>
     /// <param name="configure">A delegate that adds the widgets.</param>
@@ -225,4 +246,7 @@ public class ResourceCreateBuilder<TModel>
 
         _configure(options => options.ResourcePropertyName = propertyName);
     }
+
+    internal void UseHandlerValidation() =>
+        _configure(options => options.ValidatesInHandler = true);
 }

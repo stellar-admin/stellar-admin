@@ -36,11 +36,7 @@ internal static class CollectionEditorValidator
                 continue;
             }
 
-            var property = field.PropertyPath[^1];
-            var metadata = metadataProvider.GetMetadataForProperty(
-                property.DeclaringType!,
-                property.Name
-            );
+            var metadata = ConvertedFieldMetadata.ForField(field, metadataProvider, services);
             var fieldLabel = FieldLabels.Get(field, services, metadataProvider);
             switch (field.Editor)
             {

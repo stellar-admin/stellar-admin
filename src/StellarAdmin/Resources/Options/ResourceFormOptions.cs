@@ -68,6 +68,11 @@ public abstract class ResourceFormOptions : IFormScope
 
     internal ConfigurationSource? Source { get; set; }
 
+    // Set by integrations (such as EF Core) that run IResourceValidator inside their save handler
+    internal bool ValidatesInHandler { get; set; }
+
+    internal List<Type> ValidatorTypes { get; } = [];
+
     // The widgets as configured, then, once checked, those that can be shown
     internal List<WidgetOptions> Widgets { get; } = [];
 
@@ -110,6 +115,15 @@ public abstract class ResourceFormOptions : IFormScope
         && field.FieldName.StartsWith(property + ".", StringComparison.Ordinal)
             ? field.FieldName[(property.Length + 1)..]
             : field.FieldName;
+
+    internal abstract Task<IReadOnlyList<ResourceValidationError>> ValidateAsync<TResource>(
+        IServiceProvider services,
+        object? resource,
+        object model,
+        ResourceValidationOperation operation,
+        IReadOnlyList<Type> resourceValidatorTypes,
+        CancellationToken cancellationToken
+    );
 
     internal static IEnumerable<FormDisplayFieldOptions> EnumerateDisplayFields(
         IEnumerable<FormItemOptions> items

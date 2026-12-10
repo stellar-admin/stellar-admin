@@ -868,13 +868,29 @@ internal sealed partial class ResourceController<TResource>
         }
 
         var result = await RunHandlerAsync(
-            () =>
-                _resourceOptions.CreateHandler is { } handler
-                    ? handler(HttpContext.RequestServices, resource, cancellationToken)
-                    : ((IResourceCreateHandler<TResource>)dataSource).CreateAsync(
+            async () =>
+            {
+                if (
+                    !create.ValidatesInHandler
+                    && await ValidateFormAsync(
+                        create,
+                        resource,
+                        ResourceValidationOperation.Create,
+                        cancellationToken
+                    )
+                        is { Count: > 0 } errors
+                )
+                {
+                    return ResourceOperationResult.ValidationFailed(errors);
+                }
+
+                return _resourceOptions.CreateHandler is { } handler
+                    ? await handler(HttpContext.RequestServices, resource, cancellationToken)
+                    : await ((IResourceCreateHandler<TResource>)dataSource).CreateAsync(
                         (TResource)resource,
                         cancellationToken
-                    ),
+                    );
+            },
             "create",
             SaveFailedMessage,
             cancellationToken
@@ -901,16 +917,48 @@ internal sealed partial class ResourceController<TResource>
         CancellationToken cancellationToken
     ) =>
         RunHandlerAsync(
-            () =>
-                _resourceOptions.EditHandler is { } handler
-                    ? handler(HttpContext.RequestServices, id, resource, cancellationToken)
-                    : ((IResourceEditHandler<TResource>)dataSource).UpdateAsync(
+            async () =>
+            {
+                var edit = _resourceOptions.Edit!;
+                if (
+                    !edit.ValidatesInHandler
+                    && await ValidateFormAsync(
+                        edit,
+                        resource,
+                        ResourceValidationOperation.Edit,
+                        cancellationToken
+                    )
+                        is { Count: > 0 } errors
+                )
+                {
+                    return ResourceOperationResult.ValidationFailed(errors);
+                }
+
+                return _resourceOptions.EditHandler is { } handler
+                    ? await handler(HttpContext.RequestServices, id, resource, cancellationToken)
+                    : await ((IResourceEditHandler<TResource>)dataSource).UpdateAsync(
                         id,
                         (TResource)resource,
                         cancellationToken
-                    ),
+                    );
+            },
             "update",
             SaveFailedMessage,
+            cancellationToken
+        );
+
+    private Task<IReadOnlyList<ResourceValidationError>> ValidateFormAsync(
+        ResourceFormOptions form,
+        object model,
+        ResourceValidationOperation operation,
+        CancellationToken cancellationToken
+    ) =>
+        form.ValidateAsync<TResource>(
+            HttpContext.RequestServices,
+            FindResource(model, form),
+            model,
+            operation,
+            _resourceOptions.ValidatorTypes,
             cancellationToken
         );
 }

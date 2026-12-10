@@ -20,17 +20,18 @@ internal static class CollectionEditorCheck
         {
             var property = field.PropertyPath[^1];
             if (
-                field is not { Editor: null, Binder: null }
+                field.Editor is not null
+                || field.Binder is { ValueType: null }
                 || property.IsDefined(typeof(UIHintAttribute), inherit: true)
             )
             {
                 continue;
             }
 
+            var valueType = field.Binder?.ValueType ?? property.PropertyType;
             FieldEditor? editor =
-                CollectionEditorTypes.ListElementType(property.PropertyType) is not null
-                    ? new ListEditor()
-                : CollectionEditorTypes.DictionaryTypes(property.PropertyType) is not null
+                CollectionEditorTypes.ListElementType(valueType) is not null ? new ListEditor()
+                : CollectionEditorTypes.DictionaryTypes(valueType) is not null
                     ? new DictionaryEditor()
                 : null;
             if (editor is not null)

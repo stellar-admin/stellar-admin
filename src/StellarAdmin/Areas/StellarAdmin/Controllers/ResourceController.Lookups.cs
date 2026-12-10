@@ -332,12 +332,13 @@ internal sealed partial class ResourceController<TResource>
     private Type? GetValueType(FormFieldOptions options, ResourceLookupQuery query) =>
         options.Binder is null
             ? options.PropertyPath[^1].PropertyType
-            : options
-                .GetValue(
-                    CreateFormModel(query.Form!, RouteData.Values["id"] as string),
-                    HttpContext.RequestServices
-                )
-                ?.GetType();
+            : options.Binder.ValueType
+                ?? options
+                    .GetValue(
+                        CreateFormModel(query.Form!, RouteData.Values["id"] as string),
+                        HttpContext.RequestServices
+                    )
+                    ?.GetType();
 
     // A lookup URL with the values of the fields the lookup's items depend on, from the current request
     private string WithParentValues(string url) =>

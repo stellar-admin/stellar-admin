@@ -29,4 +29,23 @@ public sealed class ResourceCreateOptions<TModel> : ResourceCreateOptions
         Factory is { } factory ? factory() : Activator.CreateInstance<TModel>()!;
 
     internal override object CreateModel() => CreateInstance()!;
+
+    internal override Task<IReadOnlyList<ResourceValidationError>> ValidateAsync<TResource>(
+        IServiceProvider services,
+        object? resource,
+        object model,
+        ResourceValidationOperation operation,
+        IReadOnlyList<Type> resourceValidatorTypes,
+        CancellationToken cancellationToken
+    ) =>
+        ResourceValidatorRunner.ValidateAsync<TResource, TModel>(
+            services,
+            resource,
+            (TModel)model,
+            operation,
+            resourceValidatorTypes,
+            ValidatorTypes,
+            ResourcePropertyName,
+            cancellationToken
+        );
 }

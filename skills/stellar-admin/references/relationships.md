@@ -217,7 +217,8 @@ fields.Add(trip => trip.CityId)
 - The form a filter or loader receives holds only the fields named in `DependsOn` (and the key on an edit page), while every other property has its default value. A filter that reads `trip.Region` needs `.DependsOn(trip => trip.Region)` too.
 - EF `Where<TForm>` is available on the choice and lookup items builders, with the form's type as the type argument. A related EF Core resource is filtered without it, because the editor knows the form: `select.UseResource<City>(items => items.Where((city, trip) => city.CountryId == trip.CountryId))`. A resource with a custom data source can't apply the filter: it is ignored, and a configuration problem is logged.
 - The lookup shows its active filter ("Filtered by Country: Japan").
-- Saving doesn't check that the city belongs to the country. Validate that in the app (a custom handler or `IValidatableObject` on the model) when it matters.
+- `DependsOn` also supports nested property paths such as wrapped entity properties (`DependsOn(model => model.Tour.CountryId)`) or owned/complex type properties.
+- Saving doesn't check that the city belongs to the country. Validate that in the app (an `IResourceValidator<T>`, a custom handler or `IValidatableObject` on the model) when it matters.
 - A `DependsOn` field that isn't an editable field of the same form, or that makes a cycle, is ignored and reported as a configuration problem.
 
 Choice editors without EF Core take a loader whose first parameter is the form, typed by the editor:

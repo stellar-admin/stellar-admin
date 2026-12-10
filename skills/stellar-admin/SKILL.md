@@ -35,7 +35,7 @@ This skill is published alongside a StellarAdmin release and may describe APIs n
 | Cards: image, title, badge, stats, fields, sort, paging | `AddCards`, `Card`, `Stats`, `ResourceCardArrangement` | [cards](references/cards.md) |
 | Switchable tables, cards, partials, handler layouts | `AddTable`, `AddCards`, `AddPartial`, `IEfCoreDataLayoutHandler` | [layouts](references/layouts.md) |
 | Table columns: titles, sorting, displays, alignment, groups | `Columns`, `Sortable`, `UseDisplay`, `AddGroup` | [columns](references/columns.md) |
-| Create/edit forms, layout, defaults, models, EF events | `AllowCreate`, `AllowEdit`, `UseFactory`, `Events` | [forms](references/forms.md), [events](references/forms.md#ef-core-form-events) |
+| Create/edit forms, layout, conversion, validation, EF events | `AllowCreate`, `AllowEdit`, `HasConversion`, `IResourceValidator`, `Events` | [forms](references/forms.md), [validation](references/forms.md#validation), [events](references/forms.md#ef-core-form-events) |
 | Inline editing and adding rows in index tables | `EnableInlineEditing`, `EnableInlineCreate`, `EditsField` | [inline-editing](references/inline-editing.md) |
 | Display fields, built-in displays, read-only/disabled | `AddDisplayField`, `AddDetails`, `UseDisplay`, `ReadOnly` | [fields](references/fields.md) |
 | Editors: choices, lists, images, icons, rich text, custom | `Use…Editor`, `ImageEditor`, `IconEditor`, `RichTextEditor` | [editors](references/editors.md) |
@@ -103,7 +103,7 @@ When `Program.cs` grows, split resources into extension methods under `Admin/` (
 | --- | --- | --- |
 | `StellarAdmin` | StellarAdmin | `AddStellarAdmin`, `MapStellarAdmin`, `StellarAdminLayouts`, `EnvironmentIndicator`, `EnvironmentColor` |
 | `StellarAdmin.EntityFrameworkCore` | StellarAdmin.EntityFrameworkCore | `AddEfCoreResource`, `IEfCoreDataLayoutHandler`, EF `UseItems<TEntity>` |
-| `StellarAdmin.Resources` | StellarAdmin | Data source/handler interfaces, `ResourceOperationResult`, `IRichTextSanitizer`, `InlineRowAfterSave`, `InlineCreatePosition`, `ResourceCard*` |
+| `StellarAdmin.Resources` | StellarAdmin | Data source/handler interfaces, `IResourceValidator<T>`, `ResourceValidationContext<T>`, `ResourceValidationOperation`, `ResourceOperationResult`, `IRichTextSanitizer`, `InlineRowAfterSave`, `InlineCreatePosition`, `ResourceCard*` |
 | `StellarAdmin.Resources.Editors` / `.Displays` / `.Builders` | StellarAdmin | Editors (`ChoiceItem`, `LookupSource`), displays (`NumberDisplay`, `BadgeDisplay`), builders |
 | `StellarAdmin.Sidebar` | StellarAdmin | `SidebarLinkTarget`, `BrandingLogo`, `UserMenuItem` |
 | `StellarAdmin.Widgets` | StellarAdmin | `IWidgetHandler<TModel>`, `WidgetPlacement`, `[WidgetInput]`, `WidgetLoadContext`, `IndexWidgetContext`, `RecordWidgetContext` |
