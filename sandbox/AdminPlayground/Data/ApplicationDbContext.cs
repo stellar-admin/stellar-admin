@@ -7,6 +7,8 @@ namespace AdminPlayground.Data;
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
     : IdentityDbContext<ApplicationUser, ApplicationRole, string>(options)
 {
+    public DbSet<AncillariesSetting> AncillariesSettings => Set<AncillariesSetting>();
+
     public DbSet<Category> Categories => Set<Category>();
 
     public DbSet<Department> Departments => Set<Department>();
@@ -18,6 +20,32 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.Entity<AncillariesSetting>(setting =>
+        {
+            setting.Property(value => value.Provider).IsRequired().HasMaxLength(100);
+            setting.Property(value => value.Domain).IsRequired().HasMaxLength(200);
+            setting.HasData(
+                new AncillariesSetting
+                {
+                    Id = 1,
+                    Provider = "Alpha",
+                    Domain = "AU NZ",
+                },
+                new AncillariesSetting
+                {
+                    Id = 2,
+                    Provider = "Beta",
+                    Domain = "US CA",
+                },
+                new AncillariesSetting
+                {
+                    Id = 3,
+                    Provider = "Alpha",
+                    Domain = "JP",
+                }
+            );
+        });
 
         builder.Entity<Department>(department =>
         {

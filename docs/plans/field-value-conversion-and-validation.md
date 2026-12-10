@@ -1,0 +1,276 @@
+# Field value conversion and validator integration
+
+Status: in progress (2026-12-10). Stage 0 ("Before" baseline) complete; ready for Stage 1.
+
+Make it unnecessary to write a wrapper form model and manual save hooks when an entity property is stored in one shape (such as a space-delimited string) and edited in another (such as a multi-select), and let applications plug existing async validators (such as FluentValidation `AbstractValidator<TEntity>`) directly into StellarAdmin with inline field errors.
+
+Motivating customer scenario (reported against 0.108.0):
+
+- An EF Core entity (`AncillariesSetting`) stores a list of domains in one delimited string column (`Domain = "AU NZ SG"`), alongside a `Provider` column.
+- The `Domain` field is edited with a multi-select `SelectEditor` whose items depend on `Provider`, and saved back as the space-delimited string.
+- An existing async validator (`AbstractValidator<AncillariesSetting>`) enforces a cross-row non-overlap rule against the database and reports errors by runtime property name (`"Domain"`, `"Provider"`).
+- Today this forces a wrapper model (`AncillariesSettingForm { AncillariesSetting Setting; List<string> Domains; }`), `OnLoaded` splitting, `OnCreating` and `OnUpdating` joining, nested `DependsOn(form => form.Setting.Provider)`, and manual validator calls where `context.Fail(message)` dumps every error into the form summary.
+
+## Implementation order
+
+Start by building a faithful reproducing scenario ("Before" baseline), then implement each improvement in order and refactor the scenario after each stage to verify the exact before-and-after impact:
+
+1. **Stage 0 — Reproducing scenario ("Before" baseline).** Reproduce the customer's exact setup against the current 0.108.0 API so every pain point is locked in by tests before changing any library code.
+2. **Stage 1 — Field value conversion (`ConvertWith`).** Eliminate the wrapper model, `OnLoaded` split, and `OnCreating`/`OnUpdating` join hooks.
+3. **Stage 2 — String-path `Fail` overload and `ScopeValidationErrors` fix.** Add `EfCoreSaveContext.Fail(string? fieldName, string message)` so dynamic runtime property names attach to fields, and fix wrapped-entity `IValidatableObject` model-level errors being dropped.
+4. **Stage 3 — First-class async validator integration (`IResourceValidator<TResource>`).** Eliminate manual `OnCreating`/`OnUpdating` validator loops while keeping core packages free of third-party dependencies.
+5. **Stage 4 — Documentation, consumer skills, and verification.** Cover nested `DependsOn` paths, field conversion, `Fail(string?, string)`, and the validator hook (with a FluentValidation adapter recipe) in website docs and consumer skills.
+
+---
+
+## Stage 0 — Reproducing scenario ("Before" baseline)
+
+Create an end-to-end EF Core integration test fixture reproducing the customer's exact scenario before any library changes land.
+
+### What the fixture reproduces
+
+- **Entity**: `AncillariesSetting` with `Id`, `Provider` (`string`), and `Domain` (`string`, stored as space-delimited codes such as `"AU NZ SG"`).
+- **Dependent choices**: The `Domain` multi-select `SelectEditor` loads provider-specific domain choices and calls `DependsOn(form => form.Setting.Provider)`.
+- **Cross-row async validator**: An async validator checking against `DbContext` that no other `AncillariesSetting` row for the same `Provider` overlaps any domain code (plus a property-level rule on `Provider` and `Domain`), reporting errors by runtime property name (`"Domain"`, `"Provider"`, and a model-level error with empty property name).
+- **"Before" form configuration**:
+  - Wrapper model `AncillariesSettingForm { AncillariesSetting Setting; List<string> Domains; }`.
+  - `AllowCreate<AncillariesSettingForm>(m => m.Setting, ...)` and `AllowEdit<AncillariesSettingForm>(m => m.Setting, ...)`.
+  - `OnLoaded` splitting `Setting.Domain` into `Domains`.
+  - `OnCreating` and `OnUpdating` joining `Domains` back into `Setting.Domain`, resolving the validator from `context.Services`, running it asynchronously, and looping over errors calling `context.Fail(message)`.
+
+### Assertions captured in the baseline
+
+- Creating and editing round-trips multi-select values to and from the space-delimited `Domain` column.
+- `DependsOn(form => form.Setting.Provider)` refreshes `Domains` choices on provider change (confirming nested `DependsOn` works today).
+- A cross-row overlap rejects the save without persisting changes, and in the "Before" state all validator errors appear only in the form validation summary (not under the `Domain` or `Provider` fields).
+- Record the "Before" configuration snippet in this plan so we can diff it directly against the final "After" configuration.
+
+### Stage 0 baseline ("Before" snapshot, completed 2026-12-10)
+
+Added `tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/Fixtures/AncillariesSetting.cs` (`AncillariesSetting`, `AncillariesDbContext`, FluentValidation-shaped `IExternalValidator<T>`, and `AncillariesSettingValidator` with async cross-row overlap checks, property errors on `Provider` and `Domain`, and a model-level rule) and `tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/Resources/AncillariesSettingScenarioTests.cs`.
+
+"Before" resource configuration (requiring a wrapper model, `OnLoaded` split, and duplicated `OnCreating`/`OnUpdating` join + manual validator loops):
+
+```csharp
+public sealed class AncillariesSettingForm
+{
+    public List<string> Domains { get; set; } = [];
+    public AncillariesSetting Setting { get; set; } = new();
+}
+
+static void ConfigureFields(ResourceFieldsBuilder<AncillariesSettingForm> fields)
+{
+    fields
+        .Add(form => form.Setting.Provider)
+        .UseSelectEditor(select => select.UseItems(ProviderChoices));
+
+    fields
+        .Add(form => form.Domains)
+        .DependsOn(form => form.Setting.Provider)
+        .UseSelectEditor(select =>
+            select.UseItems((form, _, _) => Task.FromResult(GetDomainChoices(form.Setting.Provider)))
+        );
+}
+
+resource.AllowCreate<AncillariesSettingForm>(
+    form => form.Setting,
+    create =>
+    {
+        create.Fields(ConfigureFields);
+        create.Events(events =>
+            events.OnCreating = async (context, cancellationToken) =>
+            {
+                context.Entity.Domain = string.Join(' ', context.Model.Domains);
+
+                var validator = context.Services.GetRequiredService<IExternalValidator<AncillariesSetting>>();
+                var result = await validator.ValidateAsync(context.Entity, cancellationToken);
+                foreach (var error in result.Errors)
+                {
+                    context.Fail(error.ErrorMessage);
+                }
+            }
+        );
+    }
+);
+
+resource.AllowEdit<AncillariesSettingForm>(
+    form => form.Setting,
+    edit =>
+    {
+        edit.Fields(ConfigureFields);
+        edit.Events(events =>
+        {
+            events.OnLoaded = (context, _) =>
+            {
+                context.Model.Domains = context.Entity.Domain
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .ToList();
+                return Task.CompletedTask;
+            };
+            events.OnUpdating = async (context, cancellationToken) =>
+            {
+                context.Entity.Domain = string.Join(' ', context.Model.Domains);
+
+                var validator = context.Services.GetRequiredService<IExternalValidator<AncillariesSetting>>();
+                var result = await validator.ValidateAsync(context.Entity, cancellationToken);
+                foreach (var error in result.Errors)
+                {
+                    context.Fail(error.ErrorMessage);
+                }
+            };
+        });
+    }
+);
+```
+
+Verification: `dotnet test --project tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/StellarAdmin.EntityFrameworkCore.IntegrationTests.csproj -- --treenode-filter "/*/*/AncillariesSettingScenarioTests/*"` — 8/8 passed (edit load with split multi-select, nested `DependsOn` refresh, valid create/edit round-trip, overlapping create/edit rejected with summary-only errors, multiple errors accumulated in summary only, model-level error in summary).
+
+---
+
+## Stage 1 — Field value conversion (`ConvertWith`)
+
+Let any form field edit a property of type `TProperty` through an editor expecting `TEditor` without introducing a wrapper model.
+
+### Proposed public API
+
+Follow [options-builders.md](../conventions/options-builders.md) (behavior is a verb method on the leaf):
+
+```csharp
+fields.Add(e => e.Domain)
+    .ConvertWith(
+        toEditor: value => value.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList(),
+        fromEditor: values => string.Join(' ', values)
+    )
+    .DependsOn(e => e.Provider)
+    .UseSelectEditor(select => select.UseItems(...));
+```
+
+- Return a typed builder `ResourceFieldBuilder<TResource, TProperty> : ResourceFieldBuilder<TResource>` from `ResourceFieldsBuilder<TResource>.Add<TProperty>(...)` so `ConvertWith<TEditor>(Func<TProperty, TEditor> toEditor, Func<TEditor, TProperty> fromEditor)` infers `TProperty` automatically without requiring explicit type arguments.
+- Keep chaining ergonomic regardless of call order (whether `ConvertWith` is called before or after `UseSelectEditor`, `DependsOn`, `ColumnSpan`, etc., see Open Decisions).
+- Keep the existing non-generic `ResourceFieldBuilder<TResource>` as the base class so existing helper methods taking `ResourceFieldBuilder<TResource>` stay compatible.
+
+### Internal architecture
+
+Build on the existing internal `FieldBinder` pipeline (`src/StellarAdmin/Resources/FieldBinder.cs`) rather than adding a parallel binding mechanism:
+
+1. **`FieldBinder.ValueType`**: Add `public virtual Type? ValueType => null;` on internal `FieldBinder` to advertise the CLR type the editor sees when it differs from the property's CLR type.
+2. **`ConvertedFieldBinder<TProperty, TEditor> : FieldBinder`**:
+   - `ValueType => typeof(TEditor)`.
+   - `GetValue(FieldBindingContext)`: reads the current `TProperty` via `ResourcePropertyPath.GetValue` and invokes `toEditor(value)`.
+   - `BindAsync(FieldBindingContext, CancellationToken)`: binds the posted form values into `TEditor` (handling scalar types, collections such as `List<T>`/`T[]`/`IEnumerable<T>`, and complex collection editors like `ListEditor`/`DictionaryEditor` via ASP.NET Core model binding or `TypeDescriptor` conversion), invokes `fromEditor(converted)`, and writes the resulting `TProperty` back to the model property. Conversion failures report a field error via `context.AddError(...)`.
+3. **Projected `ModelMetadata` in `FieldEditorRenderer.CreateExplorer` (`src/StellarAdmin/Areas/StellarAdmin/FieldEditorRenderer.cs`)**:
+   - When `field.Binder?.ValueType is { } valueType` and `valueType != explorer.Metadata.ModelType`, wrap the `ModelMetadata` for `valueType` (so `ModelType`, `ElementMetadata`, `IsCollectionType`, `IsEnum`, and `EnumNamesAndValues` reflect `TEditor`) while preserving the original property's `DisplayName`, `Description`, `IsRequired`, `PropertyName`, and `ValidationMetadata` (mirroring the `DefaultModelMetadata` wrapping pattern in `src/StellarAdmin/Areas/StellarAdmin/FormMetadata.cs`).
+   - Because `Select.cshtml`, `CheckboxGroup.cshtml`, `ToggleGroup.cshtml`, `ChoiceEditor.IsClearable`, `EditorTemplateFinder`, and `GridEditorRenderer` all inspect `ModelExplorer.Metadata`, every editor and compact inline-grid editor picks up the converted type automatically.
+4. **Startup checks and validation**:
+   - Update `src/StellarAdmin/Resources/Options/EditorCheck.cs` to inspect `field.Binder?.ValueType ?? propertyType` for editor compatibility (while keeping `ManyToManyFieldBinder` exempt from `FindValueProblem`).
+   - Verify `ValidateBoundField` in `src/StellarAdmin/Areas/StellarAdmin/Controllers/ResourceController.Binding.cs` runs the underlying property's `[ValidationAttribute]`s (`[Required]`, `[MaxLength]`, etc.) on the converted `TProperty` after `BindAsync`.
+   - Verify `CollectionEditorValidator` supports `ListEditor`/`DictionaryEditor` when paired with `ConvertWith`.
+   - Verify `BindKeptFieldsAsync` (Save and add another) and `BindParentsAsync` (when a converted field is itself a `DependsOn` parent) use the binder cleanly.
+5. **EF Core persistence**:
+   - `EfCoreResourceDataSource.CopyFieldsAsync` already copies entity properties whose `field.Binder is not IManyToManyFieldBinder`, so the joined string written onto `source.Domain` during `BindAsync` copies onto the tracked entity automatically.
+   - `RemoveUnsupportedFormFields` continues to validate the underlying EF Core mapped property (`Domain`).
+
+### Stage 1 milestone on the reproducing scenario
+
+- Refactor the Stage 0 scenario to remove `AncillariesSettingForm`, `OnLoaded`, and the split/join logic from `OnCreating`/`OnUpdating`.
+- Change `DependsOn(form => form.Setting.Provider)` to `DependsOn(e => e.Provider)`.
+- Add unit tests for `ConvertedFieldBinder`, projected `ModelMetadata`, `EditorCheck`, and integration tests covering `SelectEditor`, `CheckboxGroupEditor`, `ToggleGroupEditor`, `ListEditor`, inline editing, Save and add another, and validation attributes on converted fields.
+
+---
+
+## Stage 2 — String-path `Fail` overload and `ScopeValidationErrors` fix
+
+Enable dynamic runtime property paths in `EfCoreSaveContext` for callers who do use save events or wrapped models, and fix the wrapped-entity `IValidatableObject` edge case spotted during research.
+
+### Changes
+
+1. **`EfCoreSaveContext<TEntity, TModel>.Fail(string? fieldName, string message)`** in `src/StellarAdmin.EntityFrameworkCore/Forms/EfCoreSaveContext.cs`:
+   - Accepts a runtime property path such as `"Domain"`, `"Setting.Provider"`, or `"Highlights[2]"`.
+   - Treats `null`, empty, or whitespace `fieldName` as a form-level error (same as `Fail(string message)`).
+   - No overload ambiguity with 1-argument `Fail(string message)`.
+   - Optionally add `Fail(IEnumerable<ResourceValidationError> errors)` and/or `FailEntity(string? propertyName, string message)` (see Open Decisions).
+2. **`ScopeValidationErrors` wrapped-entity fix** in `src/StellarAdmin/Areas/StellarAdmin/Controllers/ResourceController.Binding.cs`:
+   - When a wrapped form model's entity property (e.g. `Entity.Setting`) implements `IValidatableObject` and returns a model-level error (no `MemberNames`), MVC keys it as `Entity.Setting`. Today `ScopeValidationErrors` treats `Entity.Setting` as an unrelated property because it starts with `Entity.` and silently drops it.
+   - Recognize the wrapped `ResourcePropertyName` key (`{prefix}.{ResourcePropertyName}`) as a model-level error and move it to the form summary.
+
+### Stage 2 milestone on the reproducing scenario
+
+- Update the scenario's manual validator loop to call `context.Fail(error.PropertyName, error.ErrorMessage)` and assert that errors now render inline under `Domain` and `Provider`, while model-level errors render in the summary.
+- Add unit and integration tests for `Fail(string?, string)`, unmatched paths falling back to summary, and wrapped-entity `IValidatableObject` model-level errors.
+
+---
+
+## Stage 3 — First-class async validator integration (`IResourceValidator<TResource>`)
+
+Let applications plug in existing async validators (including FluentValidation `IValidator<TEntity>`) once and have them run automatically on Create and Edit without duplicating `OnCreating`/`OnUpdating` code and without adding third-party dependencies to `StellarAdmin` or `StellarAdmin.EntityFrameworkCore`.
+
+### Proposed public API
+
+Keep all signatures dependency-free per [options-builders.md](../conventions/options-builders.md):
+
+```csharp
+public enum ResourceValidationOperation
+{
+    Create,
+    Edit,
+}
+
+public sealed class ResourceValidationContext<TResource>
+{
+    public TResource Resource { get; }
+    public ResourceValidationOperation Operation { get; }
+    public IServiceProvider Services { get; }
+
+    public void Fail(string message);
+    public void Fail(string? fieldName, string message);
+    public void Fail<TValue>(Expression<Func<TResource, TValue>> field, string message);
+}
+
+public interface IResourceValidator<TResource>
+{
+    Task ValidateAsync(
+        ResourceValidationContext<TResource> context,
+        CancellationToken cancellationToken
+    );
+}
+```
+
+### Registration and discovery
+
+- **DI-discovered (zero per-resource boilerplate)**: Resolve `IEnumerable<IResourceValidator<TEntity>>` from request services automatically on Create and Edit. An application using FluentValidation registers one ~15-line open-generic adapter (`services.AddScoped(typeof(IResourceValidator<>), typeof(FluentValidationResourceValidator<>))`) and every resource with an `IValidator<TEntity>` is validated automatically.
+- **Explicit resource-level registration**: `resource.UseValidator<TValidator>()` registers `TValidator` as scoped (via `TryAddScoped`) and runs it on both Create and Edit.
+- **Form-level registration (optional)**: `create.UseValidator<TValidator>()` / `edit.UseValidator<TValidator>()` when validation targets a wrapped `TModel` or differs between Create and Edit.
+
+### Execution timing and error mapping
+
+- **EF Core resources (`EfCoreResourceDataSource`)**: Run `IResourceValidator<TEntity>` inside the save transaction **after** `CopyFieldsAsync` and **after** `OnCreating`/`OnUpdating` (skipping if the event already called `Fail` or `Handled`), immediately before `SaveChangesAsync`. This guarantees:
+  - Bound values, converted fields, many-to-many navigations, and `OnCreating`/`OnUpdating` mutations are all on the tracked entity before validation runs.
+  - Async cross-row queries against `DbContext` work naturally.
+  - On wrapped models (`TModel != TEntity`), entity-relative error paths (`"Provider"`) are automatically prefixed with `{ResourcePropertyName}.` (`"Setting.Provider"`) so they land on the right wrapped field.
+- **Non-EF resources (`ResourceController`)**: Run `IResourceValidator<TResource>` after `TryBindConfiguredFieldsAsync` (including `BindWithBindersAsync`) and before invoking `CreateAsync`/`UpdateAsync`.
+
+### Stage 3 milestone on the reproducing scenario
+
+- Remove `OnCreating` and `OnUpdating` completely from the `AncillariesSetting` resource configuration.
+- Register the open-generic FluentValidation-style `IResourceValidator<>` adapter in DI once.
+- Verify the full "After" scenario passes every assertion: multi-select `SelectEditor` on `string Domain`, dependent refresh from `Provider`, cross-row overlap rejected with inline field errors on `Domain` and `Provider`, model-level errors in the summary, and zero wrapper models or save hooks.
+
+---
+
+## Stage 4 — Documentation, consumer skills, and verification
+
+- Add integration tests explicitly covering nested/wrapped `DependsOn` paths (in `ResourceWrappedModelTests` / `DependentFieldTests`).
+- Update `src/StellarAdmin/PublicAPI.Unshipped.txt` and `src/StellarAdmin.EntityFrameworkCore/PublicAPI.Unshipped.txt`.
+- Update consumer skills in `skills/stellar-admin/` and run `skills check` and skill validation.
+- Update public website docs in `../website/content/docs/admin/` (`forms.mdx`, `form-events.mdx`, `dependent-fields.mdx`, and a validation section covering `IResourceValidator<T>` + the FluentValidation adapter recipe).
+- Run Release builds, full test suites, CSharpier, and website checks (`oxlint`, `pnpm types:check`, `pnpm build`).
+
+---
+
+## Open decisions (to confirm before starting Stage 0)
+
+1. **Repro location and FluentValidation reference**: Should Stage 0 live only in `tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/`, or also be added to `sandbox/AdminPlayground` (noting that adding a new entity to `AdminPlayground` would require a DbContext entity/migration decision)? And in the test project, should we add a test-only `FluentValidation` package reference to test a real `AbstractValidator<T>`, or use a minimal local stand-in with the same async shape?
+2. **Builder typing for `ConvertWith`**: Should `fields.Add<TProperty>(...)` return `ResourceFieldBuilder<TResource, TProperty> : ResourceFieldBuilder<TResource>` (using a generic base/self-type or overrides so chaining `.UseSelectEditor(...).ConvertWith(...)` works in any order with inferred `TProperty`), or keep `ResourceFieldBuilder<TResource>` and pass explicit `<TProperty, TEditor>`?
+3. **Scope of `ConvertWith`**: Start with form fields only (Create, Edit, inline rows), or include display/index columns in the same plan? (Index/view columns already accept computed expressions like `columns.Add(e => e.Domain.Split(' ', ...))`.)
+4. **Wrapped-model path mapping in `EfCoreSaveContext.Fail(string?, string)`**: Should `Fail(string? fieldName, string message)` stay strictly model-relative, also provide `FailEntity(string? propertyName, string message)`, or automatically fall back to `{ResourcePropertyName}.{fieldName}` when `TModel != TEntity`?
+5. **FluentValidation packaging**: Is the dependency-free `IResourceValidator<T>` hook + documented ~15-line FluentValidation adapter recipe enough, or should we also plan a separate `StellarAdmin.FluentValidation` package later?

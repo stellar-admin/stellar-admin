@@ -1,6 +1,7 @@
 using AdminPlayground.Dashboard;
 using AdminPlayground.Data;
 using AdminPlayground.Resources.Amenities;
+using AdminPlayground.Resources.AncillariesSettings;
 using AdminPlayground.Resources.Categories;
 using AdminPlayground.Resources.Customers;
 using AdminPlayground.Resources.Departments;
@@ -41,6 +42,7 @@ builder
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddSingleton<CustomerDataSource>();
+builder.Services.AddScoped<IExternalValidator<AncillariesSetting>, AncillariesSettingValidator>();
 builder.Services.AddStellarAdmin(admin =>
 {
     admin.AddStylesheet(
@@ -90,6 +92,7 @@ builder.Services.AddStellarAdmin(admin =>
     admin.AddProductResource();
     admin.AddCategoryResource();
     admin.AddTagResource();
+    admin.AddAncillariesSettingResource();
     admin.AddFieldEditorGallery();
     admin.AddFormLayoutGallery();
     admin.AddMisconfiguredExcursionResource();
