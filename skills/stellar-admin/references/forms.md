@@ -10,6 +10,7 @@
 - [Save and add another](#save-and-add-another)
 - [Sharing fields between create and edit](#sharing-fields-between-create-and-edit)
 - [Layout: columns, sections and groups](#layout-columns-sections-and-groups)
+- [Value conversion](#value-conversion)
 - [Validation](#validation)
 - [EF Core form events](#ef-core-form-events)
 - [Custom create and edit models](#custom-create-and-edit-models)
@@ -158,7 +159,7 @@ edit.Fields(fields =>
 | Form (`fields`) | `Columns`, `Add`, `AddSection`, `AddGroup`, `AddDisplayField`, `AddDetails`, `Clear` |
 | Section (`AddSection(title, ...)`) | Everything on the form, plus `Description`, `Layout`, `ColumnSpan`, `ColumnSpanFull`, `ColumnStart` |
 | Group (`AddGroup(...)`) | Everything on the form, plus `ColumnSpan`, `ColumnSpanFull`, `ColumnStart` (no title or border) |
-| Field | `Title`, `Description`, `ReadOnly`, `Disabled`, `Use…Editor` methods, `UseEditor<TEditor>`, `DependsOn`, `ColumnSpan`, `ColumnSpanFull`, `ColumnStart` |
+| Field | `Title`, `Description`, `ReadOnly`, `Disabled`, `HasConversion`, `Use…Editor` methods, `UseEditor<TEditor>`, `DependsOn`, `ColumnSpan`, `ColumnSpanFull`, `ColumnStart` |
 
 - Breakpoints: `Base`, `Small` (30rem), `Medium` (40rem), `Large` (56rem). They measure the grid's own width, not the viewport, so a narrow section or a remote sheet keeps fewer columns.
 - `Columns(n)` is one column below `Medium` and `n` from `Medium`. `Columns(columns => columns.Small(2).Large(3))` sets each breakpoint, and unset ones inherit from the next smaller. Counts are 1 to 12 (default 1).
@@ -167,9 +168,84 @@ edit.Fields(fields =>
 - Items fill the grid in configuration order, which is also the tab order.
 - Sections nest, and a section or group can hold display fields beside editable fields. There are no tabs or wizard steps.
 
+## Value conversion
+
+When a property is stored in one shape (such as a space-delimited string or JSON text) and edited in another (such as a multi-select or a list), call `HasConversion(convert, convertBack)` on the field instead of writing a wrapper model and save hooks:
+
+```csharp
+fields
+    .Add(setting => setting.Domain)
+    .HasConversion(
+        convert: value => value.Split(' ', StringSplitOptions.RemoveEmptyEntries),
+        convertBack: values => string.Join(' ', values)
+    )
+    .DependsOn(setting => setting.Provider)
+    .UseSelectEditor(select => select.UseItems((setting, _, _) => Task.FromResult(GetDomains(setting.Provider))));
+```
+
+- `convert` turns the property's value (`TValue`) into the shape the editor works with (`TConverted`). `convertBack` turns the bound editor value back into `TValue` before saving. Both type arguments are inferred from the field and lambdas.
+- The editor, inline grid editor, startup editor checks and collection validation all see `TConverted`, while data annotations on the property (`[Required]`, `[MaxLength]`) validate the converted-back `TValue`.
+- Works with any editor (`SelectEditor`, `CheckboxGroupEditor`, `ToggleGroupEditor`, `ToggleEditor`, `ListEditor`, `DictionaryEditor`), inline editing, `KeepForNext`, and when the converted field is a `DependsOn` parent.
+- Call order on the field builder doesn't matter: `HasConversion(...)` can be called before or after `Use…Editor(...)`, `DependsOn(...)` or layout calls.
+- If `convertBack` throws (for example `FormatException`), the message is shown as a validation error under the field and the save does not run.
+
 ## Validation
 
 Model validation runs on every post, including data annotations (`[Required]`, `[StringLength]`, `[Range]`, `[EmailAddress]`, `[Compare]`) and `IValidatableObject`. Invalid posts redisplay the form with the entered values and errors and don't reach the data source. Errors returned by a data source or handler through `ResourceOperationResult.ValidationFailed(field, message)` are shown the same way ([resources](resources.md#operation-results)).
+
+For async or reusable validation rules (such as cross-row database checks or plugging in an existing validation library), implement `IResourceValidator<TResource>` from `StellarAdmin.Resources`:
+
+```csharp
+using StellarAdmin.Resources;
+
+public sealed class BookingValidator(VoyagerDbContext db) : IResourceValidator<Booking>
+{
+    public async Task ValidateAsync(ResourceValidationContext<Booking> context, CancellationToken cancellationToken)
+    {
+        var duplicate = await db.Bookings.AnyAsync(
+            booking => booking.Id != context.Resource.Id && booking.Reference == context.Resource.Reference,
+            cancellationToken
+        );
+
+        if (duplicate)
+        {
+            context.Fail(booking => booking.Reference, "That booking reference is already in use.");
+        }
+    }
+}
+```
+
+- `ResourceValidationContext<TResource>` exposes `Resource`, `Operation` (`ResourceValidationOperation.Create` or `ResourceValidationOperation.Edit`), `Services`, `Errors`, and three `Fail` overloads: `Fail(message)` for a form summary error, `Fail(fieldName, message)` for a runtime property path (`null` or whitespace adds a summary error), and `Fail(resource => resource.Property, message)` for a strongly typed field error. Call `Fail` multiple times to accumulate all errors.
+- **DI discovery.** Any `IResourceValidator<TResource>` registered in DI (including open generics via `services.AddScoped(typeof(IResourceValidator<>), typeof(...))`) is discovered and run automatically on both create and edit forms.
+- **Explicit registration.** Call `resource.UseValidator<TValidator>()` to run a validator on both create and edit, or `create.UseValidator<TValidator>()` / `edit.UseValidator<TValidator>()` for form-specific or wrapped-model validators (`IResourceValidator<TModel>`). `UseValidator` registers `TValidator` as scoped automatically (`TryAddScoped`). A validator registered both in DI and with `UseValidator` runs only once.
+- **EF Core timing.** Validators run inside the save transaction after `CopyFieldsAsync` and after `OnCreating` / `OnUpdating` (skipped if the event already called `Fail` or `Handled`), immediately before `SaveChangesAsync`. On edit, `IResourceValidator<TEntity>` receives the tracked entity with its key and unconfigured properties populated. Any failure clears the change tracker and rolls back the transaction. On wrapped models (`AllowCreate<TModel>(m => m.Entity, ...)` / `AllowEdit<TModel>(m => m.Entity, ...)`), entity-relative field names reported by `IResourceValidator<TEntity>` are prefixed with `{EntityProperty}.` automatically.
+- **Non-EF resources.** Validators run after configured fields are bound and before `CreateAsync` / `UpdateAsync`, across create, edit, remote create sheets and inline rows.
+
+To plug in an existing library such as FluentValidation without per-resource boilerplate, register one open-generic adapter in `Program.cs`. Inject `IEnumerable<IValidator<TResource>>` so resources without a FluentValidation validator resolve cleanly to an empty sequence:
+
+```csharp
+using FluentValidation;
+using StellarAdmin.Resources;
+
+public sealed class FluentValidationResourceValidator<TResource>(IEnumerable<IValidator<TResource>> validators)
+    : IResourceValidator<TResource>
+{
+    public async Task ValidateAsync(ResourceValidationContext<TResource> context, CancellationToken cancellationToken)
+    {
+        foreach (var validator in validators)
+        {
+            var result = await validator.ValidateAsync(context.Resource, cancellationToken);
+            foreach (var error in result.Errors)
+            {
+                context.Fail(error.PropertyName, error.ErrorMessage);
+            }
+        }
+    }
+}
+
+// Program.cs
+builder.Services.AddScoped(typeof(IResourceValidator<>), typeof(FluentValidationResourceValidator<>));
+```
 
 Inputs post as `Entity.{Property}` (with a `Sheet` prefix in a lookup remote sheet), which matters only for tests posting forms directly. Every post needs the page's antiforgery token.
 
@@ -207,7 +283,7 @@ resource.AllowEdit(edit =>
 | `OnLoaded` (edit) | Each time the edit form loads the record, including before a submitted form is bound. | Filling form-only fields of a wrapped model. |
 
 - Every context has `Db`, `Entity`, `Model` and `Services`. With a plain form, `Model` and `Entity` are the same object.
-- The saving context adds `Entry` (original and current values), `Fail(message)` for a form error, `Fail(model => model.Property, message)` for a field error, and `Handled()` when the event saved the record itself. `Fail` rolls back everything, including what the event saved.
+- The saving context adds `Entry` (original and current values), `Fail(message)` for a form error, `Fail(fieldName, message)` for a runtime model-relative property path (`null` or whitespace adds a form error), `Fail(model => model.Property, message)` for a strongly typed field error, and `Handled()` when the event saved the record itself. `Fail` can be called multiple times and rolls back everything, including what the event saved. For reusable or async validation across both create and edit, prefer `IResourceValidator<TResource>` ([validation](#validation)).
 - The after-save events have no `Fail` or `Handled` because the record is already saved.
 - `UseEvents<TEvents>()` takes a class deriving from `EfCoreCreateEvents<TEntity, TModel>` or `EfCoreEditEvents<TEntity, TModel>` that overrides `CreatingAsync`, `UpdatingAsync` and the other hooks. It is registered as a scoped service (taking dependencies via its constructor) and replaces delegates set with `Events`.
 - `Fields(...)` returns the core builder, so call `Events` as its own statement rather than chained after `Fields`.
@@ -301,4 +377,4 @@ public sealed class NewCustomerHandler(VoyagerDbContext db) : IResourceCreateHan
 
 A create or edit field's property needs a public setter. A field without one is left out, and a configuration problem is logged ([configuration problems](configuration-problems.md)). Many-to-many navigations on EF Core resources are the exception: they bind as the keys of their related entities.
 
-For a property without a setter, or one stored in another shape than its editor edits (a collection changed through a method, a JSON column edited as a list), give the form a model with a settable property in the editor's shape. On an EF Core resource, wrap the entity and convert in `OnLoaded` and `OnUpdating` ([EF Core form events](#ef-core-form-events)). Otherwise convert in a handler ([custom create and edit models](#custom-create-and-edit-models)).
+For a settable property stored in another shape than its editor edits (such as a delimited string or JSON column edited as a list), use `HasConversion` ([value conversion](#value-conversion)) instead of a wrapper model. For a property without a setter (such as a collection changed only through a method), give the form a model with a settable property in the editor's shape. On an EF Core resource, wrap the entity and convert in `OnLoaded` and `OnUpdating` ([EF Core form events](#ef-core-form-events)). Otherwise convert in a handler ([custom create and edit models](#custom-create-and-edit-models)).

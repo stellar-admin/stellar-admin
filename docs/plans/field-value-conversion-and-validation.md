@@ -1,6 +1,6 @@
 # Field value conversion and validator integration
 
-Status: in progress (2026-12-10). Stage 0 ("Before" baseline), Stage 1 (`HasConversion`), Stage 2 (string-path `Fail` and `ScopeValidationErrors` fix), and Stage 3 (`IResourceValidator<TResource>`) complete; ready for Stage 4.
+Status: complete (2026-12-10). Stages 0 through 4 are complete and verified across both repositories.
 
 Make it unnecessary to write a wrapper form model and manual save hooks when an entity property is stored in one shape (such as a space-delimited string) and edited in another (such as a multi-select), and let applications plug existing async validators (such as FluentValidation `AbstractValidator<TEntity>`) directly into StellarAdmin with inline field errors.
 
@@ -313,13 +313,24 @@ Verification (2026-12-10):
 
 ---
 
-## Stage 4 — Documentation, consumer skills, and verification
+## Stage 4 — Documentation, consumer skills, and verification (completed 2026-12-10)
 
-- Add integration tests explicitly covering nested/wrapped `DependsOn` paths (in `ResourceWrappedModelTests` / `DependentFieldTests`).
-- Update `src/StellarAdmin/PublicAPI.Unshipped.txt` and `src/StellarAdmin.EntityFrameworkCore/PublicAPI.Unshipped.txt`.
-- Update consumer skills in `skills/stellar-admin/` and run `skills check` and skill validation.
-- Update public website docs in `../website/content/docs/admin/` (`forms.mdx`, `form-events.mdx`, `dependent-fields.mdx`, and a validation section covering `IResourceValidator<T>` + the FluentValidation adapter recipe).
-- Run Release builds, full test suites, CSharpier, and website checks (`oxlint`, `pnpm types:check`, `pnpm build`).
+- Added explicit integration tests covering nested and wrapped `DependsOn` property paths in `tests/StellarAdmin.IntegrationTests/Resources/DependentFieldTests.cs` (`Dependents_NestedPropertyPaths_RendersParentMetadataAndRefreshes`) and `tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/Resources/ResourceWrappedModelTests.cs` (`Edit_DependentFieldOnWrappedEntityProperty_RendersParentMetadataAndRefreshes`), formatted with CSharpier.
+- Verified `src/StellarAdmin/PublicAPI.Unshipped.txt` and `src/StellarAdmin.EntityFrameworkCore/PublicAPI.Unshipped.txt` contain all new public symbols from Stages 1–3 with zero RS0016/RS0017 analyzer diagnostics in Release builds.
+- Updated the `stellar-admin` consumer skill in `skills/stellar-admin/SKILL.md`, `skills/stellar-admin/references/forms.md`, `skills/stellar-admin/references/relationships.md`, and `skills/stellar-admin/references/editors.md` to document `HasConversion`, `IResourceValidator<TResource>` / `UseValidator<TValidator>()` (with the open-generic FluentValidation adapter recipe), `EfCoreSaveContext.Fail(string?, string)`, and nested `DependsOn` paths.
+- Updated the public website documentation in `../website/content/docs/admin/` (`forms.mdx`, `fields.mdx`, `validation.mdx`, `form-events.mdx`, `dependent-fields.mdx`, and `custom-models.mdx`) with `HasConversion()`, `IResourceValidator<TResource>` and the FluentValidation open-generic adapter recipe, `Fail(fieldName, message)`, and nested `DependsOn()` paths.
+
+Verification (2026-12-10):
+- Product repository:
+  - `dotnet build StellarAdmin.slnx --configuration Release` — succeeded (0 errors).
+  - `dotnet test --solution StellarAdmin.slnx --no-build --configuration Release --minimum-expected-tests 1` — 2,587/2,587 passed across all 8 test projects (0 failed, 0 skipped).
+  - `npm test --prefix build/skill-validation`, `npm run check --prefix build/skill-validation`, `npm run check:export --prefix build/skill-validation` — 18/18 tests passed; 4 source and published skills (101 Markdown files) validated.
+  - `dotnet run --project tools/StellarAdmin.Cli -- skills check` — 70 references up to date.
+  - `npm run check --prefix src/StellarAdmin.UI/Client` — passed.
+- Website repository (`../website`):
+  - `pnpm lint` (`oxlint && oxfmt --check`) — 0 warnings, 0 errors.
+  - `pnpm types:check` (`fumadocs-mdx && tsc --noEmit`) — passed.
+  - `pnpm build` — production client, SSR, and prerender build succeeded.
 
 ---
 

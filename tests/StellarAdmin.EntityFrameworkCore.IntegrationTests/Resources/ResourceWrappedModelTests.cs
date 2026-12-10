@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Net;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.EntityFrameworkCore.IntegrationTests.Fixtures;
@@ -7,6 +8,7 @@ using StellarAdmin.EntityFrameworkCore.IntegrationTests.Infrastructure;
 using StellarAdmin.Resources;
 using StellarAdmin.Resources.Editors;
 using StellarAdmin.Testing;
+using TUnit.Assertions.Enums;
 using static StellarAdmin.Testing.FormTestHelpers;
 
 namespace StellarAdmin.EntityFrameworkCore.IntegrationTests.Resources;
@@ -455,6 +457,84 @@ public class ResourceWrappedModelTests
 
         // Assert
         await Assert.That(exception!.ParamName).IsEqualTo("entity");
+    }
+
+    [Test]
+    public async Task Edit_DependentFieldOnWrappedEntityProperty_RendersParentMetadataAndRefreshes()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+            resource.AllowEdit<EditProductModel>(
+                model => model.Product,
+                edit =>
+                    edit.Fields(fields =>
+                    {
+                        fields
+                            .Add(model => model.Product.CategoryId)
+                            .UseSelectEditor(select =>
+                                select.UseItems([
+                                    new ChoiceItem("2", "Beverage"),
+                                    new ChoiceItem("3", "Technology"),
+                                ])
+                            );
+                        fields
+                            .Add(model => model.Reason)
+                            .DependsOn(model => model.Product.CategoryId)
+                            .UseSelectEditor(select =>
+                                select.UseItems(
+                                    (model, _, _) =>
+                                        Task.FromResult<IReadOnlyList<ChoiceItem>>(
+                                            model.Product.CategoryId == 3
+                                                ? [new("spec", "Spec update"), new("eol", "EOL")]
+                                                : [new("seasonal", "Seasonal")]
+                                        )
+                                )
+                            );
+                    })
+            )
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        var editDocument = await client.GetDocumentAsync("/stellaradmin/products/edit/2");
+        var values = await PrepareForm(client, "/stellaradmin/products/edit/2");
+        values["changed"] = "Product.CategoryId";
+        values["Model.Product.CategoryId"] = "2";
+        using var refreshResponse = await client.PostAsync(
+            "/stellaradmin/products/dependents/2?form=edit&prefix=Entity",
+            new FormUrlEncodedContent(values)
+        );
+        var refreshDocument = await refreshResponse.ReadDocumentAsync();
+
+        // Assert
+        var dependent = editDocument.RequiredElement(
+            "admin-dependent-field[field='Entity.Reason']"
+        );
+        using var parents = JsonDocument.Parse(dependent.GetAttribute("parents")!);
+        var parent = parents.RootElement.EnumerateArray().Single();
+        await Assert
+            .That(parent.GetProperty("name").GetString())
+            .IsEqualTo("Entity.Product.CategoryId");
+        await Assert.That(parent.GetProperty("field").GetString()).IsEqualTo("Product.CategoryId");
+        await Assert
+            .That(
+                dependent
+                    .QuerySelectorAll("ui-select-item")
+                    .Select(item => item.GetAttribute("label")!)
+            )
+            .IsEquivalentTo(["Spec update", "EOL"], CollectionOrdering.Matching);
+
+        await Assert.That(refreshResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        var refreshedSelect = refreshDocument.RequiredElement(
+            "admin-dependent-field[field='Entity.Reason'] ui-select[name='Entity.Reason']"
+        );
+        await Assert
+            .That(
+                refreshedSelect
+                    .QuerySelectorAll("ui-select-item")
+                    .Select(item => item.GetAttribute("label")!)
+            )
+            .IsEquivalentTo(["Seasonal"], CollectionOrdering.Matching);
     }
 
     private static void AddRelatedResources(StellarAdminBuilder admin)

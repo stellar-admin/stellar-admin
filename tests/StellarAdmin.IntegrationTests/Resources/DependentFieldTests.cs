@@ -322,9 +322,7 @@ public class DependentFieldTests
         await Assert
             .That(
                 stopsField
-                    .RequiredElement(
-                        "input[type='hidden'][name='__sa_collection.Entity.StopIds']"
-                    )
+                    .RequiredElement("input[type='hidden'][name='__sa_collection.Entity.StopIds']")
                     .GetAttribute("value")
             )
             .IsEqualTo("true");
@@ -363,6 +361,110 @@ public class DependentFieldTests
                     .Select(item => item.GetAttribute("label")!)
             )
             .IsEquivalentTo(["Valparaíso"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task Dependents_NestedPropertyPaths_RendersParentMetadataAndRefreshes()
+    {
+        // Arrange
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            new ProductState([new(7, "Notebook", 8.50m)]),
+            resource =>
+            {
+                resource.UseKey(product => product.Id);
+                resource.AllowEdit<NestedTripModel, NestedTripHandler>(edit =>
+                    edit.Fields(fields =>
+                    {
+                        fields
+                            .Add(model => model.Route.CountryId)
+                            .UseNativeSelectEditor(UseCountries);
+                        fields
+                            .Add(model => model.Route.CityId)
+                            .DependsOn(model => model.Route.CountryId)
+                            .UseNativeSelectEditor(select =>
+                                select.UseItems(
+                                    (model, _, _) =>
+                                        Task.FromResult(Cities(model.Route.CountryId!.Value))
+                                )
+                            );
+                    })
+                );
+            },
+            configureServices: services =>
+                services.AddSingleton(
+                    new TripFieldsState
+                    {
+                        Model = new() { CountryId = 1, CityId = 11 },
+                    }
+                )
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        var editDocument = await client.GetDocumentAsync(EditUrl);
+        var values = await PrepareForm(client, EditUrl);
+        values["changed"] = "Route.CountryId";
+        values["Model.Route.CountryId"] = "2";
+        values["Model.Route.CityId"] = "11";
+        using var refreshResponse = await client.PostAsync(
+            DependentsUrl,
+            new FormUrlEncodedContent(values)
+        );
+        var refreshDocument = await refreshResponse.ReadDocumentAsync();
+
+        // Assert
+        var dependent = editDocument.RequiredElement(
+            "admin-dependent-field[field='Entity.Route.CityId']"
+        );
+        using var parents = JsonDocument.Parse(dependent.GetAttribute("parents")!);
+        var parent = parents.RootElement.EnumerateArray().Single();
+        await Assert
+            .That(parent.GetProperty("name").GetString())
+            .IsEqualTo("Entity.Route.CountryId");
+        await Assert.That(parent.GetProperty("field").GetString()).IsEqualTo("Route.CountryId");
+        await Assert.That(parent.GetProperty("label").GetString()).IsEqualTo("Country");
+
+        await Assert.That(refreshResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        var refreshedSelect = refreshDocument.RequiredElement("select[name='Entity.Route.CityId']");
+        await Assert
+            .That(refreshedSelect.TextContents("option"))
+            .IsEquivalentTo(["Not set", "Valparaíso"], CollectionOrdering.Matching);
+        await Assert.That(refreshedSelect.QuerySelector("option[selected]")).IsNull();
+    }
+
+    private sealed class NestedTripModel
+    {
+        public TripFieldsModel Route { get; set; } = new();
+    }
+
+    private sealed class NestedTripHandler(TripFieldsState state)
+        : StellarAdmin.Resources.IResourceEditHandler<NestedTripModel>
+    {
+        public Task<NestedTripModel?> FindAsync(string id, CancellationToken cancellationToken) =>
+            Task.FromResult<NestedTripModel?>(
+                id == "7"
+                    ? new()
+                    {
+                        Route = new()
+                        {
+                            Id = 7,
+                            CountryId = state.Model.CountryId,
+                            CityId = state.Model.CityId,
+                        },
+                    }
+                    : null
+            );
+
+        public Task<StellarAdmin.Resources.ResourceOperationResult> UpdateAsync(
+            string id,
+            NestedTripModel model,
+            CancellationToken cancellationToken
+        )
+        {
+            state.Model = model.Route;
+
+            return Task.FromResult(StellarAdmin.Resources.ResourceOperationResult.Success());
+        }
     }
 
     private static void ConfigureSelectEditorFields(ResourceFieldsBuilder<TripFieldsModel> fields)
