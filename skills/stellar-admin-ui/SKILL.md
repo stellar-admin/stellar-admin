@@ -5,6 +5,7 @@ description: >-
 license: MIT
 metadata:
   author: StellarAdmin
+  internal: true
 ---
 
 # Building UIs with StellarAdmin.UI
@@ -15,7 +16,7 @@ Use this skill when writing or editing StellarAdmin markup in MVC or Razor Pages
 
 ## Version compatibility
 
-This skill is maintained alongside StellarAdmin and follows the repository's default branch, so it may include changes newer than the application's installed `StellarAdmin.UI` NuGet package. Check the installed `StellarAdmin.UI` package version first (including `Directory.Packages.props` when present). If an API in this guide isn't in the installed version, verify it against the package's XML documentation or inspect the assembly before editing. Installing or updating the skill does not update NuGet packages.
+This skill is published alongside a StellarAdmin release and may include changes newer than an older installed `StellarAdmin.UI` NuGet package. Check the installed `StellarAdmin.UI` package version first (including `Directory.Packages.props` when present). If an API in this guide isn't in the installed version, verify it against the package's XML documentation or inspect the assembly before editing. Installing or updating the skill does not update NuGet packages.
 
 ## How to use this skill
 
@@ -35,7 +36,7 @@ For focused tasks, read the relevant workflow guide:
 
 - **[Forms](references/forms.md)** — fields, validation, model binding, and input composition.
 - **[Layout](references/layout.md)** — app shells, navigation, page structure, and cards.
-- **[Theming](references/theming.md)** — the default theme, linking a theme file, fonts, dark mode, and using foundation tokens in your own CSS. Creating or editing a theme file (choosing values from a description, brand colours, or a theme builder link) is the separate **stellar-admin-theme** skill. If it isn't installed, suggest `npx skills add stellar-admin/stellar-admin --skill stellar-admin-theme`.
+- **[Theming](references/theming.md)** — the default theme, linking a theme file, fonts, dark mode, and using foundation tokens in your own CSS. Creating or editing a theme file (choosing values from a description, brand colours, or a theme builder link) is the separate **stellar-admin-theme** skill. If it isn't installed, suggest `npx skills add stellar-admin/skills --skill stellar-admin-theme`.
 
 ## The six things to get right (details in [conventions.md](references/conventions.md))
 

@@ -123,15 +123,18 @@ jobs:
       PUBLISH_PACKAGES: StellarAdmin.UI StellarAdmin StellarAdmin.EntityFrameworkCore
       NUGET_SOURCE: https://api.nuget.org/v3/index.json
       TAG: v${{ inputs.version }}
+      SKILLS_REPO: stellar-admin/skills
+      SKILLS_BRANCH: master
 
     steps:
       - name: Check publishing configuration
         env:
           PUBLISHING_ENABLED: ${{ vars.RELEASE_PUBLISHING_ENABLED }}
           NUGET_USER: ${{ secrets.NUGET_USER }}
+          SKILLS_REPO_TOKEN: ${{ secrets.SKILLS_REPO_TOKEN }}
         run: |
-          if [[ "$PUBLISHING_ENABLED" != true || -z "$NUGET_USER" ]]; then
-            echo "::error::Finish the publishing cutover and configure NUGET_USER before publishing."
+          if [[ "$PUBLISHING_ENABLED" != true || -z "$NUGET_USER" || -z "$SKILLS_REPO_TOKEN" ]]; then
+            echo "::error::Finish the publishing cutover and configure NUGET_USER and SKILLS_REPO_TOKEN before publishing."
             exit 1
           fi
 
@@ -141,10 +144,23 @@ jobs:
           ref: ${{ needs.build.outputs.source_sha }}
           persist-credentials: false
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+
+      - name: Stage and validate consumer skills
+        run: |
+          npm ci --prefix build/skill-validation --ignore-scripts --no-audit --no-fund
+          node build/skill-validation/export.mjs \
+            --output "$RUNNER_TEMP/skills-export" \
+            --version "$VERSION" \
+            --source-ref "$TAG"
 
       - name: Download verified packages
         uses: actions/download-artifact@v4
@@ -278,6 +294,65 @@ jobs:
               make_latest: process.env.VERSION.includes('-') ? 'false' : 'true'
             });
 
+      - name: Checkout skills repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SKILLS_REPO }}
+          ref: ${{ env.SKILLS_BRANCH }}
+          token: ${{ secrets.SKILLS_REPO_TOKEN }}
+          path: skills-repo
+          fetch-depth: 0
+
+      - name: Publish consumer skills
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd skills-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          is_prerelease=false
+          if [[ "$VERSION" == *-* ]]; then
+            is_prerelease=true
+          fi
+
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            git checkout --detach "refs/tags/$TAG"
+            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            cp -a "$RUNNER_TEMP/skills-export/." .
+            git add -A
+            if ! git diff --cached --quiet; then
+              echo "::error::Tag $TAG in $SKILLS_REPO already exists with different content."
+              exit 1
+            fi
+            if [[ "$is_prerelease" == false ]]; then
+              git checkout "$SKILLS_BRANCH"
+              if [[ "$(git rev-parse HEAD)" != "$(git rev-parse "refs/tags/$TAG^{commit}")" ]]; then
+                git merge --ff-only "refs/tags/$TAG^{commit}"
+                git push origin "$SKILLS_BRANCH"
+              fi
+            fi
+            exit 0
+          fi
+
+          if [[ "$is_prerelease" == true ]]; then
+            git checkout --detach "origin/$SKILLS_BRANCH"
+          else
+            git checkout "$SKILLS_BRANCH"
+          fi
+
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$RUNNER_TEMP/skills-export/." .
+          git add -A
+          git commit --allow-empty -m "Release $TAG (stellar-admin/stellar-admin@$SOURCE_SHA)"
+          git tag -a "$TAG" -m "Release $TAG"
+
+          if [[ "$is_prerelease" == true ]]; then
+            git push origin "refs/tags/$TAG"
+          else
+            git push origin "$SKILLS_BRANCH" "refs/tags/$TAG"
+          fi
+
       - name: Summary
         run: |
           {
@@ -287,4 +362,5 @@ jobs:
             echo "- Source commit: $SOURCE_SHA"
             echo "- Verified artifact: $ARTIFACT_ID"
             echo "- Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+            echo "- Skills: https://github.com/$SKILLS_REPO/tree/$TAG"
           } >> "$GITHUB_STEP_SUMMARY"

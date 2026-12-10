@@ -86,13 +86,13 @@ StellarAdmin ships agent skills for each product:
 - The [StellarAdmin theme skill](skills/stellar-admin-theme/SKILL.md) writes theme files from a description or brand colours.
 - The [admin panel setup skill](skills/stellar-admin-setup/SKILL.md) installs the admin panel, and the [admin panel skill](skills/stellar-admin/SKILL.md) builds resources, forms and the sidebar with it.
 
-From your application's project directory, install them with [Vercel's skills CLI](https://github.com/vercel-labs/skills#readme) and choose the ones for the product you use:
+From your application's project directory, install the published skills with [Vercel's skills CLI](https://github.com/vercel-labs/skills#readme) and choose the ones for the product you use:
 
 ```bash
-npx skills add stellar-admin/stellar-admin
+npx skills add stellar-admin/skills
 ```
 
-The skills are maintained alongside StellarAdmin; their references may include changes newer than your installed NuGet package. See [installation and compatibility](skills/README.md#install-the-skills) for prerequisites, agent selection, installing a single skill, and local-checkout installation.
+Published skills live in `stellar-admin/skills` and track released NuGet packages (`master` for the latest stable release, plus `v<version>` tags for every release including prereleases). Source skills in this repository are marked `metadata.internal: true` so `npx skills add stellar-admin/stellar-admin` does not install unreleased work. See [installation and compatibility](skills/README.md#install-the-skills) for prerequisites, version pinning, agent selection, installing a single skill, and local-checkout installation.
 
 `StellarAdmin.UI` also supplies the icon services in `StellarAdmin.UI.Icons`; configure icons, menus, and forms through `AddStellarAdminUI(ui => ...)`.
 

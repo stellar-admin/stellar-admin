@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "check": "node check.mjs",
+    "check:export": "node export.mjs --check-only",
     "test": "node --test check.test.mjs"
   },
   "dependencies": {

@@ -12,6 +12,7 @@ description: >-
   stellar-admin skill.
 metadata:
   author: StellarAdmin
+  internal: true
 ---
 
 # Installing the StellarAdmin admin panel
@@ -20,11 +21,11 @@ StellarAdmin adds an admin panel to an ASP.NET Core app: list, create, edit, vie
 
 Installation itself is only the packages, `AddStellarAdmin` and `MapStellarAdmin`. Resources, protection, branding and a theme are the user's decisions: ask about them, and don't add any the user hasn't chosen.
 
-After installation, the **stellar-admin** skill covers day-to-day resources, index pages, forms, editors, the sidebar, customization and diagnostics. If it isn't installed, suggest `npx skills add stellar-admin/stellar-admin --skill stellar-admin`.
+After installation, the **stellar-admin** skill covers day-to-day resources, index pages, forms, editors, the sidebar, customization and diagnostics. If it isn't installed, suggest `npx skills add stellar-admin/skills --skill stellar-admin`.
 
 ## Version compatibility
 
-This skill follows StellarAdmin's default branch and may describe APIs newer than the app's installed packages. Check the installed `StellarAdmin` NuGet package version (including `Directory.Packages.props` when present) before applying examples. If an API in this guide is missing from the installed version, verify it against the package's XML documentation or inspect the assembly before editing. Installing the skill does not install or update packages.
+This skill is published alongside a StellarAdmin release and may describe APIs newer than an older installed package. Check the installed `StellarAdmin` NuGet package version (including `Directory.Packages.props` when present) before applying examples. If an API in this guide is missing from the installed version, verify it against the package's XML documentation or inspect the assembly before editing. Installing the skill does not install or update packages.
 
 ## Checklist
 

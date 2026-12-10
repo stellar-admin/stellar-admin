@@ -102,8 +102,10 @@ export function check(skillsRoot = defaultRoot, options = {}) {
   let skills = 0;
   let documents = 0;
   const names = new Set();
+  const published = options.published ?? false;
   const repoRoot = options.repoRoot ?? resolve(skillsRoot, "..");
   const fail = (file, message) => errors.push(`${relative(skillsRoot, file)}: ${message}`);
+  const failRepo = (file, message) => errors.push(`${relative(repoRoot, file)}: ${message}`);
   for (const entry of readdirSync(skillsRoot, { withFileTypes: true })) {
     const directory = join(skillsRoot, entry.name);
     if (entry.isSymbolicLink()) {
@@ -159,8 +161,12 @@ export function check(skillsRoot = defaultRoot, options = {}) {
         if (names.has(metadata.name)) fail(entryPoint, "duplicate skill name");
         names.add(metadata.name);
       }
-      if (metadata?.metadata?.internal === true) {
-        fail(entryPoint, "consumer skill must not set metadata.internal: true");
+      if (published) {
+        if (metadata?.metadata?.internal === true) {
+          fail(entryPoint, "published skill must not set metadata.internal: true");
+        }
+      } else if (metadata?.metadata?.internal !== true) {
+        fail(entryPoint, "consumer skill must set metadata.internal: true in the source repository");
       }
     }
     const license = ["LICENSE", "LICENSE.md", "LICENSE.txt"].find((name) => {
@@ -197,25 +203,28 @@ export function check(skillsRoot = defaultRoot, options = {}) {
       }
     }
   }
-  const readme = join(skillsRoot, "README.md");
+  const readme =
+    options.readmePath ?? (published ? join(repoRoot, "README.md") : join(skillsRoot, "README.md"));
   if (existsSync(readme) && statSync(readme).isFile()) {
     documents++;
-    checkLinks(readme, realpathSync(repoRoot), "the repository", fail);
+    const failReadme = inside(skillsRoot, readme) ? fail : failRepo;
+    checkLinks(readme, realpathSync(repoRoot), "the repository", failReadme);
   }
-  const internalSkillsRoot = join(repoRoot, ".agents", "skills");
-  if (existsSync(internalSkillsRoot) && statSync(internalSkillsRoot).isDirectory()) {
-    const failRepo = (file, message) => errors.push(`${relative(repoRoot, file)}: ${message}`);
-    for (const entry of readdirSync(internalSkillsRoot, { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue;
-      const directory = join(internalSkillsRoot, entry.name);
-      const entryPoint = join(directory, "SKILL.md");
-      if (!existsSync(entryPoint)) {
-        failRepo(directory, "missing SKILL.md");
-        continue;
-      }
-      const frontmatter = parseFrontmatter(entryPoint, failRepo);
-      if (frontmatter.ok && frontmatter.data?.metadata?.internal !== true) {
-        failRepo(entryPoint, "development skill must set metadata.internal: true");
+  if (!published) {
+    const internalSkillsRoot = join(repoRoot, ".agents", "skills");
+    if (existsSync(internalSkillsRoot) && statSync(internalSkillsRoot).isDirectory()) {
+      for (const entry of readdirSync(internalSkillsRoot, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const directory = join(internalSkillsRoot, entry.name);
+        const entryPoint = join(directory, "SKILL.md");
+        if (!existsSync(entryPoint)) {
+          failRepo(directory, "missing SKILL.md");
+          continue;
+        }
+        const frontmatter = parseFrontmatter(entryPoint, failRepo);
+        if (frontmatter.ok && frontmatter.data?.metadata?.internal !== true) {
+          failRepo(entryPoint, "development skill must set metadata.internal: true");
+        }
       }
     }
   }
@@ -223,13 +232,30 @@ export function check(skillsRoot = defaultRoot, options = {}) {
   return { errors, skills, documents };
 }
 
+function parseArgs(argv) {
+  let skillsRoot = defaultRoot;
+  let published = false;
+  let readmePath;
+  let repoRoot;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--published") published = true;
+    else if (arg === "--readme") readmePath = resolve(argv[++i]);
+    else if (arg === "--repo-root") repoRoot = resolve(argv[++i]);
+    else if (!arg.startsWith("-")) skillsRoot = resolve(arg);
+    else throw new Error(`Unknown option: ${arg}`);
+  }
+  return { skillsRoot, options: { published, readmePath, repoRoot } };
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const result = check();
+  const { skillsRoot, options } = parseArgs(process.argv.slice(2));
+  const result = check(skillsRoot, options);
   if (result.errors.length) {
     console.error(result.errors.join("\n"));
     process.exitCode = 1;
   } else
     console.log(
-      `Validated ${result.skills} consumer skill(s), ${result.documents} Markdown files.`,
+      `Validated ${result.skills} ${options.published ? "published" : "source"} consumer skill(s), ${result.documents} Markdown files.`,
     );
 }

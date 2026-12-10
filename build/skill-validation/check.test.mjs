@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { check, isInsideRelative } from "./check.mjs";
+import { exportSkills, rewriteReadmeForMirror, stripInternalFrontmatter } from "./export.mjs";
 
 function fixture(run) {
   const repoRoot = mkdtempSync(join(tmpdir(), "consumer-skills-"));
@@ -20,7 +21,7 @@ function fixture(run) {
   };
   write(
     "sample/SKILL.md",
-    "---\nname: sample\ndescription: >-\n  A multiline\n  description.\n---\n# Sample\n[Guide](references/guide.md#setup-1)\n",
+    "---\nname: sample\ndescription: >-\n  A multiline\n  description.\nmetadata:\n  author: StellarAdmin\n  internal: true\n---\n# Sample\n[Guide](references/guide.md#setup-1)\n",
   );
   write("sample/LICENSE", "MIT License");
   write(
@@ -65,12 +66,12 @@ test("enforces description length limit of 1024 characters", () => {
   fixture(({ write, verify }) => {
     write(
       "sample/SKILL.md",
-      `---\nname: sample\ndescription: "${"a".repeat(1024)}"\n---\n# Sample\n[Guide](references/guide.md)\n`,
+      `---\nname: sample\ndescription: "${"a".repeat(1024)}"\nmetadata:\n  internal: true\n---\n# Sample\n[Guide](references/guide.md)\n`,
     );
     assert.deepEqual(verify().errors, []);
     write(
       "sample/SKILL.md",
-      `---\nname: sample\ndescription: "${"a".repeat(1025)}"\n---\n# Sample\n[Guide](references/guide.md)\n`,
+      `---\nname: sample\ndescription: "${"a".repeat(1025)}"\nmetadata:\n  internal: true\n---\n# Sample\n[Guide](references/guide.md)\n`,
     );
     assert.match(verify().errors.join("\n"), /description must be at most 1024 characters/);
   });
@@ -85,13 +86,27 @@ test("rejects missing entry metadata and mismatched names", () => {
   });
 });
 
-test("rejects metadata.internal: true on consumer skills", () => {
-  fixture(({ write, verify }) => {
+test("requires metadata.internal: true in source mode and forbids it in published mode", () => {
+  fixture(({ root, write, verify }) => {
+    write(
+      "sample/SKILL.md",
+      "---\nname: sample\ndescription: Sample\n---\n# Sample\n[Guide](references/guide.md)\n",
+    );
+    assert.match(
+      verify().errors.join("\n"),
+      /consumer skill must set metadata\.internal: true in the source repository/,
+    );
+    assert.deepEqual(check(root, { published: true }).errors, []);
+
     write(
       "sample/SKILL.md",
       "---\nname: sample\ndescription: Sample\nmetadata:\n  internal: true\n---\n# Sample\n[Guide](references/guide.md)\n",
     );
-    assert.match(verify().errors.join("\n"), /consumer skill must not set metadata\.internal: true/);
+    assert.deepEqual(verify().errors, []);
+    assert.match(
+      check(root, { published: true }).errors.join("\n"),
+      /published skill must not set metadata\.internal: true/,
+    );
   });
 });
 
@@ -129,7 +144,7 @@ test("rejects cross-skill and encoded path escapes even when the target exists",
   fixture(({ write, verify }) => {
     write(
       "other/SKILL.md",
-      "---\nname: other\ndescription: Other skill.\n---\n# Other\n[Notes](references/notes.md)\n",
+      "---\nname: other\ndescription: Other skill.\nmetadata:\n  internal: true\n---\n# Other\n[Notes](references/notes.md)\n",
     );
     write("other/LICENSE", "MIT License");
     write("other/references/notes.md", "# Notes\n");
@@ -211,5 +226,86 @@ test("fails rather than succeeding when no skills are discovered", () => {
   fixture(({ root, verify }) => {
     rmSync(join(root, "sample/SKILL.md"));
     assert.match(verify().errors.join("\n"), /No installable consumer skills/);
+  });
+});
+
+test("stripInternalFrontmatter strips internal, records optional version, and cleans empty metadata", () => {
+  const withAuthor =
+    "---\nname: sample\ndescription: >-\n  Hello world.\nmetadata:\n  author: StellarAdmin\n  internal: true\n---\n# Body\n";
+  const stripped = stripInternalFrontmatter(withAuthor, { version: "0.107.0" });
+  assert.doesNotMatch(stripped, /internal:/);
+  assert.match(stripped, /author: StellarAdmin/);
+  assert.match(stripped, /version: 0\.107\.0/);
+  assert.match(stripped, /\n---\n# Body\n$/);
+
+  const onlyInternal =
+    "---\nname: sample\ndescription: Sample\nmetadata:\n  internal: true\n---\n# Body\n";
+  const cleaned = stripInternalFrontmatter(onlyInternal);
+  assert.doesNotMatch(cleaned, /metadata:/);
+  assert.match(cleaned, /\n---\n# Body\n$/);
+});
+
+test("rewriteReadmeForMirror rewrites skill and repo-relative links without touching code or external URLs", () => {
+  const input = [
+    "# Skills",
+    "See [Sample](sample/SKILL.md#version-compatibility) and [Guide](../docs/repos/skills.md).",
+    "Keep [External](https://example.com) and [Anchor](#skills) and `[Code](sample/SKILL.md)`.",
+    "```markdown",
+    "[In fence](sample/SKILL.md)",
+    "```",
+  ].join("\n");
+  const output = rewriteReadmeForMirror(input, {
+    sourceRepo: "stellar-admin/stellar-admin",
+    sourceRef: "v0.107.0",
+  });
+  assert.match(output, /\[Sample\]\(skills\/sample\/SKILL\.md#version-compatibility\)/);
+  assert.match(
+    output,
+    /\[Guide\]\(https:\/\/github\.com\/stellar-admin\/stellar-admin\/blob\/v0\.107\.0\/docs\/repos\/skills\.md\)/,
+  );
+  assert.match(output, /\[External\]\(https:\/\/example\.com\)/);
+  assert.match(output, /\[Anchor\]\(#skills\)/);
+  assert.match(output, /`\[Code\]\(sample\/SKILL\.md\)`/);
+  assert.match(output, /\[In fence\]\(sample\/SKILL\.md\)/);
+});
+
+test("exportSkills produces a validated published mirror tree and removes stale skills", () => {
+  fixture(({ repoRoot, root, write, writeRepo }) => {
+    writeRepo("LICENSE", "MIT License\n");
+    writeRepo("docs/guide.md", "# Guide\n");
+    write(
+      "README.md",
+      "# Skills\n[Sample](sample/SKILL.md#sample)\n[Docs](../docs/guide.md)\n",
+    );
+
+    const outDir = mkdtempSync(join(tmpdir(), "exported-skills-"));
+    try {
+      mkdirSync(join(outDir, "skills/stale"), { recursive: true });
+      writeFileSync(join(outDir, "skills/stale/SKILL.md"), "old");
+
+      const result = exportSkills({
+        sourceSkillsRoot: root,
+        repoRoot,
+        outputDir: outDir,
+        version: "0.107.0",
+        sourceRef: "v0.107.0",
+      });
+      assert.deepEqual(result, { outputDir: outDir, skills: 1, documents: 3 });
+      assert.equal(existsSync(join(outDir, "skills/stale")), false);
+      assert.equal(existsSync(join(outDir, "LICENSE")), true);
+
+      const exportedSkill = readFileSync(join(outDir, "skills/sample/SKILL.md"), "utf8");
+      assert.doesNotMatch(exportedSkill, /internal:/);
+      assert.match(exportedSkill, /version: 0\.107\.0/);
+
+      const exportedReadme = readFileSync(join(outDir, "README.md"), "utf8");
+      assert.match(exportedReadme, /\[Sample\]\(skills\/sample\/SKILL\.md#sample\)/);
+      assert.match(
+        exportedReadme,
+        /\[Docs\]\(https:\/\/github\.com\/stellar-admin\/stellar-admin\/blob\/v0\.107\.0\/docs\/guide\.md\)/,
+      );
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
   });
 });

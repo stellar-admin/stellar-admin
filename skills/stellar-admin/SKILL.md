@@ -13,17 +13,18 @@ description: >-
   stellar-admin-theme.
 metadata:
   author: StellarAdmin
+  internal: true
 ---
 
 # Building admin panels with StellarAdmin
 
 StellarAdmin generates index, create, edit, view and delete pages for each registered **resource** from fluent C# inside `builder.Services.AddStellarAdmin(admin => ...)`. Write Razor only to override a page, add a template, or host a page in the admin layout.
 
-Not installed yet? Use **stellar-admin-setup**. For `sa-*` markup use **stellar-admin-ui**, and for themes use **stellar-admin-theme** (`npx skills add stellar-admin/stellar-admin --skill <name>`).
+Not installed yet? Use **stellar-admin-setup**. For `sa-*` markup use **stellar-admin-ui**, and for themes use **stellar-admin-theme** (`npx skills add stellar-admin/skills --skill <name>`).
 
 ## Version compatibility
 
-This skill follows StellarAdmin's default branch and may describe APIs newer than installed packages. Check the installed `StellarAdmin` NuGet package version (including `Directory.Packages.props`) first. If an API is missing, verify it against the package's XML documentation or inspect the assembly before editing. Installing the skill does not update packages.
+This skill is published alongside a StellarAdmin release and may describe APIs newer than an older installed package. Check the installed `StellarAdmin` NuGet package version (including `Directory.Packages.props`) first. If an API is missing, verify it against the package's XML documentation or inspect the assembly before editing. Installing the skill does not update packages.
 
 ## Where to look
 

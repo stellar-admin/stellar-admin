@@ -230,7 +230,7 @@ Also accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions]
                     </sa-collapsible-trigger>
                 </sa-checklist-item-actions>
                 <sa-collapsible-panel>
-                    <pre class="overflow-auto rounded-md bg-muted p-3 font-mono text-xs">npx skills add stellar-admin/stellar-admin</pre>
+                    <pre class="overflow-auto rounded-md bg-muted p-3 font-mono text-xs">npx skills add stellar-admin/skills</pre>
                 </sa-collapsible-panel>
             </sa-collapsible>
         </sa-checklist-item>

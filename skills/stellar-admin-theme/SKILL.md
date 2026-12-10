@@ -5,6 +5,7 @@ description: >-
 license: MIT
 metadata:
   author: StellarAdmin
+  internal: true
 ---
 
 # Creating StellarAdmin themes
@@ -13,7 +14,7 @@ StellarAdmin's stylesheet, `stellar-admin.css`, carries every component and the 
 
 ## Version compatibility
 
-This skill follows StellarAdmin's default branch. Theme files using theme variables need a StellarAdmin.UI package (earlier releases were named StellarAdmin.TagHelpers) that ships `stellar-admin.css`. If the app's package instead ships one bundle per theme (`stellar-admin.observatory.css`, `stellar-admin.shadcn.nova.css`, …), it predates theme variables: tell the user, and don't write a theme file for it. The installed package lists its variables in `stellar-admin.theme-variables.json` (served at `/_content/StellarAdmin.UI/stellar-admin.theme-variables.json`). Don't use a variable that file doesn't list.
+This skill is published alongside a StellarAdmin release. Theme files using theme variables need a StellarAdmin.UI package (earlier releases were named StellarAdmin.TagHelpers) that ships `stellar-admin.css`. If the app's package instead ships one bundle per theme (`stellar-admin.observatory.css`, `stellar-admin.shadcn.nova.css`, …), it predates theme variables: tell the user, and don't write a theme file for it. The installed package lists its variables in `stellar-admin.theme-variables.json` (served at `/_content/StellarAdmin.UI/stellar-admin.theme-variables.json`). Don't use a variable that file doesn't list.
 
 ## Workflow
 

@@ -42,7 +42,7 @@ Save it in the app (for example `wwwroot/css/theme.css`) and link it **after** `
 <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true"/>
 ```
 
-To switch themes, switch the theme file's `<link>`. To go back to the default, remove it. Creating or editing a theme file from a description or brand colours is the separate **stellar-admin-theme** skill (if it isn't installed, suggest `npx skills add stellar-admin/stellar-admin --skill stellar-admin-theme`, or use the [theme builder](https://www.stellaradmin.com/theme-builder)).
+To switch themes, switch the theme file's `<link>`. To go back to the default, remove it. Creating or editing a theme file from a description or brand colours is the separate **stellar-admin-theme** skill (if it isn't installed, suggest `npx skills add stellar-admin/skills --skill stellar-admin-theme`, or use the [theme builder](https://www.stellaradmin.com/theme-builder)).
 
 ## Fonts
 

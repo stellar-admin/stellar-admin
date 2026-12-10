@@ -9,7 +9,7 @@ namespace StellarAdmin.Home;
 internal static class SetupSteps
 {
     private const string ReferencesUrl =
-        "https://github.com/stellar-admin/stellar-admin/blob/master/skills/stellar-admin/references/";
+        "https://github.com/stellar-admin/skills/blob/master/skills/stellar-admin/references/";
 
     // The code and instructions that turn the checklist off, in its footer
     public static SetupTabsViewModel TurnOff { get; } =
