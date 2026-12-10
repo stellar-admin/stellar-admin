@@ -8,4 +8,23 @@ public sealed class ResourceEditOptions<TModel> : ResourceEditOptions
 {
     /// <inheritdoc />
     public override Type ModelType => typeof(TModel);
+
+    internal override Task<IReadOnlyList<ResourceValidationError>> ValidateAsync<TResource>(
+        IServiceProvider services,
+        object? resource,
+        object model,
+        ResourceValidationOperation operation,
+        IReadOnlyList<Type> resourceValidatorTypes,
+        CancellationToken cancellationToken
+    ) =>
+        ResourceValidatorRunner.ValidateAsync<TResource, TModel>(
+            services,
+            resource,
+            (TModel)model,
+            operation,
+            resourceValidatorTypes,
+            ValidatorTypes,
+            ResourcePropertyName,
+            cancellationToken
+        );
 }

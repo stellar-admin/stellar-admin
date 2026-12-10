@@ -60,48 +60,8 @@ internal static class AncillariesSettingResourceRegistration
                 );
             });
 
-            resource.AllowCreate(create =>
-            {
-                create.Fields(ConfigureFields);
-                create.Events(events =>
-                    events.OnCreating = async (context, cancellationToken) =>
-                    {
-                        var validator = context.Services.GetRequiredService<
-                            IExternalValidator<AncillariesSetting>
-                        >();
-                        var result = await validator.ValidateAsync(
-                            context.Entity,
-                            cancellationToken
-                        );
-                        foreach (var error in result.Errors)
-                        {
-                            context.Fail(error.PropertyName, error.ErrorMessage);
-                        }
-                    }
-                );
-            });
-
-            resource.AllowEdit(edit =>
-            {
-                edit.Fields(ConfigureFields);
-                edit.Events(events =>
-                    events.OnUpdating = async (context, cancellationToken) =>
-                    {
-                        var validator = context.Services.GetRequiredService<
-                            IExternalValidator<AncillariesSetting>
-                        >();
-                        var result = await validator.ValidateAsync(
-                            context.Entity,
-                            cancellationToken
-                        );
-                        foreach (var error in result.Errors)
-                        {
-                            context.Fail(error.PropertyName, error.ErrorMessage);
-                        }
-                    }
-                );
-            });
-
+            resource.AllowCreate(create => create.Fields(ConfigureFields));
+            resource.AllowEdit(edit => edit.Fields(ConfigureFields));
             resource.AllowDelete();
         });
     }

@@ -1,5 +1,6 @@
 using AdminPlayground.Data;
 using Microsoft.EntityFrameworkCore;
+using StellarAdmin.Resources;
 
 namespace AdminPlayground.Resources.AncillariesSettings;
 
@@ -19,6 +20,26 @@ public interface IExternalValidator<in T>
         T instance,
         CancellationToken cancellationToken = default
     );
+}
+
+public sealed class ExternalResourceValidator<TResource>(
+    IEnumerable<IExternalValidator<TResource>> validators
+) : IResourceValidator<TResource>
+{
+    public async Task ValidateAsync(
+        ResourceValidationContext<TResource> context,
+        CancellationToken cancellationToken
+    )
+    {
+        foreach (var validator in validators)
+        {
+            var result = await validator.ValidateAsync(context.Resource, cancellationToken);
+            foreach (var error in result.Errors)
+            {
+                context.Fail(error.PropertyName, error.ErrorMessage);
+            }
+        }
+    }
 }
 
 public sealed class AncillariesSettingValidator(ApplicationDbContext db)

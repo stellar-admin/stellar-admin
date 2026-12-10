@@ -495,6 +495,7 @@ StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.Resourc
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.SidebarItem(System.Action<StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder<TResource>!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.SingularLabel.set -> void
+StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.UseValidator<TValidator>() -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.EnableAddAnother() -> StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.EnableAddAnother(System.Action<StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>!>! configure) -> StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>!
@@ -503,6 +504,7 @@ StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.SectionLayout.set 
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.SubmitLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.Title.set -> void
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.UseFactory(System.Func<TModel>! factory) -> StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>!
+StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.UseValidator<TValidator>() -> StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.Widgets(System.Action<StellarAdmin.Widgets.WidgetsBuilder<StellarAdmin.Widgets.CreateWidgetContext<TModel>!>!>! configure) -> StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceCreateLabelsBuilder
 StellarAdmin.Resources.Builders.ResourceCreateLabelsBuilder.AddAnotherLabel.set -> void
@@ -550,6 +552,7 @@ StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.Fields(System.Action
 StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.SectionLayout.set -> void
 StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.SubmitLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.Title.set -> void
+StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.UseValidator<TValidator>() -> StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.Widgets(System.Action<StellarAdmin.Widgets.WidgetsBuilder<StellarAdmin.Widgets.RecordWidgetContext<TModel>!>!>! configure) -> StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceEditLabelsBuilder
 StellarAdmin.Resources.Builders.ResourceEditLabelsBuilder.SubmitLabel.set -> void
@@ -1267,6 +1270,8 @@ StellarAdmin.Resources.IResourceEditHandler<TModel>
 StellarAdmin.Resources.IResourceEditHandler<TModel>.UpdateAsync(string! id, TModel model, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceOperationResult!>!
 StellarAdmin.Resources.IResourceRowDetailHandler<TModel>
 StellarAdmin.Resources.IResourceRowDetailHandler<TModel>.FindAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TModel?>!
+StellarAdmin.Resources.IResourceValidator<TResource>
+StellarAdmin.Resources.IResourceValidator<TResource>.ValidateAsync(StellarAdmin.Resources.ResourceValidationContext<TResource>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 StellarAdmin.Resources.IResourceViewHandler<TModel>
 StellarAdmin.Resources.IResourceViewHandler<TModel>.FindAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TModel?>!
 StellarAdmin.Resources.ListEditorLabelContext
@@ -1661,6 +1666,15 @@ StellarAdmin.Resources.ResourceSort.Selector.init -> void
 StellarAdmin.Resources.ResourceSortDirection
 StellarAdmin.Resources.ResourceSortDirection.Ascending = 0 -> StellarAdmin.Resources.ResourceSortDirection
 StellarAdmin.Resources.ResourceSortDirection.Descending = 1 -> StellarAdmin.Resources.ResourceSortDirection
+StellarAdmin.Resources.ResourceValidationContext<TResource>
+StellarAdmin.Resources.ResourceValidationContext<TResource>.Errors.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.ResourceValidationError!>!
+StellarAdmin.Resources.ResourceValidationContext<TResource>.Fail(string! message) -> void
+StellarAdmin.Resources.ResourceValidationContext<TResource>.Fail(string? fieldName, string! message) -> void
+StellarAdmin.Resources.ResourceValidationContext<TResource>.Fail<TValue>(System.Linq.Expressions.Expression<System.Func<TResource, TValue>!>! field, string! message) -> void
+StellarAdmin.Resources.ResourceValidationContext<TResource>.Operation.get -> StellarAdmin.Resources.ResourceValidationOperation
+StellarAdmin.Resources.ResourceValidationContext<TResource>.Resource.get -> TResource
+StellarAdmin.Resources.ResourceValidationContext<TResource>.ResourceValidationContext(TResource resource, StellarAdmin.Resources.ResourceValidationOperation operation, System.IServiceProvider! services) -> void
+StellarAdmin.Resources.ResourceValidationContext<TResource>.Services.get -> System.IServiceProvider!
 StellarAdmin.Resources.ResourceValidationError
 StellarAdmin.Resources.ResourceValidationError.<Clone>$() -> StellarAdmin.Resources.ResourceValidationError!
 StellarAdmin.Resources.ResourceValidationError.Deconstruct(out string? FieldName, out string! Message) -> void
@@ -1670,6 +1684,9 @@ StellarAdmin.Resources.ResourceValidationError.FieldName.init -> void
 StellarAdmin.Resources.ResourceValidationError.Message.get -> string!
 StellarAdmin.Resources.ResourceValidationError.Message.init -> void
 StellarAdmin.Resources.ResourceValidationError.ResourceValidationError(string? FieldName, string! Message) -> void
+StellarAdmin.Resources.ResourceValidationOperation
+StellarAdmin.Resources.ResourceValidationOperation.Create = 0 -> StellarAdmin.Resources.ResourceValidationOperation
+StellarAdmin.Resources.ResourceValidationOperation.Edit = 1 -> StellarAdmin.Resources.ResourceValidationOperation
 StellarAdmin.Sidebar.ActionUserMenuItem
 StellarAdmin.Sidebar.ActionUserMenuItem.ActionName.get -> string!
 StellarAdmin.Sidebar.ActionUserMenuItem.Area.get -> string?

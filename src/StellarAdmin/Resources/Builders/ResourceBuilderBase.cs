@@ -519,6 +519,28 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
         return (TBuilder)this;
     }
 
+    /// <summary>
+    ///     Adds a validator that runs before a create or edit form saves a record.
+    /// </summary>
+    /// <typeparam name="TValidator">The type of the validator.</typeparam>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <remarks>
+    ///     Registers <typeparamref name="TValidator" /> as a scoped service if it isn't registered
+    ///     already. Validators registered in dependency injection as
+    ///     <see cref="IResourceValidator{TResource}" /> also run automatically without calling this
+    ///     method; a validator registered both ways runs once.
+    /// </remarks>
+    public TBuilder UseValidator<TValidator>()
+        where TValidator : class, IResourceValidator<TResource>
+    {
+        Services.TryAddScoped<TValidator>();
+        Services.Configure<ResourceOptions<TResource>>(options =>
+            options.ValidatorTypes.Add(typeof(TValidator))
+        );
+
+        return (TBuilder)this;
+    }
+
     private void AddAuthorizationMetadata(object[] metadata)
     {
         Services.Configure<ResourceAuthorizationOptions<TResource>>(options =>

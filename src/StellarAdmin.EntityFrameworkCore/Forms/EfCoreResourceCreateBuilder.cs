@@ -38,6 +38,8 @@ public sealed class EfCoreResourceCreateBuilder<TEntity, TModel> : ResourceCreat
             UseResourceProperty(property.Name);
         }
 
+        UseHandlerValidation();
+
         UseInitializer(
             (requestServices, model, cancellationToken) =>
                 requestServices

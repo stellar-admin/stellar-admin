@@ -109,6 +109,9 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         if (
             await SaveAsync(
                 context,
+                form,
+                ResourceValidationOperation.Create,
+                _resourceOptions.Create?.ValidatorTypes ?? [],
                 events is null ? null : events.CreatingAsync,
                 cancellationToken
             ) is
@@ -228,6 +231,9 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         {
             failed = await SaveAsync(
                 context,
+                form,
+                ResourceValidationOperation.Edit,
+                edit.ValidatorTypes,
                 events is null ? null : events.UpdatingAsync,
                 cancellationToken
             );
@@ -479,20 +485,47 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         }
     }
 
-    // Runs the saving event, then saves unless the event saved the record itself. With an event, both run in one
-    // transaction, through the context's execution strategy, so a failed event rolls back what it saved. A failed save
-    // forgets the tracked changes, so nothing in them is saved later in the request
+    // Runs the saving event and validators, then saves unless the event saved the record itself. With an event, both
+    // run in one transaction, through the context's execution strategy, so a failed event or validator rolls back what
+    // the event saved. A failed save forgets the tracked changes, so nothing in them is saved later in the request
     private async Task<ResourceOperationResult?> SaveAsync<TModel>(
         EfCoreSaveContext<TEntity, TModel> context,
+        EfCoreFormEntity form,
+        ResourceValidationOperation operation,
+        IReadOnlyList<Type> formValidatorTypes,
         Func<EfCoreSaveContext<TEntity, TModel>, CancellationToken, Task>? saving,
         CancellationToken cancellationToken
     )
     {
         if (saving is null)
         {
-            await Db.SaveChangesAsync(cancellationToken);
+            try
+            {
+                if (
+                    await ValidateAsync(
+                        context,
+                        form,
+                        operation,
+                        formValidatorTypes,
+                        cancellationToken
+                    ) is
+                    { Count: > 0 } errors
+                )
+                {
+                    Db.ChangeTracker.Clear();
 
-            return null;
+                    return ResourceOperationResult.ValidationFailed(errors);
+                }
+
+                await Db.SaveChangesAsync(cancellationToken);
+
+                return null;
+            }
+            catch
+            {
+                Db.ChangeTracker.Clear();
+                throw;
+            }
         }
 
         try
@@ -519,6 +552,22 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
 
                         if (!context.IsHandled)
                         {
+                            if (
+                                await ValidateAsync(
+                                    context,
+                                    form,
+                                    operation,
+                                    formValidatorTypes,
+                                    cancellationToken
+                                ) is
+                                { Count: > 0 } errors
+                            )
+                            {
+                                Db.ChangeTracker.Clear();
+
+                                return ResourceOperationResult.ValidationFailed(errors);
+                            }
+
                             await Db.SaveChangesAsync(cancellationToken);
                         }
 
@@ -538,6 +587,24 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             throw;
         }
     }
+
+    private Task<IReadOnlyList<ResourceValidationError>> ValidateAsync<TModel>(
+        EfCoreSaveContext<TEntity, TModel> context,
+        EfCoreFormEntity form,
+        ResourceValidationOperation operation,
+        IReadOnlyList<Type> formValidatorTypes,
+        CancellationToken cancellationToken
+    ) =>
+        ResourceValidatorRunner.ValidateAsync<TEntity, TModel>(
+            services,
+            context.Entity,
+            context.Model,
+            operation,
+            _resourceOptions.ValidatorTypes,
+            formValidatorTypes,
+            form.Property?.Name,
+            cancellationToken
+        );
 
     private IEnumerable<string> FindDisplayIncludePaths(
         IEntityType entityType,

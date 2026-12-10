@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using StellarAdmin.EntityFrameworkCore.IntegrationTests.Fixtures;
+using StellarAdmin.Resources;
 using StellarAdmin.Resources.Builders;
 using StellarAdmin.Resources.Displays;
 using StellarAdmin.Resources.Editors;
@@ -17,10 +18,10 @@ using static StellarAdmin.Testing.FormTestHelpers;
 
 namespace StellarAdmin.EntityFrameworkCore.IntegrationTests.Resources;
 
-// Reproduces the motivating customer scenario after Stage 2 (string-path Fail): an EF Core entity
-// storing a space-delimited string column edited directly with a dependent multi-select
-// SelectEditor via HasConversion, passing runtime validator property names to context.Fail until
-// Stage 3 replaces the manual save-event loops.
+// Verifies the final "After" state of the motivating customer scenario: an EF Core entity storing
+// a space-delimited string column edited directly with a dependent multi-select SelectEditor via
+// HasConversion, validated by an existing async external validator through an open-generic
+// IResourceValidator<> adapter with zero wrapper models or save events.
 public class AncillariesSettingScenarioTests
 {
     private const string CreateUrl = "/stellaradmin/ancillaries-settings/create";
@@ -346,6 +347,10 @@ public class AncillariesSettingScenarioTests
             IExternalValidator<AncillariesSetting>,
             AncillariesSettingValidator
         >();
+        builder.Services.AddScoped(
+            typeof(IResourceValidator<>),
+            typeof(ExternalResourceValidator<>)
+        );
 
         builder.Services.AddStellarAdmin(admin =>
             admin.AddEfCoreResource<AncillariesSetting>(resource =>
@@ -373,47 +378,8 @@ public class AncillariesSettingScenarioTests
                     )
                 );
 
-                resource.AllowCreate(create =>
-                {
-                    create.Fields(ConfigureFields);
-                    create.Events(events =>
-                        events.OnCreating = async (context, cancellationToken) =>
-                        {
-                            var validator = context.Services.GetRequiredService<
-                                IExternalValidator<AncillariesSetting>
-                            >();
-                            var result = await validator.ValidateAsync(
-                                context.Entity,
-                                cancellationToken
-                            );
-                            foreach (var error in result.Errors)
-                            {
-                                context.Fail(error.PropertyName, error.ErrorMessage);
-                            }
-                        }
-                    );
-                });
-
-                resource.AllowEdit(edit =>
-                {
-                    edit.Fields(ConfigureFields);
-                    edit.Events(events =>
-                        events.OnUpdating = async (context, cancellationToken) =>
-                        {
-                            var validator = context.Services.GetRequiredService<
-                                IExternalValidator<AncillariesSetting>
-                            >();
-                            var result = await validator.ValidateAsync(
-                                context.Entity,
-                                cancellationToken
-                            );
-                            foreach (var error in result.Errors)
-                            {
-                                context.Fail(error.PropertyName, error.ErrorMessage);
-                            }
-                        }
-                    );
-                });
+                resource.AllowCreate(create => create.Fields(ConfigureFields));
+                resource.AllowEdit(edit => edit.Fields(ConfigureFields));
             })
         );
 

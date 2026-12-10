@@ -35,6 +35,8 @@ public sealed class EfCoreResourceEditBuilder<TEntity, TModel> : ResourceEditBui
         {
             UseResourceProperty(property.Name);
         }
+
+        UseHandlerValidation();
     }
 
     /// <summary>

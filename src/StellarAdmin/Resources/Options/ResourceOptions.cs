@@ -165,6 +165,7 @@ public sealed class ResourceOptions<TResource>
         ResourceReferenceItems
     >? ReferenceItemsFactory { get; set; }
     internal Expression<Func<TResource, string?>>? TitleExpression { get; set; }
+    internal List<Type> ValidatorTypes { get; } = [];
     internal Func<
         IServiceProvider,
         string,

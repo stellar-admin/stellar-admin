@@ -1,6 +1,6 @@
 # Field value conversion and validator integration
 
-Status: in progress (2026-12-10). Stage 0 ("Before" baseline), Stage 1 (`HasConversion`), and Stage 2 (string-path `Fail` and `ScopeValidationErrors` fix) complete; ready for Stage 3.
+Status: in progress (2026-12-10). Stage 0 ("Before" baseline), Stage 1 (`HasConversion`), Stage 2 (string-path `Fail` and `ScopeValidationErrors` fix), and Stage 3 (`IResourceValidator<TResource>`) complete; ready for Stage 4.
 
 Make it unnecessary to write a wrapper form model and manual save hooks when an entity property is stored in one shape (such as a space-delimited string) and edited in another (such as a multi-select), and let applications plug existing async validators (such as FluentValidation `AbstractValidator<TEntity>`) directly into StellarAdmin with inline field errors.
 
@@ -266,11 +266,50 @@ public interface IResourceValidator<TResource>
   - On wrapped models (`TModel != TEntity`), entity-relative error paths (`"Provider"`) are automatically prefixed with `{ResourcePropertyName}.` (`"Setting.Provider"`) so they land on the right wrapped field.
 - **Non-EF resources (`ResourceController`)**: Run `IResourceValidator<TResource>` after `TryBindConfiguredFieldsAsync` (including `BindWithBindersAsync`) and before invoking `CreateAsync`/`UpdateAsync`.
 
-### Stage 3 milestone on the reproducing scenario
+### Stage 3 milestone on the reproducing scenario (completed 2026-12-10)
 
-- Remove `OnCreating` and `OnUpdating` completely from the `AncillariesSetting` resource configuration.
-- Register the open-generic FluentValidation-style `IResourceValidator<>` adapter in DI once.
-- Verify the full "After" scenario passes every assertion: multi-select `SelectEditor` on `string Domain`, dependent refresh from `Provider`, cross-row overlap rejected with inline field errors on `Domain` and `Provider`, model-level errors in the summary, and zero wrapper models or save hooks.
+Added `ResourceValidationOperation`, `ResourceValidationContext<TResource>` (`Resource`, `Operation`, `Services`, `Errors`, and `Fail` overloads for form-level, string-path, and expression-selected errors), `IResourceValidator<TResource>`, internal `ResourceValidatorRunner`, and `UseValidator<TValidator>()` on `ResourceBuilderBase<TResource, TBuilder>`, `ResourceCreateBuilder<TModel>`, and `ResourceEditBuilder<TModel>`, along with their entries in `src/StellarAdmin/PublicAPI.Unshipped.txt`.
+
+Wired validator execution into `EfCoreResourceDataSource.SaveAsync` (after `CopyFieldsAsync` and after `OnCreating`/`OnUpdating` when neither `Fail` nor `Handled` was called, inside the save transaction, rolling back and clearing the change tracker on failure, and automatically prefixing entity-relative error paths with `{ResourcePropertyName}.` on wrapped models) and into `ResourceController` (`SubmitCreateAsync` and `UpdateAsync`, covering create, edit, create sheet, and inline rows, skipping when `ValidatesInHandler` is set by EF Core so validators never double-run).
+
+Refactored both `tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/Resources/AncillariesSettingScenarioTests.cs` and `sandbox/AdminPlayground/Resources/AncillariesSettings/AncillariesSettingResourceRegistration.cs` (plus `Program.cs`) to register a single open-generic `ExternalResourceValidator<>` adapter in DI and remove `OnCreating` and `OnUpdating` completely.
+
+Final "After" resource configuration (compare with the Stage 0 "Before" snapshot above — zero wrapper model, zero `OnLoaded`, zero `OnCreating`, zero `OnUpdating`):
+
+```csharp
+// One-time app registration in Program.cs:
+builder.Services.AddScoped(typeof(IResourceValidator<>), typeof(ExternalResourceValidator<>));
+
+// Resource configuration:
+static void ConfigureFields(ResourceFieldsBuilder<AncillariesSetting> fields)
+{
+    fields
+        .Add(setting => setting.Provider)
+        .UseSelectEditor(select => select.UseItems(ProviderChoices));
+
+    fields
+        .Add(setting => setting.Domain)
+        .HasConversion(
+            convert: value => value.Split(' ', StringSplitOptions.RemoveEmptyEntries),
+            convertBack: values => string.Join(' ', values)
+        )
+        .DependsOn(setting => setting.Provider)
+        .UseSelectEditor(select =>
+            select.UseItems((setting, _, _) => Task.FromResult(GetDomainChoices(setting.Provider)))
+        );
+}
+
+resource.AllowCreate(create => create.Fields(ConfigureFields));
+resource.AllowEdit(edit => edit.Fields(ConfigureFields));
+```
+
+Added unit tests in `tests/StellarAdmin.Tests/Resources/ResourceValidationContextTests.cs` and integration tests in `tests/StellarAdmin.IntegrationTests/Resources/ResourceValidatorTests.cs` and `tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/Resources/ResourceValidatorTests.cs` covering DI discovery, explicit `UseValidator` at resource and form levels, deduplication when registered both ways, multiple validators, custom models, inline editing, EF Core single execution, Edit seeing the complete tracked entity, post-`OnCreating` execution and transaction rollback, short-circuiting after `Fail`/`Handled`, and wrapped-model path prefixing.
+
+Verification (2026-12-10):
+- `dotnet build sandbox/AdminPlayground/AdminPlayground.csproj` — succeeded (0 errors, 0 new warnings).
+- `dotnet test --project tests/StellarAdmin.Tests/StellarAdmin.Tests.csproj` — 451/451 passed.
+- `dotnet test --project tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj` — 828/828 passed.
+- `dotnet test --project tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/StellarAdmin.EntityFrameworkCore.IntegrationTests.csproj` — 210/210 passed.
 
 ---
 

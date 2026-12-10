@@ -17,6 +17,7 @@ using AdminPlayground.Resources.Trips;
 using AdminPlayground.Resources.Users;
 using Microsoft.EntityFrameworkCore;
 using StellarAdmin;
+using StellarAdmin.Resources;
 using StellarAdmin.Sidebar;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -43,6 +44,7 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddSingleton<CustomerDataSource>();
 builder.Services.AddScoped<IExternalValidator<AncillariesSetting>, AncillariesSettingValidator>();
+builder.Services.AddScoped(typeof(IResourceValidator<>), typeof(ExternalResourceValidator<>));
 builder.Services.AddStellarAdmin(admin =>
 {
     admin.AddStylesheet(
