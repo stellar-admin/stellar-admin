@@ -2,7 +2,7 @@
 
 Read this guide when working on `skills/` from the product repository. Shared instructions are in [AGENTS.md](../../AGENTS.md), with conventions in [docs/conventions/](../conventions/). Paths below are relative to the product repository root.
 
-Consumer guidance is organized by product; see the [skills overview](../../skills/README.md). It is separate from the product repository's development workflows in `.agents/skills/`. The `skills/` directory is part of this product checkout, not the retired separate skills repository.
+Consumer guidance is organized by product; see the [skills overview](../../skills/README.md). It is separate from the product repository's development workflows in `.agents/skills/`. Consumer skills are authored under `skills/` in this repository and published to `stellar-admin/skills` on release.
 
 ## Product boundaries
 
