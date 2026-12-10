@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace StellarAdmin.EntityFrameworkCore.IntegrationTests.Fixtures;
 
@@ -13,7 +14,15 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
         modelBuilder.Entity<Product>().Property(product => product.Version).IsConcurrencyToken();
         modelBuilder
             .Entity<Product>()
+            .Property(product => product.Featured)
+            .HasDefaultValueSql("0");
+        modelBuilder
+            .Entity<Product>()
             .Property(product => product.GeneratedCode)
-            .HasDefaultValue(7);
+            .HasComputedColumnSql("Price * 2");
+        modelBuilder
+            .Entity<Product>()
+            .Property(product => product.ImmutableCode)
+            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Ignore);
     }
 }

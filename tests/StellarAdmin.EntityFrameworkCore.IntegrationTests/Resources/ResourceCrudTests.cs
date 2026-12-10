@@ -300,28 +300,140 @@ public class ResourceCrudTests
     }
 
     [Test]
-    public async Task GeneratedValueAsEditField_LogsProblem()
+    public async Task GeneratedValueAsCreateAndEditField_LogsProblem()
     {
         // Arrange
 
         // Act
         await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+        {
+            resource.AllowCreate(create =>
+                create.Fields(fields => fields.Add(product => product.GeneratedCode))
+            );
             resource.AllowEdit(edit =>
                 edit.Fields(fields => fields.Add(product => product.GeneratedCode))
+            );
+        });
+
+        // Assert
+        var logs = sut.Services.GetRequiredService<RecordingLoggerProvider>();
+        await Assert
+            .That(
+                logs.ConfigurationProblems.Count(log =>
+                    log.Message.Contains("the database generates Product.GeneratedCode")
+                )
             )
-        );
+            .IsEqualTo(2);
+        var options = sut.Services.GetRequiredService<IOptions<ResourceOptions<Product>>>().Value;
+        await Assert.That(options.Create!.Fields).IsEmpty();
+        await Assert.That(options.Edit!.Fields).IsEmpty();
+    }
+
+    [Test]
+    public async Task AfterSaveIgnoredProperty_IsAllowedOnCreateAndRemovedFromEdit()
+    {
+        // Arrange
+
+        // Act
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+        {
+            resource.AllowCreate(create =>
+                create.Fields(fields => fields.Add(product => product.ImmutableCode))
+            );
+            resource.AllowEdit(edit =>
+                edit.Fields(fields => fields.Add(product => product.ImmutableCode))
+            );
+        });
 
         // Assert
         var logs = sut.Services.GetRequiredService<RecordingLoggerProvider>();
         await Assert
             .That(
                 logs.ConfigurationProblems.Any(log =>
-                    log.Message.Contains("the database generates Product.GeneratedCode")
+                    log.Message.Contains("EF Core doesn't save Product.ImmutableCode")
                 )
             )
             .IsTrue();
         var options = sut.Services.GetRequiredService<IOptions<ResourceOptions<Product>>>().Value;
+        await Assert.That(options.Create!.Fields).Count().IsEqualTo(1);
         await Assert.That(options.Edit!.Fields).IsEmpty();
+    }
+
+    [Test]
+    public async Task DefaultValueSqlField_AppliesDefaultWhenUnsetAndSavesExplicitAndEditedValues()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+        {
+            resource.AllowCreate(create =>
+                create.Fields(fields =>
+                {
+                    fields.Add(product => product.Name);
+                    fields.Add(product => product.Featured);
+                })
+            );
+            resource.AllowEdit(edit =>
+                edit.Fields(fields =>
+                {
+                    fields.Add(product => product.Name);
+                    fields.Add(product => product.Featured);
+                })
+            );
+        });
+        using var client = sut.CreateClient();
+
+        // Act
+        var defaultValues = await PrepareForm(client, "/stellaradmin/products/create");
+        defaultValues["Entity.Name"] = "Default featured";
+        defaultValues["Entity.Featured"] = "";
+        using var defaultCreate = await client.PostAsync(
+            "/stellaradmin/products/create",
+            new FormUrlEncodedContent(defaultValues)
+        );
+
+        var explicitValues = await PrepareForm(client, "/stellaradmin/products/create");
+        explicitValues["Entity.Name"] = "Explicit featured";
+        explicitValues["Entity.Featured"] = "true";
+        using var explicitCreate = await client.PostAsync(
+            "/stellaradmin/products/create",
+            new FormUrlEncodedContent(explicitValues)
+        );
+
+        int createdNumber;
+        bool? defaultFeatured;
+        using (var scope = sut.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+            var defaultCreated = await db.Set<Product>()
+                .SingleAsync(product => product.Name == "Default featured");
+            createdNumber = defaultCreated.Number;
+            defaultFeatured = defaultCreated.Featured;
+        }
+
+        var editValues = await PrepareForm(client, $"/stellaradmin/products/edit/{createdNumber}");
+        editValues["Entity.Featured"] = "true";
+        using var editResponse = await client.PostAsync(
+            $"/stellaradmin/products/edit/{createdNumber}",
+            new FormUrlEncodedContent(editValues)
+        );
+
+        // Assert
+        var logs = sut.Services.GetRequiredService<RecordingLoggerProvider>();
+        await Assert.That(logs.ConfigurationProblems).IsEmpty();
+        await Assert.That(defaultCreate.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(explicitCreate.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(editResponse.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(defaultFeatured).IsFalse();
+        using (var scope = sut.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+            var edited = await db.Set<Product>()
+                .SingleAsync(product => product.Number == createdNumber);
+            var explicitlyCreated = await db.Set<Product>()
+                .SingleAsync(product => product.Name == "Explicit featured");
+            await Assert.That(edited.Featured).IsTrue();
+            await Assert.That(explicitlyCreated.Featured).IsTrue();
+        }
     }
 
     [Test]

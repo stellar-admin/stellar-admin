@@ -438,7 +438,8 @@ public static class StellarAdminBuilderExtensions
         }
     }
 
-    // Keys, concurrency tokens, generated values and properties without a public setter can't be saved from a form
+    // Keys, concurrency tokens, properties EF Core doesn't save and properties without a public setter can't be saved
+    // from a form
     private static void RemoveUnsupportedFormFields<TEntity>(
         ResourceOptions<TEntity> options,
         IEntityType entity,
@@ -446,6 +447,7 @@ public static class StellarAdminBuilderExtensions
         EfCoreFormEntity formEntity
     )
     {
+        var isCreate = form == options.Create;
         foreach (
             var field in form.Fields.Where(field => field.Binder is not IManyToManyFieldBinder)
         )
@@ -458,6 +460,10 @@ public static class StellarAdminBuilderExtensions
 
             var property = EfCoreFormFieldMetadata.FindProperty(entity, entityFieldName);
             var name = $"`{typeof(TEntity).Name}.{entityFieldName}`";
+            var saveBehavior =
+                property is null ? PropertySaveBehavior.Save
+                : isCreate ? property.GetBeforeSaveBehavior()
+                : property.GetAfterSaveBehavior();
             var problem = property switch
             {
                 null => (
@@ -472,8 +478,10 @@ public static class StellarAdminBuilderExtensions
                     $"{name} is a concurrency token",
                     "Remove the field from the form."
                 ),
-                _ when property.ValueGenerated != ValueGenerated.Never => (
-                    $"the database generates {name}",
+                _ when saveBehavior != PropertySaveBehavior.Save => (
+                    property.ValueGenerated != ValueGenerated.Never
+                        ? $"the database generates {name}"
+                        : $"EF Core doesn't save {name}",
                     "Remove the field from the form."
                 ),
                 { PropertyInfo: not { SetMethod.IsPublic: true } } => (

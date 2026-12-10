@@ -22,6 +22,8 @@ public sealed class Product
     [Range(1, 1000)]
     public int Price { get; set; }
     public bool Hidden { get; set; }
+    public bool? Featured { get; set; }
     public int Version { get; set; }
     public int GeneratedCode { get; set; }
+    public string? ImmutableCode { get; set; }
 }
