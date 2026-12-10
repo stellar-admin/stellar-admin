@@ -69,7 +69,6 @@
         height: var(--_size);
         min-width: calc(var(--_size) * 0.5);
         max-width: calc(var(--_size) * 3);
-        object-fit: cover;
       }
     }
 
