@@ -25,7 +25,8 @@ internal enum ConfigurationProblemKind
     DeleteWithoutHandler = 1024,
 
     InlineRowsWithoutKey = 1030,
-    InlineCreateMissingRequired = 1031,
+
+    // 1031 retired (InlineCreateMissingRequired)
     InlineRowFieldWithoutColumn = 1032,
     UnknownKeptField = 1033,
     UnknownParentField = 1034,

@@ -365,7 +365,7 @@ public class ResourceWrappedModelTests
     }
 
     [Test]
-    public async Task InlineCreateRow_RequiredFormFieldWithoutColumnIsAProblem()
+    public async Task InlineCreateRow_OmittedRequiredFormPropertyDoesNotDisableInlineCreate()
     {
         // Arrange
         await using var sut = await EfCoreTestHost.CreateAsync(resource =>
@@ -384,12 +384,14 @@ public class ResourceWrappedModelTests
 
         // Act
         using var response = await sut.CreateClient().GetAsync("/stellaradmin/products");
+        var document = await response.ReadDocumentAsync();
 
         // Assert
         var logs = sut.Services.GetRequiredService<RecordingLoggerProvider>();
+        await Assert.That(logs.ConfigurationProblems).IsEmpty();
         await Assert
-            .That(logs.ConfigurationProblems.Single().Message)
-            .Contains("required properties Reference of CreateProductModel");
+            .That(document.QuerySelector("[hx-get='/stellaradmin/products/createrow']"))
+            .IsNotNull();
     }
 
     [Test]

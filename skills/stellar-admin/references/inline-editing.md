@@ -73,7 +73,6 @@ The table doesn't edit or add rows, and links to the page instead, and a configu
 
 - The resource has no edit or create form (`AllowEdit` or `AllowCreate`).
 - An inline field matches no column of the table.
-- A `[Required]` property of the create model has no field.
 - The resource has no key.
 
 Columns without a field keep showing their value in the editing row. Display fields (`AddDisplayField`) and fields that are always read-only (`ReadOnly()`) or disabled (`Disabled()`) don't need a column. A field read-only for the row, by a condition or its property's metadata, shows its value as the other rows do. A disabled field renders its editor disabled.

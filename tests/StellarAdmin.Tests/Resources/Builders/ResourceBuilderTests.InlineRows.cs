@@ -91,7 +91,7 @@ public partial class ResourceBuilderTests
     }
 
     [Test]
-    public async Task EnableInlineCreate_WhenRequiredCreatePropertyHasNoField_TurnsInlineRowOff()
+    public async Task EnableInlineCreate_WhenRequiredCreatePropertyHasNoField_KeepsInlineRowOn()
     {
         // Arrange
         var services = new ServiceCollection();
@@ -122,9 +122,8 @@ public partial class ResourceBuilderTests
         var options = provider.GetRequiredService<IOptions<ResourceOptions<Destination>>>().Value;
 
         // Assert
-        await Assert.That(options.Problems.Single().Message).Contains("required properties `Name`");
-        await Assert.That(options.Index.Tables.Single().InlineCreate).IsNull();
-        await Assert.That(options.Create).IsNotNull();
+        await Assert.That(options.Problems).IsEmpty();
+        await Assert.That(options.Index.Tables.Single().InlineCreate).IsNotNull();
     }
 
     [Test]

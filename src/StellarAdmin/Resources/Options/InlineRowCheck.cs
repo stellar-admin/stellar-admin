@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using System.Reflection;
 using StellarAdmin.Diagnostics;
 
 namespace StellarAdmin.Resources.Options;
@@ -33,7 +31,7 @@ internal static class InlineRowCheck
             if (table.InlineCreate is { } creating)
             {
                 var problem = options.Create is { } create
-                    ? FindProblem(options, table, create) ?? FindMissingRequired(create)
+                    ? FindProblem(options, table, create)
                     : MissingForm("create", "Create");
                 if (problem is not null)
                 {
@@ -96,36 +94,5 @@ internal static class InlineRowCheck
                 $"has fields with no column: {string.Join(", ", unmatched.Select(field => $"`{field}`"))}",
                 "Add a column for each field, or name the field with `EditsField` on the column that shows it."
             );
-    }
-
-    private static (ConfigurationProblemKind Kind, string Reason, string Fix)? FindMissingRequired(
-        ResourceCreateOptions create
-    )
-    {
-        var fields = create
-            .Fields.Where(field => !field.IsNeverEditable)
-            .Select(field => field.FieldName)
-            .ToHashSet(StringComparer.Ordinal);
-        // A model that wraps the resource also needs fields for the resource's required properties
-        var wrapped = create.ResourcePropertyName is { } name
-            ? create.ModelType.GetProperty(name, BindingFlags.Public | BindingFlags.Instance)
-            : null;
-        var missing = FindRequired(create.ModelType, "")
-            .Concat(wrapped is null ? [] : FindRequired(wrapped.PropertyType, wrapped.Name + "."))
-            .Where(path => !fields.Contains(path))
-            .ToArray();
-
-        return missing.Length == 0
-            ? null
-            : (
-                ConfigurationProblemKind.InlineCreateMissingRequired,
-                $"has no field for the required properties {string.Join(", ", missing.Select(name => $"`{name}`"))} of `{create.ModelType.Name}`",
-                "Add fields and columns for the required properties."
-            );
-
-        static IEnumerable<string> FindRequired(Type type, string prefix) =>
-            type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(property => property.IsDefined(typeof(RequiredAttribute), inherit: true))
-                .Select(property => prefix + property.Name);
     }
 }
