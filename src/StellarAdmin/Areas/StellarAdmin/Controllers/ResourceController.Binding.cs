@@ -55,25 +55,35 @@ internal sealed partial class ResourceController<TResource>
         {
             var key = ModelNames.CreatePropertyModelName(prefix, field.FieldName);
             var values = source.GetValue(key).Values;
-            ModelState.SetModelValue(key, values, values.ToString());
+            if (!field.Binder!.BindsModelState)
+            {
+                ModelState.SetModelValue(key, values, values.ToString());
+            }
 
             var context = new FieldBindingContext(
                 field,
                 model,
                 values,
-                HttpContext.RequestServices
+                HttpContext.RequestServices,
+                ControllerContext,
+                source,
+                MetadataProvider,
+                key
             );
             await field.Binder!.BindAsync(context, HttpContext.RequestAborted);
+            var hasBindingErrors = FieldBinder.HasModelStateErrors(ModelState, key);
             var errors =
-                context.Errors.Count > 0 ? context.Errors : ValidateBoundField(field, model);
+                context.Errors.Count > 0 || hasBindingErrors
+                    ? context.Errors
+                    : ValidateBoundField(field, model);
             foreach (var error in errors)
             {
                 ModelState.AddModelError(key, error);
             }
 
-            if (errors.Count == 0)
+            if (errors.Count == 0 && !hasBindingErrors)
             {
-                ModelState.MarkFieldValid(key);
+                FieldBinder.MarkFieldValid(ModelState, key);
             }
         }
     }
@@ -186,6 +196,14 @@ internal sealed partial class ResourceController<TResource>
         ValidateIconFields(model, iconFields, prefix);
         SanitizeRichTextFields(model, formFields, fields);
         await BindWithBindersAsync(model, boundFields, source, prefix);
+        CollectionEditorValidator.Validate(
+            ModelState,
+            source,
+            boundFields,
+            prefix,
+            HttpContext.RequestServices,
+            MetadataProvider
+        );
 
         return ModelState.IsValid;
     }

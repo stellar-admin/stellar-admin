@@ -41,7 +41,7 @@ internal static class InferredEditorCheck
             }
 
             var name = resource.ResourceType.Name;
-            if (field.Binder is not null)
+            if (field.Binder is { ValueType: null })
             {
                 FormItems.Remove(formOptions!, field);
                 options.Report(

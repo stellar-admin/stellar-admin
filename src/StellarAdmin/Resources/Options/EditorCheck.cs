@@ -31,7 +31,7 @@ internal static class EditorCheck
                 continue;
             }
 
-            if (field.Binder is not null)
+            if (field.Binder is { ValueType: null })
             {
                 FormItems.Remove(formOptions!, field);
                 options.Report(
@@ -58,7 +58,7 @@ internal static class EditorCheck
     // Why the editor can't work with the field's property, and how to fix it
     private static (string Reason, string Fix)? FindProblem(FormFieldOptions field)
     {
-        var propertyType = field.PropertyPath[^1].PropertyType;
+        var propertyType = field.Binder?.ValueType ?? field.PropertyPath[^1].PropertyType;
         var editor = field.Editor?.TypeName;
         switch (field.Editor)
         {
@@ -182,7 +182,7 @@ internal static class EditorCheck
             LookupSelectEditor lookupSelect => lookupSelect.Items?.ValueType,
             _ => null,
         };
-        if (valueType is null || field.Binder is not null)
+        if (valueType is null || field.Binder is { ValidatesItemValueType: false })
         {
             return null;
         }

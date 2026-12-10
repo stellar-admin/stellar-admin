@@ -60,83 +60,68 @@ internal static class AncillariesSettingResourceRegistration
                 );
             });
 
-            resource.AllowCreate<AncillariesSettingForm>(
-                form => form.Setting,
-                create =>
-                {
-                    create.Fields(ConfigureFields);
-                    create.Events(events =>
-                        events.OnCreating = async (context, cancellationToken) =>
-                        {
-                            context.Entity.Domain = string.Join(' ', context.Model.Domains);
-
-                            var validator = context.Services.GetRequiredService<
-                                IExternalValidator<AncillariesSetting>
-                            >();
-                            var result = await validator.ValidateAsync(
-                                context.Entity,
-                                cancellationToken
-                            );
-                            foreach (var error in result.Errors)
-                            {
-                                context.Fail(error.ErrorMessage);
-                            }
-                        }
-                    );
-                }
-            );
-
-            resource.AllowEdit<AncillariesSettingForm>(
-                form => form.Setting,
-                edit =>
-                {
-                    edit.Fields(ConfigureFields);
-                    edit.Events(events =>
+            resource.AllowCreate(create =>
+            {
+                create.Fields(ConfigureFields);
+                create.Events(events =>
+                    events.OnCreating = async (context, cancellationToken) =>
                     {
-                        events.OnLoaded = (context, _) =>
+                        var validator = context.Services.GetRequiredService<
+                            IExternalValidator<AncillariesSetting>
+                        >();
+                        var result = await validator.ValidateAsync(
+                            context.Entity,
+                            cancellationToken
+                        );
+                        foreach (var error in result.Errors)
                         {
-                            context.Model.Domains = context
-                                .Entity.Domain.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                                .ToList();
+                            context.Fail(error.ErrorMessage);
+                        }
+                    }
+                );
+            });
 
-                            return Task.CompletedTask;
-                        };
-                        events.OnUpdating = async (context, cancellationToken) =>
+            resource.AllowEdit(edit =>
+            {
+                edit.Fields(ConfigureFields);
+                edit.Events(events =>
+                    events.OnUpdating = async (context, cancellationToken) =>
+                    {
+                        var validator = context.Services.GetRequiredService<
+                            IExternalValidator<AncillariesSetting>
+                        >();
+                        var result = await validator.ValidateAsync(
+                            context.Entity,
+                            cancellationToken
+                        );
+                        foreach (var error in result.Errors)
                         {
-                            context.Entity.Domain = string.Join(' ', context.Model.Domains);
-
-                            var validator = context.Services.GetRequiredService<
-                                IExternalValidator<AncillariesSetting>
-                            >();
-                            var result = await validator.ValidateAsync(
-                                context.Entity,
-                                cancellationToken
-                            );
-                            foreach (var error in result.Errors)
-                            {
-                                context.Fail(error.ErrorMessage);
-                            }
-                        };
-                    });
-                }
-            );
+                            context.Fail(error.ErrorMessage);
+                        }
+                    }
+                );
+            });
 
             resource.AllowDelete();
         });
     }
 
-    private static void ConfigureFields(ResourceFieldsBuilder<AncillariesSettingForm> fields)
+    private static void ConfigureFields(ResourceFieldsBuilder<AncillariesSetting> fields)
     {
         fields
-            .Add(form => form.Setting.Provider)
+            .Add(setting => setting.Provider)
             .UseSelectEditor(select => select.UseItems(ProviderChoices));
 
         fields
-            .Add(form => form.Domains)
-            .DependsOn(form => form.Setting.Provider)
+            .Add(setting => setting.Domain)
+            .HasConversion(
+                convert: value => value.Split(' ', StringSplitOptions.RemoveEmptyEntries),
+                convertBack: values => string.Join(' ', values)
+            )
+            .DependsOn(setting => setting.Provider)
             .UseSelectEditor(select =>
                 select.UseItems(
-                    (form, _, _) => Task.FromResult(GetDomainChoices(form.Setting.Provider))
+                    (setting, _, _) => Task.FromResult(GetDomainChoices(setting.Provider))
                 )
             );
     }

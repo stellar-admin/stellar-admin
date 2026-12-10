@@ -28,7 +28,7 @@ public abstract class ResourceFieldsBuilder<TResource>
     ///     resources. A field without one, or an expression that doesn't select a property path with
     ///     public getters, is a configuration problem, and the field is left out.
     /// </remarks>
-    public ResourceFieldBuilder<TResource> Add<TProperty>(
+    public ResourceFieldBuilder<TResource, TProperty> Add<TProperty>(
         Expression<Func<TResource, TProperty>> field
     )
     {
@@ -51,7 +51,7 @@ public abstract class ResourceFieldsBuilder<TResource>
             return new(field, field.ToString(), []);
         }
 
-        var fieldBuilder = new ResourceFieldBuilder<TResource>(
+        var fieldBuilder = new ResourceFieldBuilder<TResource, TProperty>(
             field,
             ResourcePropertyPath.GetName(properties),
             properties
@@ -73,7 +73,7 @@ public abstract class ResourceFieldsBuilder<TResource>
     /// </exception>
     public ResourceFieldsBuilder<TResource> Add<TProperty>(
         Expression<Func<TResource, TProperty>> field,
-        Action<ResourceFieldBuilder<TResource>> configure
+        Action<ResourceFieldBuilder<TResource, TProperty>> configure
     )
     {
         ArgumentNullException.ThrowIfNull(configure);

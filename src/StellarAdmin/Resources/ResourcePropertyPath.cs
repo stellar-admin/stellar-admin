@@ -42,4 +42,31 @@ internal static class ResourcePropertyPath
 
         return value;
     }
+
+    public static void SetValue(object model, IReadOnlyList<PropertyInfo> properties, object? value)
+    {
+        var container = model;
+        for (var i = 0; i < properties.Count - 1; i++)
+        {
+            var property = properties[i];
+            var next = property.GetValue(container);
+            if (next is null)
+            {
+                if (
+                    property.SetMethod?.IsPublic != true
+                    || property.PropertyType.GetConstructor(Type.EmptyTypes) is null
+                )
+                {
+                    return;
+                }
+
+                next = Activator.CreateInstance(property.PropertyType)!;
+                property.SetValue(container, next);
+            }
+
+            container = next;
+        }
+
+        properties[^1].SetValue(container, value);
+    }
 }

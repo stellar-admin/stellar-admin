@@ -20,7 +20,8 @@ internal static class FieldStates
         IModelMetadataProvider metadataProvider
     ) =>
         field.IsReadOnly(model)
-        || field.Binder is null && GetMetadata(field, model, metadataProvider)?.IsReadOnly == true;
+        || (field.Binder is null || field.Binder.RequiresSetter)
+            && GetMetadata(field, model, metadataProvider)?.IsReadOnly == true;
 
     // A grid row shows a read-only field's value in place of its editor, and a disabled field's editor disabled
     public static bool ShowsGridEditor(

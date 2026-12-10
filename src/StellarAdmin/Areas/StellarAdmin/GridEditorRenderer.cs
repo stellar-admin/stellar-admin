@@ -74,7 +74,7 @@ internal static class GridEditorRenderer
             EditorData = editorData,
             Editor = field.Editor,
             FieldName = field.FieldName,
-            IsBound = field.Binder is not null,
+            IsBound = field.Binder is { RequiresSetter: false },
             IsDisabled = field.IsDisabled,
             IsReadOnly = field.IsReadOnly(model),
             Title = FieldLabels.Get(field, services, html.MetadataProvider),

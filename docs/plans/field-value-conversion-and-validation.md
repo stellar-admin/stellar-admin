@@ -1,6 +1,6 @@
 # Field value conversion and validator integration
 
-Status: in progress (2026-12-10). Stage 0 ("Before" baseline) complete; ready for Stage 1.
+Status: in progress (2026-12-10). Stage 0 ("Before" baseline) and Stage 1 (`HasConversion`) complete; ready for Stage 2.
 
 Make it unnecessary to write a wrapper form model and manual save hooks when an entity property is stored in one shape (such as a space-delimited string) and edited in another (such as a multi-select), and let applications plug existing async validators (such as FluentValidation `AbstractValidator<TEntity>`) directly into StellarAdmin with inline field errors.
 
@@ -16,7 +16,7 @@ Motivating customer scenario (reported against 0.108.0):
 Start by building a faithful reproducing scenario ("Before" baseline), then implement each improvement in order and refactor the scenario after each stage to verify the exact before-and-after impact:
 
 1. **Stage 0 — Reproducing scenario ("Before" baseline).** Reproduce the customer's exact setup against the current 0.108.0 API so every pain point is locked in by tests before changing any library code.
-2. **Stage 1 — Field value conversion (`ConvertWith`).** Eliminate the wrapper model, `OnLoaded` split, and `OnCreating`/`OnUpdating` join hooks.
+2. **Stage 1 — Field value conversion (`HasConversion`).** Eliminate the wrapper model, `OnLoaded` split, and `OnCreating`/`OnUpdating` join hooks.
 3. **Stage 2 — String-path `Fail` overload and `ScopeValidationErrors` fix.** Add `EfCoreSaveContext.Fail(string? fieldName, string message)` so dynamic runtime property names attach to fields, and fix wrapped-entity `IValidatableObject` model-level errors being dropped.
 4. **Stage 3 — First-class async validator integration (`IResourceValidator<TResource>`).** Eliminate manual `OnCreating`/`OnUpdating` validator loops while keeping core packages free of third-party dependencies.
 5. **Stage 4 — Documentation, consumer skills, and verification.** Cover nested `DependsOn` paths, field conversion, `Fail(string?, string)`, and the validator hook (with a FluentValidation adapter recipe) in website docs and consumer skills.
@@ -127,26 +127,26 @@ Verification: `dotnet test --project tests/StellarAdmin.EntityFrameworkCore.Inte
 
 ---
 
-## Stage 1 — Field value conversion (`ConvertWith`)
+## Stage 1 — Field value conversion (`HasConversion`)
 
-Let any form field edit a property of type `TProperty` through an editor expecting `TEditor` without introducing a wrapper model.
+Let any form field edit a property of type `TValue` through an editor expecting `TConverted` without introducing a wrapper model.
 
 ### Proposed public API
 
-Follow [options-builders.md](../conventions/options-builders.md) (behavior is a verb method on the leaf):
+Follow [options-builders.md](../conventions/options-builders.md) and EF Core's `HasConversion` / .NET `IValueConverter` (`convert` / `convertBack`) vocabulary:
 
 ```csharp
 fields.Add(e => e.Domain)
-    .ConvertWith(
-        toEditor: value => value.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList(),
-        fromEditor: values => string.Join(' ', values)
+    .HasConversion(
+        convert: value => value.Split(' ', StringSplitOptions.RemoveEmptyEntries),
+        convertBack: values => string.Join(' ', values)
     )
     .DependsOn(e => e.Provider)
     .UseSelectEditor(select => select.UseItems(...));
 ```
 
-- Return a typed builder `ResourceFieldBuilder<TResource, TProperty> : ResourceFieldBuilder<TResource>` from `ResourceFieldsBuilder<TResource>.Add<TProperty>(...)` so `ConvertWith<TEditor>(Func<TProperty, TEditor> toEditor, Func<TEditor, TProperty> fromEditor)` infers `TProperty` automatically without requiring explicit type arguments.
-- Keep chaining ergonomic regardless of call order (whether `ConvertWith` is called before or after `UseSelectEditor`, `DependsOn`, `ColumnSpan`, etc., see Open Decisions).
+- Return a typed builder `ResourceFieldBuilder<TResource, TValue> : ResourceFieldBuilder<TResource>` from `ResourceFieldsBuilder<TResource>.Add<TProperty>(...)` so `HasConversion<TConverted>(Func<TValue, TConverted> convert, Func<TConverted, TValue> convertBack)` infers both `TValue` and `TConverted` automatically without requiring explicit type arguments.
+- Keep chaining ergonomic regardless of call order (whether `HasConversion` is called before or after `UseSelectEditor`, `DependsOn`, `ColumnSpan`, etc.).
 - Keep the existing non-generic `ResourceFieldBuilder<TResource>` as the base class so existing helper methods taking `ResourceFieldBuilder<TResource>` stay compatible.
 
 ### Internal architecture
@@ -170,11 +170,19 @@ Build on the existing internal `FieldBinder` pipeline (`src/StellarAdmin/Resourc
    - `EfCoreResourceDataSource.CopyFieldsAsync` already copies entity properties whose `field.Binder is not IManyToManyFieldBinder`, so the joined string written onto `source.Domain` during `BindAsync` copies onto the tracked entity automatically.
    - `RemoveUnsupportedFormFields` continues to validate the underlying EF Core mapped property (`Domain`).
 
-### Stage 1 milestone on the reproducing scenario
+### Stage 1 milestone on the reproducing scenario (completed 2026-12-10)
 
-- Refactor the Stage 0 scenario to remove `AncillariesSettingForm`, `OnLoaded`, and the split/join logic from `OnCreating`/`OnUpdating`.
-- Change `DependsOn(form => form.Setting.Provider)` to `DependsOn(e => e.Provider)`.
-- Add unit tests for `ConvertedFieldBinder`, projected `ModelMetadata`, `EditorCheck`, and integration tests covering `SelectEditor`, `CheckboxGroupEditor`, `ToggleGroupEditor`, `ListEditor`, inline editing, Save and add another, and validation attributes on converted fields.
+Implemented `ResourceFieldBuilder<TResource, TValue>.HasConversion<TConverted>(Func<TValue, TConverted> convert, Func<TConverted, TValue> convertBack)`, `ConvertedFieldBinder<TValue, TConverted>` (delegating `TConverted` binding to ASP.NET Core's `IModelBinderFactory` and marking unvalidated indexed child `ModelState` entries valid via `FieldBinder.MarkFieldValid`), `ConvertedFieldMetadata` (projecting `TConverted` type metadata onto the property while keeping its name, label, description, placeholder, required flag, and read-only state), and updated `FieldEditorRenderer`, `GridEditorRenderer`, `ResourceController.Binding`, `ResourceController.Lookups`, `CollectionEditorValidator`, `FieldStates`, `FieldBinderCheck`, `EditorCheck`, `CollectionEditorCheck`, `InferredEditorCheck`, and `src/StellarAdmin/PublicAPI.Unshipped.txt`.
+
+Refactored both `tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/Resources/AncillariesSettingScenarioTests.cs` and `sandbox/AdminPlayground/Resources/AncillariesSettings/AncillariesSettingResourceRegistration.cs` to remove `AncillariesSettingForm`, `OnLoaded`, and the split/join lines in `OnCreating`/`OnUpdating`, changing `DependsOn(form => form.Setting.Provider)` to `DependsOn(setting => setting.Provider)`.
+
+Added unit tests in `tests/StellarAdmin.Tests/Areas/StellarAdmin/ConvertedFieldMetadataTests.cs` and `tests/StellarAdmin.Tests/Resources/Options/FieldConversionCheckTests.cs`, and integration tests in `tests/StellarAdmin.IntegrationTests/Resources/FieldConversionTests.cs` covering `SelectEditor` (including clearing with `__sa_collection` and chaining `.UseSelectEditor(...).HasConversion(...)`), `CheckboxGroupEditor`, `ToggleGroupEditor`, `ToggleEditor`, `ListEditor` (with `CollectionEditorValidator`), `[Required]`/`[MaxLength]` on the converted-back property, `convertBack` throwing `FormatException`, inline row editing, Save and add another (`KeepForNext`), and using a converted field as a `DependsOn` parent.
+
+Verification (2026-12-10):
+- `dotnet build sandbox/AdminPlayground/AdminPlayground.csproj` — succeeded (0 warnings, 0 errors).
+- `dotnet test --project tests/StellarAdmin.Tests/StellarAdmin.Tests.csproj` — 437/437 passed.
+- `dotnet test --project tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj` — 818/818 passed.
+- `dotnet test --project tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/StellarAdmin.EntityFrameworkCore.IntegrationTests.csproj` — 196/196 passed.
 
 ---
 

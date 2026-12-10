@@ -11,7 +11,7 @@ namespace StellarAdmin.Resources.Builders;
 ///     Configures a form field.
 /// </summary>
 /// <typeparam name="TResource">The type of the resource the form edits.</typeparam>
-public sealed class ResourceFieldBuilder<TResource>
+public class ResourceFieldBuilder<TResource>
 {
     private readonly List<Action<FormFieldOptions>> _configuration = [];
     private readonly LambdaExpression _field;
@@ -696,6 +696,8 @@ public sealed class ResourceFieldBuilder<TResource>
         Action<ToggleGroupEditor<TResource>> configure
     ) => Use(() => new ToggleGroupEditor<TResource>(), configure);
 
+    internal void Configure(Action<FormFieldOptions> configure) => _configuration.Add(configure);
+
     internal FormFieldOptions Build()
     {
         var options = new FormFieldOptions(_field, _fieldName, _propertyPath) { Source = _source };
@@ -722,6 +724,526 @@ public sealed class ResourceFieldBuilder<TResource>
             options.Editor = editor;
             options.HandlerType = (editor as IFieldEditor)?.HandlerType;
         });
+
+        return this;
+    }
+}
+
+/// <summary>
+///     Configures a form field for a property of type <typeparamref name="TValue" />.
+/// </summary>
+/// <typeparam name="TResource">The type of the resource the form edits.</typeparam>
+/// <typeparam name="TValue">The type of the field's property.</typeparam>
+public sealed class ResourceFieldBuilder<TResource, TValue> : ResourceFieldBuilder<TResource>
+{
+    internal ResourceFieldBuilder(
+        LambdaExpression field,
+        string fieldName,
+        PropertyInfo[] propertyPath
+    )
+        : base(field, fieldName, propertyPath) { }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.ColumnSpan(int)" />
+    public new ResourceFieldBuilder<TResource, TValue> ColumnSpan(int span)
+    {
+        base.ColumnSpan(span);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.ColumnSpan(Action{ColumnSpanBuilder})" />
+    public new ResourceFieldBuilder<TResource, TValue> ColumnSpan(
+        Action<ColumnSpanBuilder> configure
+    )
+    {
+        base.ColumnSpan(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.ColumnSpanFull()" />
+    public new ResourceFieldBuilder<TResource, TValue> ColumnSpanFull()
+    {
+        base.ColumnSpanFull();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.ColumnStart(int)" />
+    public new ResourceFieldBuilder<TResource, TValue> ColumnStart(int start)
+    {
+        base.ColumnStart(start);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.ColumnStart(Action{ColumnStartBuilder})" />
+    public new ResourceFieldBuilder<TResource, TValue> ColumnStart(
+        Action<ColumnStartBuilder> configure
+    )
+    {
+        base.ColumnStart(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.DependsOn{TProperty}(Expression{Func{TResource, TProperty}})" />
+    public new ResourceFieldBuilder<TResource, TValue> DependsOn<TProperty>(
+        Expression<Func<TResource, TProperty>> field
+    )
+    {
+        base.DependsOn(field);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.DependsOn{TProperty}(Expression{Func{TResource, TProperty}}, Action{FieldDependencyBuilder})" />
+    public new ResourceFieldBuilder<TResource, TValue> DependsOn<TProperty>(
+        Expression<Func<TResource, TProperty>> field,
+        Action<FieldDependencyBuilder> configure
+    )
+    {
+        base.DependsOn(field, configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.Disabled()" />
+    public new ResourceFieldBuilder<TResource, TValue> Disabled()
+    {
+        base.Disabled();
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Converts the property's value to another type for editing and converts it back when
+    ///     saving.
+    /// </summary>
+    /// <typeparam name="TConverted">The type the field's editor edits.</typeparam>
+    /// <param name="convert">Converts the property's value to the type edited on the form.</param>
+    /// <param name="convertBack">Converts the edited value back to the property's type.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="convert" /> or <paramref name="convertBack" /> is
+    ///     <see langword="null" />.
+    /// </exception>
+    public ResourceFieldBuilder<TResource, TValue> HasConversion<TConverted>(
+        Func<TValue, TConverted> convert,
+        Func<TConverted, TValue> convertBack
+    )
+    {
+        ArgumentNullException.ThrowIfNull(convert);
+        ArgumentNullException.ThrowIfNull(convertBack);
+
+        var binder = new ConvertedFieldBinder<TValue, TConverted>(convert, convertBack);
+        Configure(options => options.UseBinder(binder));
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.ReadOnly()" />
+    public new ResourceFieldBuilder<TResource, TValue> ReadOnly()
+    {
+        base.ReadOnly();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.ReadOnly(Func{TResource, bool})" />
+    public new ResourceFieldBuilder<TResource, TValue> ReadOnly(Func<TResource, bool> predicate)
+    {
+        base.ReadOnly(predicate);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseCheckboxEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseCheckboxEditor()
+    {
+        base.UseCheckboxEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseCheckboxEditor(Action{CheckboxEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseCheckboxEditor(
+        Action<CheckboxEditor> configure
+    )
+    {
+        base.UseCheckboxEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseCheckboxGroupEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseCheckboxGroupEditor()
+    {
+        base.UseCheckboxGroupEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseCheckboxGroupEditor(Action{CheckboxGroupEditor{TResource}})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseCheckboxGroupEditor(
+        Action<CheckboxGroupEditor<TResource>> configure
+    )
+    {
+        base.UseCheckboxGroupEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseDateInputEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseDateInputEditor()
+    {
+        base.UseDateInputEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseDateInputEditor(Action{DateInputEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseDateInputEditor(
+        Action<DateInputEditor> configure
+    )
+    {
+        base.UseDateInputEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseDateTimeInputEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseDateTimeInputEditor()
+    {
+        base.UseDateTimeInputEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseDateTimeInputEditor(Action{DateTimeInputEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseDateTimeInputEditor(
+        Action<DateTimeInputEditor> configure
+    )
+    {
+        base.UseDateTimeInputEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseDictionaryEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseDictionaryEditor()
+    {
+        base.UseDictionaryEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseDictionaryEditor(Action{DictionaryEditor{TResource}})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseDictionaryEditor(
+        Action<DictionaryEditor<TResource>> configure
+    )
+    {
+        base.UseDictionaryEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseEditor{TEditor}()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseEditor<TEditor>()
+        where TEditor : FieldEditor, new()
+    {
+        base.UseEditor<TEditor>();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseEditor{TEditor}(Action{TEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseEditor<TEditor>(Action<TEditor> configure)
+        where TEditor : FieldEditor, new()
+    {
+        base.UseEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseIconEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseIconEditor()
+    {
+        base.UseIconEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseIconEditor(Action{IconEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseIconEditor(Action<IconEditor> configure)
+    {
+        base.UseIconEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseImageEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseImageEditor()
+    {
+        base.UseImageEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseImageEditor(Action{ImageEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseImageEditor(Action<ImageEditor> configure)
+    {
+        base.UseImageEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseListEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseListEditor()
+    {
+        base.UseListEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseListEditor(Action{ListEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseListEditor(Action<ListEditor> configure)
+    {
+        base.UseListEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseLookupSelectEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseLookupSelectEditor()
+    {
+        base.UseLookupSelectEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseLookupSelectEditor(Action{LookupSelectEditor{TResource}})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseLookupSelectEditor(
+        Action<LookupSelectEditor<TResource>> configure
+    )
+    {
+        base.UseLookupSelectEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseNativeSelectEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseNativeSelectEditor()
+    {
+        base.UseNativeSelectEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseNativeSelectEditor(Action{NativeSelectEditor{TResource}})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseNativeSelectEditor(
+        Action<NativeSelectEditor<TResource>> configure
+    )
+    {
+        base.UseNativeSelectEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseOneTimeCodeEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseOneTimeCodeEditor()
+    {
+        base.UseOneTimeCodeEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseOneTimeCodeEditor(Action{OneTimeCodeEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseOneTimeCodeEditor(
+        Action<OneTimeCodeEditor> configure
+    )
+    {
+        base.UseOneTimeCodeEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseRadioGroupEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseRadioGroupEditor()
+    {
+        base.UseRadioGroupEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseRadioGroupEditor(Action{RadioGroupEditor{TResource}})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseRadioGroupEditor(
+        Action<RadioGroupEditor<TResource>> configure
+    )
+    {
+        base.UseRadioGroupEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseRichTextEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseRichTextEditor()
+    {
+        base.UseRichTextEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseRichTextEditor(Action{RichTextEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseRichTextEditor(
+        Action<RichTextEditor> configure
+    )
+    {
+        base.UseRichTextEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseSegmentedControlEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseSegmentedControlEditor()
+    {
+        base.UseSegmentedControlEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseSegmentedControlEditor(Action{SegmentedControlEditor{TResource}})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseSegmentedControlEditor(
+        Action<SegmentedControlEditor<TResource>> configure
+    )
+    {
+        base.UseSegmentedControlEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseSelectEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseSelectEditor()
+    {
+        base.UseSelectEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseSelectEditor(Action{SelectEditor{TResource}})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseSelectEditor(
+        Action<SelectEditor<TResource>> configure
+    )
+    {
+        base.UseSelectEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseSliderEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseSliderEditor()
+    {
+        base.UseSliderEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseSliderEditor(Action{SliderEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseSliderEditor(
+        Action<SliderEditor> configure
+    )
+    {
+        base.UseSliderEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseTextareaEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseTextareaEditor()
+    {
+        base.UseTextareaEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseTextareaEditor(Action{TextareaEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseTextareaEditor(
+        Action<TextareaEditor> configure
+    )
+    {
+        base.UseTextareaEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseTextInputEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseTextInputEditor()
+    {
+        base.UseTextInputEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseTextInputEditor(Action{TextInputEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseTextInputEditor(
+        Action<TextInputEditor> configure
+    )
+    {
+        base.UseTextInputEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseTimeInputEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseTimeInputEditor()
+    {
+        base.UseTimeInputEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseTimeInputEditor(Action{TimeInputEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseTimeInputEditor(
+        Action<TimeInputEditor> configure
+    )
+    {
+        base.UseTimeInputEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseToggleEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseToggleEditor()
+    {
+        base.UseToggleEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseToggleEditor(Action{ToggleEditor})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseToggleEditor(
+        Action<ToggleEditor> configure
+    )
+    {
+        base.UseToggleEditor(configure);
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseToggleGroupEditor()" />
+    public new ResourceFieldBuilder<TResource, TValue> UseToggleGroupEditor()
+    {
+        base.UseToggleGroupEditor();
+
+        return this;
+    }
+
+    /// <inheritdoc cref="ResourceFieldBuilder{TResource}.UseToggleGroupEditor(Action{ToggleGroupEditor{TResource}})" />
+    public new ResourceFieldBuilder<TResource, TValue> UseToggleGroupEditor(
+        Action<ToggleGroupEditor<TResource>> configure
+    )
+    {
+        base.UseToggleGroupEditor(configure);
 
         return this;
     }

@@ -19,7 +19,10 @@ internal static class FieldBinderCheck
     {
         foreach (var field in FormItems.Fields(formOptions))
         {
-            if (field.Binder is null && field.PropertyPath[^1].SetMethod?.IsPublic != true)
+            if (
+                (field.Binder is null || field.Binder.RequiresSetter)
+                && field.PropertyPath[^1].SetMethod?.IsPublic != true
+            )
             {
                 FormItems.Remove(formOptions!, field);
                 options.Report(

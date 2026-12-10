@@ -17,9 +17,9 @@ using static StellarAdmin.Testing.FormTestHelpers;
 
 namespace StellarAdmin.EntityFrameworkCore.IntegrationTests.Resources;
 
-// Reproduces the motivating customer scenario ("Before" baseline): an EF Core entity storing a
-// space-delimited string column edited with a dependent multi-select SelectEditor and validated
-// by an existing async cross-row validator.
+// Reproduces the motivating customer scenario after Stage 1 (HasConversion): an EF Core entity
+// storing a space-delimited string column edited directly with a dependent multi-select
+// SelectEditor via HasConversion, still using manual save-event validation until Stages 2 and 3.
 public class AncillariesSettingScenarioTests
 {
     private const string CreateUrl = "/stellaradmin/ancillaries-settings/create";
@@ -74,7 +74,7 @@ public class AncillariesSettingScenarioTests
         await Assert.That(logs.ConfigurationProblems).IsEmpty();
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
 
-        var select = document.RequiredElement("ui-select[name='Entity.Domains']");
+        var select = document.RequiredElement("ui-select[name='Entity.Domain']");
         await Assert.That(select.HasAttribute("multiple")).IsTrue();
         await Assert
             .That(
@@ -91,13 +91,11 @@ public class AncillariesSettingScenarioTests
             )
             .IsEquivalentTo(["AU", "NZ"], CollectionOrdering.Matching);
 
-        var dependent = document.RequiredElement("admin-dependent-field[field='Entity.Domains']");
+        var dependent = document.RequiredElement("admin-dependent-field[field='Entity.Domain']");
         using var parents = JsonDocument.Parse(dependent.GetAttribute("parents")!);
         var parent = parents.RootElement.EnumerateArray().Single();
-        await Assert
-            .That(parent.GetProperty("name").GetString())
-            .IsEqualTo("Entity.Setting.Provider");
-        await Assert.That(parent.GetProperty("field").GetString()).IsEqualTo("Setting.Provider");
+        await Assert.That(parent.GetProperty("name").GetString()).IsEqualTo("Entity.Provider");
+        await Assert.That(parent.GetProperty("field").GetString()).IsEqualTo("Provider");
     }
 
     [Test]
@@ -107,8 +105,8 @@ public class AncillariesSettingScenarioTests
         await using var sut = await CreateHostAsync();
         using var client = sut.CreateClient();
         var values = await PrepareForm(client, EditFirstUrl);
-        values["changed"] = "Setting.Provider";
-        values["Model.Setting.Provider"] = "Beta";
+        values["changed"] = "Provider";
+        values["Model.Provider"] = "Beta";
         using var content = new FormUrlEncodedContent(values);
 
         // Act
@@ -117,7 +115,7 @@ public class AncillariesSettingScenarioTests
 
         // Assert
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
-        var select = document.RequiredElement("ui-select[name='Entity.Domains']");
+        var select = document.RequiredElement("ui-select[name='Entity.Domain']");
         await Assert.That(select.HasAttribute("multiple")).IsTrue();
         await Assert
             .That(
@@ -136,9 +134,9 @@ public class AncillariesSettingScenarioTests
         await using var sut = await CreateHostAsync();
         using var client = sut.CreateClient();
         var values = (await PrepareForm(client, CreateUrl)).ToList();
-        values.Add(new("Entity.Setting.Provider", "Beta"));
-        values.Add(new("Entity.Domains", "UK"));
-        values.Add(new("Entity.Domains", "DE"));
+        values.Add(new("Entity.Provider", "Beta"));
+        values.Add(new("Entity.Domain", "UK"));
+        values.Add(new("Entity.Domain", "DE"));
 
         // Act
         using var response = await client.PostAsync(CreateUrl, new FormUrlEncodedContent(values));
@@ -160,9 +158,9 @@ public class AncillariesSettingScenarioTests
         await using var sut = await CreateHostAsync();
         using var client = sut.CreateClient();
         var values = (await PrepareForm(client, EditFirstUrl)).ToList();
-        values.Add(new("Entity.Setting.Provider", "Alpha"));
-        values.Add(new("Entity.Domains", "AU"));
-        values.Add(new("Entity.Domains", "SG"));
+        values.Add(new("Entity.Provider", "Alpha"));
+        values.Add(new("Entity.Domain", "AU"));
+        values.Add(new("Entity.Domain", "SG"));
 
         // Act
         using var response = await client.PostAsync(
@@ -185,9 +183,9 @@ public class AncillariesSettingScenarioTests
         await using var sut = await CreateHostAsync();
         using var client = sut.CreateClient();
         var values = (await PrepareForm(client, CreateUrl)).ToList();
-        values.Add(new("Entity.Setting.Provider", "Alpha"));
-        values.Add(new("Entity.Domains", "AU"));
-        values.Add(new("Entity.Domains", "SG"));
+        values.Add(new("Entity.Provider", "Alpha"));
+        values.Add(new("Entity.Domain", "AU"));
+        values.Add(new("Entity.Domain", "SG"));
 
         // Act
         using var response = await client.PostAsync(CreateUrl, new FormUrlEncodedContent(values));
@@ -199,7 +197,7 @@ public class AncillariesSettingScenarioTests
             .That(document.QuerySelector(".validation-summary-errors")?.TextContent)
             .Contains("Domains already configured for Alpha: AU.");
         await Assert
-            .That(document.QuerySelector("[data-valmsg-for='Entity.Domains']")?.TextContent.Trim())
+            .That(document.QuerySelector("[data-valmsg-for='Entity.Domain']")?.TextContent.Trim())
             .IsEqualTo("");
 
         using var scope = sut.Services.CreateScope();
@@ -214,9 +212,9 @@ public class AncillariesSettingScenarioTests
         await using var sut = await CreateHostAsync();
         using var client = sut.CreateClient();
         var values = (await PrepareForm(client, EditFirstUrl)).ToList();
-        values.Add(new("Entity.Setting.Provider", "Alpha"));
-        values.Add(new("Entity.Domains", "AU"));
-        values.Add(new("Entity.Domains", "JP"));
+        values.Add(new("Entity.Provider", "Alpha"));
+        values.Add(new("Entity.Domain", "AU"));
+        values.Add(new("Entity.Domain", "JP"));
 
         // Act
         using var response = await client.PostAsync(
@@ -231,7 +229,7 @@ public class AncillariesSettingScenarioTests
             .That(document.QuerySelector(".validation-summary-errors")?.TextContent)
             .Contains("Domains already configured for Alpha: JP.");
         await Assert
-            .That(document.QuerySelector("[data-valmsg-for='Entity.Domains']")?.TextContent.Trim())
+            .That(document.QuerySelector("[data-valmsg-for='Entity.Domain']")?.TextContent.Trim())
             .IsEqualTo("");
 
         using var scope = sut.Services.CreateScope();
@@ -247,8 +245,8 @@ public class AncillariesSettingScenarioTests
         await using var sut = await CreateHostAsync();
         using var client = sut.CreateClient();
         var values = (await PrepareForm(client, CreateUrl)).ToList();
-        values.Add(new("Entity.Setting.Provider", "Blocked"));
-        values.Add(new("__sa_collection.Entity.Domains", "true"));
+        values.Add(new("Entity.Provider", "Blocked"));
+        values.Add(new("__sa_collection.Entity.Domain", "true"));
 
         // Act
         using var response = await client.PostAsync(CreateUrl, new FormUrlEncodedContent(values));
@@ -260,14 +258,10 @@ public class AncillariesSettingScenarioTests
         await Assert.That(summary).Contains("Provider is not allowed.");
         await Assert.That(summary).Contains("Select at least one domain.");
         await Assert
-            .That(
-                document
-                    .QuerySelector("[data-valmsg-for='Entity.Setting.Provider']")
-                    ?.TextContent.Trim()
-            )
+            .That(document.QuerySelector("[data-valmsg-for='Entity.Provider']")?.TextContent.Trim())
             .IsEqualTo("");
         await Assert
-            .That(document.QuerySelector("[data-valmsg-for='Entity.Domains']")?.TextContent.Trim())
+            .That(document.QuerySelector("[data-valmsg-for='Entity.Domain']")?.TextContent.Trim())
             .IsEqualTo("");
 
         using var scope = sut.Services.CreateScope();
@@ -282,10 +276,10 @@ public class AncillariesSettingScenarioTests
         await using var sut = await CreateHostAsync();
         using var client = sut.CreateClient();
         var values = (await PrepareForm(client, CreateUrl)).ToList();
-        values.Add(new("Entity.Setting.Provider", "Beta"));
-        values.Add(new("Entity.Domains", "UK"));
-        values.Add(new("Entity.Domains", "DE"));
-        values.Add(new("Entity.Domains", "FR"));
+        values.Add(new("Entity.Provider", "Beta"));
+        values.Add(new("Entity.Domain", "UK"));
+        values.Add(new("Entity.Domain", "DE"));
+        values.Add(new("Entity.Domain", "FR"));
 
         // Act
         using var response = await client.PostAsync(CreateUrl, new FormUrlEncodedContent(values));
@@ -302,18 +296,22 @@ public class AncillariesSettingScenarioTests
         await Assert.That(await db.AncillariesSettings.CountAsync()).IsEqualTo(3);
     }
 
-    private static void ConfigureFields(ResourceFieldsBuilder<AncillariesSettingForm> fields)
+    private static void ConfigureFields(ResourceFieldsBuilder<AncillariesSetting> fields)
     {
         fields
-            .Add(form => form.Setting.Provider)
+            .Add(setting => setting.Provider)
             .UseSelectEditor(select => select.UseItems(ProviderChoices));
 
         fields
-            .Add(form => form.Domains)
-            .DependsOn(form => form.Setting.Provider)
+            .Add(setting => setting.Domain)
+            .HasConversion(
+                convert: value => value.Split(' ', StringSplitOptions.RemoveEmptyEntries),
+                convertBack: values => string.Join(' ', values)
+            )
+            .DependsOn(setting => setting.Provider)
             .UseSelectEditor(select =>
                 select.UseItems(
-                    (form, _, _) => Task.FromResult(GetDomainChoices(form.Setting.Provider))
+                    (setting, _, _) => Task.FromResult(GetDomainChoices(setting.Provider))
                 )
             );
     }
@@ -374,66 +372,47 @@ public class AncillariesSettingScenarioTests
                     )
                 );
 
-                resource.AllowCreate<AncillariesSettingForm>(
-                    form => form.Setting,
-                    create =>
-                    {
-                        create.Fields(ConfigureFields);
-                        create.Events(events =>
-                            events.OnCreating = async (context, cancellationToken) =>
-                            {
-                                context.Entity.Domain = string.Join(' ', context.Model.Domains);
-
-                                var validator = context.Services.GetRequiredService<
-                                    IExternalValidator<AncillariesSetting>
-                                >();
-                                var result = await validator.ValidateAsync(
-                                    context.Entity,
-                                    cancellationToken
-                                );
-                                foreach (var error in result.Errors)
-                                {
-                                    context.Fail(error.ErrorMessage);
-                                }
-                            }
-                        );
-                    }
-                );
-
-                resource.AllowEdit<AncillariesSettingForm>(
-                    form => form.Setting,
-                    edit =>
-                    {
-                        edit.Fields(ConfigureFields);
-                        edit.Events(events =>
+                resource.AllowCreate(create =>
+                {
+                    create.Fields(ConfigureFields);
+                    create.Events(events =>
+                        events.OnCreating = async (context, cancellationToken) =>
                         {
-                            events.OnLoaded = (context, _) =>
+                            var validator = context.Services.GetRequiredService<
+                                IExternalValidator<AncillariesSetting>
+                            >();
+                            var result = await validator.ValidateAsync(
+                                context.Entity,
+                                cancellationToken
+                            );
+                            foreach (var error in result.Errors)
                             {
-                                context.Model.Domains = context
-                                    .Entity.Domain.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                                    .ToList();
+                                context.Fail(error.ErrorMessage);
+                            }
+                        }
+                    );
+                });
 
-                                return Task.CompletedTask;
-                            };
-                            events.OnUpdating = async (context, cancellationToken) =>
+                resource.AllowEdit(edit =>
+                {
+                    edit.Fields(ConfigureFields);
+                    edit.Events(events =>
+                        events.OnUpdating = async (context, cancellationToken) =>
+                        {
+                            var validator = context.Services.GetRequiredService<
+                                IExternalValidator<AncillariesSetting>
+                            >();
+                            var result = await validator.ValidateAsync(
+                                context.Entity,
+                                cancellationToken
+                            );
+                            foreach (var error in result.Errors)
                             {
-                                context.Entity.Domain = string.Join(' ', context.Model.Domains);
-
-                                var validator = context.Services.GetRequiredService<
-                                    IExternalValidator<AncillariesSetting>
-                                >();
-                                var result = await validator.ValidateAsync(
-                                    context.Entity,
-                                    cancellationToken
-                                );
-                                foreach (var error in result.Errors)
-                                {
-                                    context.Fail(error.ErrorMessage);
-                                }
-                            };
-                        });
-                    }
-                );
+                                context.Fail(error.ErrorMessage);
+                            }
+                        }
+                    );
+                });
             })
         );
 
@@ -486,11 +465,4 @@ public class AncillariesSettingScenarioTests
             "Blocked" => [new("AU", "AU"), new("NZ", "NZ")],
             _ => [],
         };
-
-    public sealed class AncillariesSettingForm
-    {
-        public List<string> Domains { get; set; } = [];
-
-        public AncillariesSetting Setting { get; set; } = new();
-    }
 }
