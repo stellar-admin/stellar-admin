@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repeater — Component Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lexend:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../src/StellarAdmin.UI/wwwroot/stellar-admin.css">
+<link rel="stylesheet" id="theme">
+<style>
+/* ==========================================================================
+   Candidate library CSS — written as src/StellarAdmin.UI/Client/css/components/repeater.css
+   Uses only public StellarAdmin theme variables and foundation tokens.
+   ========================================================================== */
+@layer sa.components {
+  ui-sa-repeater {
+    display: flex;
+  }
+
+  ui-sa-repeater-items,
+  ui-sa-repeater-empty,
+  ui-sa-repeater-item {
+    display: block;
+  }
+
+  ui-sa-repeater-handle,
+  ui-sa-repeater-duplicate,
+  ui-sa-repeater-remove,
+  ui-sa-repeater-add {
+    display: contents;
+  }
+
+  ui-sa-repeater-items[hidden],
+  ui-sa-repeater-empty[hidden],
+  ui-sa-repeater-head[hidden],
+  ui-sa-repeater-count[hidden] {
+    display: none;
+  }
+
+  /* Root ------------------------------------------------------------------- */
+  .sa-repeater {
+    --_row-h: var(--sa-control-h);
+    --_gutter-w: calc(8 * var(--sa-unit));
+    --_action-size: var(--sa-control-h-sm);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--sa-color-ink);
+  }
+
+  .sa-repeater[data-reordering],
+  .sa-repeater[data-reordering] * {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .sa-repeater:disabled,
+  .sa-repeater[data-disabled] {
+    opacity: 1;
+  }
+
+  /* Shared action icon buttons (handle, duplicate, remove) ----------------- */
+  .sa-repeater-action,
+  .sa-repeater-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--_action-size);
+    height: var(--_action-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--sa-radius-control-sm);
+    background: transparent;
+    color: var(--sa-color-ink-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background-color var(--sa-motion-fast) var(--sa-motion-ease),
+      color var(--sa-motion-fast) var(--sa-motion-ease),
+      opacity var(--sa-motion-fast) var(--sa-motion-ease);
+    & > svg {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+    &:hover:not(:disabled) {
+      background: var(--sa-color-hover);
+      color: var(--sa-color-ink);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--sa-focus-shadow);
+    }
+    &:disabled {
+      opacity: var(--sa-disabled-opacity);
+      cursor: not-allowed;
+    }
+  }
+
+  .sa-repeater-handle {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .sa-repeater-action[data-slot="repeater-remove"]:hover:not(:disabled) {
+    background: var(--sa-color-danger-soft);
+    color: var(--sa-color-danger-text);
+  }
+
+  .sa-repeater-number {
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+    font-weight: var(--sa-weight-control);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  /* Empty state ------------------------------------------------------------ */
+  .sa-repeater-empty {
+    padding: calc(4 * var(--sa-unit)) var(--sa-space-container-sm);
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-sm);
+    text-align: center;
+  }
+
+  /* Count pill inside add button ------------------------------------------- */
+  .sa-repeater-count {
+    margin-inline-start: auto;
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ========================================================================
+     LAYOUT 1: TABLE (dense multi-column rows, sibling to DictionaryEditor)
+     ======================================================================== */
+  .sa-repeater[data-layout="table"] {
+    border: var(--sa-border-width) solid var(--sa-color-line-control);
+    border-radius: var(--sa-radius-box);
+    background: var(--sa-color-field);
+    background-clip: padding-box;
+    box-shadow: var(--sa-shadow-control);
+    overflow: hidden;
+    transition:
+      border-color var(--sa-motion-fast) var(--sa-motion-ease),
+      box-shadow var(--sa-motion-fast) var(--sa-motion-ease);
+    &:hover:not(:focus-within, [data-disabled]) {
+      border-color: var(--sa-color-line-control-hover);
+    }
+    &:focus-within {
+      border-color: var(--sa-focus-border);
+      box-shadow: var(--sa-shadow-control), var(--sa-focus-shadow-field);
+    }
+    &[data-disabled] {
+      background: var(--sa-color-field-disabled);
+      box-shadow: none;
+    }
+  }
+
+  .sa-repeater-table-scroll {
+    overflow-x: auto;
+  }
+
+  .sa-repeater-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+  }
+
+  .sa-repeater-table-head {
+    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+    background: var(--sa-color-surface-subtle);
+    & th {
+      padding: calc(1.75 * var(--sa-unit)) var(--sa-control-px);
+      color: var(--sa-color-ink-muted);
+      font-size: var(--sa-text-xs);
+      font-weight: var(--sa-weight-control);
+      text-align: start;
+      white-space: nowrap;
+    }
+    & th[data-align="end"] {
+      text-align: end;
+    }
+    & th.sa-repeater-col-gutter {
+      width: var(--_gutter-w);
+      padding-inline: 0;
+      text-align: center;
+    }
+    & th.sa-repeater-col-actions {
+      width: 1%;
+      padding-inline: var(--sa-unit);
+    }
+  }
+
+  .sa-repeater-table-row {
+    vertical-align: top;
+    transition: background-color var(--sa-motion-fast) var(--sa-motion-ease);
+    & + .sa-repeater-table-row {
+      border-top: var(--sa-border-width) solid var(--sa-color-line);
+    }
+    &:focus-within:not([data-dragging]) {
+      background: var(--sa-color-hover);
+    }
+    &[data-dragging] {
+      background: var(--sa-color-surface-sunken);
+      & > * {
+        visibility: hidden;
+      }
+    }
+  }
+
+  /* Default table cell style: padded inputs inside cells */
+  .sa-repeater[data-layout="table"] .sa-repeater-cell {
+    padding: calc(1.5 * var(--sa-unit));
+    vertical-align: top;
+    & > .sa-input,
+    & > .sa-native-select-wrapper,
+    & > .sa-native-select-wrapper > .sa-native-select {
+      width: 100%;
+    }
+  }
+
+  .sa-repeater[data-layout="table"]:not([data-sortable], [data-numbered]) {
+    & .sa-repeater-col-gutter,
+    & .sa-repeater-cell-gutter {
+      display: none;
+    }
+  }
+
+  .sa-repeater[data-layout="table"][data-sortable]:not([data-numbered]) .sa-repeater-number,
+  .sa-repeater[data-layout="table"][data-numbered]:not([data-sortable]) .sa-repeater-handle > svg {
+    display: none;
+  }
+
+  .sa-repeater[data-layout="table"] .sa-repeater-cell-gutter {
+    width: var(--_gutter-w);
+    padding: calc(1.5 * var(--sa-unit)) calc(0.75 * var(--sa-unit));
+    vertical-align: top;
+    & > .sa-repeater-gutter-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: var(--_row-h);
+      gap: calc(0.5 * var(--sa-unit));
+    }
+  }
+
+  /* When both numbered & sortable in table gutter: show number at rest, handle on hover/focus */
+  .sa-repeater[data-layout="table"][data-numbered][data-sortable] {
+    & .sa-repeater-gutter-inner .sa-repeater-handle {
+      width: var(--_action-size);
+      & > svg {
+        display: none;
+      }
+    }
+    & .sa-repeater-table-row:is(:hover, :focus-within) .sa-repeater-gutter-inner .sa-repeater-handle {
+      & > .sa-repeater-number {
+        display: none;
+      }
+      & > svg {
+        display: block;
+      }
+    }
+  }
+
+  .sa-repeater[data-layout="table"] .sa-repeater-cell-actions {
+    width: 1%;
+    padding: calc(1.5 * var(--sa-unit)) calc(1.5 * var(--sa-unit)) calc(1.5 * var(--sa-unit)) 0;
+    vertical-align: top;
+    white-space: nowrap;
+    & > .sa-repeater-actions-inner {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: var(--_row-h);
+      gap: calc(0.5 * var(--sa-unit));
+    }
+  }
+
+  /* Inline cell error text */
+  .sa-repeater-cell-error {
+    display: block;
+    margin-top: var(--sa-unit);
+    color: var(--sa-color-danger-text);
+    font-size: var(--sa-text-xs);
+    line-height: var(--sa-leading-ui);
+  }
+
+  /* Table footer Add button (attached to box, matching ListEditor/DictionaryEditor) */
+  .sa-repeater-footer-add {
+    display: flex;
+    align-items: center;
+    gap: calc(1.5 * var(--sa-unit));
+    width: 100%;
+    min-height: var(--_row-h);
+    padding: 0 var(--sa-control-px);
+    border: 0;
+    border-top: var(--sa-border-width) solid var(--sa-color-line);
+    background: var(--sa-color-surface-subtle);
+    color: var(--sa-color-ink-muted);
+    font: inherit;
+    font-size: var(--sa-text-sm);
+    font-weight: var(--sa-weight-control);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--sa-motion-fast) var(--sa-motion-ease),
+      color var(--sa-motion-fast) var(--sa-motion-ease);
+    & > svg {
+      width: var(--sa-control-icon);
+      height: var(--sa-control-icon);
+      flex-shrink: 0;
+    }
+    &:hover:not(:disabled) {
+      background: var(--sa-color-hover);
+      color: var(--sa-color-ink);
+    }
+    &:focus-visible {
+      outline: none;
+      background: var(--sa-color-hover);
+      color: var(--sa-color-ink);
+      box-shadow: inset 0 0 0 2px var(--sa-focus-border);
+    }
+    &:disabled {
+      opacity: var(--sa-disabled-opacity);
+      cursor: not-allowed;
+    }
+  }
+
+  /* ========================================================================
+     LAYOUT 2 & 3: CARDS (separate cards) & STACKED (single grouped box)
+     ======================================================================== */
+  .sa-repeater:is([data-layout="cards"], [data-layout="stacked"]) {
+    &:not([data-sortable]) .sa-repeater-handle,
+    &:not([data-numbered]) .sa-repeater-number {
+      display: none;
+    }
+  }
+
+  .sa-repeater[data-layout="cards"] {
+    gap: calc(2.5 * var(--sa-unit));
+  }
+
+  .sa-repeater[data-layout="cards"] .sa-repeater-items {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2.5 * var(--sa-unit));
+  }
+
+  .sa-repeater[data-layout="cards"] .sa-repeater-item {
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-box);
+    background: var(--sa-color-surface);
+    box-shadow: var(--sa-shadow-control);
+    overflow: hidden;
+    transition:
+      border-color var(--sa-motion-fast) var(--sa-motion-ease),
+      box-shadow var(--sa-motion-fast) var(--sa-motion-ease);
+    &:focus-within:not([data-dragging]) {
+      border-color: var(--sa-color-line-control-hover);
+    }
+    &[data-dragging] {
+      border-style: dashed;
+      background: var(--sa-color-surface-sunken);
+      box-shadow: none;
+      & > * {
+        visibility: hidden;
+      }
+    }
+  }
+
+  .sa-repeater-item-header {
+    display: flex;
+    align-items: center;
+    gap: calc(1.5 * var(--sa-unit));
+    min-height: calc(9 * var(--sa-unit));
+    padding: calc(1 * var(--sa-unit)) calc(2 * var(--sa-unit));
+    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+    background: var(--sa-color-surface-subtle);
+  }
+
+  .sa-repeater-item-title {
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+    font-weight: var(--sa-weight-control);
+    margin-inline-end: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(1.5 * var(--sa-unit));
+  }
+
+  .sa-repeater-item-actions {
+    display: flex;
+    align-items: center;
+    gap: calc(0.5 * var(--sa-unit));
+  }
+
+  .sa-repeater-item-body {
+    padding: var(--sa-space-container-sm);
+    & .sa-native-select-wrapper,
+    & .sa-native-select {
+      width: 100%;
+    }
+  }
+
+  .sa-repeater[data-layout="cards"] .sa-repeater-empty {
+    border: var(--sa-border-width) dashed var(--sa-color-line-control);
+    border-radius: var(--sa-radius-box);
+    background: var(--sa-color-surface-subtle);
+  }
+
+  .sa-repeater-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(2 * var(--sa-unit));
+  }
+
+  /* Stacked layout: single outer bordered box with dividers + subtle footer Add */
+  .sa-repeater[data-layout="stacked"] {
+    border: var(--sa-border-width) solid var(--sa-color-line-control);
+    border-radius: var(--sa-radius-box);
+    background: var(--sa-color-surface);
+    background-clip: padding-box;
+    box-shadow: var(--sa-shadow-control);
+    overflow: hidden;
+    transition:
+      border-color var(--sa-motion-fast) var(--sa-motion-ease),
+      box-shadow var(--sa-motion-fast) var(--sa-motion-ease);
+    &:hover:not(:focus-within, [data-disabled]) {
+      border-color: var(--sa-color-line-control-hover);
+    }
+    &:focus-within {
+      border-color: var(--sa-focus-border);
+      box-shadow: var(--sa-shadow-control), var(--sa-focus-shadow-field);
+    }
+    & .sa-repeater-items {
+      display: flex;
+      flex-direction: column;
+    }
+    & .sa-repeater-item {
+      transition: background-color var(--sa-motion-fast) var(--sa-motion-ease);
+      & + .sa-repeater-item {
+        border-top: var(--sa-border-width) solid var(--sa-color-line);
+      }
+      &:focus-within:not([data-dragging]) {
+        background: var(--sa-color-hover);
+      }
+      &[data-dragging] {
+        background: var(--sa-color-surface-sunken);
+        & > * {
+          visibility: hidden;
+        }
+      }
+    }
+    & .sa-repeater-item-header {
+      background: transparent;
+      border-bottom: 0;
+      min-height: calc(8 * var(--sa-unit));
+      padding: calc(1.5 * var(--sa-unit)) calc(2.5 * var(--sa-unit)) 0;
+    }
+    & .sa-repeater-item-body {
+      padding: calc(1.5 * var(--sa-unit)) calc(2.5 * var(--sa-unit)) calc(3 * var(--sa-unit));
+    }
+  }
+
+  /* Drag ghost ------------------------------------------------------------- */
+  .sa-repeater-ghost {
+    position: fixed;
+    z-index: 60;
+    margin: 0;
+    border: var(--sa-border-width) solid var(--sa-color-line-control);
+    border-radius: var(--sa-radius-box);
+    background: var(--sa-color-surface);
+    box-shadow: var(--sa-shadow-overlay);
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  /* Disabled & Read-only states -------------------------------------------- */
+  .sa-repeater[data-readonly] :is(.sa-repeater-handle, .sa-repeater-action, .sa-repeater-footer-add) {
+    display: none;
+  }
+
+  .sa-repeater[data-disabled] .sa-repeater-item {
+    background: var(--sa-color-field-disabled);
+  }
+
+  /* Compact inner grid helper for card fields ------------------------------ */
+  .sa-repeater-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: calc(3 * var(--sa-unit));
+  }
+  .sa-repeater-col-3 { grid-column: span 3 / span 3; }
+  .sa-repeater-col-4 { grid-column: span 4 / span 4; }
+  .sa-repeater-col-6 { grid-column: span 6 / span 6; }
+  .sa-repeater-col-12 { grid-column: span 12 / span 12; }
+
+  @media (max-width: 640px) {
+    .sa-repeater-col-3,
+    .sa-repeater-col-4,
+    .sa-repeater-col-6 {
+      grid-column: span 12 / span 12;
+    }
+  }
+}
+
+/* ==========================================================================
+   Prototype scaffolding (not extracted)
+   ========================================================================== */
+body {
+  margin: 0;
+  background: var(--sa-color-canvas);
+  color: var(--sa-color-ink);
+  font-family: var(--sa-font-sans);
+}
+
+.proto-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 20px 104px;
+}
+
+.proto-header {
+  margin-bottom: 28px;
+}
+
+.proto-header h1 {
+  margin: 0 0 6px;
+  font-family: var(--sa-font-heading);
+  font-size: 1.375rem;
+  font-weight: var(--sa-weight-heading);
+}
+
+.proto-header p {
+  margin: 0;
+  color: var(--sa-color-ink-muted);
+  font-size: var(--sa-text-sm);
+  max-width: 78ch;
+  line-height: var(--sa-leading-body);
+}
+
+.proto-section {
+  margin-top: 36px;
+}
+
+.proto-section > h2 {
+  margin: 0 0 4px;
+  font-family: var(--sa-font-heading);
+  font-size: 1rem;
+  font-weight: var(--sa-weight-heading);
+}
+
+.proto-section > p {
+  margin: 0 0 14px;
+  color: var(--sa-color-ink-muted);
+  font-size: var(--sa-text-xs);
+  max-width: 82ch;
+}
+
+.proto-card {
+  border: var(--sa-border-width) solid var(--sa-color-line);
+  border-radius: var(--sa-radius-container);
+  background: var(--sa-color-surface);
+  padding: 20px;
+  box-shadow: var(--sa-shadow-container);
+}
+
+.proto-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 16px;
+}
+
+.proto-figure {
+  margin: 0;
+  border: var(--sa-border-width) solid var(--sa-color-line);
+  border-radius: var(--sa-radius-container);
+  background: var(--sa-color-surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.proto-figure-cap {
+  padding: 10px 14px;
+  border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+  background: var(--sa-color-surface-subtle);
+  font-size: var(--sa-text-xs);
+  font-weight: var(--sa-weight-control);
+  color: var(--sa-color-ink-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.proto-figure-cap strong {
+  color: var(--sa-color-ink);
+}
+
+.proto-figure-body {
+  padding: 16px;
+  flex: 1;
+}
+
+.proto-field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.proto-field-desc {
+  margin: 0;
+  font-size: var(--sa-text-xs);
+  color: var(--sa-color-ink-muted);
+}
+
+.proto-debug-bar {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: var(--sa-radius-control);
+  background: var(--sa-color-surface-subtle);
+  border: var(--sa-border-width) solid var(--sa-color-line);
+  font-family: var(--sa-font-mono);
+  font-size: 0.72rem;
+  color: var(--sa-color-ink-muted);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.proto-code {
+  margin-top: 14px;
+  border: var(--sa-border-width) solid var(--sa-color-line);
+  border-radius: var(--sa-radius-box);
+  background: var(--sa-color-surface-subtle);
+  overflow: hidden;
+}
+
+.proto-code > summary {
+  padding: 8px 12px;
+  font-size: var(--sa-text-xs);
+  font-weight: var(--sa-weight-control);
+  color: var(--sa-color-ink-muted);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.proto-code > summary::-webkit-details-marker {
+  display: none;
+}
+
+.proto-code[open] > summary {
+  border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+  color: var(--sa-color-ink);
+}
+
+.proto-code pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: var(--sa-font-mono);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--sa-color-ink);
+  background: var(--sa-color-canvas);
+}
+
+/* Fixed prototype control bar */
+.proto-controls {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 80;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: var(--sa-border-width) solid var(--sa-color-line-control);
+  border-radius: var(--sa-radius-overlay);
+  background: var(--sa-color-surface-raised);
+  box-shadow: var(--sa-shadow-overlay);
+  font-size: var(--sa-text-xs);
+}
+
+.proto-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sa-color-ink-muted);
+  font-weight: var(--sa-weight-control);
+}
+
+.proto-controls select,
+.proto-controls button {
+  font: inherit;
+  font-size: var(--sa-text-xs);
+  padding: 4px 8px;
+  border-radius: var(--sa-radius-control-sm);
+  border: var(--sa-border-width) solid var(--sa-color-line-control);
+  background: var(--sa-color-surface);
+  color: var(--sa-color-ink);
+  cursor: pointer;
+}
+
+.proto-controls button[aria-pressed="true"] {
+  background: var(--sa-color-accent-fill);
+  color: var(--sa-color-on-accent);
+  border-color: transparent;
+}
+
+.col-num { width: 6.5rem; }
+.col-amt { width: 8rem; }
+.col-cur { width: 6.5rem; }
+.col-name { min-width: 12rem; }
+.num-input { text-align: end; font-variant-numeric: tabular-nums; }
+.cur-input { text-transform: uppercase; }
+</style>
+</head>
+<body>
+<!-- Reusable Lucide SVG symbols -->
+<svg hidden aria-hidden="true">
+  <symbol id="ic-grip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/>
+    <circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>
+  </symbol>
+  <symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+  </symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+  </symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12h14"/><path d="M12 5v14"/>
+  </symbol>
+</svg>
+
+<main class="proto-page" id="proto-main">
+  <header class="proto-header">
+    <h1><code>&lt;sa-repeater&gt;</code> — Component Prototype</h1>
+    <p>
+      Visual &amp; interaction prototype for a composable repeating-items control in <code>StellarAdmin.UI</code>.
+      Try adding, duplicating, removing, dragging handles, or using <kbd>↑</kbd>/<kbd>↓</kbd> on a drag handle
+      and <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> inside any input. Use the control bar at bottom-right to switch
+      themes, dark mode, density, and sortable/numbered flags.
+    </p>
+  </header>
+
+  <!-- ======================================================================
+       CANDIDATE 1: TABLE LAYOUT (Voyager Baggage Pricing Options)
+       ====================================================================== -->
+  <section class="proto-section">
+    <h2>1. Live Candidate — Table Layout (Voyager Baggage Pricing Options)</h2>
+    <p>
+      Dense multi-column table layout for compact items (2–5 fields). Includes sortable drag handles, row numbers,
+      duplicate, remove, min/max count, inline cell validation error on row 2, and live form-name reindexing preview below.
+    </p>
+
+    <div class="proto-card">
+      <div class="proto-field-stack">
+        <label class="sa-label" id="pricing-label">Pricing options</label>
+        <p class="proto-field-desc">Baggage tiers stored as a JSON array. Drag handles to reorder or press Alt+Up / Alt+Down.</p>
+
+        <ui-sa-repeater
+          id="repeater-table"
+          class="sa-repeater"
+          data-slot="repeater"
+          data-layout="table"
+          data-sortable
+          data-numbered
+          name="Entity.Options"
+          min-items="1"
+          max-items="6"
+          role="group"
+          aria-labelledby="pricing-label"
+        >
+          <div class="sa-repeater-table-scroll">
+            <table class="sa-repeater-table">
+              <thead class="sa-repeater-table-head" data-repeater-head>
+                <tr>
+                  <th class="sa-repeater-col-gutter" aria-label="Order">#</th>
+                  <th class="col-num" data-align="end">Pieces</th>
+                  <th class="col-num" data-align="end">Weight (kg)</th>
+                  <th class="col-amt" data-align="end">Amount</th>
+                  <th class="col-cur">Currency</th>
+                  <th class="col-name">Name (optional)</th>
+                  <th class="sa-repeater-col-actions"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody data-repeater-items>
+                <tr class="sa-repeater-table-row" data-repeater-item>
+                  <td class="sa-repeater-cell-gutter">
+                    <div class="sa-repeater-gutter-inner">
+                      <button type="button" class="sa-repeater-handle" data-repeater-handle aria-label="Reorder row 1" title="Drag or press Up/Down to reorder">
+                        <span class="sa-repeater-number" data-repeater-number>1</span>
+                        <svg aria-hidden="true"><use href="#ic-grip"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                  <td class="sa-repeater-cell">
+                    <input type="number" min="1" step="1" class="sa-input num-input" name="Entity.Options[0].Pieces" id="Entity_Options_0__Pieces" value="1">
+                  </td>
+                  <td class="sa-repeater-cell">
+                    <input type="number" min="1" step="1" class="sa-input num-input" name="Entity.Options[0].Weight" id="Entity_Options_0__Weight" value="23">
+                  </td>
+                  <td class="sa-repeater-cell">
+                    <input type="number" min="0" step="0.01" class="sa-input num-input" name="Entity.Options[0].Amount" id="Entity_Options_0__Amount" value="55.00">
+                  </td>
+                  <td class="sa-repeater-cell">
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" name="Entity.Options[0].Currency" id="Entity_Options_0__Currency">
+                        <option value="AUD" selected>AUD</option>
+                        <option value="NZD">NZD</option>
+                        <option value="SGD">SGD</option>
+                        <option value="USD">USD</option>
+                      </select>
+                    </div>
+                  </td>
+                  <td class="sa-repeater-cell">
+                    <input type="text" class="sa-input" name="Entity.Options[0].Name" id="Entity_Options_0__Name" value="Standard checked bag" placeholder="Checked bag">
+                  </td>
+                  <td class="sa-repeater-cell-actions">
+                    <div class="sa-repeater-actions-inner">
+                      <button type="button" class="sa-repeater-action" data-slot="repeater-duplicate" data-repeater-duplicate aria-label="Duplicate row 1" title="Duplicate">
+                        <svg aria-hidden="true"><use href="#ic-copy"/></svg>
+                      </button>
+                      <button type="button" class="sa-repeater-action" data-slot="repeater-remove" data-repeater-remove aria-label="Remove row 1" title="Remove">
+                        <svg aria-hidden="true"><use href="#ic-trash"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr class="sa-repeater-table-row" data-repeater-item>
+                  <td class="sa-repeater-cell-gutter">
+                    <div class="sa-repeater-gutter-inner">
+                      <button type="button" class="sa-repeater-handle" data-repeater-handle aria-label="Reorder row 2" title="Drag or press Up/Down to reorder">
+                        <span class="sa-repeater-number" data-repeater-number>2</span>
+                        <svg aria-hidden="true"><use href="#ic-grip"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                  <td class="sa-repeater-cell">
+                    <input type="number" min="1" step="1" class="sa-input num-input" name="Entity.Options[1].Pieces" id="Entity_Options_1__Pieces" value="2">
+                  </td>
+                  <td class="sa-repeater-cell">
+                    <input type="number" min="1" step="1" class="sa-input num-input" name="Entity.Options[1].Weight" id="Entity_Options_1__Weight" value="32">
+                  </td>
+                  <td class="sa-repeater-cell">
+                    <input type="number" min="0" step="0.01" class="sa-input num-input" name="Entity.Options[1].Amount" id="Entity_Options_1__Amount" value="" aria-invalid="true" aria-describedby="Entity_Options_1__Amount-error">
+                    <span class="sa-repeater-cell-error" id="Entity_Options_1__Amount-error">Amount is required.</span>
+                  </td>
+                  <td class="sa-repeater-cell">
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" name="Entity.Options[1].Currency" id="Entity_Options_1__Currency">
+                        <option value="AUD" selected>AUD</option>
+                        <option value="NZD">NZD</option>
+                        <option value="SGD">SGD</option>
+                        <option value="USD">USD</option>
+                      </select>
+                    </div>
+                  </td>
+                  <td class="sa-repeater-cell">
+                    <input type="text" class="sa-input" name="Entity.Options[1].Name" id="Entity_Options_1__Name" value="Heavy sports equipment" placeholder="Checked bag">
+                  </td>
+                  <td class="sa-repeater-cell-actions">
+                    <div class="sa-repeater-actions-inner">
+                      <button type="button" class="sa-repeater-action" data-slot="repeater-duplicate" data-repeater-duplicate aria-label="Duplicate row 2" title="Duplicate">
+                        <svg aria-hidden="true"><use href="#ic-copy"/></svg>
+                      </button>
+                      <button type="button" class="sa-repeater-action" data-slot="repeater-remove" data-repeater-remove aria-label="Remove row 2" title="Remove">
+                        <svg aria-hidden="true"><use href="#ic-trash"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sa-repeater-empty" data-repeater-empty hidden>No pricing options yet.</div>
+
+          <button type="button" class="sa-repeater-footer-add" data-repeater-add>
+            <svg aria-hidden="true"><use href="#ic-plus"/></svg>
+            <span>Add option</span>
+            <span class="sa-repeater-count" data-repeater-count>2 / 6</span>
+          </button>
+
+          <input type="hidden" name="__sa_collection.Entity.Options" value="true">
+
+          <template data-repeater-template>
+            <tr class="sa-repeater-table-row" data-repeater-item>
+              <td class="sa-repeater-cell-gutter">
+                <div class="sa-repeater-gutter-inner">
+                  <button type="button" class="sa-repeater-handle" data-repeater-handle aria-label="Reorder row" title="Drag or press Up/Down to reorder">
+                    <span class="sa-repeater-number" data-repeater-number></span>
+                    <svg aria-hidden="true"><use href="#ic-grip"/></svg>
+                  </button>
+                </div>
+              </td>
+              <td class="sa-repeater-cell">
+                <input type="number" min="1" step="1" class="sa-input num-input" name="Entity.Options[__index__].Pieces" id="Entity_Options___index____Pieces" value="1">
+              </td>
+              <td class="sa-repeater-cell">
+                <input type="number" min="1" step="1" class="sa-input num-input" name="Entity.Options[__index__].Weight" id="Entity_Options___index____Weight" value="23">
+              </td>
+              <td class="sa-repeater-cell">
+                <input type="number" min="0" step="0.01" class="sa-input num-input" name="Entity.Options[__index__].Amount" id="Entity_Options___index____Amount" value="50.00">
+              </td>
+              <td class="sa-repeater-cell">
+                <div class="sa-native-select-wrapper">
+                  <select class="sa-native-select" name="Entity.Options[__index__].Currency" id="Entity_Options___index____Currency">
+                    <option value="AUD" selected>AUD</option>
+                    <option value="NZD">NZD</option>
+                    <option value="SGD">SGD</option>
+                    <option value="USD">USD</option>
+                  </select>
+                </div>
+              </td>
+              <td class="sa-repeater-cell">
+                <input type="text" class="sa-input" name="Entity.Options[__index__].Name" id="Entity_Options___index____Name" value="" placeholder="Checked bag">
+              </td>
+              <td class="sa-repeater-cell-actions">
+                <div class="sa-repeater-actions-inner">
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-duplicate" data-repeater-duplicate aria-label="Duplicate row" title="Duplicate">
+                    <svg aria-hidden="true"><use href="#ic-copy"/></svg>
+                  </button>
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-remove" data-repeater-remove aria-label="Remove row" title="Remove">
+                    <svg aria-hidden="true"><use href="#ic-trash"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </template>
+        </ui-sa-repeater>
+
+        <div class="proto-debug-bar" id="debug-table"></div>
+
+        <details class="proto-code" open>
+          <summary>
+            <span>Proposed Razor markup — Table layout (single template, DataGrid pattern)</span>
+            <span>No @for loop, no duplicate &lt;template&gt;, no magic index strings</span>
+          </summary>
+          <pre><code>&lt;sa-repeater asp-for="Options"
+             label="Pricing options"
+             description="Baggage tiers stored as a JSON array."
+             layout="Table"
+             sortable
+             numbered
+             duplicatable
+             min-items="1"
+             max-items="6"
+             new-item="@(new PricingOption { Pieces = 1, Weight = 23, Amount = 50m, Currency = "AUD" })"
+             add-text="Add option"
+             empty-text="No pricing options yet."&gt;
+    &lt;sa-repeater-column title="Pieces" align="End" class="w-24"&gt;
+        &lt;sa-input asp-for="@Html.RepeaterItem&lt;PricingOption&gt;().Pieces" type="number" min="1" step="1" /&gt;
+    &lt;/sa-repeater-column&gt;
+
+    &lt;sa-repeater-column title="Weight (kg)" align="End" class="w-24"&gt;
+        &lt;sa-input asp-for="@Html.RepeaterItem&lt;PricingOption&gt;().Weight" type="number" min="1" step="1" /&gt;
+    &lt;/sa-repeater-column&gt;
+
+    &lt;sa-repeater-column title="Amount" align="End" class="w-32"&gt;
+        &lt;sa-input asp-for="@Html.RepeaterItem&lt;PricingOption&gt;().Amount" type="number" min="0" step="0.01" /&gt;
+    &lt;/sa-repeater-column&gt;
+
+    &lt;sa-repeater-column title="Currency" class="w-24"&gt;
+        &lt;sa-native-select asp-for="@Html.RepeaterItem&lt;PricingOption&gt;().Currency" asp-items="Model.Currencies" /&gt;
+    &lt;/sa-repeater-column&gt;
+
+    &lt;sa-repeater-column title="Name (optional)"&gt;
+        &lt;sa-input asp-for="@Html.RepeaterItem&lt;PricingOption&gt;().Name" placeholder="Checked bag" /&gt;
+    &lt;/sa-repeater-column&gt;
+&lt;/sa-repeater&gt;</code></pre>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       CANDIDATE 2: STACKED / CARD LAYOUT (Voyager Itinerary Legs)
+       ====================================================================== -->
+  <section class="proto-section">
+    <h2>2. Live Candidate — Card / Stacked Layout (Voyager Flight Legs)</h2>
+    <p>
+      For richer items that have more fields, labels, or multi-line controls. Each item has a compact header bar
+      with drag handle, item number, duplicate, and remove, and a free-form body grid.
+    </p>
+
+    <div class="proto-card">
+      <div class="proto-field-stack">
+        <label class="sa-label" id="legs-label">Itinerary legs</label>
+        <p class="proto-field-desc">Add each flight segment in travel order.</p>
+
+        <ui-sa-repeater
+          id="repeater-cards"
+          class="sa-repeater"
+          data-slot="repeater"
+          data-layout="cards"
+          data-sortable
+          data-numbered
+          name="Entity.Legs"
+          max-items="5"
+          role="group"
+          aria-labelledby="legs-label"
+        >
+          <div class="sa-repeater-items" data-repeater-items>
+            <div class="sa-repeater-item" data-repeater-item>
+              <div class="sa-repeater-item-header">
+                <button type="button" class="sa-repeater-handle" data-repeater-handle aria-label="Reorder leg 1" title="Drag or press Up/Down to reorder">
+                  <svg aria-hidden="true"><use href="#ic-grip"/></svg>
+                </button>
+                <span class="sa-repeater-item-title">
+                  <span>Leg</span>
+                  <span class="sa-repeater-number" data-repeater-number>#1</span>
+                </span>
+                <div class="sa-repeater-item-actions">
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-duplicate" data-repeater-duplicate aria-label="Duplicate leg 1" title="Duplicate">
+                    <svg aria-hidden="true"><use href="#ic-copy"/></svg>
+                  </button>
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-remove" data-repeater-remove aria-label="Remove leg 1" title="Remove">
+                    <svg aria-hidden="true"><use href="#ic-trash"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="sa-repeater-item-body">
+                <div class="sa-repeater-fields-grid">
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs_0__Origin">Origin</label>
+                    <input type="text" class="sa-input" id="Entity_Legs_0__Origin" name="Entity.Legs[0].Origin" value="SYD" placeholder="SYD">
+                  </div>
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs_0__Destination">Destination</label>
+                    <input type="text" class="sa-input" id="Entity_Legs_0__Destination" name="Entity.Legs[0].Destination" value="SIN" placeholder="SIN">
+                  </div>
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs_0__Carrier">Carrier</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="Entity_Legs_0__Carrier" name="Entity.Legs[0].Carrier">
+                        <option value="QF" selected>QF — Qantas</option>
+                        <option value="SQ">SQ — Singapore Airlines</option>
+                        <option value="NZ">NZ — Air New Zealand</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs_0__FlightNumber">Flight #</label>
+                    <input type="text" class="sa-input" id="Entity_Legs_0__FlightNumber" name="Entity.Legs[0].FlightNumber" value="QF81">
+                  </div>
+                  <div class="sa-repeater-col-12 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs_0__Notes">Handling notes</label>
+                    <input type="text" class="sa-input" id="Entity_Legs_0__Notes" name="Entity.Legs[0].Notes" value="Through-checked baggage to final destination" placeholder="Optional handling instructions">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sa-repeater-item" data-repeater-item>
+              <div class="sa-repeater-item-header">
+                <button type="button" class="sa-repeater-handle" data-repeater-handle aria-label="Reorder leg 2" title="Drag or press Up/Down to reorder">
+                  <svg aria-hidden="true"><use href="#ic-grip"/></svg>
+                </button>
+                <span class="sa-repeater-item-title">
+                  <span>Leg</span>
+                  <span class="sa-repeater-number" data-repeater-number>#2</span>
+                </span>
+                <div class="sa-repeater-item-actions">
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-duplicate" data-repeater-duplicate aria-label="Duplicate leg 2" title="Duplicate">
+                    <svg aria-hidden="true"><use href="#ic-copy"/></svg>
+                  </button>
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-remove" data-repeater-remove aria-label="Remove leg 2" title="Remove">
+                    <svg aria-hidden="true"><use href="#ic-trash"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="sa-repeater-item-body">
+                <div class="sa-repeater-fields-grid">
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs_1__Origin">Origin</label>
+                    <input type="text" class="sa-input" id="Entity_Legs_1__Origin" name="Entity.Legs[1].Origin" value="SIN" placeholder="SIN">
+                  </div>
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs_1__Destination">Destination</label>
+                    <input type="text" class="sa-input" id="Entity_Legs_1__Destination" name="Entity.Legs[1].Destination" value="LHR" placeholder="LHR">
+                  </div>
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs_1__Carrier">Carrier</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="Entity_Legs_1__Carrier" name="Entity.Legs[1].Carrier">
+                        <option value="QF">QF — Qantas</option>
+                        <option value="SQ" selected>SQ — Singapore Airlines</option>
+                        <option value="NZ">NZ — Air New Zealand</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs_1__FlightNumber">Flight #</label>
+                    <input type="text" class="sa-input" id="Entity_Legs_1__FlightNumber" name="Entity.Legs[1].FlightNumber" value="SQ322">
+                  </div>
+                  <div class="sa-repeater-col-12 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs_1__Notes">Handling notes</label>
+                    <input type="text" class="sa-input" id="Entity_Legs_1__Notes" name="Entity.Legs[1].Notes" value="" placeholder="Optional handling instructions">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sa-repeater-empty" data-repeater-empty hidden>No flight legs added yet.</div>
+
+          <div class="sa-repeater-card-footer">
+            <button type="button" class="sa-button sa-button-variant-outline sa-button-size-sm" data-repeater-add>
+              <svg class="size-4" aria-hidden="true"><use href="#ic-plus"/></svg>
+              <span>Add leg</span>
+            </button>
+            <span class="sa-repeater-count" data-repeater-count>2 / 5</span>
+          </div>
+
+          <input type="hidden" name="__sa_collection.Entity.Legs" value="true">
+
+          <template data-repeater-template>
+            <div class="sa-repeater-item" data-repeater-item>
+              <div class="sa-repeater-item-header">
+                <button type="button" class="sa-repeater-handle" data-repeater-handle aria-label="Reorder leg" title="Drag or press Up/Down to reorder">
+                  <svg aria-hidden="true"><use href="#ic-grip"/></svg>
+                </button>
+                <span class="sa-repeater-item-title">
+                  <span>Leg</span>
+                  <span class="sa-repeater-number" data-repeater-number></span>
+                </span>
+                <div class="sa-repeater-item-actions">
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-duplicate" data-repeater-duplicate aria-label="Duplicate leg" title="Duplicate">
+                    <svg aria-hidden="true"><use href="#ic-copy"/></svg>
+                  </button>
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-remove" data-repeater-remove aria-label="Remove leg" title="Remove">
+                    <svg aria-hidden="true"><use href="#ic-trash"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="sa-repeater-item-body">
+                <div class="sa-repeater-fields-grid">
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs___index____Origin">Origin</label>
+                    <input type="text" class="sa-input" id="Entity_Legs___index____Origin" name="Entity.Legs[__index__].Origin" value="" placeholder="SYD">
+                  </div>
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs___index____Destination">Destination</label>
+                    <input type="text" class="sa-input" id="Entity_Legs___index____Destination" name="Entity.Legs[__index__].Destination" value="" placeholder="AKL">
+                  </div>
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs___index____Carrier">Carrier</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="Entity_Legs___index____Carrier" name="Entity.Legs[__index__].Carrier">
+                        <option value="QF">QF — Qantas</option>
+                        <option value="SQ">SQ — Singapore Airlines</option>
+                        <option value="NZ">NZ — Air New Zealand</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="sa-repeater-col-3 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs___index____FlightNumber">Flight #</label>
+                    <input type="text" class="sa-input" id="Entity_Legs___index____FlightNumber" name="Entity.Legs[__index__].FlightNumber" value="" placeholder="QF143">
+                  </div>
+                  <div class="sa-repeater-col-12 proto-field-stack">
+                    <label class="sa-label" for="Entity_Legs___index____Notes">Handling notes</label>
+                    <input type="text" class="sa-input" id="Entity_Legs___index____Notes" name="Entity.Legs[__index__].Notes" value="" placeholder="Optional handling instructions">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </ui-sa-repeater>
+
+        <details class="proto-code" open>
+          <summary>
+            <span>Proposed Razor markup — Card / Stacked layout (single template)</span>
+            <span>Or pass item-partial="_FlightLegFields" with @model FlightLeg for bare asp-for="Origin"</span>
+          </summary>
+          <pre><code>&lt;sa-repeater asp-for="Legs"
+             label="Itinerary legs"
+             description="Add each flight segment in travel order."
+             layout="Cards"
+             item-label="Leg"
+             sortable
+             numbered
+             duplicatable
+             max-items="5"
+             add-text="Add leg"
+             empty-text="No flight legs added yet."&gt;
+    &lt;sa-grid columns="4"&gt;
+        &lt;sa-input asp-for="@Html.RepeaterItem&lt;FlightLeg&gt;().Origin" label="Origin" placeholder="SYD" /&gt;
+        &lt;sa-input asp-for="@Html.RepeaterItem&lt;FlightLeg&gt;().Destination" label="Destination" placeholder="SIN" /&gt;
+        &lt;sa-native-select asp-for="@Html.RepeaterItem&lt;FlightLeg&gt;().Carrier" label="Carrier" asp-items="Model.Carriers" /&gt;
+        &lt;sa-input asp-for="@Html.RepeaterItem&lt;FlightLeg&gt;().FlightNumber" label="Flight #" /&gt;
+        &lt;sa-grid-item column-span="4"&gt;
+            &lt;sa-input asp-for="@Html.RepeaterItem&lt;FlightLeg&gt;().Notes" label="Handling notes" placeholder="Optional handling instructions" /&gt;
+        &lt;/sa-grid-item&gt;
+    &lt;/sa-grid&gt;
+&lt;/sa-repeater&gt;</code></pre>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       CANDIDATE 3: STACKED LAYOUT (Voyager Emergency Contacts)
+       ====================================================================== -->
+  <section class="proto-section">
+    <h2>3. Live Candidate — Stacked Layout (Voyager Operations Contacts)</h2>
+    <p>
+      <code>layout="Stacked"</code>: multi-field items grouped inside one outer bordered container with horizontal
+      dividers and an attached subtle footer Add row (matching <code>ListEditor</code> / <code>DictionaryEditor</code>).
+    </p>
+
+    <div class="proto-card">
+      <div class="proto-field-stack">
+        <label class="sa-label" id="contacts-label">Operations contacts</label>
+        <p class="proto-field-desc">Escalation contacts notified when baggage rules fail validation.</p>
+
+        <ui-sa-repeater
+          id="repeater-stacked"
+          class="sa-repeater"
+          data-slot="repeater"
+          data-layout="stacked"
+          data-sortable
+          data-numbered
+          name="Entity.Contacts"
+          max-items="5"
+          role="group"
+          aria-labelledby="contacts-label"
+        >
+          <div class="sa-repeater-items" data-repeater-items>
+            <div class="sa-repeater-item" data-repeater-item>
+              <div class="sa-repeater-item-header">
+                <button type="button" class="sa-repeater-handle" data-repeater-handle aria-label="Reorder contact 1" title="Drag or press Up/Down to reorder">
+                  <svg aria-hidden="true"><use href="#ic-grip"/></svg>
+                </button>
+                <span class="sa-repeater-item-title">
+                  <span>Contact</span>
+                  <span class="sa-repeater-number" data-repeater-number>#1</span>
+                </span>
+                <div class="sa-repeater-item-actions">
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-duplicate" data-repeater-duplicate aria-label="Duplicate contact 1" title="Duplicate">
+                    <svg aria-hidden="true"><use href="#ic-copy"/></svg>
+                  </button>
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-remove" data-repeater-remove aria-label="Remove contact 1" title="Remove">
+                    <svg aria-hidden="true"><use href="#ic-trash"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="sa-repeater-item-body">
+                <div class="sa-repeater-fields-grid">
+                  <div class="sa-repeater-col-4 proto-field-stack">
+                    <label class="sa-label" for="Entity_Contacts_0__Name">Name</label>
+                    <input type="text" class="sa-input" id="Entity_Contacts_0__Name" name="Entity.Contacts[0].Name" value="Aroha Patel">
+                  </div>
+                  <div class="sa-repeater-col-4 proto-field-stack">
+                    <label class="sa-label" for="Entity_Contacts_0__Role">Role</label>
+                    <input type="text" class="sa-input" id="Entity_Contacts_0__Role" name="Entity.Contacts[0].Role" value="Operations lead">
+                  </div>
+                  <div class="sa-repeater-col-4 proto-field-stack">
+                    <label class="sa-label" for="Entity_Contacts_0__Email">Email</label>
+                    <input type="email" class="sa-input" id="Entity_Contacts_0__Email" name="Entity.Contacts[0].Email" value="aroha@voyager.test">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sa-repeater-item" data-repeater-item>
+              <div class="sa-repeater-item-header">
+                <button type="button" class="sa-repeater-handle" data-repeater-handle aria-label="Reorder contact 2" title="Drag or press Up/Down to reorder">
+                  <svg aria-hidden="true"><use href="#ic-grip"/></svg>
+                </button>
+                <span class="sa-repeater-item-title">
+                  <span>Contact</span>
+                  <span class="sa-repeater-number" data-repeater-number>#2</span>
+                </span>
+                <div class="sa-repeater-item-actions">
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-duplicate" data-repeater-duplicate aria-label="Duplicate contact 2" title="Duplicate">
+                    <svg aria-hidden="true"><use href="#ic-copy"/></svg>
+                  </button>
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-remove" data-repeater-remove aria-label="Remove contact 2" title="Remove">
+                    <svg aria-hidden="true"><use href="#ic-trash"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="sa-repeater-item-body">
+                <div class="sa-repeater-fields-grid">
+                  <div class="sa-repeater-col-4 proto-field-stack">
+                    <label class="sa-label" for="Entity_Contacts_1__Name">Name</label>
+                    <input type="text" class="sa-input" id="Entity_Contacts_1__Name" name="Entity.Contacts[1].Name" value="Liam Chen">
+                  </div>
+                  <div class="sa-repeater-col-4 proto-field-stack">
+                    <label class="sa-label" for="Entity_Contacts_1__Role">Role</label>
+                    <input type="text" class="sa-input" id="Entity_Contacts_1__Role" name="Entity.Contacts[1].Role" value="Duty manager">
+                  </div>
+                  <div class="sa-repeater-col-4 proto-field-stack">
+                    <label class="sa-label" for="Entity_Contacts_1__Email">Email</label>
+                    <input type="email" class="sa-input" id="Entity_Contacts_1__Email" name="Entity.Contacts[1].Email" value="liam@voyager.test">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sa-repeater-empty" data-repeater-empty hidden>No contacts added yet.</div>
+
+          <button type="button" class="sa-repeater-footer-add" data-repeater-add>
+            <svg aria-hidden="true"><use href="#ic-plus"/></svg>
+            <span>Add contact</span>
+            <span class="sa-repeater-count" data-repeater-count>2 / 5</span>
+          </button>
+
+          <input type="hidden" name="__sa_collection.Entity.Contacts" value="true">
+
+          <template data-repeater-template>
+            <div class="sa-repeater-item" data-repeater-item>
+              <div class="sa-repeater-item-header">
+                <button type="button" class="sa-repeater-handle" data-repeater-handle aria-label="Reorder contact" title="Drag or press Up/Down to reorder">
+                  <svg aria-hidden="true"><use href="#ic-grip"/></svg>
+                </button>
+                <span class="sa-repeater-item-title">
+                  <span>Contact</span>
+                  <span class="sa-repeater-number" data-repeater-number></span>
+                </span>
+                <div class="sa-repeater-item-actions">
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-duplicate" data-repeater-duplicate aria-label="Duplicate contact" title="Duplicate">
+                    <svg aria-hidden="true"><use href="#ic-copy"/></svg>
+                  </button>
+                  <button type="button" class="sa-repeater-action" data-slot="repeater-remove" data-repeater-remove aria-label="Remove contact" title="Remove">
+                    <svg aria-hidden="true"><use href="#ic-trash"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="sa-repeater-item-body">
+                <div class="sa-repeater-fields-grid">
+                  <div class="sa-repeater-col-4 proto-field-stack">
+                    <label class="sa-label" for="Entity_Contacts___index____Name">Name</label>
+                    <input type="text" class="sa-input" id="Entity_Contacts___index____Name" name="Entity.Contacts[__index__].Name" value="" placeholder="Full name">
+                  </div>
+                  <div class="sa-repeater-col-4 proto-field-stack">
+                    <label class="sa-label" for="Entity_Contacts___index____Role">Role</label>
+                    <input type="text" class="sa-input" id="Entity_Contacts___index____Role" name="Entity.Contacts[__index__].Role" value="" placeholder="Role">
+                  </div>
+                  <div class="sa-repeater-col-4 proto-field-stack">
+                    <label class="sa-label" for="Entity_Contacts___index____Email">Email</label>
+                    <input type="email" class="sa-input" id="Entity_Contacts___index____Email" name="Entity.Contacts[__index__].Email" value="" placeholder="name@voyager.test">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </ui-sa-repeater>
+
+        <details class="proto-code" open>
+          <summary>
+            <span>Proposed Razor markup — Stacked layout</span>
+            <span>Same single-template API, just layout="Stacked"</span>
+          </summary>
+          <pre><code>&lt;sa-repeater asp-for="Contacts"
+             label="Operations contacts"
+             description="Escalation contacts notified when baggage rules fail validation."
+             layout="Stacked"
+             item-label="Contact"
+             sortable
+             numbered
+             duplicatable
+             max-items="5"
+             add-text="Add contact"
+             empty-text="No contacts added yet."&gt;
+    &lt;sa-grid columns="3"&gt;
+        &lt;sa-input asp-for="@Html.RepeaterItem&lt;Contact&gt;().Name" label="Name" /&gt;
+        &lt;sa-input asp-for="@Html.RepeaterItem&lt;Contact&gt;().Role" label="Role" /&gt;
+        &lt;sa-input asp-for="@Html.RepeaterItem&lt;Contact&gt;().Email" label="Email" type="email" /&gt;
+    &lt;/sa-grid&gt;
+&lt;/sa-repeater&gt;</code></pre>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       STATES: EMPTY & READ-ONLY
+       ====================================================================== -->
+  <section class="proto-section">
+    <h2>4. Edge States — Empty &amp; Read-only</h2>
+    <p>Verifying empty state (table header hidden when 0 rows) and read-only state (controls stay focusable/readable, actions hidden).</p>
+
+    <div class="proto-strip-grid">
+      <figure class="proto-figure">
+        <figcaption class="proto-figure-cap"><strong>Empty table repeater</strong><span>0 items</span></figcaption>
+        <div class="proto-figure-body">
+          <div class="sa-repeater" data-layout="table">
+            <div class="sa-repeater-empty">No pricing options yet.</div>
+            <button type="button" class="sa-repeater-footer-add">
+              <svg aria-hidden="true"><use href="#ic-plus"/></svg><span>Add option</span>
+            </button>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="proto-figure">
+        <figcaption class="proto-figure-cap"><strong>Read-only table repeater</strong><span>data-readonly</span></figcaption>
+        <div class="proto-figure-body">
+          <div class="sa-repeater" data-layout="table" data-readonly>
+            <div class="sa-repeater-table-scroll">
+              <table class="sa-repeater-table">
+                <thead class="sa-repeater-table-head">
+                  <tr>
+                    <th data-align="end">Pieces</th>
+                    <th data-align="end">Weight (kg)</th>
+                    <th data-align="end">Amount</th>
+                    <th>Name</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="sa-repeater-table-row">
+                    <td class="sa-repeater-cell"><input type="number" class="sa-input num-input" value="1" readonly></td>
+                    <td class="sa-repeater-cell"><input type="number" class="sa-input num-input" value="23" readonly></td>
+                    <td class="sa-repeater-cell"><input type="number" class="sa-input num-input" value="55.00" readonly></td>
+                    <td class="sa-repeater-cell"><input type="text" class="sa-input" value="Standard checked bag" readonly></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<!-- Fixed prototype control bar -->
+<div class="proto-controls" role="region" aria-label="Prototype controls">
+  <label>
+    Theme
+    <select id="ctrl-theme">
+      <option value="">Default</option>
+      <option value="ledger">Ledger</option>
+      <option value="ops">Ops</option>
+      <option value="soft">Soft</option>
+    </select>
+  </label>
+  <label>
+    Density
+    <select id="ctrl-density">
+      <option value="">Default</option>
+      <option value="compact">Compact</option>
+      <option value="comfortable">Comfortable</option>
+    </select>
+  </label>
+  <button type="button" id="ctrl-dark" aria-pressed="false">Dark</button>
+  <button type="button" id="ctrl-sortable" aria-pressed="true">Sortable</button>
+  <button type="button" id="ctrl-numbered" aria-pressed="true">Numbered</button>
+</div>
+
+<script type="module">
+/* ==========================================================================
+   Prototype <ui-sa-repeater> behavior (mimics the @ui-sdk/core primitive we
+   will extract: add, duplicate, remove, pointer drag + ghost, keyboard
+   reorder, automatic name/id/for/aria reindexing, min/max & empty state).
+   ========================================================================== */
+function escapeRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function wireRepeater(root, onSync) {
+  const prefix = root.getAttribute("name") || "Items";
+  const prefixId = prefix.replace(/\./g, "_");
+  const minItems = root.hasAttribute("min-items") ? Number(root.getAttribute("min-items")) : 0;
+  const maxItems = root.hasAttribute("max-items") ? Number(root.getAttribute("max-items")) : Infinity;
+  const itemsHost = root.querySelector("[data-repeater-items]");
+  const head = root.querySelector("[data-repeater-head]");
+  const empty = root.querySelector("[data-repeater-empty]");
+  const addBtn = root.querySelector("[data-repeater-add]");
+  const countEl = root.querySelector("[data-repeater-count]");
+  const template = root.querySelector("template[data-repeater-template]");
+
+  const nameRe = new RegExp(`^(${escapeRegex(prefix)})\\[(?:\\d+|__index__)\\]`);
+  const idRe = new RegExp(`^(${escapeRegex(prefixId)}_)(\\d+|__index__)(__)`);
+
+  function rows() {
+    return [...itemsHost.querySelectorAll(":scope > [data-repeater-item]")];
+  }
+
+  function rewriteAttr(el, attr, fn) {
+    const val = el.getAttribute(attr);
+    if (!val) return;
+    const next = fn(val);
+    if (next !== val) el.setAttribute(attr, next);
+  }
+
+  function sync() {
+    const list = rows();
+    const count = list.length;
+    const isEmpty = count === 0;
+    const isFull = count >= maxItems;
+    const atMin = count <= minItems;
+
+    if (head) head.hidden = isEmpty;
+    if (empty) empty.hidden = !isEmpty;
+    if (addBtn) addBtn.disabled = isFull;
+    if (countEl) {
+      countEl.hidden = !Number.isFinite(maxItems);
+      countEl.textContent = `${count} / ${maxItems}`;
+    }
+
+    list.forEach((row, index) => {
+      const n = index + 1;
+      row.querySelectorAll("[name]").forEach((el) => {
+        rewriteAttr(el, "name", (v) => v.replace(nameRe, `$1[${index}]`));
+      });
+      row.querySelectorAll("[id]").forEach((el) => {
+        rewriteAttr(el, "id", (v) => v.replace(idRe, `$1${index}$3`));
+      });
+      row.querySelectorAll("label[for]").forEach((el) => {
+        rewriteAttr(el, "for", (v) => v.replace(idRe, `$1${index}$3`));
+      });
+      row.querySelectorAll("[aria-describedby]").forEach((el) => {
+        rewriteAttr(el, "aria-describedby", (v) =>
+          v.split(/\s+/).map((tok) => tok.replace(idRe, `$1${index}$3`)).join(" "),
+        );
+      });
+
+      const numEl = row.querySelector("[data-repeater-number]");
+      if (numEl) {
+        numEl.textContent = root.dataset.layout === "table" ? String(n) : `#${n}`;
+      }
+
+      const handle = row.querySelector("[data-repeater-handle]");
+      if (handle) handle.setAttribute("aria-label", `Reorder item ${n}`);
+
+      const dup = row.querySelector("[data-repeater-duplicate]");
+      if (dup) {
+        dup.disabled = isFull;
+        dup.setAttribute("aria-label", `Duplicate item ${n}`);
+      }
+
+      const rem = row.querySelector("[data-repeater-remove]");
+      if (rem) {
+        rem.disabled = atMin;
+        rem.setAttribute("aria-label", `Remove item ${n}`);
+      }
+    });
+
+    if (onSync) onSync(list);
+  }
+
+  function focusFirstControl(row) {
+    const first = row.querySelector("input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled)");
+    first?.focus();
+  }
+
+  function addRow(afterRow = null) {
+    if (rows().length >= maxItems || !template) return null;
+    const frag = template.content.cloneNode(true);
+    const newRow = frag.querySelector("[data-repeater-item]");
+    if (afterRow) {
+      afterRow.after(frag);
+    } else {
+      itemsHost.appendChild(frag);
+    }
+    sync();
+    if (newRow) focusFirstControl(newRow);
+    return newRow;
+  }
+
+  function duplicateRow(sourceRow) {
+    if (rows().length >= maxItems) return;
+    const clone = sourceRow.cloneNode(true);
+    // Copy live values (DOM cloneNode copies initial attributes, not live .value/.selectedIndex/.checked)
+    const srcControls = sourceRow.querySelectorAll("input, select, textarea");
+    const dstControls = clone.querySelectorAll("input, select, textarea");
+    srcControls.forEach((src, i) => {
+      const dst = dstControls[i];
+      if (!dst) return;
+      if (src instanceof HTMLInputElement && (src.type === "checkbox" || src.type === "radio")) {
+        dst.checked = src.checked;
+      } else {
+        dst.value = src.value;
+      }
+      // Clear any validation error state on the duplicate
+      dst.removeAttribute("aria-invalid");
+    });
+    clone.querySelectorAll(".sa-repeater-cell-error").forEach((err) => err.remove());
+    sourceRow.after(clone);
+    sync();
+    focusFirstControl(clone);
+  }
+
+  function moveRow(row, delta) {
+    const list = rows();
+    const idx = list.indexOf(row);
+    const target = idx + delta;
+    if (idx < 0 || target < 0 || target >= list.length) return false;
+    const active = document.activeElement;
+    if (delta < 0) {
+      list[target].before(row);
+    } else {
+      list[target].after(row);
+    }
+    sync();
+    if (active instanceof HTMLElement && row.contains(active)) {
+      active.focus();
+    }
+    return true;
+  }
+
+  // Add button
+  addBtn?.addEventListener("click", () => addRow());
+
+  // Duplicate & Remove click delegation
+  itemsHost.addEventListener("click", (event) => {
+    const dup = event.target.closest("[data-repeater-duplicate]");
+    if (dup && !dup.disabled) {
+      const row = dup.closest("[data-repeater-item]");
+      if (row) duplicateRow(row);
+      return;
+    }
+    const rem = event.target.closest("[data-repeater-remove]");
+    if (rem && !rem.disabled) {
+      const row = rem.closest("[data-repeater-item]");
+      if (row) {
+        const list = rows();
+        const idx = list.indexOf(row);
+        row.remove();
+        sync();
+        const nextList = rows();
+        const focusTarget = nextList[Math.min(idx, nextList.length - 1)];
+        if (focusTarget) focusFirstControl(focusTarget);
+        else addBtn?.focus();
+      }
+    }
+  });
+
+  // Keyboard reorder: ArrowUp/ArrowDown on handle, Alt+ArrowUp/Down inside row
+  itemsHost.addEventListener("keydown", (event) => {
+    if (!root.hasAttribute("data-sortable")) return;
+    const isHandle = event.target.closest("[data-repeater-handle]");
+    if (isHandle && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      event.preventDefault();
+      const row = isHandle.closest("[data-repeater-item]");
+      if (row) moveRow(row, event.key === "ArrowUp" ? -1 : 1);
+      return;
+    }
+    if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      event.preventDefault();
+      const row = event.target.closest("[data-repeater-item]");
+      if (row) moveRow(row, event.key === "ArrowUp" ? -1 : 1);
+    }
+  });
+
+  // Pointer drag reorder with floating ghost
+  itemsHost.addEventListener("pointerdown", (event) => {
+    if (!root.hasAttribute("data-sortable") || event.button !== 0) return;
+    const handle = event.target.closest("[data-repeater-handle]");
+    if (!handle) return;
+    const row = handle.closest("[data-repeater-item]");
+    if (!row || rows().length < 2) return;
+
+    event.preventDefault();
+    const startY = event.clientY;
+    const rect = row.getBoundingClientRect();
+    const offsetY = startY - rect.top;
+    let dragging = false;
+    let ghost = null;
+
+    function startDrag() {
+      dragging = true;
+      root.setAttribute("data-reordering", "");
+      row.setAttribute("data-dragging", "");
+
+      ghost = document.createElement("div");
+      ghost.className = "sa-repeater-ghost";
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+
+      if (row.tagName === "TR") {
+        const table = document.createElement("table");
+        table.className = "sa-repeater-table";
+        const tbody = document.createElement("tbody");
+        const clone = row.cloneNode(true);
+        clone.removeAttribute("data-dragging");
+        // Sync live values
+        const src = row.querySelectorAll("input, select, textarea");
+        const dst = clone.querySelectorAll("input, select, textarea");
+        src.forEach((s, i) => { if (dst[i]) dst[i].value = s.value; });
+        tbody.appendChild(clone);
+        table.appendChild(tbody);
+        ghost.appendChild(table);
+      } else {
+        const clone = row.cloneNode(true);
+        clone.removeAttribute("data-dragging");
+        const src = row.querySelectorAll("input, select, textarea");
+        const dst = clone.querySelectorAll("input, select, textarea");
+        src.forEach((s, i) => { if (dst[i]) dst[i].value = s.value; });
+        ghost.appendChild(clone);
+      }
+      document.body.appendChild(ghost);
+    }
+
+    function onMove(moveEvent) {
+      if (!dragging && Math.abs(moveEvent.clientY - startY) < 4) return;
+      if (!dragging) startDrag();
+
+      ghost.style.top = `${moveEvent.clientY - offsetY}px`;
+      const siblings = rows().filter((r) => r !== row);
+      for (const sibling of siblings) {
+        const r = sibling.getBoundingClientRect();
+        const mid = r.top + r.height / 2;
+        if (moveEvent.clientY < mid && row.compareDocumentPosition(sibling) & Node.DOCUMENT_POSITION_PRECEDING) {
+          sibling.before(row);
+          break;
+        }
+        if (moveEvent.clientY > mid && row.compareDocumentPosition(sibling) & Node.DOCUMENT_POSITION_FOLLOWING) {
+          sibling.after(row);
+          break;
+        }
+      }
+    }
+
+    function onUp() {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      if (dragging) {
+        ghost?.remove();
+        row.removeAttribute("data-dragging");
+        root.removeAttribute("data-reordering");
+        sync();
+      }
+    }
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  });
+
+  sync();
+  return { sync };
+}
+
+// Wire live candidates
+const debugTable = document.getElementById("debug-table");
+const tableRepeater = wireRepeater(document.getElementById("repeater-table"), (list) => {
+  const names = list.map((row) =>
+    [...row.querySelectorAll("[name]")].map((el) => `${el.name}=${el.value || "∅"}`).join(", "),
+  );
+  debugTable.textContent = names.length
+    ? `Posted fields (${names.length} rows):\n` + names.join("\n")
+    : "Posted fields: __sa_collection.Entity.Options=true (empty list)";
+});
+
+document.getElementById("repeater-table").addEventListener("input", () => tableRepeater.sync());
+wireRepeater(document.getElementById("repeater-cards"));
+wireRepeater(document.getElementById("repeater-stacked"));
+
+// Prototype control bar
+const html = document.documentElement;
+const main = document.getElementById("proto-main");
+const themeLink = document.getElementById("theme");
+const themeSel = document.getElementById("ctrl-theme");
+const densitySel = document.getElementById("ctrl-density");
+const darkBtn = document.getElementById("ctrl-dark");
+const sortBtn = document.getElementById("ctrl-sortable");
+const numBtn = document.getElementById("ctrl-numbered");
+
+function applyMode(dark) {
+  html.classList.toggle("dark", dark);
+  darkBtn.setAttribute("aria-pressed", String(dark));
+}
+
+// Support ?mode=dark&theme=ops for automated screenshots / contrast checks
+const params = new URLSearchParams(location.search);
+if (params.get("mode") === "dark") applyMode(true);
+if (params.get("theme")) {
+  themeSel.value = params.get("theme");
+  themeLink.href = `../../util/theme-check/presets/${params.get("theme")}.css`;
+}
+
+themeSel.addEventListener("change", () => {
+  themeLink.href = themeSel.value ? `../../util/theme-check/presets/${themeSel.value}.css` : "";
+});
+
+densitySel.addEventListener("change", () => {
+  if (densitySel.value) main.setAttribute("data-sa-density", densitySel.value);
+  else main.removeAttribute("data-sa-density");
+});
+
+darkBtn.addEventListener("click", () => applyMode(!html.classList.contains("dark")));
+
+sortBtn.addEventListener("click", () => {
+  const next = sortBtn.getAttribute("aria-pressed") !== "true";
+  sortBtn.setAttribute("aria-pressed", String(next));
+  for (const id of ["repeater-table", "repeater-cards", "repeater-stacked"]) {
+    const el = document.getElementById(id);
+    if (next) el.setAttribute("data-sortable", "");
+    else el.removeAttribute("data-sortable");
+  }
+});
+
+numBtn.addEventListener("click", () => {
+  const next = numBtn.getAttribute("aria-pressed") !== "true";
+  numBtn.setAttribute("aria-pressed", String(next));
+  for (const id of ["repeater-table", "repeater-cards", "repeater-stacked"]) {
+    const el = document.getElementById(id);
+    if (next) el.setAttribute("data-numbered", "");
+    else el.removeAttribute("data-numbered");
+  }
+});
+</script>
+</body>
+</html>

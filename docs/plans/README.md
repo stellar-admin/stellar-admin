@@ -31,6 +31,7 @@ This index lists the live plans: proposed, open, deferred or in progress. Comple
 - [field-value-conversion-and-validation](field-value-conversion-and-validation.md) (proposed): field value conversion (`ConvertWith`), string-path `Fail` overload, wrapped-entity validation fix, and library-agnostic async `IResourceValidator<T>` integration, driven by a before/after reproducing scenario.
 - [append-only-versioned-rules](append-only-versioned-rules.md) (done): prove out an append-only versioned `PricingRule` scenario in `AdminPlayground` and fill the generic gaps it exposes (resource-level query events, `AllowDelete<THandler>` and EF delete events, `ReplaceWith` entity replacement, and converted collection validation).
 - [custom-resource-actions](custom-resource-actions.md) (proposed): custom record and page actions on resources supporting immediate execution, confirmation dialogs, and modal form inputs.
+- [repeater-component](repeater-component.md) (approved): composable `<sa-repeater>` form control in `StellarAdmin.UI` with `Table`, `Cards`, and `Stacked` layouts, single-template `Html.RepeaterItem<T>()` rendering, drag/keyboard reorder, duplicate, and complex-collection empty binding.
 
 ## Maintaining these records
 
