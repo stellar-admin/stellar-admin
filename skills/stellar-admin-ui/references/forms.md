@@ -26,7 +26,7 @@ A form field is a `<sa-field>` composing, **in this order**: label → input →
 </sa-field>
 ```
 
-Any StellarAdmin input goes in the input position: `<sa-input>`, `<sa-select>`, `<sa-native-select>`, `<sa-textarea>`, `<sa-switch>`, `<sa-slider>`, `<sa-toggle>`, `<sa-toggle-group>`, `<sa-segmented-control>`, `<sa-input-otp>`, `<sa-icon-picker>`, `<sa-image-upload>`, `<sa-rich-text-editor>`, `<sa-list-editor>`, or `<sa-dictionary-editor>`.
+Any StellarAdmin input goes in the input position: `<sa-input>`, `<sa-select>`, `<sa-native-select>`, `<sa-textarea>`, `<sa-switch>`, `<sa-slider>`, `<sa-toggle>`, `<sa-toggle-group>`, `<sa-segmented-control>`, `<sa-input-otp>`, `<sa-icon-picker>`, `<sa-image-upload>`, `<sa-rich-text-editor>`, `<sa-list-editor>`, `<sa-dictionary-editor>`, or `<sa-repeater>`.
 
 ### Which label tag?
 
@@ -152,6 +152,7 @@ if (!ModelState.IsValid) return Page();
 | Formatted HTML | [`<sa-rich-text-editor asp-for="...">`](components/rich-text-editor.md) |
 | List of text or numbers (`List<string>`, `int[]`) | [`<sa-list-editor asp-for="...">`](components/list-editor.md): a row per item, Add, remove, optional reordering |
 | Dictionary of keys and values | [`<sa-dictionary-editor asp-for="..." key-label="..." value-label="...">`](components/dictionary-editor.md) |
+| List of structured objects (`List<TItem>`, `TItem[]`) | [`<sa-repeater asp-for="...">`](components/repeater.md) with `@Html.RepeaterItem<TItem>()` bindings in table, card, or stacked layouts |
 | One-time code | `<sa-input-otp asp-for="..." groups="3,3">` |
 | Input with an addon | `<sa-input-group>` with `<sa-input-group-input>` + `<sa-input-group-addon>` |
 | Read-only value (no input) | [`<sa-display-field asp-for="...">`](components/details.md) among inputs, or a block of them in `<sa-details>` |
@@ -260,5 +261,5 @@ Register the assembly with `@addTagHelper *, MyApp` and use it like any input. `
 Every input follows the browser's own controls. **Read-only** looks like the editable input, can't be changed, can still be focused, and **posts** its value. **Disabled** fades, can't be focused, and posts **nothing**. Use read-only for a value the user should see in the form but not change, and use disabled for an input that doesn't apply. Never trust either on the server: ignore fields the user may not change when saving.
 
 - `<sa-input>` (including checkboxes and radios), `<sa-textarea>`, `<sa-native-select>`, `<sa-switch>`, and `<sa-toggle>` pass `readonly` and `disabled` to the native element, so the bare attributes work.
-- The other inputs bind `readonly` and `disabled` as `bool` attributes that need a value (`readonly="true"`, `disabled="true"`). That covers `<sa-select>`, `<sa-checkbox-group>`, `<sa-radio-group>`, `<sa-segmented-control>`, `<sa-slider>`, `<sa-icon-picker>`, `<sa-image-upload>`, `<sa-input-otp>`, `<sa-rich-text-editor>`, `<sa-list-editor>`, and `<sa-dictionary-editor>`. `<sa-toggle-group>` binds `readonly="true"` on the group, while `disabled="true"` belongs on `<sa-toggle-group-item>`.
+- The other inputs bind `readonly` and `disabled` as `bool` attributes that need a value (`readonly="true"`, `disabled="true"`). That covers `<sa-select>`, `<sa-checkbox-group>`, `<sa-radio-group>`, `<sa-segmented-control>`, `<sa-slider>`, `<sa-icon-picker>`, `<sa-image-upload>`, `<sa-input-otp>`, `<sa-rich-text-editor>`, `<sa-list-editor>`, `<sa-dictionary-editor>`, and `<sa-repeater>`. `<sa-toggle-group>` binds `readonly="true"` on the group, while `disabled="true"` belongs on `<sa-toggle-group-item>`.
 - Browsers ignore `readonly` on checkboxes, radios, and native selects, so the tag helpers add inline handlers that keep their value: `onclick="return false"` on a checkbox or radio, and `onmousedown` and `onkeydown` on `<sa-native-select>`, which shows no dropdown icon and doesn't open. A strict Content Security Policy must allow inline handlers for them to work.

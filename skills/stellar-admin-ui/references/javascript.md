@@ -51,7 +51,7 @@ Author only `<sa-*>` tags, attach an `id`, and hook into the element's propertie
 | `<sa-tabs>` | `valuechange` (`detail.value` is the active panel `id`) for lazy-loading panel content. |
 | `<sa-toaster>` | Renders server-queued toasts and attaches `window.stellarAdmin.toast`. |
 
-Other interactive controls (`<sa-accordion>`, `<sa-collapsible>`, `<sa-input-otp>`, `<sa-list-editor>`, `<sa-dictionary-editor>`, `<sa-image-upload>`, `<sa-rich-text-editor>`, `<sa-questionnaire>`, `<sa-progress>`, `<sa-tooltip>`) follow the same `value` / `open` / `api` pattern. See their component reference files for specifics.
+Other interactive controls (`<sa-accordion>`, `<sa-collapsible>`, `<sa-input-otp>`, `<sa-list-editor>`, `<sa-dictionary-editor>`, `<sa-repeater>`, `<sa-image-upload>`, `<sa-rich-text-editor>`, `<sa-questionnaire>`, `<sa-progress>`, `<sa-tooltip>`) follow the same `value` / `open` / `api` pattern. See their component reference files for specifics.
 
 ## Trigger parts
 

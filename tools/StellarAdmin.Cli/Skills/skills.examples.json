@@ -63,6 +63,7 @@
   ],
   "RadioGroup": ["RadioGroup/_Intro", "RadioGroup/_ChoiceCards", "RadioGroup/_ModelBinding", "RadioGroup/_Items", "RadioGroup/_Media", "RadioGroup/_Columns", "RadioGroup/_Validation"],
   "CheckboxGroup": ["CheckboxGroup/_Intro", "CheckboxGroup/_ChoiceCards", "CheckboxGroup/_CollectionBinding", "CheckboxGroup/_Items", "CheckboxGroup/_Media", "CheckboxGroup/_Columns", "CheckboxGroup/_Validation"],
+  "Repeater": ["Repeater/_Intro", "Repeater/_Cards", "Repeater/_Stacked", "Repeater/_Validation"],
   "RichTextEditor": ["RichTextEditor/_Intro", "RichTextEditor/_ModelBinding", "RichTextEditor/_Images"],
   "SegmentedControl": ["SegmentedControl/_Intro", "SegmentedControl/_Icons", "SegmentedControl/_Vertical", "SegmentedControl/_ModelBinding", "SegmentedControl/_ChangeEvent"],
   "Select": ["Select/_Intro", "Select/_ModelBinding", "Select/_Groups", "Select/_Icons", "Select/_Search", "Select/_Clearable", "Select/_Multiple", "Select/_ChangeEvent"],

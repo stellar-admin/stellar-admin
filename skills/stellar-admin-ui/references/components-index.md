@@ -52,6 +52,7 @@
 | [Progress](components/progress.md) | `<sa-progress>`, `<sa-progress-label>`, `<sa-progress-value>` | Renders a progress bar that shows how far a task has progressed, or an indeterminate bar while progress is unknown. |
 | [Questionnaire](components/questionnaire.md) | `<sa-questionnaire>`, `<sa-questionnaire-actions>`, `<sa-questionnaire-choice>`, … | Renders a container for one or more questionnaire items. |
 | [RadioGroup](components/radio-group.md) | `<sa-radio-group>`, `<sa-radio-group-item>`, `<sa-radio-group-item-media>` | Renders a group of radio buttons that posts a single value. |
+| [Repeater](components/repeater.md) | `<sa-repeater>`, `<sa-repeater-column>` | Renders a composable editor for a repeating list of structured items. |
 | [RichTextEditor](components/rich-text-editor.md) | `<sa-rich-text-editor>` | Renders an editor for formatted text, such as headings, lists, links, tables and images, whose value is HTML. |
 | [SegmentedControl](components/segmented-control.md) | `<sa-segmented-control>`, `<sa-segmented-control-item>` | Renders a single-choice segmented control with a sliding selection indicator. |
 | [Select](components/select.md) | `<sa-select>`, `<sa-select-arrow>`, `<sa-select-clear>`, … | Renders a composable custom select for choosing one or more options from a popup list. |
