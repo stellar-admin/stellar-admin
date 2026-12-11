@@ -5,6 +5,7 @@ A resource is a domain type registered in the admin panel, with its own index pa
 ## Contents
 
 - [EF Core resources](#ef-core-resources)
+- [EF Core query events](#ef-core-query-events)
 - [Slugs and labels](#slugs-and-labels)
 - [Record title and references](#record-title-and-references)
 - [Enabling pages](#enabling-pages)
@@ -49,6 +50,25 @@ admin.AddEfCoreResource<Customer>(resource =>
 - Form fields must be mapped scalar properties that are not keys, generated values or concurrency tokens, or many-to-many navigations whose join has no columns of its own ([relationships](relationships.md#many-to-many-with-lookupselecteditor)). Other collections and navigations need a custom model and handler ([forms](forms.md#custom-create-and-edit-models)).
 - A concurrency conflict on save shows a general error (or not found if the record was deleted). A delete the database refuses, such as one that other records still refer to, shows a general error and logs the exception as a warning. The record stays. Other database errors on save, such as a unique index violation, show a general error (see [delete](#delete)).
 - Search and scope predicates and sort selectors must translate through the provider.
+
+## EF Core query events
+
+Use `resource.Events(...)` or `resource.UseEvents<TEvents>()` on an EF Core resource to intercept every query StellarAdmin builds for that entity (for base `Where` filters such as soft-delete or archiving, tenant scoping, `Include` navigations, `IgnoreQueryFilters` or `AsSplitQuery`):
+
+```csharp
+resource.Events(events =>
+    events.OnQuerying = (context, _) =>
+    {
+        context.Query = context.Query.Where(rule => !rule.IsArchive && !rule.IsDeleted);
+
+        return Task.CompletedTask;
+    }
+);
+```
+
+- `EfCoreQueryContext<TEntity>` exposes `Db`, `Query` (get/set `IQueryable<TEntity>`), `Kind` (`EfCoreQueryKind`) and `Services`.
+- `EfCoreQueryKind` distinguishes why the query is running: `List` (index, scopes, search, counts, custom data layouts), `Read` (view page, edit load, row details), `Write` (loading the tracked entity before update or delete) and `Reference` (pickable choices in references and lookups; already-selected values remain displayable).
+- `UseEvents<TEvents>()` takes a class deriving from `EfCoreResourceEvents<TEntity>` overriding `QueryingAsync`, registered as scoped automatically and replacing any delegate set with `Events(...)`.
 
 ## Slugs and labels
 
@@ -108,7 +128,35 @@ resource.AllowDelete(delete =>
 });
 ```
 
-Delete posts with an antiforgery token after a confirmation dialog. A rejected delete (validation errors from the data source) redisplays the page it came from with the errors. When a data source or handler throws on create, edit or delete, the page shows "This record couldn't be saved. Try again." (or "couldn't be deleted") and the exception is logged as an error. Return `ResourceOperationResult.ValidationFailed` for a specific message. There is no delete hook. To block with a specific message or to cascade, use a custom data source or a database constraint.
+Delete posts with an antiforgery token after a confirmation dialog. A rejected delete (validation errors from the data source or handler) redisplays the page it came from with the errors. When a data source or handler throws on create, edit or delete, the page shows "This record couldn't be saved. Try again." (or "couldn't be deleted") and the exception is logged as an error. Return `ResourceOperationResult.ValidationFailed` for a specific message.
+
+To customize delete on any resource, pair it with a handler implementing `IResourceDeleteHandler<TResource>` (registered as scoped automatically):
+
+```csharp
+resource.AllowDelete<ArchiveBookingHandler>(delete =>
+{
+    delete.Title = "Archive booking?";
+    delete.ConfirmLabel = "Archive";
+});
+```
+
+On an EF Core resource, `AllowDelete` also supports `Events(...)` and `UseEvents<TEvents>()` (`EfCoreDeleteEvents<TEntity>`), running inside one transaction with `SaveChanges`:
+
+```csharp
+resource.AllowDelete(delete =>
+    delete.Events(events =>
+        events.OnDeleting = async (context, cancellationToken) =>
+        {
+            context.Entity.IsDeleted = true;
+            await context.Db.SaveChangesAsync(cancellationToken);
+            context.Handled();
+        }
+    )
+);
+```
+
+- `OnDeleting` receives `EfCoreDeletingContext<TEntity>` (`Db`, `Entity`, `Entry`, `Services`, `Fail(message)`, `Handled()`). Calling `Fail(message)` rolls back everything and shows the error; calling `Handled()` skips the default `Remove` + `SaveChanges` because the event saved its own changes.
+- `OnDeleted` receives `EfCoreDeleteContext<TEntity>` (`Db`, `Entity`, `Services`) after the delete is committed. An exception is logged and the delete still succeeds.
 
 ## Custom data sources
 

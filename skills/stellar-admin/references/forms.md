@@ -184,8 +184,9 @@ fields
 ```
 
 - `convert` turns the property's value (`TValue`) into the shape the editor works with (`TConverted`). `convertBack` turns the bound editor value back into `TValue` before saving. Both type arguments are inferred from the field and lambdas.
-- The editor, inline grid editor, startup editor checks and collection validation all see `TConverted`, while data annotations on the property (`[Required]`, `[MaxLength]`) validate the converted-back `TValue`.
+- The editor, inline grid editor, startup editor checks and collection validation all see `TConverted`, while data annotations on the property (`[Required]`, `[MaxLength]`) validate the converted-back `TValue`. When `TConverted` is a complex type or collection of objects (such as a JSON column edited as `List<PricingOption>`), `IObjectModelValidator` also validates data annotations on the converted items and preserves posted rows on validation failure.
 - Works with any editor (`SelectEditor`, `CheckboxGroupEditor`, `ToggleGroupEditor`, `ToggleEditor`, `ListEditor`, `DictionaryEditor`), inline editing, `KeepForNext`, and when the converted field is a `DependsOn` parent.
+- Custom editors for converted collections should emit `<input type="hidden" name="__sa_collection.{prefix}" value="true" />` so deleting all rows binds an empty collection, and prefer `ViewData.ModelState[key]?.AttemptedValue` so cleared numeric inputs stay blank when the form redisplays with errors.
 - Call order on the field builder doesn't matter: `HasConversion(...)` can be called before or after `Use…Editor(...)`, `DependsOn(...)` or layout calls.
 - If `convertBack` throws (for example `FormatException`), the message is shown as a validation error under the field and the save does not run.
 
@@ -283,11 +284,11 @@ resource.AllowEdit(edit =>
 | `OnLoaded` (edit) | Each time the edit form loads the record, including before a submitted form is bound. | Filling form-only fields of a wrapped model. |
 
 - Every context has `Db`, `Entity`, `Model` and `Services`. With a plain form, `Model` and `Entity` are the same object.
-- The saving context adds `Entry` (original and current values), `Fail(message)` for a form error, `Fail(fieldName, message)` for a runtime model-relative property path (`null` or whitespace adds a form error), `Fail(model => model.Property, message)` for a strongly typed field error, and `Handled()` when the event saved the record itself. `Fail` can be called multiple times and rolls back everything, including what the event saved. For reusable or async validation across both create and edit, prefer `IResourceValidator<TResource>` ([validation](#validation)).
+- The saving context adds `Entry` (original and current values), `Fail(message)` for a form error, `Fail(fieldName, message)` for a runtime model-relative property path (`null` or whitespace adds a form error), `Fail(model => model.Property, message)` for a strongly typed field error, `Handled()` when the event saved the record itself, and `ReplaceWith(replacement)` for append-only or versioned updates where the event archives `context.Entity` (reverting `context.Entry.CurrentValues.SetValues(context.Entry.OriginalValues)` and setting an archive flag) and inserts a new row (`context.Db.Add(next); context.ReplaceWith(next);`). When `ReplaceWith` is called, validators run against `replacement`, `OnUpdated` receives `replacement`, and the operation returns `replacement`'s key so redirects and inline row edits follow the new key. `Fail` can be called multiple times and rolls back everything, including what the event saved. For reusable or async validation across both create and edit, prefer `IResourceValidator<TResource>` ([validation](#validation)).
 - The after-save events have no `Fail` or `Handled` because the record is already saved.
 - `UseEvents<TEvents>()` takes a class deriving from `EfCoreCreateEvents<TEntity, TModel>` or `EfCoreEditEvents<TEntity, TModel>` that overrides `CreatingAsync`, `UpdatingAsync` and the other hooks. It is registered as a scoped service (taking dependencies via its constructor) and replaces delegates set with `Events`.
 - `Fields(...)` returns the core builder, so call `Events` as its own statement rather than chained after `Fields`.
-- Events exist only on EF Core resources' create and edit forms. There are no delete or list events.
+- For EF Core resource-level query interception and delete events, see [EF Core query events](resources.md#ef-core-query-events) and [delete](resources.md#delete).
 
 ### Wrapped form models
 
