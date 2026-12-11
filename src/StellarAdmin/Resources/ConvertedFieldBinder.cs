@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Areas.StellarAdmin;
 
@@ -71,15 +72,18 @@ internal sealed class ConvertedFieldBinder<TValue, TConverted>(
         );
         await binder.BindModelAsync(bindingContext);
 
-        if (
-            HasModelStateErrors(actionContext.ModelState, modelName)
-            || !bindingContext.Result.IsModelSet
-        )
+        if (!bindingContext.Result.IsModelSet)
         {
             return;
         }
 
         var bound = bindingContext.Result.Model;
+        var hasBindingErrors = HasModelStateErrors(actionContext.ModelState, modelName);
+        if (hasBindingErrors && (bound is null || !metadata.IsComplexType))
+        {
+            return;
+        }
+
         var converted = bound is null ? default! : (TConverted)bound;
 
         TValue propertyValue;
@@ -89,10 +93,21 @@ internal sealed class ConvertedFieldBinder<TValue, TConverted>(
         }
         catch (Exception exception) when (exception is ArgumentException or FormatException)
         {
-            context.AddError(exception.Message);
+            if (!hasBindingErrors)
+            {
+                context.AddError(exception.Message);
+            }
+
             return;
         }
 
         ResourcePropertyPath.SetValue(context.Model, context.Field.PropertyPath, propertyValue);
+
+        if (bound is not null && metadata.IsComplexType)
+        {
+            context
+                .Services.GetService<IObjectModelValidator>()
+                ?.Validate(actionContext, validationState: null, prefix: modelName, model: bound);
+        }
     }
 }

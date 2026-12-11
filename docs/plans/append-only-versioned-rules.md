@@ -71,7 +71,7 @@ Deferred in favour of [custom-resource-actions.md](custom-resource-actions.md). 
 ### Phase 5 — Polish and edge cases
 
 1. **Done:** Honor `result.Key ?? id` in `ResourceController.EditRowPost` so inline edits (`KeepInPlace` and `ReloadGrid`) cope when an update replaces the record key (verified with 2 new tests in `ResourceInlineRowTests`: 36/36 passed).
-2. Evaluate running `ObjectValidator` on converted complex/collection values in `ConvertedFieldBinder` so `[Required]` on `PricingOption` properties works automatically with `HasConversion<List<PricingOption>>`.
+2. **Done:** Run `IObjectModelValidator` on converted complex/collection values in `ConvertedFieldBinder` so data annotations (`[Required]`, `[Range]`, etc.) on items like `PricingOption` populate indexed `ModelState` errors automatically and preserve posted items on re-render (verified with 2 new tests in `FieldConversionTests`: 12/12 passed, and updated `PricingOptionsEditor.cshtml` to render per-cell errors).
 3. Decide whether `EfCoreSaveContext` should also support replacing the saved entity (for example `ReplaceWith(TEntity)`) in `OnUpdating`, or whether `AllowEdit<TModel, THandler>` is the cleaner recommended pattern for non-in-place updates.
 
 ### Phase 6 — Verification and pattern summary

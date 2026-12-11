@@ -13,9 +13,34 @@
         ? entry.Errors.Select(error => error.ErrorMessage).Where(message => !string.IsNullOrWhiteSpace(message)).ToList()
         : [];
     var readOnlyOrDisabled = IsReadOnly || IsDisabled;
+
+    string? CellError(int index, string property)
+    {
+        var key = $"{prefix}[{index}].{property}";
+        return ViewData.ModelState.TryGetValue(key, out var cellEntry)
+            ? cellEntry.Errors.Select(error => error.ErrorMessage).FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
+            : null;
+    }
+
+    string CellValue(int index, string property, string fallback)
+    {
+        var key = $"{prefix}[{index}].{property}";
+        return ViewData.ModelState.TryGetValue(key, out var cellEntry) && cellEntry.AttemptedValue is not null
+            ? cellEntry.AttemptedValue
+            : fallback;
+    }
+
+    string InputClass(string baseClass, string? error) =>
+        error is null
+            ? $"{baseClass} border-input"
+            : $"{baseClass} border-destructive";
 }
 
 <div id="@containerId" class="flex flex-col gap-2" data-pricing-options-editor data-prefix="@prefix">
+    @if (!readOnlyOrDisabled)
+    {
+        <input type="hidden" name="@($"__sa_collection.{prefix}")" value="true" />
+    }
     <div class="flex items-center justify-between gap-2">
         <div>
             <span class="text-sm font-medium">@label</span>
@@ -53,60 +78,85 @@
                 @for (var i = 0; i < items.Count; i++)
                 {
                     var item = items[i];
-                    <tr class="border-b border-border last:border-b-0" data-option-row>
+                    var piecesError = CellError(i, nameof(PricingOption.Pieces));
+                    var weightError = CellError(i, nameof(PricingOption.Weight));
+                    var amountError = CellError(i, nameof(PricingOption.Amount));
+                    var currencyError = CellError(i, nameof(PricingOption.Currency));
+                    var nameError = CellError(i, nameof(PricingOption.Name));
+                    <tr class="border-b border-border last:border-b-0 align-top" data-option-row>
                         <td class="p-2">
                             <input type="number"
                                    min="1"
                                    step="1"
                                    name="@($"{prefix}[{i}].Pieces")"
-                                   value="@item.Pieces"
+                                   value="@CellValue(i, nameof(PricingOption.Pieces), item.Pieces.ToString(CultureInfo.InvariantCulture))"
                                    data-option-field="Pieces"
-                                   class="w-20 rounded-md border border-input bg-background px-2 py-1 text-sm tabular-nums"
+                                   class="@InputClass("w-20 rounded-md border bg-background px-2 py-1 text-sm tabular-nums", piecesError)"
                                    readonly="@IsReadOnly"
                                    disabled="@IsDisabled" />
+                            @if (piecesError is not null)
+                            {
+                                <p class="mt-1 text-xs text-destructive">@piecesError</p>
+                            }
                         </td>
                         <td class="p-2">
                             <input type="number"
                                    min="1"
                                    step="1"
                                    name="@($"{prefix}[{i}].Weight")"
-                                   value="@item.Weight"
+                                   value="@CellValue(i, nameof(PricingOption.Weight), item.Weight.ToString(CultureInfo.InvariantCulture))"
                                    data-option-field="Weight"
-                                   class="w-24 rounded-md border border-input bg-background px-2 py-1 text-sm tabular-nums"
+                                   class="@InputClass("w-24 rounded-md border bg-background px-2 py-1 text-sm tabular-nums", weightError)"
                                    readonly="@IsReadOnly"
                                    disabled="@IsDisabled" />
+                            @if (weightError is not null)
+                            {
+                                <p class="mt-1 text-xs text-destructive">@weightError</p>
+                            }
                         </td>
                         <td class="p-2">
                             <input type="number"
                                    min="0"
                                    step="0.01"
                                    name="@($"{prefix}[{i}].Amount")"
-                                   value="@item.Amount.ToString("0.00", CultureInfo.InvariantCulture)"
+                                   value="@CellValue(i, nameof(PricingOption.Amount), item.Amount.ToString("0.00", CultureInfo.InvariantCulture))"
                                    data-option-field="Amount"
-                                   class="w-28 rounded-md border border-input bg-background px-2 py-1 text-sm tabular-nums"
+                                   class="@InputClass("w-28 rounded-md border bg-background px-2 py-1 text-sm tabular-nums", amountError)"
                                    readonly="@IsReadOnly"
                                    disabled="@IsDisabled" />
+                            @if (amountError is not null)
+                            {
+                                <p class="mt-1 text-xs text-destructive">@amountError</p>
+                            }
                         </td>
                         <td class="p-2">
                             <input type="text"
                                    maxlength="3"
                                    name="@($"{prefix}[{i}].Currency")"
-                                   value="@item.Currency"
+                                   value="@CellValue(i, nameof(PricingOption.Currency), item.Currency)"
                                    placeholder="AUD"
                                    data-option-field="Currency"
-                                   class="w-20 rounded-md border border-input bg-background px-2 py-1 text-sm uppercase"
+                                   class="@InputClass("w-20 rounded-md border bg-background px-2 py-1 text-sm uppercase", currencyError)"
                                    readonly="@IsReadOnly"
                                    disabled="@IsDisabled" />
+                            @if (currencyError is not null)
+                            {
+                                <p class="mt-1 text-xs text-destructive">@currencyError</p>
+                            }
                         </td>
                         <td class="p-2">
                             <input type="text"
                                    name="@($"{prefix}[{i}].Name")"
-                                   value="@item.Name"
+                                   value="@CellValue(i, nameof(PricingOption.Name), item.Name ?? "")"
                                    placeholder="Checked bag"
                                    data-option-field="Name"
-                                   class="w-full min-w-36 rounded-md border border-input bg-background px-2 py-1 text-sm"
+                                   class="@InputClass("w-full min-w-36 rounded-md border bg-background px-2 py-1 text-sm", nameError)"
                                    readonly="@IsReadOnly"
                                    disabled="@IsDisabled" />
+                            @if (nameError is not null)
+                            {
+                                <p class="mt-1 text-xs text-destructive">@nameError</p>
+                            }
                         </td>
                         @if (!readOnlyOrDisabled)
                         {

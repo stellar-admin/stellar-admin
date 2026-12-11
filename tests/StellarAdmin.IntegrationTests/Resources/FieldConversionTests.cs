@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using StellarAdmin.IntegrationTests.Fixtures;
 using StellarAdmin.IntegrationTests.Infrastructure;
 using StellarAdmin.Resources;
 using StellarAdmin.Resources.Builders;
@@ -507,6 +508,168 @@ public class FieldConversionTests
         await Assert
             .That(choices)
             .IsEquivalentTo(["NZ-hub", "JP-hub"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task ConvertedCollection_InvalidItemDataAnnotations_RejectsSaveAndPreservesPostedItems()
+    {
+        // Arrange
+        var initialJson = System.Text.Json.JsonSerializer.Serialize(
+            new List<ConvertedOptionItem> { new() { Currency = "AUD", Pieces = 1 } }
+        );
+        var state = new RecordState([new(1, "", "Y", initialJson, "OK")]);
+        await using var sut = await CreateHostAsync(
+            state,
+            fields =>
+                fields
+                    .Add(record => record.Tags)
+                    .HasConversion(
+                        convert: json =>
+                            string.IsNullOrWhiteSpace(json)
+                                ? []
+                                : System.Text.Json.JsonSerializer.Deserialize<
+                                    List<ConvertedOptionItem>
+                                >(json) ?? [],
+                        convertBack: items => System.Text.Json.JsonSerializer.Serialize(items)
+                    )
+                    .UseEditor<ConvertedOptionsEditor>()
+        );
+        using var client = sut.CreateClient();
+        var values = (await PrepareForm(client, EditFirstUrl)).ToList();
+        values.Add(new("Entity.Tags[0].Currency", ""));
+        values.Add(new("Entity.Tags[0].Pieces", "0"));
+
+        // Act
+        using var response = await client.PostAsync(
+            EditFirstUrl,
+            new FormUrlEncodedContent(values)
+        );
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(state.Records[0].Tags).IsEqualTo(initialJson);
+        await Assert
+            .That(
+                document
+                    .RequiredElement("[data-error='Entity.Tags[0].Currency']")
+                    .TextContent.Trim()
+            )
+            .Contains("Currency");
+        await Assert
+            .That(
+                document
+                    .RequiredElement("[data-error='Entity.Tags[0].Pieces']")
+                    .TextContent.Trim()
+            )
+            .Contains("Pieces");
+        await Assert
+            .That(
+                document
+                    .RequiredElement("input[name='Entity.Tags[0].Pieces']")
+                    .GetAttribute("value")
+            )
+            .IsEqualTo("0");
+    }
+
+    [Test]
+    public async Task ConvertedCollection_ValidItems_SavesSerializedValue()
+    {
+        // Arrange
+        var state = new RecordState([new(1, "", "Y", "[]", "OK")]);
+        await using var sut = await CreateHostAsync(
+            state,
+            fields =>
+                fields
+                    .Add(record => record.Tags)
+                    .HasConversion(
+                        convert: json =>
+                            string.IsNullOrWhiteSpace(json)
+                                ? []
+                                : System.Text.Json.JsonSerializer.Deserialize<
+                                    List<ConvertedOptionItem>
+                                >(json) ?? [],
+                        convertBack: items => System.Text.Json.JsonSerializer.Serialize(items)
+                    )
+                    .UseEditor<ConvertedOptionsEditor>()
+        );
+        using var client = sut.CreateClient();
+        var values = (await PrepareForm(client, EditFirstUrl)).ToList();
+        values.Add(new("Entity.Tags[0].Currency", "AUD"));
+        values.Add(new("Entity.Tags[0].Pieces", "2"));
+
+        // Act
+        using var response = await client.PostAsync(
+            EditFirstUrl,
+            new FormUrlEncodedContent(values)
+        );
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        var saved = System.Text.Json.JsonSerializer.Deserialize<List<ConvertedOptionItem>>(
+            state.Records[0].Tags
+        )!;
+        await Assert.That(saved.Count).IsEqualTo(1);
+        await Assert.That(saved[0].Currency).IsEqualTo("AUD");
+        await Assert.That(saved[0].Pieces).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task ConvertedCollection_ItemBindingError_PreservesAddedRowsAndReportsValidationErrors()
+    {
+        // Arrange
+        var initialJson = System.Text.Json.JsonSerializer.Serialize(
+            new List<ConvertedOptionItem> { new() { Currency = "AUD", Pieces = 1 } }
+        );
+        var state = new RecordState([new(1, "", "Y", initialJson, "OK")]);
+        await using var sut = await CreateHostAsync(
+            state,
+            fields =>
+                fields
+                    .Add(record => record.Tags)
+                    .HasConversion(
+                        convert: json =>
+                            string.IsNullOrWhiteSpace(json)
+                                ? []
+                                : System.Text.Json.JsonSerializer.Deserialize<
+                                    List<ConvertedOptionItem>
+                                >(json) ?? [],
+                        convertBack: items => System.Text.Json.JsonSerializer.Serialize(items)
+                    )
+                    .UseEditor<ConvertedOptionsEditor>()
+        );
+        using var client = sut.CreateClient();
+        var values = (await PrepareForm(client, EditFirstUrl)).ToList();
+        values.Add(new("Entity.Tags[0].Currency", "AUD"));
+        values.Add(new("Entity.Tags[0].Pieces", ""));
+        values.Add(new("Entity.Tags[1].Currency", ""));
+        values.Add(new("Entity.Tags[1].Pieces", "2"));
+
+        // Act
+        using var response = await client.PostAsync(
+            EditFirstUrl,
+            new FormUrlEncodedContent(values)
+        );
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(state.Records[0].Tags).IsEqualTo(initialJson);
+        await Assert.That(document.QuerySelectorAll("[data-option-row]").Length).IsEqualTo(2);
+        await Assert
+            .That(
+                document
+                    .RequiredElement("[data-error='Entity.Tags[0].Pieces']")
+                    .TextContent.Trim()
+            )
+            .IsNotEmpty();
+        await Assert
+            .That(
+                document
+                    .RequiredElement("[data-error='Entity.Tags[1].Currency']")
+                    .TextContent.Trim()
+            )
+            .Contains("Currency");
     }
 
     private static Task<WebApplication> CreateHostAsync(

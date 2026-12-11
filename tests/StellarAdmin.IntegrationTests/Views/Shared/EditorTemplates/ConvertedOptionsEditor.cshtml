@@ -1,0 +1,20 @@
+@using StellarAdmin.IntegrationTests.Fixtures
+@inherits StellarAdmin.Areas.StellarAdmin.FieldEditorView<ConvertedOptionsEditor>
+@{
+    var prefix = ViewData.TemplateInfo.HtmlFieldPrefix;
+    var items = (Model as IEnumerable<ConvertedOptionItem>)?.ToList() ?? [];
+}
+<div data-converted-options>
+    @for (var i = 0; i < items.Count; i++)
+    {
+        var item = items[i];
+        var currencyKey = $"{prefix}[{i}].Currency";
+        var piecesKey = $"{prefix}[{i}].Pieces";
+        <div data-option-row="@i">
+            <input name="@currencyKey" value="@item.Currency" />
+            <input name="@piecesKey" value="@item.Pieces" />
+            <span data-error="@currencyKey">@(ViewData.ModelState.TryGetValue(currencyKey, out var currencyEntry) ? currencyEntry.Errors.FirstOrDefault()?.ErrorMessage : "")</span>
+            <span data-error="@piecesKey">@(ViewData.ModelState.TryGetValue(piecesKey, out var piecesEntry) ? piecesEntry.Errors.FirstOrDefault()?.ErrorMessage : "")</span>
+        </div>
+    }
+</div>
