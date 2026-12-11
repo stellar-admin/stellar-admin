@@ -29,6 +29,7 @@ This index lists the live plans: proposed, open, deferred or in progress. Comple
 - [ui-sdk-remaining-components](ui-sdk-remaining-components.md) (in progress): migration plan and progress tracker for the remaining `sel-*` web components plus Popover and Tooltip on ui-sdk. Stages 1 to 8 are done, and stages 9 to 11 (Table, Questionnaire and the Rich Text Editor host) are planned.
 - [select-editor](select-editor.md) (approved): admin panel `SelectEditor` (`UseSelectEditor()`) built on `<sa-select>` as a rich alternative to `NativeSelectEditor`, with an API shaped for future replacement of the lookup sheet editors.
 - [field-value-conversion-and-validation](field-value-conversion-and-validation.md) (proposed): field value conversion (`ConvertWith`), string-path `Fail` overload, wrapped-entity validation fix, and library-agnostic async `IResourceValidator<T>` integration, driven by a before/after reproducing scenario.
+- [append-only-versioned-rules](append-only-versioned-rules.md) (proposed): prove out an append-only versioned `PricingRule` scenario in `AdminPlayground` and fill the generic gaps it exposes (resource-level `Where`, `AllowDelete<THandler>` and EF delete events, delete confirmation input, and key-replacing update edge cases).
 
 ## Maintaining these records
 

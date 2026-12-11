@@ -1,0 +1,85 @@
+# Append-only versioned rules
+
+Status: proposed (2026-12-11) on branch `append-only-versioned-rules`.
+
+Prove out a real-world append-only versioned entity scenario in `AdminPlayground` (`PricingRule` with `PricingOption` JSON rows) and fill the generic StellarAdmin gaps it exposes. The goal is not an append-only-specific feature, but a clean set of general-purpose capabilities that also cover soft-delete, multi-tenant filtering, audit trails and custom delete workflows without forcing applications onto a custom data source.
+
+## Scenario
+
+An application manages rules that are never edited or deleted in place. Every change writes a new row with a fresh primary key (`Id`) and `DateChanged` while keeping a stable `RuleId` across versions.
+
+- **Entity (`PricingRule`):** `Id` (PK, new per version), `RuleId` (stable identity), `Name`, `Carriers` (space-separated sorted uppercase codes), `Active`, `Options` (JSON array of flat `PricingOption` objects: `Pieces`, `Weight`, `Amount`, `Currency`, optional `Name`), `IsArchive`, `IsDeleted`, `UserName`, `DateChanged`, `Notes`.
+- **Create:** Insert one row with `RuleId = Id`, stamped `UserName` and `DateChanged`.
+- **Edit:** Archive the current row (`IsArchive = true`) and insert a new row with a new `Id`, the same `RuleId`, the edited values, a fresh `Notes` entry (never prefilled from the previous version), and stamped `UserName` and `DateChanged`.
+- **Delete:** Archive the current row and insert a copy with `IsDeleted = true`, a new `Id`, and a required reason in `Notes`. Never remove a row.
+- **Index:** Hide archived and deleted rows by default, offer `Active`, `Inactive` and `All` scopes that all share the same base filter, support case-insensitive multi-word AND search on `Name`, and page at the database.
+- **Edit and View pages:** Show the version history for the `RuleId` (time, user, notes).
+- **Validation and cache:** Run an existing `IResourceValidator<PricingRule>` with field-level errors, and clear a cache tag on every write including delete.
+
+## Current state in StellarAdmin
+
+- **Works today:** `HasConversion` handles `Carriers` as `string[]` and free-text code normalisation. `IResourceValidator<T>` handles field-level validation. `OnCreating` stamps `RuleId`, `UserName` and `DateChanged`. `AllowEdit<TModel, THandler>` supports custom edit logic with automatic validator execution, and `EditPost` always redirects to `Index` so a changing key does not break the full edit page. Record widgets (`RecordWidgetContext<TModel>`) on `AllowEdit` and `AllowView` render the version history panel cleanly. `SaveChangesInterceptor` handles cache invalidation on EF writes.
+- **Gaps exposed:**
+  - `EfCoreResourceDataSource` has no resource-level base filter, so `!IsArchive && !IsDeleted` must be duplicated across scopes and `Reference(r => r.Where(...))` and `FindEntityByKeyAsync` still serves archived or deleted IDs on direct URLs.
+  - There is no `AllowDelete<THandler>()` and no EF `OnDeleting` / `OnDeleted` events. `EfCoreResourceDataSource.DeleteAsync` unconditionally removes the row.
+  - `ResourceDeleteOptions` only configures confirmation text and labels, with no way to collect a required reason input in the delete dialog.
+  - `EditRowPost` reloads using the original `id` rather than `result.Key ?? id`.
+  - `EfCoreResourceDataSource.SaveAsync` skips `ValidateAsync` when `OnUpdating` calls `Handled()`, and validates `context.Entity` rather than a replacement entity.
+  - `ConvertedFieldBinder` binds complex/collection types via MVC's `IModelBinderFactory` but `ValidateBoundField` only checks attributes on the entity's raw property, not `ObjectValidator` on the converted items.
+  - Built-in collection editors (`ListEditor`, `DictionaryEditor`) are scalar-only, so a JSON array of objects uses a custom editor with `HasConversion<List<PricingOption>>`.
+
+## Phases
+
+### Phase 1 — Baseline `PricingRule` sample in `AdminPlayground`
+
+Recreate the scenario in `sandbox/AdminPlayground` using what works today so we have a live end-to-end harness.
+
+1. Add `PricingRule` and `PricingOption` under `sandbox/AdminPlayground/Data/` and configure `ApplicationDbContext` (entity config, migration generation, and database update + seed data treated as separate explicit steps).
+2. Seed rules with multi-version history, including archived and deleted rows, so scopes, search, paging and the history widget are immediately testable.
+3. Register `PricingRule` under `sandbox/AdminPlayground/Resources/PricingRules/` with `AddEfCoreResource<PricingRule>`:
+   - `Active`, `Inactive` and `All` scopes (temporarily duplicating `!r.IsArchive && !r.IsDeleted`), multi-word case-insensitive search on `Name`, and DB paging.
+   - `Carriers` with `HasConversion<string[]>` and `UseSelectEditor`, plus a free-text code normalisation example via `HasConversion`.
+   - `Options` with `HasConversion<List<PricingOption>>` and a custom repeating-row `PricingOptionsEditor`.
+   - `IResourceValidator<PricingRule>` with field-level errors.
+   - `OnCreating` stamping `Id`, `RuleId = Id`, `UserName` and `DateChanged`.
+   - `AllowEdit<EditPricingRuleModel, EditPricingRuleHandler>` (or `OnLoaded` clearing `Notes`) for append-only edit with automatic validation.
+   - `PricingRuleHistoryWidget` (`RecordWidgetContext`) in `WidgetPlacement.Aside` on both `AllowEdit` and `AllowView`.
+   - A `SaveChangesInterceptor` recording cache tag invalidations on create, edit and delete.
+
+### Phase 2 — Resource-level base filter (`EfCoreResourceBuilder<TEntity>.Where(...)`)
+
+Add `Where(Expression<Func<TEntity, bool>> predicate)` on `EfCoreResourceBuilder<TEntity>`.
+
+1. Store base filter predicates on `EfCoreResourceOptions<TEntity>`.
+2. Apply them in `EfCoreResourceDataSource.Narrow(...)` (index, scopes, search, inline row reloads), `FindEntityByKeyAsync(...)` (view, edit, update, delete so archived/deleted rows 404), and `EfCoreResourceReference` (lookups inherit the base filter automatically).
+3. Add unit and EF Core integration tests.
+4. Wire `resource.Where(r => !r.IsArchive && !r.IsDeleted)` into `AdminPlayground`, remove the duplicated predicate from scopes, and verify archived rows 404 on direct edit/view URLs while still appearing in `PricingRuleHistoryWidget`.
+
+### Phase 3 — Generic Delete hooks (`AllowDelete<THandler>()` and EF `OnDeleting` / `OnDeleted`)
+
+Bring Delete to parity with Create and Edit.
+
+1. Add `AllowDelete<THandler>()` (where `THandler : class, IResourceDeleteHandler<TResource>`) on `ResourceBuilderBase<TResource, TBuilder>`.
+2. Add `EfCoreResourceDeleteBuilder<TEntity>` with `Events(...)` and `UseEvents<TEvents>()` (`OnDeleting` with `Handled()` / `Fail()`, and `OnDeleted`) running inside the same transaction pattern as `Create` and `Update`.
+3. Add unit and EF Core integration tests.
+4. Wire `AllowDelete` on `PricingRule` in `AdminPlayground` to archive the current row and insert the `IsDeleted = true` tombstone row.
+
+### Phase 4 — Delete confirmation input (required reason / `Notes`)
+
+Add a generic mechanism for `AllowDelete` to collect validated input in the confirmation dialog.
+
+1. Decide the API shape: `AllowDelete<TModel, THandler>()` (form fields rendered in the delete dialog, validated and passed to `IResourceDeleteHandler<TResource, TModel>`) versus a lighter confirmation-input API on `ResourceDeleteBuilder`.
+2. Update the delete dialog partial and `ResourceController.Delete` to bind, validate and surface errors when submission fails.
+3. Add unit and integration tests.
+4. Wire required `Notes` onto `PricingRule`'s delete confirmation in `AdminPlayground` and persist it onto the tombstone row.
+
+### Phase 5 — Polish and edge cases
+
+1. Honor `result.Key ?? id` in `ResourceController.EditRowPost` so inline edits cope when an update replaces the record key.
+2. Evaluate running `ObjectValidator` on converted complex/collection values in `ConvertedFieldBinder` so `[Required]` on `PricingOption` properties works automatically with `HasConversion<List<PricingOption>>`.
+3. Decide whether `EfCoreSaveContext` should also support replacing the saved entity (for example `ReplaceWith(TEntity)`) in `OnUpdating`, or whether `AllowEdit<TModel, THandler>` is the cleaner recommended pattern for non-in-place updates.
+
+### Phase 6 — Verification and pattern summary
+
+1. Run the full solution test suite and verify the end-to-end create, edit, history, validation, cache invalidation and delete-with-reason flows in `AdminPlayground`.
+2. Record the final recommended pattern (what is built-in versus custom editor/widget) and update `docs/plans/admin-panel-backlog.md` for the resolved backlog items.
