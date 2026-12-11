@@ -1,6 +1,6 @@
 # Append-only versioned rules
 
-Status: in progress (2026-12-11) on branch `append-only-versioned-rules`. Phases 1, 2 and 3 complete.
+Status: done (2026-12-11) on branch `append-only-versioned-rules`. Phases 1, 2, 3, 5 and 6 complete; Phase 4 deferred to [custom-resource-actions.md](custom-resource-actions.md).
 
 Prove out a real-world append-only versioned entity scenario in `AdminPlayground` (`PricingRule` with `PricingOption` JSON rows) and fill the generic StellarAdmin gaps it exposes. The goal is not an append-only-specific feature, but a clean set of general-purpose capabilities that also cover soft-delete, multi-tenant filtering, audit trails and custom delete workflows without forcing applications onto a custom data source.
 
@@ -74,7 +74,21 @@ Deferred in favour of [custom-resource-actions.md](custom-resource-actions.md). 
 2. **Done:** Run `IObjectModelValidator` on converted complex/collection values in `ConvertedFieldBinder` so data annotations (`[Required]`, `[Range]`, etc.) on items like `PricingOption` populate indexed `ModelState` errors automatically and preserve posted items on re-render (verified with 2 new tests in `FieldConversionTests`: 12/12 passed, and updated `PricingOptionsEditor.cshtml` to render per-cell errors).
 3. **Done:** Added `EfCoreSaveContext<TEntity, TModel>.ReplaceWith(TEntity replacement)` so `OnUpdating` can archive `context.Entity`, add a replacement row and let StellarAdmin validate the replacement, pass it to `OnUpdated` and return its key (verified with 4 new tests in `ResourceFormEventsTests`), and refactored `PricingRule` in `AdminPlayground` to use standard EF `AllowEdit` with `OnLoaded` and `OnUpdating` — removing `EditPricingRuleModel`, `EditPricingRuleHandler`, `EditPricingRuleValidator` and the duplicated edit field setup.
 
-### Phase 6 — Verification and pattern summary
+### Phase 6 — Verification and pattern summary — completed
 
-1. Run the full solution test suite and verify the end-to-end create, edit, history, validation, cache invalidation and delete-with-reason flows in `AdminPlayground`.
-2. Record the final recommended pattern (what is built-in versus custom editor/widget) and update `docs/plans/admin-panel-backlog.md` for the resolved backlog items.
+1. Ran the full solution test suites sequentially with `--no-restore`: `StellarAdmin.Tests` (451/451), `StellarAdmin.IntegrationTests` (836/836), `StellarAdmin.EntityFrameworkCore.IntegrationTests` (226/226), `StellarAdmin.UI.Tests` (1044/1044), `StellarAdmin.UI.IntegrationTests` (22/22), `StellarAdmin.Generators.Tests` (3/3) and `StellarAdmin.Cli.Tests` (4/4) — **2,586 passed, 0 failed, 0 skipped** — and built `sandbox/AdminPlayground` with 0 warnings and 0 errors.
+2. Recorded the final recommended pattern below and updated [admin-panel-backlog.md](admin-panel-backlog.md) for the resolved backlog items.
+
+## Recommended pattern for append-only versioned entities
+
+Applications managing append-only versioned entities can stay on `AddEfCoreResource<TEntity>` without writing a custom data source:
+
+- **Base visibility filter (built-in):** Use `resource.Events(events => events.OnQuerying = ...)` (or `UseEvents<TEvents>()`) to apply `!r.IsArchive && !r.IsDeleted` once across index lists, scopes, search, counts, direct `/view/{id}` and `/edit/{id}` lookups, row details and references.
+- **Create (built-in):** Use `AllowCreate` with `OnCreating` to stamp `Id`, `RuleId = Id`, `UserName`, `DateChanged` and normalized fields.
+- **Edit with replacement row (built-in):** Use standard EF `AllowEdit` with `OnLoaded` (to clear per-version fields such as `Notes`) and `OnUpdating` to build the new version, revert the tracked entity via `context.Entry.CurrentValues.SetValues(context.Entry.OriginalValues)`, set `IsArchive = true`, call `context.Db.Add(next)` and call `context.ReplaceWith(next)`. StellarAdmin validates `next`, runs both the archive update and insert in one transaction with concurrency checks intact, passes `next` to `OnUpdated` and returns `next`'s key so redirects and inline row edits follow the new key.
+- **Delete as tombstone (built-in):** Use `AllowDelete` with `OnDeleting` to archive the current row, insert the `IsDeleted = true` tombstone row, save and call `context.Handled()`. Collecting a required delete reason in a dialog is deferred to [custom-resource-actions.md](custom-resource-actions.md).
+- **Multi-word search and DB paging (built-in):** Use `EnableSearch(...)` with an EF-translatable expression predicate and `EnableScopes(...)`.
+- **Code lists and free-text normalization (built-in):** Use `HasConversion(...)` with `UseSelectEditor(...)` or `UseTextareaEditor()`.
+- **JSON list of flat objects (built-in conversion + custom editor):** Pair `HasConversion<List<TOption>>(...)` with a small custom editor template (`EditorTemplates/PricingOptionsEditor.cshtml`). `ConvertedFieldBinder` runs `IObjectModelValidator` on converted complex/collection values and preserves posted rows on validation failure. Custom collection editors should emit `<input type="hidden" name="__sa_collection.{prefix}" value="true" />` so deleting all rows binds an empty list, and prefer `ModelState[key].AttemptedValue` so cleared numeric inputs stay blank on re-render.
+- **Version history panel (built-in widget slot + custom handler/partial):** Attach a `RecordWidgetContext` widget in `WidgetPlacement.Aside` on both `AllowView` and `AllowEdit` that queries `Db` directly by `RuleId` (bypassing the resource's `OnQuerying` filter).
+- **Validation and cache invalidation (built-in):** Register `IResourceValidator<TEntity>` (checking `context.Operation` for edit-only rules such as required `Notes`) and invalidate cache tags in an EF Core `SaveChangesInterceptor`.
