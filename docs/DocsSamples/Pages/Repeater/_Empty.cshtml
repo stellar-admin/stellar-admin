@@ -1,0 +1,25 @@
+@model Index.PricingModel
+
+<div class="w-full max-w-3xl">
+    <!-- code begin -->
+    <sa-repeater asp-for="Options"
+                 add-text="Add option"
+                 empty-text="No pricing options configured yet.">
+        <sa-repeater-column title="Pieces" align="RepeaterColumnAlign.End" class="w-24">
+            <sa-input asp-for="@Html.RepeaterItem<Index.PricingOptionItem>().Pieces" type="number" min="1" max="10" />
+        </sa-repeater-column>
+        <sa-repeater-column title="Weight (kg)" align="RepeaterColumnAlign.End" class="w-28">
+            <sa-input asp-for="@Html.RepeaterItem<Index.PricingOptionItem>().WeightKg" type="number" min="1" max="50" />
+        </sa-repeater-column>
+        <sa-repeater-column title="Amount" align="RepeaterColumnAlign.End" class="w-32">
+            <sa-input asp-for="@Html.RepeaterItem<Index.PricingOptionItem>().Amount" type="number" step="0.01" placeholder="0.00" />
+        </sa-repeater-column>
+        <sa-repeater-column title="Currency" class="w-24">
+            <sa-input asp-for="@Html.RepeaterItem<Index.PricingOptionItem>().Currency" maxlength="3" placeholder="AUD" />
+        </sa-repeater-column>
+        <sa-repeater-column title="Name (optional)">
+            <sa-input asp-for="@Html.RepeaterItem<Index.PricingOptionItem>().Name" placeholder="Standard checked bag" />
+        </sa-repeater-column>
+    </sa-repeater>
+    <!-- code end -->
+</div>

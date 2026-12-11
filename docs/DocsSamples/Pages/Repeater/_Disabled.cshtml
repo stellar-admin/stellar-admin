@@ -1,0 +1,23 @@
+@model Index.PricingModel
+
+<div class="w-full max-w-3xl">
+    <!-- code begin -->
+    <sa-repeater asp-for="Options" disabled="true" numbered="true" add-text="Add option">
+        <sa-repeater-column title="Pieces" align="RepeaterColumnAlign.End" class="w-24">
+            <sa-input asp-for="@Html.RepeaterItem<Index.PricingOptionItem>().Pieces" type="number" disabled />
+        </sa-repeater-column>
+        <sa-repeater-column title="Weight (kg)" align="RepeaterColumnAlign.End" class="w-28">
+            <sa-input asp-for="@Html.RepeaterItem<Index.PricingOptionItem>().WeightKg" type="number" disabled />
+        </sa-repeater-column>
+        <sa-repeater-column title="Amount" align="RepeaterColumnAlign.End" class="w-32">
+            <sa-input asp-for="@Html.RepeaterItem<Index.PricingOptionItem>().Amount" type="number" step="0.01" disabled />
+        </sa-repeater-column>
+        <sa-repeater-column title="Currency" class="w-24">
+            <sa-input asp-for="@Html.RepeaterItem<Index.PricingOptionItem>().Currency" disabled />
+        </sa-repeater-column>
+        <sa-repeater-column title="Name (optional)">
+            <sa-input asp-for="@Html.RepeaterItem<Index.PricingOptionItem>().Name" disabled />
+        </sa-repeater-column>
+    </sa-repeater>
+    <!-- code end -->
+</div>

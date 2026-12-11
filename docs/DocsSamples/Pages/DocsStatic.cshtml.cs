@@ -94,6 +94,13 @@ public class DocsStatic : PageModel
             "RichTextEditor/_ModelBinding" => new RichTextEditor.Index.GuideModel(),
             "RadioGroup/_Validation" => new RadioGroup.Index.ValidationModel(),
             "Radio/_Validation" => new Radio.Index.ValidationModel(),
+            "Repeater/_Cards" => new Repeater.Index.ItineraryModel(),
+            "Repeater/_Disabled"
+            or "Repeater/_Intro"
+            or "Repeater/_ReadOnly" => new Repeater.Index.PricingModel(),
+            "Repeater/_Empty" => new Repeater.Index.PricingModel { Options = [] },
+            "Repeater/_Stacked" => new Repeater.Index.ContactsModel(),
+            "Repeater/_Validation" => new Repeater.Index.IndexModel().Validation,
             "SegmentedControl/_Validation" => new SegmentedControl.Index.BookingModel
             {
                 Cabin = null,
@@ -166,6 +173,9 @@ public class DocsStatic : PageModel
                 break;
             case "ListEditor/_Validation":
                 ListEditor.Index.AddValidationErrors(ModelState, "PartialModel");
+                break;
+            case "Repeater/_Validation":
+                Repeater.Index.AddValidationErrors(ModelState, "PartialModel");
                 break;
             case "DataGrid/_EditingErrors":
                 DataGrid.Index.AddEditingErrors(ModelState);

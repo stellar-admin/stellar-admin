@@ -1,6 +1,6 @@
 # Repeater component (`<sa-repeater>`)
 
-Status: approved for implementation (2026-12-11). Visual design and API settled in [sandbox/html/repeater.html](../../sandbox/html/repeater.html).
+Status: completed (2026-12-11). Visual design and API settled in [sandbox/html/repeater.html](../../sandbox/html/repeater.html).
 
 Add a composable `<sa-repeater>` form control to `StellarAdmin.UI` for editing repeating lists of structured objects (such as pricing tiers, flight legs, or contacts) without hand-written cloning/reindexing scripts or duplicated row templates. Built-in `StellarAdmin` resource-level `RepeaterEditor<TItem>` (Level 2) is intentionally deferred until `<sa-repeater>` is proven in real use (including refactoring `AdminPlayground`'s `PricingOptionsEditor`).
 
@@ -40,3 +40,14 @@ Add a composable `<sa-repeater>` form control to `StellarAdmin.UI` for editing r
    - Add DocsSamples page (`docs/DocsSamples/Pages/Repeater/`) exercising `Table`, `Cards`, `Stacked`, sorting, duplicating, validation errors, and empty/read-only states.
    - Refactor `sandbox/AdminPlayground/Areas/StellarAdmin/Views/Shared/EditorTemplates/PricingOptionsEditor.cshtml` to use `<sa-repeater>` as a real-world end-to-end check.
    - Verify in headless Chromium across light/dark modes and theme fixtures (`Default`, `Ledger`, `Ops`, `Soft`), and run full test suites (`StellarAdmin.UI.Tests`, `StellarAdmin.UI.IntegrationTests`, `StellarAdmin.Tests`, `StellarAdmin.IntegrationTests`).
+
+## Verification
+
+- Client assets: `npm --prefix src/StellarAdmin.UI/Client run fmt`, `check` (`tsc -p .`), and `build` succeeded with 0 errors (`wwwroot/js/repeater.js` and `wwwroot/stellar-admin.css` emitted).
+- Playground & DocsSamples builds: `dotnet build --no-restore` succeeded with 0 errors for `sandbox/ComponentPlayground`, `sandbox/AdminPlayground` (after refactoring `PricingOptionsEditor.cshtml` to `<sa-repeater>`), and `docs/DocsSamples` (with `Pages/Repeater/` samples and `DocsStatic` registration).
+- Visual verification: inspected `/Repeater/Index` in headless Chromium across `Default` (light and dark), `Ledger` (light), `Ops` (dark), and `Soft` (light).
+- Automated tests (all passed with 0 failures):
+  - `StellarAdmin.UI.Tests`: 1,070 passed (including 21 new repeater tag helper / `Html.RepeaterItem<T>()` tests and 4 complex-item `EmptyCollectionModelBinderProvider` tests).
+  - `StellarAdmin.UI.IntegrationTests`: 22 passed.
+  - `StellarAdmin.Tests`: 451 passed.
+  - `StellarAdmin.IntegrationTests`: 836 passed.

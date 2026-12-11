@@ -559,6 +559,15 @@ function createRepeaterApi(context) {
             el.setAttribute("name", name.replace(nameRegex, nextNamePrefix));
           } else if (markerRegex?.test(name)) {
             el.setAttribute("name", name.replace(markerRegex, nextMarkerPrefix));
+          } else if (
+            name === "__Invariant" &&
+            el instanceof HTMLInputElement &&
+            el.type === "hidden" &&
+            nameRegex.test(el.value)
+          ) {
+            const nextValue = el.value.replace(nameRegex, nextNamePrefix);
+            el.value = nextValue;
+            el.setAttribute("value", nextValue);
           }
         }
 

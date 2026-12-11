@@ -1,0 +1,26 @@
+@page
+@model DocsSamples.Pages.Repeater.Index
+
+<docs-example-wrapper>
+    <docs-example title="Table" container-class="md:col-span-2 max-w-none">
+        <partial name="_Intro" for="Model.Intro" />
+    </docs-example>
+    <docs-example title="Cards">
+        <partial name="_Cards" for="Model.Cards" />
+    </docs-example>
+    <docs-example title="Stacked">
+        <partial name="_Stacked" for="Model.Stacked" />
+    </docs-example>
+    <docs-example title="Validation" container-class="md:col-span-2 max-w-none">
+        <partial name="_Validation" for="Model.Validation" />
+    </docs-example>
+    <docs-example title="Empty">
+        <partial name="_Empty" for="Model.Empty" />
+    </docs-example>
+    <docs-example title="Read Only" container-class="md:col-span-2 max-w-none">
+        <partial name="_ReadOnly" for="Model.ReadOnly" />
+    </docs-example>
+    <docs-example title="Disabled" container-class="md:col-span-2 max-w-none">
+        <partial name="_Disabled" for="Model.Disabled" />
+    </docs-example>
+</docs-example-wrapper>

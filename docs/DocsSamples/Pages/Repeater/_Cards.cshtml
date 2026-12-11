@@ -1,0 +1,30 @@
+@model Index.ItineraryModel
+
+<div class="w-full max-w-3xl">
+    <!-- code begin -->
+    <sa-repeater asp-for="Legs"
+                 layout="RepeaterLayout.Cards"
+                 item-label="Leg"
+                 sortable="true"
+                 numbered="true"
+                 duplicatable="true"
+                 add-text="Add flight leg"
+                 empty-text="No flight legs added yet."
+                 new-item="@(new Index.FlightLegItem { Cabin = "Economy" })">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <sa-input asp-for="@Html.RepeaterItem<Index.FlightLegItem>().Origin" placeholder="SYD" />
+            <sa-input asp-for="@Html.RepeaterItem<Index.FlightLegItem>().Destination" placeholder="LHR" />
+            <sa-input asp-for="@Html.RepeaterItem<Index.FlightLegItem>().FlightNumber" placeholder="QF1" />
+            <sa-native-select asp-for="@Html.RepeaterItem<Index.FlightLegItem>().Cabin">
+                <option value="Economy">Economy</option>
+                <option value="Premium Economy">Premium Economy</option>
+                <option value="Business">Business</option>
+                <option value="First">First</option>
+            </sa-native-select>
+            <div class="sm:col-span-4">
+                <sa-input asp-for="@Html.RepeaterItem<Index.FlightLegItem>().Notes" placeholder="Optional passenger or seat notes" />
+            </div>
+        </div>
+    </sa-repeater>
+    <!-- code end -->
+</div>

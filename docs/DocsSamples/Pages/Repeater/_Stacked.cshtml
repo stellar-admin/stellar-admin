@@ -1,0 +1,20 @@
+@model Index.ContactsModel
+
+<div class="w-full max-w-3xl">
+    <!-- code begin -->
+    <sa-repeater asp-for="Contacts"
+                 layout="RepeaterLayout.Stacked"
+                 item-label="Contact"
+                 sortable="true"
+                 numbered="true"
+                 duplicatable="true"
+                 add-text="Add contact"
+                 empty-text="No emergency contacts added.">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <sa-input asp-for="@Html.RepeaterItem<Index.ContactItem>().FullName" placeholder="Full name" />
+            <sa-input asp-for="@Html.RepeaterItem<Index.ContactItem>().Relationship" placeholder="Relationship" />
+            <sa-input asp-for="@Html.RepeaterItem<Index.ContactItem>().Phone" type="tel" placeholder="+61 400 000 000" />
+        </div>
+    </sa-repeater>
+    <!-- code end -->
+</div>
