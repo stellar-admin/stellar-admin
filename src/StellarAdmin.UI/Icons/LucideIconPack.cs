@@ -87,6 +87,7 @@ public sealed class LucideIconPack : IIconPack
             [SemanticIconRole.RichTextSplitCell] = "table-cells-split",
             [SemanticIconRole.RichTextClearCells] = "eraser",
             [SemanticIconRole.CollectionEditorAdd] = "plus",
+            [SemanticIconRole.CollectionEditorDuplicate] = "copy",
             [SemanticIconRole.CollectionEditorRemove] = "x",
             [SemanticIconRole.CollectionEditorHandle] = "grip-vertical",
         };

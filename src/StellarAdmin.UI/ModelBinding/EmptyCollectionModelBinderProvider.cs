@@ -3,12 +3,12 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
 
 namespace StellarAdmin.UI;
 
-// Multi-value editors (checkbox groups, multi-selects, multi-toggle groups, multi-lookups, and
-// list/dictionary editors) submit no form keys when empty, so MVC cannot distinguish a cleared
-// collection from a field that was not submitted. Those editors render a hidden presence marker
-// (__sa_collection.<Name>=true); when the marker posts without values (neither <Name> nor indexed
-// <Name>[...] keys), this binder binds an empty collection/dictionary and records the empty
-// submission in ModelState.
+// Multi-value editors (checkbox groups, multi-selects, multi-toggle groups, multi-lookups,
+// list/dictionary editors, and repeaters) submit no form keys when empty, so MVC cannot
+// distinguish a cleared collection from a field that was not submitted. Those editors render a
+// hidden presence marker (__sa_collection.<Name>=true); when the marker posts without values
+// (neither <Name> nor indexed <Name>[...] keys), this binder binds an empty collection/dictionary
+// and records the empty submission in ModelState.
 internal sealed class EmptyCollectionModelBinderProvider : IModelBinderProvider
 {
     internal const string MarkerPrefix = "__sa_collection.";
@@ -41,11 +41,7 @@ internal sealed class EmptyCollectionModelBinderProvider : IModelBinderProvider
         }
 
         var elementType = ChoiceGroupValue.ElementType(context.Metadata.ModelType);
-        if (
-            elementType == null
-            || !ChoiceGroupValue.IsSupported(elementType)
-            || Nullable.GetUnderlyingType(elementType) != null
-        )
+        if (elementType == null || Nullable.GetUnderlyingType(elementType) != null)
         {
             return null;
         }

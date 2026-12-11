@@ -352,7 +352,7 @@
     padding-inline: var(--sa-control-px);
     border: 0;
     border-top: var(--sa-border-width) solid var(--sa-color-line);
-    background: transparent;
+    background: var(--sa-color-surface-subtle);
     color: var(--sa-color-ink-muted);
     font: inherit;
     font-size: var(--sa-text-sm);

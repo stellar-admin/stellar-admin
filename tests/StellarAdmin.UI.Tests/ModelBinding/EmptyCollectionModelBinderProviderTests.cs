@@ -309,6 +309,121 @@ public class EmptyCollectionModelBinderProviderTests
         await Assert.That(result?[DayOfWeek.Friday]).IsEqualTo(5);
     }
 
+    [Test]
+    public async Task BindModelAsync_MarkerOnly_ClearsExistingComplexList()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var existing = new PricingModel
+        {
+            Options = [new PricingOption { Pieces = 1, Amount = 55m }],
+        };
+        var binding = await CreateBindingAsync(
+            context,
+            typeof(PricingModel),
+            existing,
+            new() { ["__sa_collection.Input.Options"] = "true" }
+        );
+        var sut = binding.Binder;
+
+        // Act
+        await sut.BindModelAsync(binding.Context);
+
+        // Assert
+        await Assert.That(existing.Options).IsEmpty();
+        await Assert
+            .That(binding.Context.ModelState["Input.Options"]?.RawValue as string[])
+            .IsEmpty();
+        await Assert.That(binding.Context.ModelState.ErrorCount).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task BindModelAsync_MarkerOnly_ClearsExistingComplexArray()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var existing = new PricingArrayModel
+        {
+            Options = [new PricingOption { Pieces = 1, Amount = 55m }],
+        };
+        var binding = await CreateBindingAsync(
+            context,
+            typeof(PricingArrayModel),
+            existing,
+            new() { ["__sa_collection.Input.Options"] = "true" }
+        );
+        var sut = binding.Binder;
+
+        // Act
+        await sut.BindModelAsync(binding.Context);
+
+        // Assert
+        await Assert.That(existing.Options.Length).IsEqualTo(0);
+        await Assert
+            .That(binding.Context.ModelState["Input.Options"]?.RawValue as string[])
+            .IsEmpty();
+    }
+
+    [Test]
+    public async Task BindModelAsync_IndexedComplexListWithMarker_BindsItems()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var binding = await CreateBindingAsync(
+            context,
+            typeof(List<PricingOption>),
+            null,
+            new()
+            {
+                ["Input[0].Pieces"] = "1",
+                ["Input[0].Amount"] = "55",
+                ["Input[1].Pieces"] = "2",
+                ["Input[1].Amount"] = "95",
+                ["__sa_collection.Input"] = "true",
+            }
+        );
+        var sut = binding.Binder;
+
+        // Act
+        await sut.BindModelAsync(binding.Context);
+
+        // Assert
+        var result = binding.Context.Result.Model as List<PricingOption>;
+        await Assert.That(result).IsNotNull();
+        await Assert.That(result!.Count).IsEqualTo(2);
+        await Assert.That(result[0].Pieces).IsEqualTo(1);
+        await Assert.That(result[0].Amount).IsEqualTo(55m);
+        await Assert.That(result[1].Pieces).IsEqualTo(2);
+        await Assert.That(result[1].Amount).IsEqualTo(95m);
+    }
+
+    [Test]
+    public async Task BindModelAsync_OmittedComplexList_PreservesExistingItems()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var existing = new PricingModel
+        {
+            Title = "Before",
+            Options = [new PricingOption { Pieces = 1, Amount = 55m }],
+        };
+        var binding = await CreateBindingAsync(
+            context,
+            typeof(PricingModel),
+            existing,
+            new() { ["Input.Title"] = "After" }
+        );
+        var sut = binding.Binder;
+
+        // Act
+        await sut.BindModelAsync(binding.Context);
+
+        // Assert
+        await Assert.That(existing.Title).IsEqualTo("After");
+        await Assert.That(existing.Options.Count).IsEqualTo(1);
+        await Assert.That(existing.Options[0].Pieces).IsEqualTo(1);
+    }
+
     private static async Task<(
         IModelBinder Binder,
         ModelBindingContext Context
@@ -358,5 +473,22 @@ public class EmptyCollectionModelBinderProviderTests
     {
         public int[] Roles { get; set; } = [];
         public string? Title { get; set; }
+    }
+
+    public class PricingArrayModel
+    {
+        public PricingOption[] Options { get; set; } = [];
+    }
+
+    public class PricingModel
+    {
+        public List<PricingOption> Options { get; set; } = [];
+        public string? Title { get; set; }
+    }
+
+    public class PricingOption
+    {
+        public decimal Amount { get; set; }
+        public int Pieces { get; set; }
     }
 }

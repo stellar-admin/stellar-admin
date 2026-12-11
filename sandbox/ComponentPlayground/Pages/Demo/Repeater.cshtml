@@ -1,0 +1,170 @@
+@page
+@model ComponentPlayground.Pages.Demo.Repeater
+@using PricingOptionInput = ComponentPlayground.Pages.Demo.Repeater.PricingOptionInput
+@using FlightLegInput = ComponentPlayground.Pages.Demo.Repeater.FlightLegInput
+@using ContactInput = ComponentPlayground.Pages.Demo.Repeater.ContactInput
+
+<div class="flex max-w-4xl flex-col gap-12 p-10">
+    <div class="flex flex-col gap-1">
+        <h1 class="text-2xl font-semibold">Repeater</h1>
+        <p class="text-sm text-muted-foreground">
+            Interactive postback demos for <code>&lt;sa-repeater&gt;</code> in Table, Cards, and Stacked layouts.
+            Add, duplicate, reorder, remove (including removing all rows), or clear required fields and submit to verify ASP.NET Core model binding and validation.
+        </p>
+    </div>
+
+    <section class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+            <h2 class="text-lg font-semibold">Table layout (pricing options)</h2>
+            <p class="text-sm text-muted-foreground">
+                Layout is inferred as <code>Table</code> from the <code>&lt;sa-repeater-column&gt;</code> children.
+                Try clearing Amount or removing all rows and posting back.
+            </p>
+        </div>
+
+        <form method="post" asp-page-handler="SaveOptions" class="flex flex-col gap-4" novalidate>
+            <sa-repeater asp-for="Options"
+                         label="Pricing options"
+                         description="Baggage tiers. Drag handles to reorder or press Alt+Up / Alt+Down."
+                         sortable="true"
+                         numbered="true"
+                         duplicatable="true"
+                         max-items="6"
+                         add-text="Add option"
+                         empty-text="No pricing options configured yet."
+                         new-item="@(new PricingOptionInput { Pieces = 1, WeightKg = 23, Currency = "AUD" })">
+                <sa-repeater-column title="Pieces" align="RepeaterColumnAlign.End" class="w-24">
+                    <sa-input asp-for="@Html.RepeaterItem<PricingOptionInput>().Pieces" type="number" min="1" max="10" />
+                </sa-repeater-column>
+                <sa-repeater-column title="Weight (kg)" align="RepeaterColumnAlign.End" class="w-28">
+                    <sa-input asp-for="@Html.RepeaterItem<PricingOptionInput>().WeightKg" type="number" min="1" max="50" />
+                </sa-repeater-column>
+                <sa-repeater-column title="Amount" align="RepeaterColumnAlign.End" class="w-32">
+                    <sa-input asp-for="@Html.RepeaterItem<PricingOptionInput>().Amount" type="number" step="0.01" placeholder="0.00" />
+                </sa-repeater-column>
+                <sa-repeater-column title="Currency" class="w-28">
+                    <sa-native-select asp-for="@Html.RepeaterItem<PricingOptionInput>().Currency">
+                        <option value="AUD">AUD</option>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                    </sa-native-select>
+                </sa-repeater-column>
+                <sa-repeater-column title="Name (optional)">
+                    <sa-input asp-for="@Html.RepeaterItem<PricingOptionInput>().Name" placeholder="e.g. Standard checked bag" />
+                </sa-repeater-column>
+            </sa-repeater>
+
+            <div class="flex items-center gap-3">
+                <sa-button type="submit">Save pricing options</sa-button>
+                <a href="/Demo/Repeater" class="text-sm text-muted-foreground underline">Reset</a>
+            </div>
+        </form>
+
+        @if (Model.PostedOptionsJson != null)
+        {
+            <div class="rounded-md border p-4 text-sm">
+                <div class="mb-2 font-medium">Posted Options (@Model.Options.Count item@(Model.Options.Count == 1 ? "" : "s"))</div>
+                <pre class="overflow-x-auto text-xs">@Model.PostedOptionsJson</pre>
+            </div>
+        }
+    </section>
+
+    <section class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+            <h2 class="text-lg font-semibold">Cards layout (flight legs)</h2>
+            <p class="text-sm text-muted-foreground">
+                Separate cards with a subtle header bar, <code>min-items="1"</code>, <code>max-items="4"</code>, and a standalone Add button.
+            </p>
+        </div>
+
+        <form method="post" asp-page-handler="SaveLegs" class="flex flex-col gap-4" novalidate>
+            <sa-repeater asp-for="Legs"
+                         layout="RepeaterLayout.Cards"
+                         label="Flight legs"
+                         description="Multi-segment itinerary. Each airport code must be 3 letters."
+                         item-label="Leg"
+                         sortable="true"
+                         numbered="true"
+                         duplicatable="true"
+                         min-items="1"
+                         max-items="4"
+                         add-text="Add flight leg"
+                         empty-text="No flight legs added yet."
+                         new-item="@(new FlightLegInput { Cabin = "Economy" })">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                    <sa-input asp-for="@Html.RepeaterItem<FlightLegInput>().Origin" placeholder="SYD" />
+                    <sa-input asp-for="@Html.RepeaterItem<FlightLegInput>().Destination" placeholder="LHR" />
+                    <sa-input asp-for="@Html.RepeaterItem<FlightLegInput>().FlightNumber" placeholder="QF1" />
+                    <sa-native-select asp-for="@Html.RepeaterItem<FlightLegInput>().Cabin">
+                        <option value="Economy">Economy</option>
+                        <option value="Premium Economy">Premium Economy</option>
+                        <option value="Business">Business</option>
+                        <option value="First">First</option>
+                    </sa-native-select>
+                    <div class="sm:col-span-4">
+                        <sa-input asp-for="@Html.RepeaterItem<FlightLegInput>().Notes" placeholder="Optional passenger or seat notes" />
+                    </div>
+                </div>
+            </sa-repeater>
+
+            <div class="flex items-center gap-3">
+                <sa-button type="submit">Save itinerary</sa-button>
+                <a href="/Demo/Repeater" class="text-sm text-muted-foreground underline">Reset</a>
+            </div>
+        </form>
+
+        @if (Model.PostedLegsJson != null)
+        {
+            <div class="rounded-md border p-4 text-sm">
+                <div class="mb-2 font-medium">Posted Legs (@Model.Legs.Count item@(Model.Legs.Count == 1 ? "" : "s"))</div>
+                <pre class="overflow-x-auto text-xs">@Model.PostedLegsJson</pre>
+            </div>
+        }
+    </section>
+
+    <section class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+            <h2 class="text-lg font-semibold">Stacked layout (contacts)</h2>
+            <p class="text-sm text-muted-foreground">
+                Single outer bordered box with horizontal dividers and an attached subtle Add footer.
+            </p>
+        </div>
+
+        <form method="post" asp-page-handler="SaveContacts" class="flex flex-col gap-4" novalidate>
+            <sa-repeater asp-for="Contacts"
+                         layout="RepeaterLayout.Stacked"
+                         label="Contacts"
+                         item-label="Contact"
+                         sortable="true"
+                         numbered="true"
+                         duplicatable="true"
+                         add-text="Add contact"
+                         empty-text="No contacts added yet."
+                         new-item="@(new ContactInput { Role = "Primary" })">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <sa-input asp-for="@Html.RepeaterItem<ContactInput>().Name" placeholder="Full name" />
+                    <sa-input asp-for="@Html.RepeaterItem<ContactInput>().Email" type="email" placeholder="name@example.com" />
+                    <sa-native-select asp-for="@Html.RepeaterItem<ContactInput>().Role">
+                        <option value="Primary">Primary</option>
+                        <option value="Billing">Billing</option>
+                        <option value="Technical">Technical</option>
+                    </sa-native-select>
+                </div>
+            </sa-repeater>
+
+            <div class="flex items-center gap-3">
+                <sa-button type="submit">Save contacts</sa-button>
+                <a href="/Demo/Repeater" class="text-sm text-muted-foreground underline">Reset</a>
+            </div>
+        </form>
+
+        @if (Model.PostedContactsJson != null)
+        {
+            <div class="rounded-md border p-4 text-sm">
+                <div class="mb-2 font-medium">Posted Contacts (@Model.Contacts.Count item@(Model.Contacts.Count == 1 ? "" : "s"))</div>
+                <pre class="overflow-x-auto text-xs">@Model.PostedContactsJson</pre>
+            </div>
+        }
+    </section>
+</div>

@@ -28,6 +28,7 @@ export default defineConfig({
     popover: "js/entries/popover.js",
     progress: "@ui-sdk/web/progress",
     questionnaire: "js/web-components/ui-sa-questionnaire.js",
+    repeater: "js/web-components/ui-sa-repeater.js",
     "rich-text-editor": "js/entries/rich-text-editor.js",
     "segmented-control": "@ui-sdk/web/segmented-control",
     select: "@ui-sdk/web/select",

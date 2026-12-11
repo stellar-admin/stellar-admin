@@ -87,6 +87,7 @@ public sealed class TablerOutlineIconPack : IIconPack
             [SemanticIconRole.RichTextSplitCell] = "arrows-split",
             [SemanticIconRole.RichTextClearCells] = "eraser",
             [SemanticIconRole.CollectionEditorAdd] = "plus",
+            [SemanticIconRole.CollectionEditorDuplicate] = "copy",
             [SemanticIconRole.CollectionEditorRemove] = "x",
             [SemanticIconRole.CollectionEditorHandle] = "grip-vertical",
         };

@@ -46,6 +46,7 @@ internal static class DemoNavigation
                 new DemoItem("Input", "/Demo/Input"),
                 new DemoItem("Input Group", "/Demo/InputGroup"),
                 new DemoItem("Radio", "/Demo/Radio"),
+                new DemoItem("Repeater", "/Demo/Repeater"),
                 new DemoItem("Select", "/Demo/Select"),
                 new DemoItem("Slider", "/Demo/Slider"),
                 new DemoItem("Textarea", "/Demo/Textarea"),

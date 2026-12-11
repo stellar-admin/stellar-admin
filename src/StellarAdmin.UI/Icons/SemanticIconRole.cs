@@ -369,4 +369,9 @@ public enum SemanticIconRole
     ///     The handle that moves an item in a list editor.
     /// </summary>
     CollectionEditorHandle,
+
+    /// <summary>
+    ///     An action that duplicates an item in a repeater.
+    /// </summary>
+    CollectionEditorDuplicate,
 }

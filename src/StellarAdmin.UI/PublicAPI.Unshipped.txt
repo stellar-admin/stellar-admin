@@ -1428,6 +1428,7 @@ StellarAdmin.UI.Icons.SemanticIconRole.CarouselPrevious = 3 -> StellarAdmin.UI.I
 StellarAdmin.UI.Icons.SemanticIconRole.CheckboxSelected = 4 -> StellarAdmin.UI.Icons.SemanticIconRole
 StellarAdmin.UI.Icons.SemanticIconRole.ChecklistDone = 38 -> StellarAdmin.UI.Icons.SemanticIconRole
 StellarAdmin.UI.Icons.SemanticIconRole.CollectionEditorAdd = 70 -> StellarAdmin.UI.Icons.SemanticIconRole
+StellarAdmin.UI.Icons.SemanticIconRole.CollectionEditorDuplicate = 73 -> StellarAdmin.UI.Icons.SemanticIconRole
 StellarAdmin.UI.Icons.SemanticIconRole.CollectionEditorHandle = 72 -> StellarAdmin.UI.Icons.SemanticIconRole
 StellarAdmin.UI.Icons.SemanticIconRole.CollectionEditorRemove = 71 -> StellarAdmin.UI.Icons.SemanticIconRole
 StellarAdmin.UI.Icons.SemanticIconRole.RichTextUndo = 39 -> StellarAdmin.UI.Icons.SemanticIconRole
@@ -3408,3 +3409,73 @@ StellarAdmin.UI.TabsTagHelper.ViewContext.get -> Microsoft.AspNetCore.Mvc.Render
 StellarAdmin.UI.TabsTagHelper.ViewContext.set -> void
 StellarAdmin.UI.TooltipTagHelper.ViewContext.get -> Microsoft.AspNetCore.Mvc.Rendering.ViewContext?
 StellarAdmin.UI.TooltipTagHelper.ViewContext.set -> void
+StellarAdmin.UI.RepeaterClassNames
+StellarAdmin.UI.RepeaterClassNames.Control.get -> string?
+StellarAdmin.UI.RepeaterClassNames.Control.set -> void
+StellarAdmin.UI.RepeaterClassNames.RepeaterClassNames() -> void
+StellarAdmin.UI.RepeaterColumnAlign
+StellarAdmin.UI.RepeaterColumnAlign.End = 1 -> StellarAdmin.UI.RepeaterColumnAlign
+StellarAdmin.UI.RepeaterColumnAlign.Start = 0 -> StellarAdmin.UI.RepeaterColumnAlign
+StellarAdmin.UI.RepeaterColumnTagHelper
+StellarAdmin.UI.RepeaterColumnTagHelper.Align.get -> StellarAdmin.UI.RepeaterColumnAlign?
+StellarAdmin.UI.RepeaterColumnTagHelper.Align.set -> void
+StellarAdmin.UI.RepeaterColumnTagHelper.RepeaterColumnTagHelper() -> void
+StellarAdmin.UI.RepeaterColumnTagHelper.Title.get -> string?
+StellarAdmin.UI.RepeaterColumnTagHelper.Title.set -> void
+override StellarAdmin.UI.RepeaterColumnTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+StellarAdmin.UI.RepeaterHtmlHelperExtensions
+StellarAdmin.UI.RepeaterHtmlHelperExtensions.extension(Microsoft.AspNetCore.Mvc.Rendering.IHtmlHelper!)
+StellarAdmin.UI.RepeaterHtmlHelperExtensions.extension(Microsoft.AspNetCore.Mvc.Rendering.IHtmlHelper!).RepeaterItem<T>() -> T
+static StellarAdmin.UI.RepeaterHtmlHelperExtensions.RepeaterItem<T>(this Microsoft.AspNetCore.Mvc.Rendering.IHtmlHelper! htmlHelper) -> T
+StellarAdmin.UI.RepeaterLayout
+StellarAdmin.UI.RepeaterLayout.Cards = 1 -> StellarAdmin.UI.RepeaterLayout
+StellarAdmin.UI.RepeaterLayout.Stacked = 2 -> StellarAdmin.UI.RepeaterLayout
+StellarAdmin.UI.RepeaterLayout.Table = 0 -> StellarAdmin.UI.RepeaterLayout
+StellarAdmin.UI.RepeaterTagHelper
+StellarAdmin.UI.RepeaterTagHelper.AddText.get -> string?
+StellarAdmin.UI.RepeaterTagHelper.AddText.set -> void
+StellarAdmin.UI.RepeaterTagHelper.Disabled.get -> bool?
+StellarAdmin.UI.RepeaterTagHelper.Disabled.set -> void
+StellarAdmin.UI.RepeaterTagHelper.Duplicatable.get -> bool?
+StellarAdmin.UI.RepeaterTagHelper.Duplicatable.set -> void
+StellarAdmin.UI.RepeaterTagHelper.EmptyText.get -> string?
+StellarAdmin.UI.RepeaterTagHelper.EmptyText.set -> void
+StellarAdmin.UI.RepeaterTagHelper.ItemLabel.get -> string?
+StellarAdmin.UI.RepeaterTagHelper.ItemLabel.set -> void
+StellarAdmin.UI.RepeaterTagHelper.ItemPartial.get -> string?
+StellarAdmin.UI.RepeaterTagHelper.ItemPartial.set -> void
+StellarAdmin.UI.RepeaterTagHelper.Layout.get -> StellarAdmin.UI.RepeaterLayout?
+StellarAdmin.UI.RepeaterTagHelper.Layout.set -> void
+StellarAdmin.UI.RepeaterTagHelper.MaxItems.get -> int?
+StellarAdmin.UI.RepeaterTagHelper.MaxItems.set -> void
+StellarAdmin.UI.RepeaterTagHelper.MinItems.get -> int?
+StellarAdmin.UI.RepeaterTagHelper.MinItems.set -> void
+StellarAdmin.UI.RepeaterTagHelper.NewItem.get -> object?
+StellarAdmin.UI.RepeaterTagHelper.NewItem.set -> void
+StellarAdmin.UI.RepeaterTagHelper.Numbered.get -> bool?
+StellarAdmin.UI.RepeaterTagHelper.Numbered.set -> void
+StellarAdmin.UI.RepeaterTagHelper.ReadOnly.get -> bool?
+StellarAdmin.UI.RepeaterTagHelper.ReadOnly.set -> void
+StellarAdmin.UI.RepeaterTagHelper.RepeaterTagHelper(Microsoft.AspNetCore.Mvc.ViewFeatures.IHtmlGenerator! generator, Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! icons, Microsoft.AspNetCore.Mvc.ViewEngines.ICompositeViewEngine! viewEngine) -> void
+StellarAdmin.UI.RepeaterTagHelper.Sortable.get -> bool?
+StellarAdmin.UI.RepeaterTagHelper.Sortable.set -> void
+StellarAdmin.UI.RepeaterTagHelper.Texts.get -> StellarAdmin.UI.RepeaterTexts?
+StellarAdmin.UI.RepeaterTagHelper.Texts.set -> void
+StellarAdmin.UI.RepeaterTexts
+StellarAdmin.UI.RepeaterTexts.Count.get -> string?
+StellarAdmin.UI.RepeaterTexts.Count.set -> void
+StellarAdmin.UI.RepeaterTexts.Duplicate.get -> string?
+StellarAdmin.UI.RepeaterTexts.Duplicate.set -> void
+StellarAdmin.UI.RepeaterTexts.Full.get -> string?
+StellarAdmin.UI.RepeaterTexts.Full.set -> void
+StellarAdmin.UI.RepeaterTexts.Move.get -> string?
+StellarAdmin.UI.RepeaterTexts.Move.set -> void
+StellarAdmin.UI.RepeaterTexts.Moved.get -> string?
+StellarAdmin.UI.RepeaterTexts.Moved.set -> void
+StellarAdmin.UI.RepeaterTexts.None.get -> string?
+StellarAdmin.UI.RepeaterTexts.None.set -> void
+StellarAdmin.UI.RepeaterTexts.Remove.get -> string?
+StellarAdmin.UI.RepeaterTexts.Remove.set -> void
+StellarAdmin.UI.RepeaterTexts.RepeaterTexts() -> void
+StellarAdmin.UI.RepeaterTexts.TooFew.get -> string?
+StellarAdmin.UI.RepeaterTexts.TooFew.set -> void
