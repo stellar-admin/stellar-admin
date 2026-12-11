@@ -10,6 +10,7 @@ using AdminPlayground.Resources.Excursions;
 using AdminPlayground.Resources.FieldEditors;
 using AdminPlayground.Resources.FormLayouts;
 using AdminPlayground.Resources.Guides;
+using AdminPlayground.Resources.PricingRules;
 using AdminPlayground.Resources.Products;
 using AdminPlayground.Resources.Roles;
 using AdminPlayground.Resources.Tags;
@@ -26,7 +27,14 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<PricingRuleCacheInterceptor>();
+builder.Services.AddDbContext<ApplicationDbContext>(
+    (services, options) =>
+        options
+            .UseSqlite(connectionString)
+            .AddInterceptors(services.GetRequiredService<PricingRuleCacheInterceptor>())
+);
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder
@@ -44,6 +52,8 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddSingleton<CustomerDataSource>();
 builder.Services.AddScoped<IExternalValidator<AncillariesSetting>, AncillariesSettingValidator>();
+builder.Services.AddScoped<IExternalValidator<PricingRule>, PricingRuleValidator>();
+builder.Services.AddScoped<IResourceValidator<EditPricingRuleModel>, EditPricingRuleValidator>();
 builder.Services.AddScoped(typeof(IResourceValidator<>), typeof(ExternalResourceValidator<>));
 builder.Services.AddStellarAdmin(admin =>
 {
@@ -95,6 +105,7 @@ builder.Services.AddStellarAdmin(admin =>
     admin.AddCategoryResource();
     admin.AddTagResource();
     admin.AddAncillariesSettingResource();
+    admin.AddPricingRuleResource();
     admin.AddFieldEditorGallery();
     admin.AddFormLayoutGallery();
     admin.AddMisconfiguredExcursionResource();

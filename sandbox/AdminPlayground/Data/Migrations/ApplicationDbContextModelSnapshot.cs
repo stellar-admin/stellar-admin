@@ -206,6 +206,234 @@ namespace AdminPlayground.Data.Migrations
                     b.ToTable("Departments");
                 });
 
+            modelBuilder.Entity("AdminPlayground.Data.PricingRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Carriers")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DateChanged")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsArchive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Markets")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Options")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("RuleId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DateChanged");
+
+                    b.HasIndex("RuleId");
+
+                    b.HasIndex("IsArchive", "IsDeleted");
+
+                    b.ToTable("PricingRules");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111101"),
+                            Active = true,
+                            Carriers = "NZ QF",
+                            DateChanged = new DateTime(2026, 1, 10, 9, 0, 0, 0, DateTimeKind.Utc),
+                            IsArchive = true,
+                            IsDeleted = false,
+                            Markets = "AU NZ",
+                            Name = "Trans-Tasman Checked Bag",
+                            Notes = "Initial launch pricing for Trans-Tasman routes.",
+                            Options = "[{\"pieces\":1,\"weight\":23,\"amount\":45.00,\"currency\":\"AUD\",\"name\":\"Checked bag\"}]",
+                            RuleId = new Guid("11111111-1111-1111-1111-111111111101"),
+                            UserName = "alice@voyager.test"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222201"),
+                            Active = true,
+                            Carriers = "JQ NZ QF",
+                            DateChanged = new DateTime(2026, 2, 14, 14, 30, 0, 0, DateTimeKind.Utc),
+                            IsArchive = true,
+                            IsDeleted = false,
+                            Markets = "AU NZ",
+                            Name = "Trans-Tasman Checked Bag",
+                            Notes = "Added JQ and second-bag tier after Q1 carrier review.",
+                            Options = "[{\"pieces\":1,\"weight\":23,\"amount\":50.00,\"currency\":\"AUD\",\"name\":\"Checked bag\"},{\"pieces\":2,\"weight\":46,\"amount\":90.00,\"currency\":\"AUD\",\"name\":null}]",
+                            RuleId = new Guid("11111111-1111-1111-1111-111111111101"),
+                            UserName = "bob@voyager.test"
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333301"),
+                            Active = true,
+                            Carriers = "JQ NZ QF VA",
+                            DateChanged = new DateTime(2026, 3, 2, 8, 15, 0, 0, DateTimeKind.Utc),
+                            IsArchive = false,
+                            IsDeleted = false,
+                            Markets = "AU FJ NZ",
+                            Name = "Trans-Tasman Checked Bag",
+                            Notes = "Included VA and Fiji market; adjusted peak season tariff.",
+                            Options = "[{\"pieces\":1,\"weight\":23,\"amount\":55.00,\"currency\":\"AUD\",\"name\":\"Checked bag\"},{\"pieces\":2,\"weight\":46,\"amount\":95.00,\"currency\":\"AUD\",\"name\":\"Extra bag\"}]",
+                            RuleId = new Guid("11111111-1111-1111-1111-111111111101"),
+                            UserName = "alice@voyager.test"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111102"),
+                            Active = true,
+                            Carriers = "AA QF",
+                            DateChanged = new DateTime(2026, 1, 20, 11, 0, 0, 0, DateTimeKind.Utc),
+                            IsArchive = true,
+                            IsDeleted = false,
+                            Markets = "AU US",
+                            Name = "Trans-Pacific Long-Haul Baggage",
+                            Notes = "Baseline long-haul baggage table.",
+                            Options = "[{\"pieces\":1,\"weight\":23,\"amount\":75.00,\"currency\":\"USD\",\"name\":\"First checked bag\"}]",
+                            RuleId = new Guid("11111111-1111-1111-1111-111111111102"),
+                            UserName = "carol@voyager.test"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222202"),
+                            Active = true,
+                            Carriers = "AA QF UA",
+                            DateChanged = new DateTime(2026, 3, 5, 16, 45, 0, 0, DateTimeKind.Utc),
+                            IsArchive = false,
+                            IsDeleted = false,
+                            Markets = "AU CA US",
+                            Name = "Trans-Pacific Long-Haul Baggage",
+                            Notes = "Added UA and Canada market with 2-piece option.",
+                            Options = "[{\"pieces\":1,\"weight\":23,\"amount\":80.00,\"currency\":\"USD\",\"name\":\"First checked bag\"},{\"pieces\":2,\"weight\":46,\"amount\":150.00,\"currency\":\"USD\",\"name\":\"Second checked bag\"}]",
+                            RuleId = new Guid("11111111-1111-1111-1111-111111111102"),
+                            UserName = "carol@voyager.test"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111103"),
+                            Active = true,
+                            Carriers = "BA LH QF",
+                            DateChanged = new DateTime(2026, 2, 28, 10, 20, 0, 0, DateTimeKind.Utc),
+                            IsArchive = false,
+                            IsDeleted = false,
+                            Markets = "DE FR GB",
+                            Name = "Europe Premium Baggage",
+                            Notes = "Initial European heavy-bag rule.",
+                            Options = "[{\"pieces\":1,\"weight\":32,\"amount\":110.00,\"currency\":\"EUR\",\"name\":\"Heavy bag (32 kg)\"}]",
+                            RuleId = new Guid("11111111-1111-1111-1111-111111111103"),
+                            UserName = "alice@voyager.test"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111104"),
+                            Active = true,
+                            Carriers = "JQ QF VA",
+                            DateChanged = new DateTime(2026, 1, 5, 7, 0, 0, 0, DateTimeKind.Utc),
+                            IsArchive = true,
+                            IsDeleted = false,
+                            Markets = "AU",
+                            Name = "Domestic Winter Baggage Promo",
+                            Notes = "Launched domestic promo tariff.",
+                            Options = "[{\"pieces\":1,\"weight\":20,\"amount\":25.00,\"currency\":\"AUD\",\"name\":\"Promo bag\"}]",
+                            RuleId = new Guid("11111111-1111-1111-1111-111111111104"),
+                            UserName = "bob@voyager.test"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222204"),
+                            Active = false,
+                            Carriers = "JQ QF VA",
+                            DateChanged = new DateTime(2026, 3, 1, 9, 0, 0, 0, DateTimeKind.Utc),
+                            IsArchive = false,
+                            IsDeleted = false,
+                            Markets = "AU",
+                            Name = "Domestic Winter Baggage Promo",
+                            Notes = "Paused promo after campaign end date.",
+                            Options = "[{\"pieces\":1,\"weight\":20,\"amount\":25.00,\"currency\":\"AUD\",\"name\":\"Promo bag\"}]",
+                            RuleId = new Guid("11111111-1111-1111-1111-111111111104"),
+                            UserName = "bob@voyager.test"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111105"),
+                            Active = false,
+                            Carriers = "JL QF SQ",
+                            DateChanged = new DateTime(2026, 2, 18, 13, 10, 0, 0, DateTimeKind.Utc),
+                            IsArchive = false,
+                            IsDeleted = false,
+                            Markets = "JP SG",
+                            Name = "Asia Sports Equipment",
+                            Notes = "Drafted pending partner sign-off.",
+                            Options = "[{\"pieces\":1,\"weight\":30,\"amount\":120.00,\"currency\":\"AUD\",\"name\":\"Ski or surf bag\"}]",
+                            RuleId = new Guid("11111111-1111-1111-1111-111111111105"),
+                            UserName = "carol@voyager.test"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111106"),
+                            Active = true,
+                            Carriers = "QF",
+                            DateChanged = new DateTime(2026, 1, 12, 8, 0, 0, 0, DateTimeKind.Utc),
+                            IsArchive = true,
+                            IsDeleted = false,
+                            Markets = "AU NZ",
+                            Name = "Retired Charter Baggage",
+                            Notes = "Created for seasonal charter program.",
+                            Options = "[{\"pieces\":1,\"weight\":23,\"amount\":40.00,\"currency\":\"AUD\",\"name\":\"Charter bag\"}]",
+                            RuleId = new Guid("11111111-1111-1111-1111-111111111106"),
+                            UserName = "alice@voyager.test"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222206"),
+                            Active = false,
+                            Carriers = "QF",
+                            DateChanged = new DateTime(2026, 2, 1, 17, 0, 0, 0, DateTimeKind.Utc),
+                            IsArchive = false,
+                            IsDeleted = true,
+                            Markets = "AU NZ",
+                            Name = "Retired Charter Baggage",
+                            Notes = "Charter program discontinued.",
+                            Options = "[{\"pieces\":1,\"weight\":23,\"amount\":40.00,\"currency\":\"AUD\",\"name\":\"Charter bag\"}]",
+                            RuleId = new Guid("11111111-1111-1111-1111-111111111106"),
+                            UserName = "alice@voyager.test"
+                        });
+                });
+
             modelBuilder.Entity("AdminPlayground.Data.Product", b =>
                 {
                     b.Property<int>("Id")
