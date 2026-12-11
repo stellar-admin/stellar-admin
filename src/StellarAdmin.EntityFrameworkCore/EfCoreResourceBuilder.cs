@@ -83,6 +83,31 @@ public sealed class EfCoreResourceBuilder<TEntity>
     }
 
     /// <summary>
+    ///     Enables deleting records.
+    /// </summary>
+    /// <returns>A builder that configures deletion.</returns>
+    public new EfCoreResourceDeleteBuilder<TEntity> AllowDelete() =>
+        new(Services, AllowDelete<EfCoreDeleteHandler<TEntity>>());
+
+    /// <summary>
+    ///     Enables and configures deleting records.
+    /// </summary>
+    /// <param name="configure">A delegate that configures deletion.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    public EfCoreResourceBuilder<TEntity> AllowDelete(
+        Action<EfCoreResourceDeleteBuilder<TEntity>> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        configure(AllowDelete());
+
+        return this;
+    }
+
+    /// <summary>
     ///     Enables the edit page.
     /// </summary>
     /// <returns>A builder that configures the edit page.</returns>

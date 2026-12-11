@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.IntegrationTests.Fixtures;
 using StellarAdmin.IntegrationTests.Infrastructure;
 using StellarAdmin.Resources;
@@ -456,5 +457,96 @@ public class ResourceDeleteTests
         await Assert.That(index.QuerySelector("[data-slot='alert-dialog']")).IsNull();
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
         await Assert.That(state.DeleteCalls).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task CustomDeleteHandler_RunsInsteadOfDataSource()
+    {
+        // Arrange
+        var state = new ProductState([new(7, "Notebook", 8.50m)]);
+        var log = new CustomDeleteLog();
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            state,
+            configure: resource =>
+                resource
+                    .UseKey(product => product.Id)
+                    .AllowDelete<RecordingDeleteHandler>(delete =>
+                        delete.Title = "Archive notebook"
+                    ),
+            configureServices: services => services.AddSingleton(log)
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client);
+
+        // Act
+        var index = await client.GetDocumentAsync("/stellaradmin/products");
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/delete/7",
+            new FormUrlEncodedContent(values)
+        );
+
+        // Assert
+        await Assert.That(index.Body!.TextContent).Contains("Archive notebook");
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(log.DeletedIds).IsEquivalentTo(["7"]);
+        await Assert.That(state.DeleteCalls).IsEqualTo(0);
+        await Assert.That(state.Products.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task CustomDeleteHandler_WorksWithReadOnlyDataSource()
+    {
+        // Arrange
+        var log = new CustomDeleteLog();
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            configure: resource =>
+            {
+                resource.UseDataSource<ReadOnlyProductDataSource>();
+                resource.UseKey(product => product.Id);
+                resource.AllowDelete<RecordingDeleteHandler>();
+            },
+            configureServices: services => services.AddSingleton(log)
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products");
+
+        // Act
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/delete/42",
+            new FormUrlEncodedContent(values)
+        );
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(log.DeletedIds).IsEquivalentTo(["42"]);
+    }
+
+    private sealed class CustomDeleteLog
+    {
+        public List<string> DeletedIds { get; } = [];
+    }
+
+    private sealed class RecordingDeleteHandler(CustomDeleteLog log)
+        : IResourceDeleteHandler<Product>
+    {
+        public Task<ResourceOperationResult> DeleteAsync(
+            string id,
+            CancellationToken cancellationToken
+        )
+        {
+            log.DeletedIds.Add(id);
+            return Task.FromResult(ResourceOperationResult.Success());
+        }
+    }
+
+    private sealed class ReadOnlyProductDataSource : IResourceDataSource<Product>
+    {
+        public Task<ResourceListResult<Product>> ListAsync(
+            ResourceListRequest request,
+            CancellationToken cancellationToken
+        ) =>
+            Task.FromResult(
+                new ResourceListResult<Product>([new(42, "Read-only item", 10m)], 1)
+            );
     }
 }

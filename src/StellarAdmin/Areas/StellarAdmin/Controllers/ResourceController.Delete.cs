@@ -27,7 +27,10 @@ internal sealed partial class ResourceController<TResource>
             _resourceOptions.Delete is null
             || _resourceOptions.KeySelector is null
             || string.IsNullOrEmpty(id)
-            || dataSource is not IResourceDeleteHandler<TResource> handler
+            || (
+                _resourceOptions.DeleteHandler is null
+                && dataSource is not IResourceDeleteHandler<TResource>
+            )
         )
         {
             return NotFound();
@@ -39,7 +42,13 @@ internal sealed partial class ResourceController<TResource>
         }
 
         var result = await RunHandlerAsync(
-            () => handler.DeleteAsync(id, cancellationToken),
+            () =>
+                _resourceOptions.DeleteHandler is { } handler
+                    ? handler(HttpContext.RequestServices, id, cancellationToken)
+                    : ((IResourceDeleteHandler<TResource>)dataSource).DeleteAsync(
+                        id,
+                        cancellationToken
+                    ),
             "delete",
             ResourceIndexDeleteDialogViewModel.ErrorMessage,
             cancellationToken

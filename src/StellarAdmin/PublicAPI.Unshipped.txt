@@ -477,6 +477,8 @@ StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowCr
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowCreate<TModel, THandler>(System.Action<StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowDelete() -> StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowDelete(System.Action<StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>!>! configure) -> TBuilder!
+StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowDelete<THandler>() -> StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowDelete<THandler>(System.Action<StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowEdit() -> StellarAdmin.Resources.Builders.ResourceEditBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowEdit(System.Action<StellarAdmin.Resources.Builders.ResourceEditBuilder<TResource>!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowEdit<TModel, THandler>() -> StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>!
@@ -514,6 +516,7 @@ StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>.CancelLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>.ConfirmLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>.Message.set -> void
+StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>.ResourceDeleteBuilder(StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>! builder) -> void
 StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>.Title.set -> void
 StellarAdmin.Resources.Builders.ResourceDeleteLabelsBuilder
 StellarAdmin.Resources.Builders.ResourceDeleteLabelsBuilder.CancelLabel.set -> void

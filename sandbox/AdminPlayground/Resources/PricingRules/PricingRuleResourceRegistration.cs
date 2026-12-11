@@ -304,6 +304,47 @@ internal static class PricingRuleResourceRegistration
                     AddHistoryWidget(widgets, model => new(model.RuleId, model.Id))
                 );
             });
+
+            resource.AllowDelete(delete =>
+            {
+                delete.Title = "Delete pricing rule";
+                delete.Message =
+                    "This archives the current version and records a deleted tombstone version. History is preserved.";
+                delete.ConfirmLabel = "Delete rule";
+
+                delete.Events(events =>
+                    events.OnDeleting = async (context, cancellationToken) =>
+                    {
+                        var userName =
+                            context.Services.GetService<IHttpContextAccessor>()?.HttpContext?.User
+                                ?.Identity?.Name
+                            ?? "playground@voyager.test";
+                        var current = context.Entity;
+                        current.IsArchive = true;
+
+                        context.Db.Add(
+                            new PricingRule
+                            {
+                                Id = Guid.NewGuid(),
+                                RuleId = current.RuleId,
+                                Name = current.Name,
+                                Carriers = current.Carriers,
+                                Markets = current.Markets,
+                                Active = current.Active,
+                                Options = current.Options,
+                                IsArchive = false,
+                                IsDeleted = true,
+                                UserName = userName,
+                                DateChanged = DateTime.UtcNow,
+                                Notes = "Deleted via admin panel",
+                            }
+                        );
+
+                        await context.Db.SaveChangesAsync(cancellationToken);
+                        context.Handled();
+                    }
+                );
+            });
         });
     }
 

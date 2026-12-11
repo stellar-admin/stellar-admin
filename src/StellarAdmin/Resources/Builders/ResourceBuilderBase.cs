@@ -164,8 +164,10 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
     {
         var source = ConfigurationSource.Capture();
         Services.Configure<ResourceOptions<TResource>>(options =>
-            options.Delete = new() { Source = source }
-        );
+        {
+            options.Delete = new() { Source = source };
+            options.DeleteHandler = null;
+        });
 
         return new(Services);
     }
@@ -187,6 +189,52 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
         ArgumentNullException.ThrowIfNull(configure);
 
         configure(AllowDelete());
+
+        return (TBuilder)this;
+    }
+
+    /// <summary>
+    ///     Enables deleting records with its own handler.
+    /// </summary>
+    /// <typeparam name="THandler">The type of the handler that deletes the record.</typeparam>
+    /// <returns>A builder that configures deletion.</returns>
+    /// <remarks>
+    ///     Registers <typeparamref name="THandler" /> as a scoped service if it isn't registered
+    ///     already.
+    /// </remarks>
+    public ResourceDeleteBuilder<TResource> AllowDelete<THandler>()
+        where THandler : class, IResourceDeleteHandler<TResource>
+    {
+        Services.TryAddScoped<THandler>();
+        var source = ConfigurationSource.Capture();
+        Services.Configure<ResourceOptions<TResource>>(options =>
+        {
+            options.Delete = new() { Source = source };
+            options.DeleteHandler = (services, id, cancellationToken) =>
+                services.GetRequiredService<THandler>().DeleteAsync(id, cancellationToken);
+        });
+
+        return new(Services);
+    }
+
+    /// <summary>
+    ///     Enables and configures deleting records with its own handler.
+    /// </summary>
+    /// <typeparam name="THandler">The type of the handler that deletes the record.</typeparam>
+    /// <param name="configure">A delegate that configures deletion.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    /// <remarks>
+    ///     Registers <typeparamref name="THandler" /> as a scoped service if it isn't registered
+    ///     already.
+    /// </remarks>
+    public TBuilder AllowDelete<THandler>(Action<ResourceDeleteBuilder<TResource>> configure)
+        where THandler : class, IResourceDeleteHandler<TResource>
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        configure(AllowDelete<THandler>());
 
         return (TBuilder)this;
     }

@@ -146,3 +146,24 @@ virtual StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.QueryingA
 StellarAdmin.EntityFrameworkCore.LookupSelectEditorExtensions.extension(StellarAdmin.Resources.Editors.LookupSelectEditor!)
 StellarAdmin.EntityFrameworkCore.LookupSelectEditorExtensions.extension(StellarAdmin.Resources.Editors.LookupSelectEditor!).UseItems<TEntity>(System.Linq.Expressions.Expression<System.Func<TEntity!, object?>!>! value, System.Linq.Expressions.Expression<System.Func<TEntity!, string!>!>! title) -> void
 StellarAdmin.EntityFrameworkCore.LookupSelectEditorExtensions.extension(StellarAdmin.Resources.Editors.LookupSelectEditor!).UseItems<TEntity>(System.Linq.Expressions.Expression<System.Func<TEntity!, object?>!>! value, System.Linq.Expressions.Expression<System.Func<TEntity!, string!>!>! title, System.Action<StellarAdmin.EntityFrameworkCore.EfCoreLookupItemsBuilder<TEntity!>!>! configure) -> void
+StellarAdmin.EntityFrameworkCore.EfCoreDeleteContext<TEntity>
+StellarAdmin.EntityFrameworkCore.EfCoreDeleteContext<TEntity>.Db.get -> Microsoft.EntityFrameworkCore.DbContext!
+StellarAdmin.EntityFrameworkCore.EfCoreDeleteContext<TEntity>.Entity.get -> TEntity!
+StellarAdmin.EntityFrameworkCore.EfCoreDeleteContext<TEntity>.Services.get -> System.IServiceProvider!
+StellarAdmin.EntityFrameworkCore.EfCoreDeleteEvents<TEntity>
+StellarAdmin.EntityFrameworkCore.EfCoreDeleteEvents<TEntity>.EfCoreDeleteEvents() -> void
+StellarAdmin.EntityFrameworkCore.EfCoreDeleteEvents<TEntity>.OnDeleted.get -> System.Func<StellarAdmin.EntityFrameworkCore.EfCoreDeleteContext<TEntity!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+StellarAdmin.EntityFrameworkCore.EfCoreDeleteEvents<TEntity>.OnDeleted.set -> void
+StellarAdmin.EntityFrameworkCore.EfCoreDeleteEvents<TEntity>.OnDeleting.get -> System.Func<StellarAdmin.EntityFrameworkCore.EfCoreDeletingContext<TEntity!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+StellarAdmin.EntityFrameworkCore.EfCoreDeleteEvents<TEntity>.OnDeleting.set -> void
+virtual StellarAdmin.EntityFrameworkCore.EfCoreDeleteEvents<TEntity>.DeletedAsync(StellarAdmin.EntityFrameworkCore.EfCoreDeleteContext<TEntity!>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+virtual StellarAdmin.EntityFrameworkCore.EfCoreDeleteEvents<TEntity>.DeletingAsync(StellarAdmin.EntityFrameworkCore.EfCoreDeletingContext<TEntity!>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+StellarAdmin.EntityFrameworkCore.EfCoreDeletingContext<TEntity>
+StellarAdmin.EntityFrameworkCore.EfCoreDeletingContext<TEntity>.Entry.get -> Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreDeletingContext<TEntity>.Fail(string! message) -> void
+StellarAdmin.EntityFrameworkCore.EfCoreDeletingContext<TEntity>.Handled() -> void
+StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity>.AllowDelete() -> StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity>.AllowDelete(System.Action<StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity!>!>! configure) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity>
+StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity>.Events(System.Action<StellarAdmin.EntityFrameworkCore.EfCoreDeleteEvents<TEntity!>!>! configure) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity>.UseEvents<TEvents>() -> StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity!>!

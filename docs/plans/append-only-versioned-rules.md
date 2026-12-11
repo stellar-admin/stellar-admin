@@ -1,6 +1,6 @@
 # Append-only versioned rules
 
-Status: in progress (2026-12-11) on branch `append-only-versioned-rules`. Phases 1 and 2 complete.
+Status: in progress (2026-12-11) on branch `append-only-versioned-rules`. Phases 1, 2 and 3 complete.
 
 Prove out a real-world append-only versioned entity scenario in `AdminPlayground` (`PricingRule` with `PricingOption` JSON rows) and fill the generic StellarAdmin gaps it exposes. The goal is not an append-only-specific feature, but a clean set of general-purpose capabilities that also cover soft-delete, multi-tenant filtering, audit trails and custom delete workflows without forcing applications onto a custom data source.
 
@@ -55,14 +55,14 @@ Add resource-level query interception using the same `Events` / `UseEvents<TEven
 3. Added `ResourceQueryEventsTests` (6 tests; full `StellarAdmin.EntityFrameworkCore.IntegrationTests` suite passes: 217/217).
 4. Wired `resource.Events(events => events.OnQuerying = ...)` into `PricingRuleResourceRegistration` in `AdminPlayground`, removed the duplicated `!IsArchive && !IsDeleted` predicate from scopes, and verified archived/deleted rows return 404 on direct `/view/{id}` and `/edit/{id}` URLs.
 
-### Phase 3 — Generic Delete hooks (`AllowDelete<THandler>()` and EF `OnDeleting` / `OnDeleted`)
+### Phase 3 — Generic Delete hooks (`AllowDelete<THandler>()` and EF `OnDeleting` / `OnDeleted`) — completed
 
 Bring Delete to parity with Create and Edit.
 
-1. Add `AllowDelete<THandler>()` (where `THandler : class, IResourceDeleteHandler<TResource>`) on `ResourceBuilderBase<TResource, TBuilder>`.
-2. Add `EfCoreResourceDeleteBuilder<TEntity>` with `Events(...)` and `UseEvents<TEvents>()` (`OnDeleting` with `Handled()` / `Fail()`, and `OnDeleted`) running inside the same transaction pattern as `Create` and `Update`.
-3. Add unit and EF Core integration tests.
-4. Wire `AllowDelete` on `PricingRule` in `AdminPlayground` to archive the current row and insert the `IsDeleted = true` tombstone row.
+1. Added `AllowDelete<THandler>()` and `AllowDelete<THandler>(Action<ResourceDeleteBuilder<TResource>>)` on `ResourceBuilderBase<TResource, TBuilder>`, unsealed `ResourceDeleteBuilder<TResource>` with a protected copy constructor, and wired `ResourceOptions<TResource>.DeleteHandler` into `ResourceHandlerCheck` and `ResourceController.Delete`.
+2. Added `EfCoreDeleteContext<TEntity>`, `EfCoreDeletingContext<TEntity>` (`Entry`, `Fail`, `Handled`), `EfCoreDeleteEvents<TEntity>` (`OnDeleting` / `DeletingAsync`, `OnDeleted` / `DeletedAsync`), `EfCoreResourceDeleteBuilder<TEntity>` (`Events(...)`, `UseEvents<TEvents>()`), and `AllowDelete` overloads on `EfCoreResourceBuilder<TEntity>`, running inside the same execution-strategy transaction pattern as Create and Update.
+3. Added integration tests in `ResourceDeleteTests` (19/19 passed) and `ResourceDeleteEventsTests` (5 tests; full `StellarAdmin.EntityFrameworkCore.IntegrationTests` suite passed: 222/222).
+4. Wired `AllowDelete` on `PricingRule` in `AdminPlayground` to archive the current row and insert an `IsDeleted = true` tombstone row inside `OnDeleting`.
 
 ### Phase 4 — Delete confirmation input (required reason / `Notes`)
 

@@ -148,6 +148,12 @@ public sealed class ResourceOptions<TResource>
     internal Func<
         IServiceProvider,
         string,
+        CancellationToken,
+        Task<ResourceOperationResult>
+    >? DeleteHandler { get; set; }
+    internal Func<
+        IServiceProvider,
+        string,
         object,
         CancellationToken,
         Task<ResourceOperationResult>

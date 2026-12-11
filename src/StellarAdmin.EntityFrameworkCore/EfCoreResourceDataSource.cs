@@ -33,45 +33,10 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         CancellationToken cancellationToken
     ) => CreateAsync(model, EfCoreFormEntity.Self(typeof(TEntity)), null, cancellationToken);
 
-    public async Task<ResourceOperationResult> DeleteAsync(
+    public Task<ResourceOperationResult> DeleteAsync(
         string id,
         CancellationToken cancellationToken
-    )
-    {
-        var entity = await FindEntityByKeyAsync(id, cancellationToken);
-        if (entity is null)
-        {
-            return ResourceOperationResult.NotFound();
-        }
-
-        Db.Set<TEntity>().Remove(entity);
-        try
-        {
-            await Db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return await GetConcurrencyFailureResultAsync(id, cancellationToken);
-        }
-        // The database refused the delete, usually because other records still refer to this one
-        catch (DbUpdateException exception)
-        {
-            Db.Entry(entity).State = EntityState.Detached;
-            logger.LogWarning(
-                exception,
-                "The database refused to delete {Entity} {Key}.",
-                typeof(TEntity).Name,
-                id
-            );
-
-            return ResourceOperationResult.ValidationFailed(
-                null,
-                "This record couldn't be deleted. Other records may still refer to it."
-            );
-        }
-
-        return ResourceOperationResult.Success();
-    }
+    ) => DeleteAsync(id, null, cancellationToken);
 
     public Task<TEntity?> FindAsync(string id, CancellationToken cancellationToken) =>
         FindEntityByKeyAsync(id, cancellationToken, noTracking: true, includeLookups: true);
@@ -133,6 +98,107 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         return _resourceOptions.KeySelector is { } key
             ? ResourceOperationResult.Success(key(entity))
             : ResourceOperationResult.Success();
+    }
+
+    // Deletes the stored entity, running delete events inside a transaction when configured
+    internal async Task<ResourceOperationResult> DeleteAsync(
+        string id,
+        EfCoreDeleteEvents<TEntity>? events,
+        CancellationToken cancellationToken
+    )
+    {
+        var entity = await FindEntityByKeyAsync(id, cancellationToken);
+        if (entity is null)
+        {
+            return ResourceOperationResult.NotFound();
+        }
+
+        try
+        {
+            if (events is null)
+            {
+                Db.Set<TEntity>().Remove(entity);
+                await Db.SaveChangesAsync(cancellationToken);
+
+                return ResourceOperationResult.Success();
+            }
+
+            var context = new EfCoreDeletingContext<TEntity>(Db, entity, services);
+            var failed = await Db
+                .Database.CreateExecutionStrategy()
+                .ExecuteAsync<ResourceOperationResult?>(
+                    async cancellationToken =>
+                    {
+                        // The in-memory provider has no transactions, and a transaction the app started includes the delete
+                        await using var transaction =
+                            Db.Database.CurrentTransaction is null
+                            && Db.Database.ProviderName != InMemoryProviderName
+                                ? await Db.Database.BeginTransactionAsync(cancellationToken)
+                                : null;
+
+                        await events.DeletingAsync(context, cancellationToken);
+                        if (context.Errors.Count > 0)
+                        {
+                            Db.ChangeTracker.Clear();
+
+                            return ResourceOperationResult.ValidationFailed(context.Errors);
+                        }
+
+                        if (!context.IsHandled)
+                        {
+                            Db.Set<TEntity>().Remove(entity);
+                            await Db.SaveChangesAsync(cancellationToken);
+                        }
+
+                        if (transaction is not null)
+                        {
+                            await transaction.CommitAsync(cancellationToken);
+                        }
+
+                        return null;
+                    },
+                    cancellationToken
+                );
+
+            if (failed is not null)
+            {
+                return failed;
+            }
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            Db.ChangeTracker.Clear();
+            return await GetConcurrencyFailureResultAsync(id, cancellationToken);
+        }
+        // The database refused the delete, usually because other records still refer to this one
+        catch (DbUpdateException exception)
+        {
+            Db.ChangeTracker.Clear();
+            logger.LogWarning(
+                exception,
+                "The database refused to delete {Entity} {Key}.",
+                typeof(TEntity).Name,
+                id
+            );
+
+            return ResourceOperationResult.ValidationFailed(
+                null,
+                "This record couldn't be deleted. Other records may still refer to it."
+            );
+        }
+        catch
+        {
+            Db.ChangeTracker.Clear();
+            throw;
+        }
+
+        await RunSavedEventAsync(
+            () => events.DeletedAsync(new(Db, entity, services), cancellationToken),
+            "deleted",
+            cancellationToken
+        );
+
+        return ResourceOperationResult.Success();
     }
 
     // The edit form's model for a stored entity, which isn't tracked, after the loaded event

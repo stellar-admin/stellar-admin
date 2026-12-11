@@ -7,7 +7,7 @@ namespace StellarAdmin.Resources.Builders;
 ///     Configures record deletion.
 /// </summary>
 /// <typeparam name="TResource">The type of the resource.</typeparam>
-public sealed class ResourceDeleteBuilder<TResource>
+public class ResourceDeleteBuilder<TResource>
 {
     private readonly IServiceCollection _services;
 
@@ -70,4 +70,19 @@ public sealed class ResourceDeleteBuilder<TResource>
     }
 
     internal ResourceDeleteBuilder(IServiceCollection services) => _services = services;
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="ResourceDeleteBuilder{TResource}" /> class
+    ///     that configures deletion for the same resource as another builder.
+    /// </summary>
+    /// <param name="builder">The builder whose delete configuration to share.</param>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="builder" /> is <see langword="null" />.
+    /// </exception>
+    protected ResourceDeleteBuilder(ResourceDeleteBuilder<TResource> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        _services = builder._services;
+    }
 }

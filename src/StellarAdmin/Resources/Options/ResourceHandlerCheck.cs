@@ -54,6 +54,7 @@ internal static class ResourceHandlerCheck
 
         if (
             options.Delete is { } delete
+            && options.DeleteHandler is null
             && !Implements<TResource>(options, typeof(IResourceDeleteHandler<TResource>))
         )
         {
