@@ -1,279 +1,42 @@
 @inherits FieldEditorView<PricingOptionsEditor>
-@using System.Globalization
 @using AdminPlayground.Data
 @using AdminPlayground.Resources.PricingRules
 @using StellarAdmin.Areas.StellarAdmin
 
 @{
-    var prefix = ViewData.TemplateInfo.HtmlFieldPrefix;
-    var items = (Model as IEnumerable<PricingOption>)?.ToList() ?? [];
-    var containerId = $"{prefix.Replace('.', '_')}_pricing_options";
-    var label = Title ?? ViewData.ModelMetadata.GetDisplayName() ?? "Options";
-    var errors = ViewData.ModelState.TryGetValue(prefix, out var entry)
-        ? entry.Errors.Select(error => error.ErrorMessage).Where(message => !string.IsNullOrWhiteSpace(message)).ToList()
-        : [];
-    var readOnlyOrDisabled = IsReadOnly || IsDisabled;
-
-    string? CellError(int index, string property)
+    var defaultOption = new PricingOption
     {
-        var key = $"{prefix}[{index}].{property}";
-        return ViewData.ModelState.TryGetValue(key, out var cellEntry)
-            ? cellEntry.Errors.Select(error => error.ErrorMessage).FirstOrDefault(message => !string.IsNullOrWhiteSpace(message))
-            : null;
-    }
-
-    string CellValue(int index, string property, string fallback)
-    {
-        var key = $"{prefix}[{index}].{property}";
-        return ViewData.ModelState.TryGetValue(key, out var cellEntry) && cellEntry.AttemptedValue is not null
-            ? cellEntry.AttemptedValue
-            : fallback;
-    }
-
-    string InputClass(string baseClass, string? error) =>
-        error is null
-            ? $"{baseClass} border-input"
-            : $"{baseClass} border-destructive";
+        Pieces = 1,
+        Weight = 23,
+        Amount = 50.00m,
+        Currency = "AUD",
+    };
 }
 
-<div id="@containerId" class="flex flex-col gap-2" data-pricing-options-editor data-prefix="@prefix">
-    @if (!readOnlyOrDisabled)
-    {
-        <input type="hidden" name="@($"__sa_collection.{prefix}")" value="true" />
-    }
-    <div class="flex items-center justify-between gap-2">
-        <div>
-            <span class="text-sm font-medium">@label</span>
-            @if (!string.IsNullOrWhiteSpace(Description))
-            {
-                <p class="text-xs text-muted-foreground">@Description</p>
-            }
-        </div>
-        @if (!readOnlyOrDisabled)
-        {
-            <button type="button"
-                    class="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-accent"
-                    data-add-option>
-                + @Editor.AddButtonText
-            </button>
-        }
-    </div>
-
-    <div class="overflow-x-auto rounded-md border border-border">
-        <table class="w-full text-sm">
-            <thead class="border-b border-border bg-muted/40 text-xs text-muted-foreground">
-                <tr>
-                    <th class="px-2.5 py-2 text-left font-medium">Pieces</th>
-                    <th class="px-2.5 py-2 text-left font-medium">Weight (kg)</th>
-                    <th class="px-2.5 py-2 text-left font-medium">Amount</th>
-                    <th class="px-2.5 py-2 text-left font-medium">Currency</th>
-                    <th class="px-2.5 py-2 text-left font-medium">Name (optional)</th>
-                    @if (!readOnlyOrDisabled)
-                    {
-                        <th class="w-10 px-2 py-2"></th>
-                    }
-                </tr>
-            </thead>
-            <tbody data-option-rows>
-                @for (var i = 0; i < items.Count; i++)
-                {
-                    var item = items[i];
-                    var piecesError = CellError(i, nameof(PricingOption.Pieces));
-                    var weightError = CellError(i, nameof(PricingOption.Weight));
-                    var amountError = CellError(i, nameof(PricingOption.Amount));
-                    var currencyError = CellError(i, nameof(PricingOption.Currency));
-                    var nameError = CellError(i, nameof(PricingOption.Name));
-                    <tr class="border-b border-border last:border-b-0 align-top" data-option-row>
-                        <td class="p-2">
-                            <input type="number"
-                                   min="1"
-                                   step="1"
-                                   name="@($"{prefix}[{i}].Pieces")"
-                                   value="@CellValue(i, nameof(PricingOption.Pieces), item.Pieces.ToString(CultureInfo.InvariantCulture))"
-                                   data-option-field="Pieces"
-                                   class="@InputClass("w-20 rounded-md border bg-background px-2 py-1 text-sm tabular-nums", piecesError)"
-                                   readonly="@IsReadOnly"
-                                   disabled="@IsDisabled" />
-                            @if (piecesError is not null)
-                            {
-                                <p class="mt-1 text-xs text-destructive">@piecesError</p>
-                            }
-                        </td>
-                        <td class="p-2">
-                            <input type="number"
-                                   min="1"
-                                   step="1"
-                                   name="@($"{prefix}[{i}].Weight")"
-                                   value="@CellValue(i, nameof(PricingOption.Weight), item.Weight.ToString(CultureInfo.InvariantCulture))"
-                                   data-option-field="Weight"
-                                   class="@InputClass("w-24 rounded-md border bg-background px-2 py-1 text-sm tabular-nums", weightError)"
-                                   readonly="@IsReadOnly"
-                                   disabled="@IsDisabled" />
-                            @if (weightError is not null)
-                            {
-                                <p class="mt-1 text-xs text-destructive">@weightError</p>
-                            }
-                        </td>
-                        <td class="p-2">
-                            <input type="number"
-                                   min="0"
-                                   step="0.01"
-                                   name="@($"{prefix}[{i}].Amount")"
-                                   value="@CellValue(i, nameof(PricingOption.Amount), item.Amount.ToString("0.00", CultureInfo.InvariantCulture))"
-                                   data-option-field="Amount"
-                                   class="@InputClass("w-28 rounded-md border bg-background px-2 py-1 text-sm tabular-nums", amountError)"
-                                   readonly="@IsReadOnly"
-                                   disabled="@IsDisabled" />
-                            @if (amountError is not null)
-                            {
-                                <p class="mt-1 text-xs text-destructive">@amountError</p>
-                            }
-                        </td>
-                        <td class="p-2">
-                            <input type="text"
-                                   maxlength="3"
-                                   name="@($"{prefix}[{i}].Currency")"
-                                   value="@CellValue(i, nameof(PricingOption.Currency), item.Currency)"
-                                   placeholder="AUD"
-                                   data-option-field="Currency"
-                                   class="@InputClass("w-20 rounded-md border bg-background px-2 py-1 text-sm uppercase", currencyError)"
-                                   readonly="@IsReadOnly"
-                                   disabled="@IsDisabled" />
-                            @if (currencyError is not null)
-                            {
-                                <p class="mt-1 text-xs text-destructive">@currencyError</p>
-                            }
-                        </td>
-                        <td class="p-2">
-                            <input type="text"
-                                   name="@($"{prefix}[{i}].Name")"
-                                   value="@CellValue(i, nameof(PricingOption.Name), item.Name ?? "")"
-                                   placeholder="Checked bag"
-                                   data-option-field="Name"
-                                   class="@InputClass("w-full min-w-36 rounded-md border bg-background px-2 py-1 text-sm", nameError)"
-                                   readonly="@IsReadOnly"
-                                   disabled="@IsDisabled" />
-                            @if (nameError is not null)
-                            {
-                                <p class="mt-1 text-xs text-destructive">@nameError</p>
-                            }
-                        </td>
-                        @if (!readOnlyOrDisabled)
-                        {
-                            <td class="p-2 text-right">
-                                <button type="button"
-                                        class="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                                        title="Remove option"
-                                        data-remove-option>
-                                    Remove
-                                </button>
-                            </td>
-                        }
-                    </tr>
-                }
-            </tbody>
-        </table>
-        <p class="px-3 py-4 text-center text-xs text-muted-foreground @(items.Count > 0 ? "hidden" : "")" data-empty-state>
-            No pricing options yet.
-        </p>
-    </div>
-
-    @if (errors.Count > 0)
-    {
-        <ul class="flex flex-col gap-1 text-xs text-destructive">
-            @foreach (var message in errors)
-            {
-                <li>@message</li>
-            }
-        </ul>
-    }
-
-    <template data-option-template>
-        <tr class="border-b border-border last:border-b-0" data-option-row>
-            <td class="p-2">
-                <input type="number"
-                       min="1"
-                       step="1"
-                       value="1"
-                       data-option-field="Pieces"
-                       class="w-20 rounded-md border border-input bg-background px-2 py-1 text-sm tabular-nums" />
-            </td>
-            <td class="p-2">
-                <input type="number"
-                       min="1"
-                       step="1"
-                       value="23"
-                       data-option-field="Weight"
-                       class="w-24 rounded-md border border-input bg-background px-2 py-1 text-sm tabular-nums" />
-            </td>
-            <td class="p-2">
-                <input type="number"
-                       min="0"
-                       step="0.01"
-                       value="50.00"
-                       data-option-field="Amount"
-                       class="w-28 rounded-md border border-input bg-background px-2 py-1 text-sm tabular-nums" />
-            </td>
-            <td class="p-2">
-                <input type="text"
-                       maxlength="3"
-                       value="AUD"
-                       placeholder="AUD"
-                       data-option-field="Currency"
-                       class="w-20 rounded-md border border-input bg-background px-2 py-1 text-sm uppercase" />
-            </td>
-            <td class="p-2">
-                <input type="text"
-                       value=""
-                       placeholder="Checked bag"
-                       data-option-field="Name"
-                       class="w-full min-w-36 rounded-md border border-input bg-background px-2 py-1 text-sm" />
-            </td>
-            <td class="p-2 text-right">
-                <button type="button"
-                        class="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                        title="Remove option"
-                        data-remove-option>
-                    Remove
-                </button>
-            </td>
-        </tr>
-    </template>
-</div>
-
-<script>
-    (() => {
-        const root = document.getElementById("@containerId");
-        if (!root || root.dataset.initialized) return;
-        root.dataset.initialized = "true";
-
-        const prefix = root.dataset.prefix;
-        const tbody = root.querySelector("[data-option-rows]");
-        const emptyState = root.querySelector("[data-empty-state]");
-        const template = root.querySelector("[data-option-template]");
-        const addButton = root.querySelector("[data-add-option]");
-
-        function reindex() {
-            const rows = tbody.querySelectorAll("[data-option-row]");
-            rows.forEach((row, index) => {
-                row.querySelectorAll("[data-option-field]").forEach((input) => {
-                    input.name = `${prefix}[${index}].${input.dataset.optionField}`;
-                });
-            });
-            emptyState.classList.toggle("hidden", rows.length > 0);
-        }
-
-        addButton?.addEventListener("click", () => {
-            const fragment = template.content.cloneNode(true);
-            tbody.appendChild(fragment);
-            reindex();
-        });
-
-        tbody.addEventListener("click", (event) => {
-            const button = event.target.closest("[data-remove-option]");
-            if (!button) return;
-            button.closest("[data-option-row]")?.remove();
-            reindex();
-        });
-    })();
-</script>
+<sa-repeater asp-for="@Model"
+             label="@Title"
+             description="@Description"
+             readonly="@IsReadOnly"
+             disabled="@IsDisabled"
+             sortable="true"
+             numbered="true"
+             duplicatable="true"
+             add-text="@Editor.AddButtonText"
+             empty-text="No pricing options yet."
+             new-item="@defaultOption">
+    <sa-repeater-column title="Pieces" align="RepeaterColumnAlign.End" class="w-24">
+        <sa-input asp-for="@Html.RepeaterItem<PricingOption>().Pieces" type="number" min="1" step="1" readonly="@IsReadOnly" disabled="@IsDisabled" />
+    </sa-repeater-column>
+    <sa-repeater-column title="Weight (kg)" align="RepeaterColumnAlign.End" class="w-28">
+        <sa-input asp-for="@Html.RepeaterItem<PricingOption>().Weight" type="number" min="1" step="1" readonly="@IsReadOnly" disabled="@IsDisabled" />
+    </sa-repeater-column>
+    <sa-repeater-column title="Amount" align="RepeaterColumnAlign.End" class="w-32">
+        <sa-input asp-for="@Html.RepeaterItem<PricingOption>().Amount" type="number" min="0" step="0.01" readonly="@IsReadOnly" disabled="@IsDisabled" />
+    </sa-repeater-column>
+    <sa-repeater-column title="Currency" class="w-24">
+        <sa-input asp-for="@Html.RepeaterItem<PricingOption>().Currency" maxlength="3" placeholder="AUD" class="uppercase" readonly="@IsReadOnly" disabled="@IsDisabled" />
+    </sa-repeater-column>
+    <sa-repeater-column title="Name (optional)">
+        <sa-input asp-for="@Html.RepeaterItem<PricingOption>().Name" placeholder="Checked bag" readonly="@IsReadOnly" disabled="@IsDisabled" />
+    </sa-repeater-column>
+</sa-repeater>
