@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using StellarAdmin.EntityFrameworkCore.IntegrationTests.Fixtures;
 using StellarAdmin.EntityFrameworkCore.IntegrationTests.Infrastructure;
+using StellarAdmin.Resources;
 using StellarAdmin.Testing;
 using static StellarAdmin.Testing.FormTestHelpers;
 
@@ -533,6 +534,310 @@ public class ResourceFormEventsTests
         var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
         var created = await db.Set<Product>().SingleAsync(product => product.Name == "Priced");
         await Assert.That(created.Price).IsEqualTo(41);
+    }
+
+    [Test]
+    public async Task OnUpdating_ReplaceWith_ValidatesReplacementPassesItToOnUpdatedAndArchivesOriginal()
+    {
+        // Arrange
+        var validatedNumbers = new ConcurrentQueue<int>();
+        var updatedNumbers = new ConcurrentQueue<int>();
+        await using var sut = await EfCoreTestHost.CreateAsync(
+            resource =>
+                resource.AllowEdit(edit =>
+                {
+                    edit.Fields(fields =>
+                    {
+                        fields.Add(product => product.Name);
+                        fields.Add(product => product.Price);
+                    });
+                    edit.Events(events =>
+                    {
+                        events.OnUpdating = (context, _) =>
+                        {
+                            var replacement = new Product
+                            {
+                                Number = 99,
+                                Name = context.Entity.Name,
+                                Price = context.Entity.Price,
+                                CategoryId = context.Entity.CategoryId,
+                                Hidden = false,
+                            };
+                            context.Entry.CurrentValues.SetValues(context.Entry.OriginalValues);
+                            context.Entity.Hidden = true;
+                            context.Db.Add(replacement);
+                            context.ReplaceWith(replacement);
+
+                            return Task.CompletedTask;
+                        };
+                        events.OnUpdated = (context, _) =>
+                        {
+                            updatedNumbers.Enqueue(context.Entity.Number);
+
+                            return Task.CompletedTask;
+                        };
+                    });
+                }),
+            configureServices: services =>
+                services.AddScoped<IResourceValidator<Product>>(_ => new RecordingValidator(
+                    validatedNumbers
+                ))
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products/edit/2");
+        values["Entity.Name"] = "Apple v2";
+        values["Entity.Price"] = "25";
+
+        // Act
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/edit/2",
+            new FormUrlEncodedContent(values)
+        );
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(validatedNumbers).IsEquivalentTo([99]);
+        await Assert.That(updatedNumbers).IsEquivalentTo([99]);
+        using var scope = sut.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+        var archived = await db
+            .Set<Product>()
+            .IgnoreQueryFilters()
+            .SingleAsync(product => product.Number == 2);
+        var created = await db.Set<Product>().SingleAsync(product => product.Number == 99);
+        await Assert.That(archived.Name).IsEqualTo("Apple");
+        await Assert.That(archived.Price).IsEqualTo(20);
+        await Assert.That(archived.Hidden).IsTrue();
+        await Assert.That(created.Name).IsEqualTo("Apple v2");
+        await Assert.That(created.Price).IsEqualTo(25);
+        await Assert.That(created.Hidden).IsFalse();
+    }
+
+    [Test]
+    public async Task OnUpdating_ReplaceWith_ValidationFailureRollsBackAndRendersSubmittedValues()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(
+            resource =>
+                resource.AllowEdit(edit =>
+                {
+                    edit.Fields(fields =>
+                    {
+                        fields.Add(product => product.Name);
+                        fields.Add(product => product.Price);
+                    });
+                    edit.Events(events =>
+                        events.OnUpdating = (context, _) =>
+                        {
+                            var replacement = new Product
+                            {
+                                Number = 99,
+                                Name = context.Entity.Name,
+                                Price = context.Entity.Price,
+                                CategoryId = context.Entity.CategoryId,
+                                Hidden = false,
+                            };
+                            context.Entry.CurrentValues.SetValues(context.Entry.OriginalValues);
+                            context.Entity.Hidden = true;
+                            context.Db.Add(replacement);
+                            context.ReplaceWith(replacement);
+
+                            return Task.CompletedTask;
+                        }
+                    );
+                }),
+            configureServices: services =>
+                services.AddScoped<IResourceValidator<Product>>(_ => new ForbiddenNameValidator())
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products/edit/2");
+        values["Entity.Name"] = "Forbidden";
+        values["Entity.Price"] = "25";
+
+        // Act
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/edit/2",
+            new FormUrlEncodedContent(values)
+        );
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert
+            .That(document.QuerySelector("[data-valmsg-for='Entity.Name']")!.TextContent)
+            .Contains("Name is forbidden.");
+        await Assert
+            .That(document.QuerySelector("input[name='Entity.Name']")!.GetAttribute("value"))
+            .IsEqualTo("Forbidden");
+        using var scope = sut.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+        var original = await db.Set<Product>().SingleAsync(product => product.Number == 2);
+        await Assert.That(original.Hidden).IsFalse();
+        await Assert
+            .That(await db.Set<Product>().AnyAsync(product => product.Number == 99))
+            .IsFalse();
+    }
+
+    [Test]
+    public async Task OnUpdating_ReplaceWith_InlineRowEditUsesReplacementKey()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+        {
+            resource.Events(events =>
+                events.OnQuerying = (context, _) =>
+                {
+                    context.Query = context.Query.Where(product => !product.Hidden);
+
+                    return Task.CompletedTask;
+                }
+            );
+            resource.Index(index =>
+                index.AddTable(
+                    "table",
+                    table =>
+                        table.EnableInlineEditing(inline =>
+                            inline.AfterSave = InlineRowAfterSave.KeepInPlace
+                        )
+                )
+            );
+            resource.AllowDelete();
+            resource.AllowEdit(edit =>
+            {
+                edit.Fields(fields =>
+                {
+                    fields.Add(product => product.Name);
+                    fields.Add(product => product.Price);
+                });
+                edit.Events(events =>
+                    events.OnUpdating = (context, _) =>
+                    {
+                        var replacement = new Product
+                        {
+                            Number = 99,
+                            Name = context.Entity.Name,
+                            Price = context.Entity.Price,
+                            CategoryId = context.Entity.CategoryId,
+                            Hidden = false,
+                        };
+                        context.Entry.CurrentValues.SetValues(context.Entry.OriginalValues);
+                        context.Entity.Hidden = true;
+                        context.Db.Add(replacement);
+                        context.ReplaceWith(replacement);
+
+                        return Task.CompletedTask;
+                    }
+                );
+            });
+        });
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products");
+        values["rows[2].Name"] = "Apple v2";
+        values["rows[2].Price"] = "25";
+
+        // Act
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/editrow/2",
+            new FormUrlEncodedContent(values)
+        );
+        var rows = (await response.ReadRowsAsync()).QuerySelectorAll("tbody > tr");
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(rows.Length).IsEqualTo(1);
+        await Assert.That(rows[0].GetAttribute("data-key")).IsEqualTo("99");
+        await Assert
+            .That(rows[0].QuerySelectorAll("td").Take(3).Select(cell => cell.TextContent.Trim()))
+            .IsEquivalentTo(["99", "Apple v2", "25"]);
+    }
+
+    [Test]
+    public async Task OnUpdating_ReplaceWithAndHandled_PassesReplacementToOnUpdatedAndSkipsValidation()
+    {
+        // Arrange
+        var validatedNumbers = new ConcurrentQueue<int>();
+        var updatedNumbers = new ConcurrentQueue<int>();
+        await using var sut = await EfCoreTestHost.CreateAsync(
+            resource =>
+                resource.AllowEdit(edit =>
+                {
+                    edit.Fields(fields => fields.Add(product => product.Name));
+                    edit.Events(events =>
+                    {
+                        events.OnUpdating = async (context, cancellationToken) =>
+                        {
+                            var replacement = new Product
+                            {
+                                Number = 99,
+                                Name = context.Entity.Name,
+                                Price = context.Entity.Price,
+                                CategoryId = context.Entity.CategoryId,
+                                Hidden = false,
+                            };
+                            context.Entry.CurrentValues.SetValues(context.Entry.OriginalValues);
+                            context.Entity.Hidden = true;
+                            context.Db.Add(replacement);
+                            await context.Db.SaveChangesAsync(cancellationToken);
+                            context.ReplaceWith(replacement);
+                            context.Handled();
+                        };
+                        events.OnUpdated = (context, _) =>
+                        {
+                            updatedNumbers.Enqueue(context.Entity.Number);
+
+                            return Task.CompletedTask;
+                        };
+                    });
+                }),
+            configureServices: services =>
+                services.AddScoped<IResourceValidator<Product>>(_ => new RecordingValidator(
+                    validatedNumbers
+                ))
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products/edit/2");
+        values["Entity.Name"] = "Handled replacement";
+
+        // Act
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/edit/2",
+            new FormUrlEncodedContent(values)
+        );
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(validatedNumbers).IsEmpty();
+        await Assert.That(updatedNumbers).IsEquivalentTo([99]);
+    }
+
+    private sealed class RecordingValidator(ConcurrentQueue<int> numbers)
+        : IResourceValidator<Product>
+    {
+        public Task ValidateAsync(
+            ResourceValidationContext<Product> context,
+            CancellationToken cancellationToken
+        )
+        {
+            numbers.Enqueue(context.Resource.Number);
+
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class ForbiddenNameValidator : IResourceValidator<Product>
+    {
+        public Task ValidateAsync(
+            ResourceValidationContext<Product> context,
+            CancellationToken cancellationToken
+        )
+        {
+            if (context.Resource.Name == "Forbidden")
+            {
+                context.Fail(nameof(Product.Name), "Name is forbidden.");
+            }
+
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class PricingEvents(CatalogDbContext db) : EfCoreCreateEvents<Product, Product>

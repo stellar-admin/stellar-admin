@@ -32,6 +32,10 @@ public sealed class EfCoreSaveContext<TEntity, TModel> : EfCoreFormContext<TEnti
 
     internal bool IsHandled { get; private set; }
 
+    internal TEntity? Replacement { get; private set; }
+
+    internal TEntity SavedEntity => Replacement ?? Entity;
+
     internal EfCoreSaveContext(
         DbContext db,
         TEntity entity,
@@ -120,4 +124,27 @@ public sealed class EfCoreSaveContext<TEntity, TModel> : EfCoreFormContext<TEnti
     ///     <c>UserManager</c>. Its saves are part of the form's transaction.
     /// </remarks>
     public void Handled() => IsHandled = true;
+
+    /// <summary>
+    ///     Replaces the entity that is validated, passed to the post-save event and used for the
+    ///     operation's returned key.
+    /// </summary>
+    /// <param name="replacement">The entity that replaces the current record.</param>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="replacement" /> is <see langword="null" />.
+    /// </exception>
+    /// <remarks>
+    ///     Use this in an append-only or versioned update when the event archives
+    ///     <see cref="EfCoreFormContext{TEntity, TModel}.Entity" /> and inserts a new row instead.
+    ///     <see cref="EfCoreFormContext{TEntity, TModel}.Entity" /> and <see cref="Entry" />
+    ///     continue to refer to the original entity, and the caller controls change tracking on
+    ///     <see cref="EfCoreFormContext{TEntity, TModel}.Db" /> (for example, calling
+    ///     <c>context.Db.Add(replacement)</c>).
+    /// </remarks>
+    public void ReplaceWith(TEntity replacement)
+    {
+        ArgumentNullException.ThrowIfNull(replacement);
+
+        Replacement = replacement;
+    }
 }

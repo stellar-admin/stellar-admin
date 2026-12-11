@@ -83,20 +83,28 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             { } failed
         )
         {
+            if (context.Replacement is not null)
+            {
+                form.SetEntity(model!, entity);
+            }
+
             return failed;
         }
 
+        var savedEntity = context.SavedEntity;
+        var savedModel = GetSavedModel(context, form);
         if (events is not null)
         {
             await RunSavedEventAsync(
-                () => events.CreatedAsync(new(Db, entity, model, services), cancellationToken),
+                () =>
+                    events.CreatedAsync(new(Db, savedEntity, savedModel, services), cancellationToken),
                 "created",
                 cancellationToken
             );
         }
 
         return _resourceOptions.KeySelector is { } key
-            ? ResourceOperationResult.Success(key(entity))
+            ? ResourceOperationResult.Success(key(savedEntity))
             : ResourceOperationResult.Success();
     }
 
@@ -327,16 +335,21 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             return failed;
         }
 
+        var savedEntity = context.SavedEntity;
+        var savedModel = GetSavedModel(context, form);
         if (events is not null)
         {
             await RunSavedEventAsync(
-                () => events.UpdatedAsync(new(Db, entity, model, services), cancellationToken),
+                () =>
+                    events.UpdatedAsync(new(Db, savedEntity, savedModel, services), cancellationToken),
                 "updated",
                 cancellationToken
             );
         }
 
-        return ResourceOperationResult.Success();
+        return _resourceOptions.KeySelector is { } key
+            ? ResourceOperationResult.Success(key(savedEntity))
+            : ResourceOperationResult.Success();
     }
 
     // The request's includes, sort and page of the narrowed entities. The fields read through the references on their
@@ -682,14 +695,34 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     ) =>
         ResourceValidatorRunner.ValidateAsync<TEntity, TModel>(
             services,
-            context.Entity,
-            context.Model,
+            context.SavedEntity,
+            GetSavedModel(context, form),
             operation,
             _resourceOptions.ValidatorTypes,
             formValidatorTypes,
             form.Property?.Name,
             cancellationToken
         );
+
+    private static TModel GetSavedModel<TModel>(
+        EfCoreSaveContext<TEntity, TModel> context,
+        EfCoreFormEntity form
+    )
+    {
+        if (context.Replacement is not { } replacement)
+        {
+            return context.Model;
+        }
+
+        if (form.Property is null)
+        {
+            return (TModel)(object)replacement;
+        }
+
+        form.SetEntity(context.Model!, replacement);
+
+        return context.Model;
+    }
 
     private IEnumerable<string> FindDisplayIncludePaths(
         IEntityType entityType,

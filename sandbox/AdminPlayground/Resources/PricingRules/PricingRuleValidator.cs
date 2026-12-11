@@ -114,39 +114,24 @@ public sealed class PricingRuleValidator(ApplicationDbContext db)
     }
 }
 
-public sealed class EditPricingRuleValidator(IExternalValidator<PricingRule> ruleValidator)
-    : IResourceValidator<EditPricingRuleModel>
+public sealed class PricingRuleEditNotesValidator : IResourceValidator<PricingRule>
 {
-    public async Task ValidateAsync(
-        ResourceValidationContext<EditPricingRuleModel> context,
+    public Task ValidateAsync(
+        ResourceValidationContext<PricingRule> context,
         CancellationToken cancellationToken
     )
     {
-        var model = context.Resource;
-        var candidate = new PricingRule
-        {
-            Id = model.Id,
-            RuleId = model.RuleId,
-            Name = model.Name,
-            Carriers = model.Carriers,
-            Markets = model.Markets,
-            Active = model.Active,
-            Options = model.Options,
-            Notes = model.Notes,
-        };
-
-        var result = await ruleValidator.ValidateAsync(candidate, cancellationToken);
-        foreach (var error in result.Errors)
-        {
-            context.Fail(error.PropertyName, error.ErrorMessage);
-        }
-
-        if (string.IsNullOrWhiteSpace(model.Notes))
+        if (
+            context.Operation == ResourceValidationOperation.Edit
+            && string.IsNullOrWhiteSpace(context.Resource.Notes)
+        )
         {
             context.Fail(
-                nameof(EditPricingRuleModel.Notes),
+                nameof(PricingRule.Notes),
                 "Provide a note explaining why this version was created."
             );
         }
+
+        return Task.CompletedTask;
     }
 }

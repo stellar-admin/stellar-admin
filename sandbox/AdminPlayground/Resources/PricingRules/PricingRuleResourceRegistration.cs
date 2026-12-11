@@ -171,14 +171,9 @@ internal static class PricingRuleResourceRegistration
             resource.AllowCreate(create =>
             {
                 create.Events(events =>
-                {
                     events.OnCreating = (context, _) =>
                     {
                         var id = Guid.NewGuid();
-                        var userName =
-                            context.Services.GetService<IHttpContextAccessor>()?.HttpContext?.User
-                                ?.Identity?.Name
-                            ?? "playground@voyager.test";
 
                         context.Entity.Id = id;
                         context.Entity.RuleId = id;
@@ -191,117 +186,61 @@ internal static class PricingRuleResourceRegistration
                         );
                         context.Entity.IsArchive = false;
                         context.Entity.IsDeleted = false;
-                        context.Entity.UserName = userName;
+                        context.Entity.UserName = GetUserName(context.Services);
                         context.Entity.DateChanged = DateTime.UtcNow;
                         context.Entity.Notes = context.Entity.Notes.Trim();
+
+                        return Task.CompletedTask;
+                    }
+                );
+
+                create.Fields(fields => ConfigureFormFields(fields, isEdit: false));
+            });
+
+            resource.AllowEdit(edit =>
+            {
+                edit.Events(events =>
+                {
+                    events.OnLoaded = (context, _) =>
+                    {
+                        context.Entity.Notes = string.Empty;
+
+                        return Task.CompletedTask;
+                    };
+
+                    events.OnUpdating = (context, _) =>
+                    {
+                        var current = context.Entity;
+                        var next = new PricingRule
+                        {
+                            Id = Guid.NewGuid(),
+                            RuleId = current.RuleId,
+                            Name = current.Name.Trim(),
+                            Carriers = PricingRuleFormatting.NormalizeCodes(current.Carriers),
+                            Markets = PricingRuleFormatting.NormalizeCodes(current.Markets),
+                            Active = current.Active,
+                            Options = current.Options,
+                            IsArchive = false,
+                            IsDeleted = false,
+                            UserName = GetUserName(context.Services),
+                            DateChanged = DateTime.UtcNow,
+                            Notes = current.Notes.Trim(),
+                        };
+
+                        context.Entry.CurrentValues.SetValues(context.Entry.OriginalValues);
+                        current.IsArchive = true;
+
+                        context.Db.Add(next);
+                        context.ReplaceWith(next);
 
                         return Task.CompletedTask;
                     };
                 });
 
-                create.Fields(fields =>
-                {
-                    fields.Add(rule => rule.Name);
-                    fields.Add(rule => rule.Active);
-                    fields
-                        .Add(rule => rule.Carriers)
-                        .HasConversion(
-                            convert: PricingRuleFormatting.ParseCodes,
-                            convertBack: PricingRuleFormatting.NormalizeCodes
-                        )
-                        .UseSelectEditor(select => select.UseItems(CarrierChoices));
-                    fields.Add(
-                        rule => rule.Markets,
-                        field =>
-                        {
-                            field.Description =
-                                "Enter 2-letter country codes separated by spaces, commas, or new lines. Saved trimmed, uppercased, deduplicated, and sorted.";
-                            field
-                                .HasConversion(
-                                    convert: value => value,
-                                    convertBack: PricingRuleFormatting.NormalizeCodes
-                                )
-                                .UseTextareaEditor();
-                        }
-                    );
-                    fields.Add(
-                        rule => rule.Options,
-                        field =>
-                        {
-                            field.Description = "Baggage tiers stored as a JSON array.";
-                            field
-                                .HasConversion(
-                                    convert: PricingRuleFormatting.DeserializeOptions,
-                                    convertBack: PricingRuleFormatting.SerializeOptions
-                                )
-                                .UseEditor<PricingOptionsEditor>();
-                        }
-                    );
-                    fields.Add(
-                        rule => rule.Notes,
-                        field =>
-                        {
-                            field.Description = "Optional note for the initial version.";
-                            field.UseTextareaEditor();
-                        }
-                    );
-                });
-            });
-
-            resource.AllowEdit<EditPricingRuleModel, EditPricingRuleHandler>(edit =>
-            {
-                edit.Fields(fields =>
-                {
-                    fields.Add(model => model.Name);
-                    fields.Add(model => model.Active);
-                    fields
-                        .Add(model => model.Carriers)
-                        .HasConversion(
-                            convert: PricingRuleFormatting.ParseCodes,
-                            convertBack: PricingRuleFormatting.NormalizeCodes
-                        )
-                        .UseSelectEditor(select => select.UseItems(CarrierChoices));
-                    fields.Add(
-                        model => model.Markets,
-                        field =>
-                        {
-                            field.Description =
-                                "Enter 2-letter country codes separated by spaces, commas, or new lines. Saved trimmed, uppercased, deduplicated, and sorted.";
-                            field
-                                .HasConversion(
-                                    convert: value => value,
-                                    convertBack: PricingRuleFormatting.NormalizeCodes
-                                )
-                                .UseTextareaEditor();
-                        }
-                    );
-                    fields.Add(
-                        model => model.Options,
-                        field =>
-                        {
-                            field.Description = "Baggage tiers stored as a JSON array.";
-                            field
-                                .HasConversion(
-                                    convert: PricingRuleFormatting.DeserializeOptions,
-                                    convertBack: PricingRuleFormatting.SerializeOptions
-                                )
-                                .UseEditor<PricingOptionsEditor>();
-                        }
-                    );
-                    fields.Add(
-                        model => model.Notes,
-                        field =>
-                        {
-                            field.Title = "Change note";
-                            field.Description =
-                                "Required. Recorded on the new version; never prefilled from the previous version.";
-                            field.UseTextareaEditor();
-                        }
-                    );
-                });
+                edit.Fields(fields => ConfigureFormFields(fields, isEdit: true));
 
                 edit.Widgets(widgets =>
-                    AddHistoryWidget(widgets, model => new(model.RuleId, model.Id))
+                    AddHistoryWidget(widgets, rule => new(rule.RuleId, rule.Id))
                 );
             });
 
@@ -315,10 +254,6 @@ internal static class PricingRuleResourceRegistration
                 delete.Events(events =>
                     events.OnDeleting = async (context, cancellationToken) =>
                     {
-                        var userName =
-                            context.Services.GetService<IHttpContextAccessor>()?.HttpContext?.User
-                                ?.Identity?.Name
-                            ?? "playground@voyager.test";
                         var current = context.Entity;
                         current.IsArchive = true;
 
@@ -334,7 +269,7 @@ internal static class PricingRuleResourceRegistration
                                 Options = current.Options,
                                 IsArchive = false,
                                 IsDeleted = true,
-                                UserName = userName,
+                                UserName = GetUserName(context.Services),
                                 DateChanged = DateTime.UtcNow,
                                 Notes = "Deleted via admin panel",
                             }
@@ -347,6 +282,71 @@ internal static class PricingRuleResourceRegistration
             });
         });
     }
+
+    private static void ConfigureFormFields(
+        ResourceFieldsBuilder<PricingRule> fields,
+        bool isEdit
+    )
+    {
+        fields.Add(rule => rule.Name);
+        fields.Add(rule => rule.Active);
+        fields
+            .Add(rule => rule.Carriers)
+            .HasConversion(
+                convert: PricingRuleFormatting.ParseCodes,
+                convertBack: PricingRuleFormatting.NormalizeCodes
+            )
+            .UseSelectEditor(select => select.UseItems(CarrierChoices));
+        fields.Add(
+            rule => rule.Markets,
+            field =>
+            {
+                field.Description =
+                    "Enter 2-letter country codes separated by spaces, commas, or new lines. Saved trimmed, uppercased, deduplicated, and sorted.";
+                field
+                    .HasConversion(
+                        convert: value => value,
+                        convertBack: PricingRuleFormatting.NormalizeCodes
+                    )
+                    .UseTextareaEditor();
+            }
+        );
+        fields.Add(
+            rule => rule.Options,
+            field =>
+            {
+                field.Description = "Baggage tiers stored as a JSON array.";
+                field
+                    .HasConversion(
+                        convert: PricingRuleFormatting.DeserializeOptions,
+                        convertBack: PricingRuleFormatting.SerializeOptions
+                    )
+                    .UseEditor<PricingOptionsEditor>();
+            }
+        );
+        fields.Add(
+            rule => rule.Notes,
+            field =>
+            {
+                if (isEdit)
+                {
+                    field.Title = "Change note";
+                    field.Description =
+                        "Required. Recorded on the new version; never prefilled from the previous version.";
+                }
+                else
+                {
+                    field.Description = "Optional note for the initial version.";
+                }
+
+                field.UseTextareaEditor();
+            }
+        );
+    }
+
+    private static string GetUserName(IServiceProvider services) =>
+        services.GetService<IHttpContextAccessor>()?.HttpContext?.User?.Identity?.Name
+        ?? "playground@voyager.test";
 
     private static void AddHistoryWidget<TRecord>(
         WidgetsBuilder<RecordWidgetContext<TRecord>> widgets,

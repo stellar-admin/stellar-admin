@@ -53,7 +53,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<CustomerDataSource>();
 builder.Services.AddScoped<IExternalValidator<AncillariesSetting>, AncillariesSettingValidator>();
 builder.Services.AddScoped<IExternalValidator<PricingRule>, PricingRuleValidator>();
-builder.Services.AddScoped<IResourceValidator<EditPricingRuleModel>, EditPricingRuleValidator>();
+builder.Services.AddScoped<IResourceValidator<PricingRule>, PricingRuleEditNotesValidator>();
 builder.Services.AddScoped(typeof(IResourceValidator<>), typeof(ExternalResourceValidator<>));
 builder.Services.AddStellarAdmin(admin =>
 {
