@@ -1,6 +1,8 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using StellarAdmin.Resources;
 using StellarAdmin.Resources.Editors;
 using StellarAdmin.Resources.Options;
@@ -91,6 +93,16 @@ internal static class EfCoreResourceReference
             DescriptionExpression = options.Reference.Description,
             Media = CreateMedia(options.Reference),
             OrderQuery = reference.OrderQuery ?? FindDefaultOrder(options),
+            PrepareQuery = (db, services, query, cancellationToken) =>
+                services
+                    .GetRequiredService<IOptions<EfCoreResourceOptions<TEntity>>>()
+                    .Value.QueryAsync(
+                        db,
+                        services,
+                        query,
+                        EfCoreQueryKind.Reference,
+                        cancellationToken
+                    ),
             SearchExpressions = reference.SearchExpressions,
             SearchPredicate =
                 reference.SearchExpressions.Count == 0

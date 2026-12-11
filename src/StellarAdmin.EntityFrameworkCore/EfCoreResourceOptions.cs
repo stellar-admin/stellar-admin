@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Resources.Options;
 
 namespace StellarAdmin.EntityFrameworkCore;
@@ -13,6 +15,37 @@ internal sealed class EfCoreResourceOptions<TEntity>
     internal EfCoreFormEntity? CreateEntity { get; set; }
 
     internal EfCoreFormEntity? EditEntity { get; set; }
+
+    internal EfCoreResourceEvents<TEntity> Events { get; set; } = new();
+
+    // The events class UseEvents registers, which replaces Events
+    internal Type? EventsType { get; set; }
+
+    internal bool HasEvents { get; set; }
+
+    internal EfCoreResourceEvents<TEntity>? GetEvents(IServiceProvider services) =>
+        !HasEvents ? null
+        : EventsType is { } type ? (EfCoreResourceEvents<TEntity>)services.GetRequiredService(type)
+        : Events;
+
+    internal async Task<IQueryable<TEntity>> QueryAsync(
+        DbContext db,
+        IServiceProvider services,
+        IQueryable<TEntity> query,
+        EfCoreQueryKind kind,
+        CancellationToken cancellationToken
+    )
+    {
+        if (GetEvents(services) is not { } events)
+        {
+            return query;
+        }
+
+        var context = new EfCoreQueryContext<TEntity>(db, query, kind, services);
+        await events.QueryingAsync(context, cancellationToken);
+
+        return context.Query;
+    }
 
     // Where a form's model holds the entity: as configured for the form's model, the model itself when it's the entity,
     // or null for a model of the app's own handler

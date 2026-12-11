@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using StellarAdmin.Resources.Editors;
 
 namespace StellarAdmin.EntityFrameworkCore;
@@ -11,6 +12,14 @@ internal abstract class EfCoreLookupItemsOptions<TEntity>(
 {
     // False when EF Core can't translate the title, so searches and ordering don't use it
     internal bool CanQueryTitle { get; init; } = true;
+
+    internal Func<
+        DbContext,
+        IServiceProvider,
+        IQueryable<TEntity>,
+        CancellationToken,
+        Task<IQueryable<TEntity>>
+    >? PrepareQuery { get; init; }
 
     internal (Type ModelType, string Navigation)? Reference { get; set; }
 

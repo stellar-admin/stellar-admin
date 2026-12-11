@@ -37,18 +37,20 @@ internal static class EfCoreDataLayoutLoader
             );
     }
 
-    private static Task<ResourceListResult<TItem>> ListAsync<TEntity, TItem, THandler>(
+    private static async Task<ResourceListResult<TItem>> ListAsync<TEntity, TItem, THandler>(
         IServiceProvider provider,
         ResourceListRequest request,
         CancellationToken cancellationToken
     )
         where TEntity : class
-        where THandler : class, IEfCoreDataLayoutHandler<TEntity, TItem> =>
-        provider
+        where THandler : class, IEfCoreDataLayoutHandler<TEntity, TItem>
+    {
+        var entities = await provider
+            .GetRequiredService<EfCoreResourceDataSource<TEntity>>()
+            .NarrowAsync(request, cancellationToken);
+
+        return await provider
             .GetRequiredService<THandler>()
-            .ListAsync(
-                provider.GetRequiredService<EfCoreResourceDataSource<TEntity>>().Narrow(request),
-                request,
-                cancellationToken
-            );
+            .ListAsync(entities, request, cancellationToken);
+    }
 }

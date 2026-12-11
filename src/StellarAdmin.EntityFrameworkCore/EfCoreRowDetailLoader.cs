@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace StellarAdmin.EntityFrameworkCore;
 
@@ -20,9 +21,18 @@ internal static class EfCoreRowDetailLoader
                 return null;
             }
 
+            var query = await services
+                .GetRequiredService<IOptions<EfCoreResourceOptions<TEntity>>>()
+                .Value.QueryAsync(
+                    db,
+                    services,
+                    db.Set<TEntity>().AsNoTracking(),
+                    EfCoreQueryKind.Read,
+                    cancellationToken
+                );
+
             // A list distinguishes a missing entity from a projection to a default value
-            var models = await db.Set<TEntity>()
-                .AsNoTracking()
+            var models = await query
                 .Where(predicate)
                 .Select(select)
                 .Take(1)

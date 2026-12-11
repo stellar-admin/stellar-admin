@@ -41,6 +41,14 @@ internal static class PricingRuleResourceRegistration
         admin.AddEfCoreResource<PricingRule>(resource =>
         {
             resource.UseTitle(rule => rule.Name);
+            resource.Events(events =>
+                events.OnQuerying = (context, _) =>
+                {
+                    context.Query = context.Query.Where(rule => !rule.IsArchive && !rule.IsDeleted);
+
+                    return Task.CompletedTask;
+                }
+            );
             resource.SidebarItem(item =>
             {
                 item.Group = "Commerce";
@@ -50,20 +58,11 @@ internal static class PricingRuleResourceRegistration
 
             resource.Index(index =>
             {
-                // Phase 2 will move !r.IsArchive && !r.IsDeleted to resource.Where(...)
                 index.EnableScopes(scopes =>
                 {
-                    scopes.Add(
-                        "active",
-                        "Active",
-                        rule => !rule.IsArchive && !rule.IsDeleted && rule.Active
-                    );
-                    scopes.Add(
-                        "inactive",
-                        "Inactive",
-                        rule => !rule.IsArchive && !rule.IsDeleted && !rule.Active
-                    );
-                    scopes.Add("all", "All", rule => !rule.IsArchive && !rule.IsDeleted);
+                    scopes.Add("active", "Active", rule => rule.Active);
+                    scopes.Add("inactive", "Inactive", rule => !rule.Active);
+                    scopes.Add("all", "All");
                     scopes.DefaultScope = "active";
                 });
 

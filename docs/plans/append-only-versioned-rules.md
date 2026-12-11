@@ -1,6 +1,6 @@
 # Append-only versioned rules
 
-Status: proposed (2026-12-11) on branch `append-only-versioned-rules`.
+Status: in progress (2026-12-11) on branch `append-only-versioned-rules`. Phases 1 and 2 complete.
 
 Prove out a real-world append-only versioned entity scenario in `AdminPlayground` (`PricingRule` with `PricingOption` JSON rows) and fill the generic StellarAdmin gaps it exposes. The goal is not an append-only-specific feature, but a clean set of general-purpose capabilities that also cover soft-delete, multi-tenant filtering, audit trails and custom delete workflows without forcing applications onto a custom data source.
 
@@ -46,14 +46,14 @@ Recreate the scenario in `sandbox/AdminPlayground` using what works today so we 
    - `PricingRuleHistoryWidget` (`RecordWidgetContext`) in `WidgetPlacement.Aside` on both `AllowEdit` and `AllowView`.
    - A `SaveChangesInterceptor` recording cache tag invalidations on create, edit and delete.
 
-### Phase 2 — Resource-level base filter (`EfCoreResourceBuilder<TEntity>.Where(...)`)
+### Phase 2 — Resource-level query events (`EfCoreResourceBuilder<TEntity>.Events(...)` / `UseEvents<TEvents>()`) — completed
 
-Add `Where(Expression<Func<TEntity, bool>> predicate)` on `EfCoreResourceBuilder<TEntity>`.
+Add resource-level query interception using the same `Events` / `UseEvents<TEvents>()` pattern as create and edit forms so applications can apply base `Where` filters, `Include` navigations, `IgnoreQueryFilters`, `AsSplitQuery`, or DI-backed tenant filters consistently.
 
-1. Store base filter predicates on `EfCoreResourceOptions<TEntity>`.
-2. Apply them in `EfCoreResourceDataSource.Narrow(...)` (index, scopes, search, inline row reloads), `FindEntityByKeyAsync(...)` (view, edit, update, delete so archived/deleted rows 404), and `EfCoreResourceReference` (lookups inherit the base filter automatically).
-3. Add unit and EF Core integration tests.
-4. Wire `resource.Where(r => !r.IsArchive && !r.IsDeleted)` into `AdminPlayground`, remove the duplicated predicate from scopes, and verify archived rows 404 on direct edit/view URLs while still appearing in `PricingRuleHistoryWidget`.
+1. Added `EfCoreQueryKind` (`List`, `Read`, `Write`, `Reference`), `EfCoreQueryContext<TEntity>` (`Db`, `Query`, `Kind`, `Services`), `EfCoreResourceEvents<TEntity>` (`OnQuerying` / `QueryingAsync`), and `Events(...)` / `UseEvents<TEvents>()` on `EfCoreResourceBuilder<TEntity>`.
+2. Applied `OnQuerying` in `EfCoreResourceDataSource` (`NarrowAsync` for index, scopes, search, counts and custom data layouts; `FindEntityByKeyAsync` for view, edit, update and delete), `EfCoreRowDetailLoader`, and `EfCoreResourceReference` / `EfCoreLookupItems` (pickable reference choices inherit the query event while already-selected values remain displayable).
+3. Added `ResourceQueryEventsTests` (6 tests; full `StellarAdmin.EntityFrameworkCore.IntegrationTests` suite passes: 217/217).
+4. Wired `resource.Events(events => events.OnQuerying = ...)` into `PricingRuleResourceRegistration` in `AdminPlayground`, removed the duplicated `!IsArchive && !IsDeleted` predicate from scopes, and verified archived/deleted rows return 404 on direct `/view/{id}` and `/edit/{id}` URLs.
 
 ### Phase 3 — Generic Delete hooks (`AllowDelete<THandler>()` and EF `OnDeleting` / `OnDeleted`)
 

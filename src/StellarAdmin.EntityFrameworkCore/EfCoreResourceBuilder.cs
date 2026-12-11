@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using StellarAdmin.Resources.Builders;
 using StellarAdmin.Resources.Options;
 
@@ -147,6 +148,30 @@ public sealed class EfCoreResourceBuilder<TEntity>
     }
 
     /// <summary>
+    ///     Configures the events that run when the resource queries its entities.
+    /// </summary>
+    /// <param name="configure">A delegate that sets the events' delegates.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    /// <remarks>
+    ///     An events class set with <see cref="UseEvents{TEvents}" /> replaces these delegates.
+    /// </remarks>
+    public EfCoreResourceBuilder<TEntity> Events(Action<EfCoreResourceEvents<TEntity>> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        Services.Configure<EfCoreResourceOptions<TEntity>>(options =>
+        {
+            options.HasEvents = true;
+            configure(options.Events);
+        });
+
+        return this;
+    }
+
+    /// <summary>
     ///     Configures the index page and adds its data layouts.
     /// </summary>
     /// <param name="configure">
@@ -209,6 +234,28 @@ public sealed class EfCoreResourceBuilder<TEntity>
         Services.Configure<EfCoreResourceOptions<TEntity>>(options =>
             options.ContextType = typeof(TContext)
         );
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Runs the resource's events from a class that the request's services create.
+    /// </summary>
+    /// <typeparam name="TEvents">The type of the events class.</typeparam>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <remarks>
+    ///     Registers <typeparamref name="TEvents" /> as a scoped service if it isn't registered
+    ///     already, so its constructor can take services.
+    /// </remarks>
+    public EfCoreResourceBuilder<TEntity> UseEvents<TEvents>()
+        where TEvents : EfCoreResourceEvents<TEntity>
+    {
+        Services.TryAddScoped<TEvents>();
+        Services.Configure<EfCoreResourceOptions<TEntity>>(options =>
+        {
+            options.EventsType = typeof(TEvents);
+            options.HasEvents = true;
+        });
 
         return this;
     }

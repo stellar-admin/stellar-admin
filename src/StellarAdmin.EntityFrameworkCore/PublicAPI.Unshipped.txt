@@ -125,6 +125,24 @@ StellarAdmin.EntityFrameworkCore.EfCoreResourceIndexBuilder<TEntity>.AddTable<TI
 StellarAdmin.EntityFrameworkCore.EfCoreResourceIndexBuilder<TEntity>.AddTable<TItem, THandler>(string! key, System.Action<StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TEntity!, TItem>!>! configure) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceIndexBuilder<TEntity!>!
 static StellarAdmin.EntityFrameworkCore.LookupSelectEditorExtensions.UseItems<TEntity>(this StellarAdmin.Resources.Editors.LookupSelectEditor! editor, System.Linq.Expressions.Expression<System.Func<TEntity!, object?>!>! value, System.Linq.Expressions.Expression<System.Func<TEntity!, string!>!>! title) -> void
 static StellarAdmin.EntityFrameworkCore.LookupSelectEditorExtensions.UseItems<TEntity>(this StellarAdmin.Resources.Editors.LookupSelectEditor! editor, System.Linq.Expressions.Expression<System.Func<TEntity!, object?>!>! value, System.Linq.Expressions.Expression<System.Func<TEntity!, string!>!>! title, System.Action<StellarAdmin.EntityFrameworkCore.EfCoreLookupItemsBuilder<TEntity!>!>! configure) -> void
+StellarAdmin.EntityFrameworkCore.EfCoreQueryContext<TEntity>
+StellarAdmin.EntityFrameworkCore.EfCoreQueryContext<TEntity>.Db.get -> Microsoft.EntityFrameworkCore.DbContext!
+StellarAdmin.EntityFrameworkCore.EfCoreQueryContext<TEntity>.Kind.get -> StellarAdmin.EntityFrameworkCore.EfCoreQueryKind
+StellarAdmin.EntityFrameworkCore.EfCoreQueryContext<TEntity>.Query.get -> System.Linq.IQueryable<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreQueryContext<TEntity>.Query.set -> void
+StellarAdmin.EntityFrameworkCore.EfCoreQueryContext<TEntity>.Services.get -> System.IServiceProvider!
+StellarAdmin.EntityFrameworkCore.EfCoreQueryKind
+StellarAdmin.EntityFrameworkCore.EfCoreQueryKind.List = 0 -> StellarAdmin.EntityFrameworkCore.EfCoreQueryKind
+StellarAdmin.EntityFrameworkCore.EfCoreQueryKind.Read = 1 -> StellarAdmin.EntityFrameworkCore.EfCoreQueryKind
+StellarAdmin.EntityFrameworkCore.EfCoreQueryKind.Reference = 3 -> StellarAdmin.EntityFrameworkCore.EfCoreQueryKind
+StellarAdmin.EntityFrameworkCore.EfCoreQueryKind.Write = 2 -> StellarAdmin.EntityFrameworkCore.EfCoreQueryKind
+StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity>.Events(System.Action<StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity!>!>! configure) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity>.UseEvents<TEvents>() -> StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.EfCoreResourceEvents() -> void
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnQuerying.get -> System.Func<StellarAdmin.EntityFrameworkCore.EfCoreQueryContext<TEntity!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnQuerying.set -> void
+virtual StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.QueryingAsync(StellarAdmin.EntityFrameworkCore.EfCoreQueryContext<TEntity!>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 StellarAdmin.EntityFrameworkCore.LookupSelectEditorExtensions.extension(StellarAdmin.Resources.Editors.LookupSelectEditor!)
 StellarAdmin.EntityFrameworkCore.LookupSelectEditorExtensions.extension(StellarAdmin.Resources.Editors.LookupSelectEditor!).UseItems<TEntity>(System.Linq.Expressions.Expression<System.Func<TEntity!, object?>!>! value, System.Linq.Expressions.Expression<System.Func<TEntity!, string!>!>! title) -> void
 StellarAdmin.EntityFrameworkCore.LookupSelectEditorExtensions.extension(StellarAdmin.Resources.Editors.LookupSelectEditor!).UseItems<TEntity>(System.Linq.Expressions.Expression<System.Func<TEntity!, object?>!>! value, System.Linq.Expressions.Expression<System.Func<TEntity!, string!>!>! title, System.Action<StellarAdmin.EntityFrameworkCore.EfCoreLookupItemsBuilder<TEntity!>!>! configure) -> void

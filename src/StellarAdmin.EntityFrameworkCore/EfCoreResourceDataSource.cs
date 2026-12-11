@@ -81,7 +81,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         CancellationToken cancellationToken
     )
     {
-        var query = Narrow(request);
+        var query = await NarrowAsync(request, cancellationToken);
         var totalCount = await query.LongCountAsync(cancellationToken);
         query = Arrange(query, request);
 
@@ -171,10 +171,21 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             cancellationToken
         );
 
-    // The entities the request's keys, scope and search leave, which every data layout of the index starts from
-    internal IQueryable<TEntity> Narrow(ResourceListRequest request)
+    // The entities the resource's querying event, request's keys, scope and search leave, which every data layout of
+    // the index starts from
+    internal async Task<IQueryable<TEntity>> NarrowAsync(
+        ResourceListRequest request,
+        CancellationToken cancellationToken
+    )
     {
-        var query = Db.Set<TEntity>().AsNoTracking();
+        IQueryable<TEntity> query = Db.Set<TEntity>().AsNoTracking();
+        query = await efCoreOptions.Value.QueryAsync(
+            Db,
+            services,
+            query,
+            EfCoreQueryKind.List,
+            cancellationToken
+        );
         if (request.Keys is { } keys)
         {
             query = query.Where(EfCoreResourceKey.CreatePredicate<TEntity>(Db, keys));
@@ -380,7 +391,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                 "This record changed while you were working. Reload it and try again."
             );
 
-    private Task<TEntity?> FindEntityByKeyAsync(
+    private async Task<TEntity?> FindEntityByKeyAsync(
         string id,
         CancellationToken cancellationToken,
         bool noTracking = false,
@@ -389,7 +400,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     {
         if (!EfCoreResourceKey.TryCreatePredicate<TEntity>(Db, id, out var predicate))
         {
-            return Task.FromResult<TEntity?>(null);
+            return null;
         }
 
         var entityType = Db.Model.FindEntityType(typeof(TEntity))!;
@@ -398,6 +409,14 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         {
             query = query.AsNoTracking();
         }
+
+        query = await efCoreOptions.Value.QueryAsync(
+            Db,
+            services,
+            query,
+            noTracking ? EfCoreQueryKind.Read : EfCoreQueryKind.Write,
+            cancellationToken
+        );
 
         // Lookup editors display the selected item from the reference loaded with the entity, with
         // the references its text reads through, many-to-many fields show the related entities' keys,
@@ -457,7 +476,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             );
         }
 
-        return query.SingleOrDefaultAsync(predicate, cancellationToken);
+        return await query.SingleOrDefaultAsync(predicate, cancellationToken);
     }
 
     // An after-save event can't undo the save, so its exception is logged, and the form continues as saved

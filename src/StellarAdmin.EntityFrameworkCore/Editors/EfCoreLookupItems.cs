@@ -134,9 +134,8 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
         CancellationToken cancellationToken
     )
     {
-        var rows = await Query(services, model, null)
-            .Select(_projection)
-            .ToListAsync(cancellationToken);
+        var query = await QueryAsync(services, model, null, cancellationToken);
+        var rows = await query.Select(_projection).ToListAsync(cancellationToken);
 
         return rows.Select(CreateItem).ToArray();
     }
@@ -147,7 +146,8 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
         CancellationToken cancellationToken
     )
     {
-        var rows = await Query(services, query.Model, query.Term)
+        var entities = await QueryAsync(services, query.Model, query.Term, cancellationToken);
+        var rows = await entities
             .Skip(query.Skip)
             .Take(query.Take + 1)
             .Select(_projection)
@@ -327,10 +327,21 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
         return Expression.Lambda<Func<TEntity, bool>>(body, entity);
     }
 
-    // The items the form's filters keep, matching a search term, in order
-    private IOrderedQueryable<TEntity> Query(IServiceProvider services, object? model, string? term)
+    // The items the resource's querying event and form's filters keep, matching a search term, in order
+    private async Task<IOrderedQueryable<TEntity>> QueryAsync(
+        IServiceProvider services,
+        object? model,
+        string? term,
+        CancellationToken cancellationToken
+    )
     {
-        IQueryable<TEntity> entities = GetContext(services).Set<TEntity>().AsNoTracking();
+        var db = GetContext(services);
+        IQueryable<TEntity> entities = db.Set<TEntity>().AsNoTracking();
+        if (_options.PrepareQuery is { } prepare)
+        {
+            entities = await prepare(db, services, entities, cancellationToken);
+        }
+
         foreach (var formFilter in _options.FormFilters)
         {
             entities = entities.Where(formFilter(model));
