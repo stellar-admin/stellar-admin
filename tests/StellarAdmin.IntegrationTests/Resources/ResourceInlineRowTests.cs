@@ -831,6 +831,124 @@ public class ResourceInlineRowTests
         await Assert.That(store.Records[0].Cabin).IsNull();
     }
 
+    [Test]
+    public async Task EditRow_SaveReplacingKeyKeepingInPlace_LoadsAndRendersReplacementRow()
+    {
+        // Arrange
+        var state = new ProductState([new(7, "Notebook", 8.50m)]);
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            state,
+            resource =>
+            {
+                resource.UseKey(product => product.Id);
+                resource.AllowEdit<Product, KeyReplacingProductEditHandler>(builder =>
+                    builder.Fields(fields =>
+                    {
+                        fields.Add(product => product.Name);
+                        fields.Add(product => product.Price);
+                    })
+                );
+                resource.Index(index =>
+                    index.AddTable(
+                        "table",
+                        table =>
+                            table.EnableInlineEditing(inline =>
+                                inline.AfterSave = InlineRowAfterSave.KeepInPlace
+                            )
+                    )
+                );
+            }
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products/editrow/7");
+        values["rows[7].Name"] = "Fountain pen";
+        values["rows[7].Price"] = "12.00";
+        using var content = new FormUrlEncodedContent(values);
+
+        // Act
+        using var response = await client.PostAsync("/stellaradmin/products/editrow/7", content);
+
+        // Assert
+        var rows = (await response.ReadRowsAsync()).QuerySelectorAll("tbody > tr");
+        await Assert.That(rows.Length).IsEqualTo(1);
+        await Assert.That(rows[0].GetAttribute("data-key")).IsEqualTo("42");
+        await Assert.That(rows[0].TextContent).Contains("Fountain pen");
+        await Assert.That(state.ListRequests[^1].Keys).IsEquivalentTo(["42"]);
+    }
+
+    [Test]
+    public async Task EditRow_SaveReplacingKeyReloadingGrid_HighlightsReplacementRow()
+    {
+        // Arrange
+        var state = new ProductState([new(7, "Notebook", 8.50m)]);
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            state,
+            resource =>
+            {
+                resource.UseKey(product => product.Id);
+                resource.AllowEdit<Product, KeyReplacingProductEditHandler>(builder =>
+                    builder.Fields(fields =>
+                    {
+                        fields.Add(product => product.Name);
+                        fields.Add(product => product.Price);
+                    })
+                );
+                resource.Index(index =>
+                    index.AddTable("table", table => table.EnableInlineEditing())
+                );
+            }
+        );
+        using var client = sut.CreateClient();
+        var values = await PrepareForm(client, "/stellaradmin/products/editrow/7");
+        values["rows[7].Name"] = "Fountain pen";
+        values["rows[7].Price"] = "12.00";
+
+        // Act
+        using var response = await PostRowAsync(
+            client,
+            "/stellaradmin/products/editrow/7",
+            values
+        );
+
+        // Assert
+        var document = await response.ReadDocumentAsync();
+        var rows = document.QuerySelectorAll("#index-page-data-grid tbody > tr[data-key]");
+        await Assert
+            .That(rows.Select(row => row.GetAttribute("data-key")!))
+            .IsEquivalentTo(["42"]);
+        await Assert.That(rows[0].TextContent).Contains("Fountain pen");
+        await Assert.That(response.Headers.GetValues("SA-Saved-Row").Single()).IsEqualTo("42");
+        await Assert.That(response.Headers.Contains("SA-Toasts")).IsFalse();
+    }
+
+    private sealed class KeyReplacingProductEditHandler(ProductState state)
+        : IResourceEditHandler<Product>
+    {
+        public Task<Product?> FindAsync(string id, CancellationToken cancellationToken) =>
+            Task.FromResult(
+                state
+                    .Products.Where(product => product.Id.ToString() == id)
+                    .Select(product => new Product(product.Id, product.Name, product.Price))
+                    .FirstOrDefault()
+            );
+
+        public Task<ResourceOperationResult> UpdateAsync(
+            string id,
+            Product model,
+            CancellationToken cancellationToken
+        )
+        {
+            var index = state.Products.FindIndex(product => product.Id.ToString() == id);
+            if (index < 0)
+            {
+                return Task.FromResult(ResourceOperationResult.NotFound());
+            }
+
+            state.Products[index] = new Product(42, model.Name, model.Price);
+            return Task.FromResult(ResourceOperationResult.Success("42"));
+        }
+    }
+
     private sealed class InlineSelectRecord(int id, string name, Cabin? cabin)
     {
         public Cabin? Cabin { get; set; } = cabin;

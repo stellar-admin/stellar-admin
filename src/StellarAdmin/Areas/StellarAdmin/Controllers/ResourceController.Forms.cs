@@ -478,9 +478,10 @@ internal sealed partial class ResourceController<TResource>
             return await EditRowView(id, resource, query, cancellationToken);
         }
 
+        var key = result.Key ?? id;
         return inline.AfterSave == InlineRowAfterSave.ReloadGrid
-            ? await ReloadedGridView(query, id, null, cancellationToken)
-            : await SavedRowView(id, cancellationToken);
+            ? await ReloadedGridView(query, key, null, cancellationToken)
+            : await SavedRowView(key, cancellationToken);
     }
 
     [HttpGet]

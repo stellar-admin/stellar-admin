@@ -64,18 +64,13 @@ Bring Delete to parity with Create and Edit.
 3. Added integration tests in `ResourceDeleteTests` (19/19 passed) and `ResourceDeleteEventsTests` (5 tests; full `StellarAdmin.EntityFrameworkCore.IntegrationTests` suite passed: 222/222).
 4. Wired `AllowDelete` on `PricingRule` in `AdminPlayground` to archive the current row and insert an `IsDeleted = true` tombstone row inside `OnDeleting`.
 
-### Phase 4 — Delete confirmation input (required reason / `Notes`)
+### Phase 4 — Delete confirmation input (required reason / `Notes`) — deferred to custom actions
 
-Add a generic mechanism for `AllowDelete` to collect validated input in the confirmation dialog.
-
-1. Decide the API shape: `AllowDelete<TModel, THandler>()` (form fields rendered in the delete dialog, validated and passed to `IResourceDeleteHandler<TResource, TModel>`) versus a lighter confirmation-input API on `ResourceDeleteBuilder`.
-2. Update the delete dialog partial and `ResourceController.Delete` to bind, validate and surface errors when submission fails.
-3. Add unit and integration tests.
-4. Wire required `Notes` onto `PricingRule`'s delete confirmation in `AdminPlayground` and persist it onto the tombstone row.
+Deferred in favour of [custom-resource-actions.md](custom-resource-actions.md). Collecting validated user input in a dialog (such as a required delete or archive reason) belongs on a general-purpose custom resource actions feature rather than bolting form models onto `AllowDelete`. Until custom actions are built, `PricingRule`'s `AllowDelete` handler records a fixed tombstone note.
 
 ### Phase 5 — Polish and edge cases
 
-1. Honor `result.Key ?? id` in `ResourceController.EditRowPost` so inline edits cope when an update replaces the record key.
+1. **Done:** Honor `result.Key ?? id` in `ResourceController.EditRowPost` so inline edits (`KeepInPlace` and `ReloadGrid`) cope when an update replaces the record key (verified with 2 new tests in `ResourceInlineRowTests`: 36/36 passed).
 2. Evaluate running `ObjectValidator` on converted complex/collection values in `ConvertedFieldBinder` so `[Required]` on `PricingOption` properties works automatically with `HasConversion<List<PricingOption>>`.
 3. Decide whether `EfCoreSaveContext` should also support replacing the saved entity (for example `ReplaceWith(TEntity)`) in `OnUpdating`, or whether `AllowEdit<TModel, THandler>` is the cleaner recommended pattern for non-in-place updates.
 
