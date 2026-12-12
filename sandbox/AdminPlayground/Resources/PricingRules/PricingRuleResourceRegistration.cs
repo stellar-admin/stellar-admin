@@ -3,6 +3,7 @@ using System.Reflection;
 using AdminPlayground.Data;
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
+using StellarAdmin.Resources;
 using StellarAdmin.Resources.Builders;
 using StellarAdmin.Resources.Displays;
 using StellarAdmin.Resources.Editors;
@@ -110,6 +111,37 @@ internal static class PricingRuleResourceRegistration
                             );
                         });
                         table.DefaultSortByDescending(rule => rule.DateChanged);
+                    }
+                );
+
+                index.AddCards(
+                    "cards",
+                    cards =>
+                    {
+                        cards.Title = "Cards";
+                        cards.Icon = "layout-grid";
+                        cards.DefaultSortByDescending(rule => rule.DateChanged);
+                        cards.Card(card =>
+                        {
+                            card.Title(rule => rule.Name);
+                            card.Description(rule =>
+                                PricingRuleFormatting.FormatOptionsSummary(rule.Options)
+                            );
+                            card.Badge(rule => rule.Active ? "Active" : "Inactive");
+                            card.Fields(fields =>
+                            {
+                                fields.Layout = ResourceCardFieldLayout.Grid;
+                                fields
+                                    .Add(rule => PricingRuleFormatting.ParseCodes(rule.Carriers))
+                                    .UseDisplay<BadgeDisplay>()
+                                    .Title = "Carriers";
+                                fields
+                                    .Add(rule => PricingRuleFormatting.ParseCodes(rule.Markets))
+                                    .UseDisplay<BadgeDisplay>()
+                                    .Title = "Markets";
+                            });
+                            card.ActionsPlacement = ResourceCardActionsPlacement.Footer;
+                        });
                     }
                 );
             });
@@ -277,6 +309,100 @@ internal static class PricingRuleResourceRegistration
 
                         await context.Db.SaveChangesAsync(cancellationToken);
                         context.Handled();
+                    }
+                );
+            });
+
+            resource.Actions(actions =>
+            {
+                actions.AddAction<ClearPricingRuleCacheHandler>(
+                    "clear-cache",
+                    action =>
+                    {
+                        action.Label = "Clear cache";
+                        action.Icon = "refresh-cw";
+                        action.Confirm(confirm =>
+                        {
+                            confirm.Title = "Clear pricing rules cache";
+                            confirm.Message =
+                                "Clears the cached pricing rules so the next lookup reloads from the database.";
+                            confirm.ConfirmLabel = "Clear cache";
+                        });
+                    }
+                );
+
+                actions.AddRecordAction<DuplicatePricingRuleHandler>(
+                    "duplicate",
+                    action =>
+                    {
+                        action.Label = "Duplicate";
+                        action.Icon = "copy";
+                        action.Display = ResourceActionDisplay.Inline;
+                    }
+                );
+
+                actions.AddRecordAction<DeactivatePricingRuleHandler>(
+                    "deactivate",
+                    action =>
+                    {
+                        action.Label = "Deactivate";
+                        action.Icon = "pause";
+                        action.VisibleWhen(rule => rule.Active);
+                        action.Confirm(confirm =>
+                        {
+                            confirm.Title = "Deactivate pricing rule";
+                            confirm.Message =
+                                "Deactivating creates a new inactive version of this rule. History is preserved.";
+                            confirm.ConfirmLabel = "Deactivate";
+                        });
+                    }
+                );
+
+                actions.AddRecordAction<ActivatePricingRuleHandler>(
+                    "activate",
+                    action =>
+                    {
+                        action.Label = "Activate";
+                        action.Icon = "play";
+                        action.VisibleWhen(rule => !rule.Active);
+                        action.Confirm(confirm =>
+                        {
+                            confirm.Title = "Activate pricing rule";
+                            confirm.Message =
+                                "Activating creates a new active version of this rule. History is preserved.";
+                            confirm.ConfirmLabel = "Activate";
+                        });
+                    }
+                );
+
+                actions.AddRecordAction<ArchivePricingRuleInput, ArchivePricingRuleHandler>(
+                    "archive",
+                    action =>
+                    {
+                        action.Label = "Archive";
+                        action.Icon = "archive";
+                        action.Destructive = true;
+                        action.Display = ResourceActionDisplay.Overflow;
+                        action.Form(form =>
+                        {
+                            form.Title = "Archive pricing rule";
+                            form.Description =
+                                "Archives the current version and records a deleted tombstone version. History is preserved.";
+                            form.SubmitLabel = "Archive rule";
+                            form.Fields(fields =>
+                            {
+                                fields.Add(
+                                    input => input.Notes,
+                                    field =>
+                                    {
+                                        field.Title = "Reason";
+                                        field.Description =
+                                            "Required. Recorded on the tombstone version in the audit trail.";
+                                        field.UseTextareaEditor();
+                                    }
+                                );
+                            });
+                        });
                     }
                 );
             });

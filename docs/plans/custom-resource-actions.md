@@ -265,7 +265,7 @@ Verified (2026-12-12): `dotnet build tests/StellarAdmin.IntegrationTests/Stellar
 
 Verified (2026-12-12): `npm --prefix src/StellarAdmin/Client run fmt && npm --prefix src/StellarAdmin/Client run build:js`, `dotnet build tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj --no-restore -p:SkipClientBuild=true` (0 errors, 0 warnings in new files, `PublicAPI.Unshipped.txt` updated with 24 symbols), `dotnet test --project tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj --no-build` (873 passed, 0 failed, including 9 new tests in `ResourceActionRenderingTests`), and `dotnet test --project tests/StellarAdmin.Tests/StellarAdmin.Tests.csproj --no-build` (485 passed, 0 failed).
 
-### Phase 4 — `AdminPlayground` proof on `PricingRule`
+### Phase 4 — `AdminPlayground` proof on `PricingRule` (completed)
 
 1. Wire custom actions into `PricingRuleResourceRegistration` in `sandbox/AdminPlayground/Resources/PricingRules/`:
    - **"Archive"** (`AddRecordAction<ArchivePricingRuleInput, ArchivePricingRuleHandler>`): modal form with required `Notes` textarea, `Destructive = true`, `Display = ResourceActionDisplay.Overflow`, archives the current version and writes an `IsDeleted = true` tombstone row, returning `RedirectToIndex("Pricing rule archived.")`. This completes Phase 4 of [append-only-versioned-rules.md](append-only-versioned-rules.md).
@@ -273,6 +273,8 @@ Verified (2026-12-12): `npm --prefix src/StellarAdmin/Client run fmt && npm --pr
    - **"Duplicate"** (`AddRecordAction`): immediate action with `Display = ResourceActionDisplay.Inline`, redirecting to the new rule's Edit page.
    - **"Clear cache"** (`AddAction`): resource action on the Index header with confirmation and success toast.
 2. Manually exercise all flows in `AdminPlayground` (table rows, cards, view page, edit page, modal validation errors, toasts and redirects).
+
+Verified (2026-12-12): `dotnet build sandbox/AdminPlayground/AdminPlayground.csproj --no-restore -p:SkipClientBuild=true` (0 warnings, 0 errors) and end-to-end HTTP verification against a temporary copy of `app.db` covering Index table, Index cards layout, View page, Edit page, "Clear cache" confirmation + toast, "Duplicate" immediate redirect to Edit + toast, "Activate" / "Deactivate" append-only version redirects from Edit and View + toasts, and "Archive" modal GET, validation error re-render on empty `Notes`, and valid POST redirect to Index + toast + 404 on the archived version.
 
 ### Phase 5 — Documentation, skills and verification
 
