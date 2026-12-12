@@ -108,6 +108,13 @@ internal sealed partial class ResourceController<TResource>(
         HashSet<string> fields,
         IEnumerable<FormFieldOptions> rowFields,
         string prefix
+    ) => AddValidationErrors(result.Errors, fields, rowFields, prefix);
+
+    private void AddValidationErrors(
+        IReadOnlyList<ResourceValidationError> errors,
+        HashSet<string> fields,
+        IEnumerable<FormFieldOptions> rowFields,
+        string prefix
     )
     {
         var rowFieldNames = rowFields
@@ -116,7 +123,7 @@ internal sealed partial class ResourceController<TResource>(
             )
             .Select(field => field.FieldName)
             .ToHashSet(StringComparer.Ordinal);
-        foreach (var error in result.Errors)
+        foreach (var error in errors)
         {
             var key =
                 error.FieldName is { } fieldName && (fields.Contains(fieldName) || IsRow(fieldName))

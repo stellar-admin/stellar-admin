@@ -1,0 +1,50 @@
+@model ActionFormModalViewModel
+
+@{
+    var fieldsViewData = new ViewDataDictionary(ViewData)
+    {
+        [ViewDataKeys.FormFields] = Model.Fields,
+        [ViewDataKeys.FormItems] = Model.Items,
+        [ViewDataKeys.FormColumns] = Model.Columns,
+        [ViewDataKeys.FormSectionLayout] = FormSectionLayout.Stacked,
+        [ViewDataKeys.DisplayData] = Model.DisplayData,
+        [ViewDataKeys.EditorData] = Model.EditorData,
+        [ViewDataKeys.EditorTemplates] = Model.EditorTemplates,
+    };
+    fieldsViewData.TemplateInfo.HtmlFieldPrefix = ResourceFormPageViewModel.BindingPrefix;
+}
+
+<sa-dialog-header>
+    <sa-dialog-title>@Model.Title</sa-dialog-title>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <sa-dialog-description>@Model.Description</sa-dialog-description>
+    }
+</sa-dialog-header>
+
+<form method="post" action="@Model.PostUrl" asp-antiforgery="true" novalidate
+      hx-post="@Model.PostUrl" hx-target="closest [data-action-form='content']" hx-swap="innerHTML settle:0"
+      class="flex min-h-0 flex-1 flex-col gap-4">
+    <div class="min-h-0 flex-1 overflow-y-auto">
+        <sa-field-group>
+            <partial name="_ValidationSummary" />
+
+            <sa-alert variant="AlertVariant.Destructive" data-action-form="error" hidden>
+                <sa-icon name="circle-alert" />
+                <sa-alert-title>Something went wrong</sa-alert-title>
+                <sa-alert-description>This action couldn't be completed. Try again.</sa-alert-description>
+            </sa-alert>
+
+            <partial name="_FormFields" model="Model.Entity" view-data="fieldsViewData" />
+        </sa-field-group>
+    </div>
+
+    <sa-dialog-footer>
+        <sa-dialog-close>
+            <sa-button type="button" variant="ButtonVariant.Outline">@Model.CancelLabel</sa-button>
+        </sa-dialog-close>
+        <sa-button type="submit"
+                   variant="@(Model.Destructive ? ButtonVariant.Destructive : ButtonVariant.Default)"
+                   data-action-form="submit">@Model.SubmitLabel</sa-button>
+    </sa-dialog-footer>
+</form>

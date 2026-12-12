@@ -1,6 +1,6 @@
 # Custom resource actions
 
-Status: in progress (2026-12-12). Phase 1 completed; Phases 2–5 pending.
+Status: in progress (2026-12-12). Phases 1–2 completed; Phases 3–5 pending.
 
 Allow applications to register custom actions on a resource that act on a single record or on the resource as a whole, without being limited to the built-in view, edit and delete operations.
 
@@ -187,10 +187,10 @@ Register a `ResourceActionsCheck` alongside the existing startup configuration c
 
 Add endpoints on `ResourceController<TResource>` (inheriting resource-level authorization metadata automatically):
 
-- `GET /{slug}/action/{actionName}` and `GET /{slug}/action/{actionName}/{id}` — renders the modal form partial for a form-input resource action or record action.
-- `POST /{slug}/action/{actionName}` and `POST /{slug}/action/{actionName}/{id}` — `[ValidateAntiForgeryToken]`, executes immediate, confirmation or form-input actions.
+- `GET /{slug}/action/{actionName}` and `GET /{slug}/action/{actionName}?key={id}` — renders the modal form partial for a form-input resource action or record action.
+- `POST /{slug}/action/{actionName}` and `POST /{slug}/action/{actionName}?key={id}` — `[ValidateAntiForgeryToken]`, executes immediate, confirmation or form-input actions.
 
-(Attribute routing on the action methods keeps the route clean without interfering with the existing `{controller}/{action}/{id?}` conventional route.)
+(Using the existing single conventional route keeps `MapStellarAdmin().RequireAuthorization(...)`, resource authorization metadata, static asset metadata, and custom route prefixes working automatically.)
 
 ### Authorization and visibility enforcement
 
@@ -245,13 +245,15 @@ Add endpoints on `ResourceController<TResource>` (inheriting resource-level auth
 
 Verified (2026-12-12): `dotnet build tests/StellarAdmin.Tests/StellarAdmin.Tests.csproj --no-restore -p:SkipClientBuild=true` (0 errors, 0 warnings in new files, `PublicAPI.Unshipped.txt` updated with 151 symbols) and `dotnet test --project tests/StellarAdmin.Tests/StellarAdmin.Tests.csproj --no-build` (485 passed, 0 failed).
 
-### Phase 2 — Controller endpoints, authorization, binding and execution
+### Phase 2 — Controller endpoints, authorization, binding and execution (completed)
 
 1. Add `ResourceController.Actions.cs` with `GET` and `POST` action endpoints for resource actions and record actions.
 2. Implement per-action authorization evaluation (via `IAuthorizationService`) and `VisibleWhen` enforcement on `GET` and `POST`.
 3. Reuse the existing form binding (`ConvertedFieldBinder`, `CollectionEditorValidator`) and validation (`ResourceValidatorRunner`) pipeline for `TInput` models, plus optional initializer invocation on `GET`.
-4. Implement response handling for `Success`, `Redirect`, `RedirectToIndex`, `ValidationFailed`, `NotFound` and `Forbidden` across standard form posts, confirmation requests, and htmx modal form submissions (`HX-Redirect`, `IToastNotifier`).
+4. Implement response handling for `Success`, `Redirect`, `RedirectToIndex`, `ValidationFailed`, `NotFound` and `Forbidden` across standard form posts, confirmation requests, and htmx modal form submissions (`HX-Redirect` preserving `TempData` toasts via `IKeepTempDataResult`, `IToastNotifier`).
 5. Add integration tests in `tests/StellarAdmin.IntegrationTests/` covering immediate, confirmation and form-input actions (resource and record), validation errors, `VisibleWhen` bypass protection, per-action authorization, `NotFound`, `Redirect`, `RedirectToIndex`, and toast notifications.
+
+Verified (2026-12-12): `dotnet build tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj --no-restore -p:SkipClientBuild=true` (0 errors, 0 warnings in new files) and `dotnet test --project tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj --no-build` (864 passed, 0 failed, including 28 new tests in `ResourceActionExecutionTests`).
 
 ### Phase 3 — UI partials, client behavior and page integration
 
