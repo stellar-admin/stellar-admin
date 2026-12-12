@@ -242,9 +242,12 @@ internal static class PricingRuleActionHelpers
         db.PricingRules.Add(next);
         await db.SaveChangesAsync(cancellationToken);
 
-        var origin = httpContextAccessor.HttpContext?.Request.HasFormContentType == true
-            ? httpContextAccessor.HttpContext.Request.Form["origin"].ToString()
-            : null;
+        var request = httpContextAccessor.HttpContext?.Request;
+        var origin = request?.Query["origin"].FirstOrDefault();
+        if (string.IsNullOrEmpty(origin) && request?.HasFormContentType == true)
+        {
+            origin = request.Form["origin"].FirstOrDefault();
+        }
 
         if (string.Equals(origin, "view", StringComparison.OrdinalIgnoreCase))
         {
