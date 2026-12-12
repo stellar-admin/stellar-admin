@@ -15,6 +15,11 @@ namespace StellarAdmin.Resources.Options;
 public sealed class ResourceOptions<TResource>
 {
     /// <summary>
+    ///     Gets the custom actions registered on the resource.
+    /// </summary>
+    public IReadOnlyList<ResourceActionOptions> Actions => MutableActions;
+
+    /// <summary>
     ///     Gets the configuration of the create page.
     /// </summary>
     /// <value>
@@ -166,6 +171,7 @@ public sealed class ResourceOptions<TResource>
     >? EditLoader { get; set; }
     internal bool IsUnavailable => Problems.Any(problem => problem.MakesResourceUnavailable);
     internal string? KeyPropertyName { get; set; }
+    internal List<ResourceActionOptions> MutableActions { get; } = [];
     internal Func<
         IReadOnlyList<LambdaExpression>,
         ResourceReferenceItems

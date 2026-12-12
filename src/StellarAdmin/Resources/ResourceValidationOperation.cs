@@ -14,4 +14,9 @@ public enum ResourceValidationOperation
     ///     An edit form is saving changes to an existing record.
     /// </summary>
     Edit,
+
+    /// <summary>
+    ///     A custom action form is being submitted.
+    /// </summary>
+    Action,
 }

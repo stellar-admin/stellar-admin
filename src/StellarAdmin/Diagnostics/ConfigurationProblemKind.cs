@@ -88,4 +88,10 @@ internal enum ConfigurationProblemKind
     CardDisplayWithHandler = 1121,
     CardOverlayWithoutImage = 1122,
     UntitledHandlerCards = 1123,
+
+    InvalidActionName = 1130,
+    RepeatedActionName = 1131,
+    RecordActionWithoutKey = 1132,
+    ActionVisibilityWithoutViewHandler = 1133,
+    ActionFormWithoutFields = 1134,
 }

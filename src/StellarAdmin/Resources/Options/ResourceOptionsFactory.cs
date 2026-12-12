@@ -66,6 +66,7 @@ internal sealed class ResourceOptionsFactory<TResource>(
     {
         options.RepairLabels();
         ResourceHandlerCheck.Run(options);
+        ResourceActionsCheck.Run(options);
         ValueTextCheck.Run(options, resourceTypes);
         BadgeDisplayCheck.Run(options);
         ComputedColumnCheck.Run(options);
@@ -79,6 +80,7 @@ internal sealed class ResourceOptionsFactory<TResource>(
         DependencyCheck.Run(options);
         GridLayoutCheck.Run(options);
         ResourceHandlerCheck.RunViewFields(options);
+        ResourceActionsCheck.RunFormFields(options);
         SummaryCheck.Run(options);
         InlineRowCheck.Run(options);
         RowDetailsCheck.Run(options);

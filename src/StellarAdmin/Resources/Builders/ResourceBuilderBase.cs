@@ -59,6 +59,23 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
     protected ResourceBuilderBase(IServiceCollection services) => Services = services;
 
     /// <summary>
+    ///     Configures custom actions on the resource.
+    /// </summary>
+    /// <param name="configure">A delegate that adds and configures custom actions.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    public TBuilder Actions(Action<ResourceActionsBuilder<TResource>> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        configure(new(Services));
+
+        return (TBuilder)this;
+    }
+
+    /// <summary>
     ///     Enables the create page.
     /// </summary>
     /// <returns>A builder that configures the create page.</returns>

@@ -1,6 +1,6 @@
 # Custom resource actions
 
-Status: proposed (2026-12-12). Design settled with Jerrie, ready for review before implementation.
+Status: in progress (2026-12-12). Phase 1 completed; Phases 2–5 pending.
 
 Allow applications to register custom actions on a resource that act on a single record or on the resource as a whole, without being limited to the built-in view, edit and delete operations.
 
@@ -235,13 +235,15 @@ Add endpoints on `ResourceController<TResource>` (inheriting resource-level auth
 
 ## Phased implementation plan
 
-### Phase 1 — Core options, builders, handler contracts and configuration checks
+### Phase 1 — Core options, builders, handler contracts and configuration checks (completed)
 
 1. Add public contracts under `src/StellarAdmin/Resources/`: `ResourceActionPlacement`, `RecordActionPlacement`, `ResourceActionDisplay`, `ResourceActionContext`, `ResourceActionContext<TInput>`, `RecordActionContext`, `RecordActionContext<TInput>`, `IResourceActionHandler`, `IResourceActionHandler<TInput>`, `IRecordActionHandler<TResource>`, `IRecordActionHandler<TResource, TInput>`, `IResourceActionFormInitializer<TInput>`, `IRecordActionFormInitializer<TResource, TInput>`, and `ResourceActionResult`.
 2. Add options types under `src/StellarAdmin/Resources/Options/`: `ResourceActionOptions` (base), `StandaloneActionOptions`, `RecordActionOptions`, `ActionConfirmationOptions`, `ActionFormOptions` (wrapping `ResourceFormOptions<TInput>`), and add `Actions` to `ResourceOptions<TResource>`.
 3. Add builders under `src/StellarAdmin/Resources/Builders/`: `ResourceActionsBuilder<TResource>`, `ResourceActionBuilderBase<TBuilder>`, `ResourceActionBuilder`, `ResourceActionBuilder<TInput>`, `RecordActionBuilder<TResource>`, `RecordActionBuilder<TResource, TInput>`, `ActionConfirmationBuilder`, `ActionFormBuilder<TInput>`, and wire `Actions(...)` onto `ResourceBuilderBase<TResource, TBuilder>`.
 4. Add `ResourceActionsCheck` to report invalid/duplicate names, missing keys, invalid `VisibleWhen` data sources, and empty action forms as Configuration Problems.
 5. Add unit tests in `tests/StellarAdmin.Tests/` covering builder registration, defaults, `ResourceActionResult` factory validation, and `ResourceActionsCheck`.
+
+Verified (2026-12-12): `dotnet build tests/StellarAdmin.Tests/StellarAdmin.Tests.csproj --no-restore -p:SkipClientBuild=true` (0 errors, 0 warnings in new files, `PublicAPI.Unshipped.txt` updated with 151 symbols) and `dotnet test --project tests/StellarAdmin.Tests/StellarAdmin.Tests.csproj --no-build` (485 passed, 0 failed).
 
 ### Phase 2 — Controller endpoints, authorization, binding and execution
 
