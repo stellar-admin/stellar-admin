@@ -4,13 +4,13 @@ license: MIT
 description: >-
   Configure StellarAdmin admin panels in ASP.NET Core: resources (EF Core or
   custom data sources), index pages (columns, search, scopes, sorting, paging,
-  row details, cards, switchable data layouts, inline editing), forms (fields,
-  layout, editors, lookups, EF Core form events, displays), view pages, record
-  summaries, widgets, sidebar, branding, environment indicator, authorization,
-  view overrides and configuration problems. Use for AddStellarAdmin,
-  AddEfCoreResource, AddResource or Areas/StellarAdmin. Initial install is
-  stellar-admin-setup, sa-* markup is stellar-admin-ui, and theme files are
-  stellar-admin-theme.
+  row details, cards, switchable data layouts, inline editing), custom actions,
+  forms (fields, layout, editors, lookups, EF Core form events, displays), view
+  pages, record summaries, widgets, sidebar, branding, environment indicator,
+  authorization, view overrides and configuration problems. Use for
+  AddStellarAdmin, AddEfCoreResource, AddResource or Areas/StellarAdmin. Initial
+  install is stellar-admin-setup, sa-* markup is stellar-admin-ui, and theme
+  files are stellar-admin-theme.
 metadata:
   author: StellarAdmin
   internal: true
@@ -41,6 +41,7 @@ This skill is published alongside a StellarAdmin release and may describe APIs n
 | Editors: choices, lists, images, icons, rich text, custom | `Use…Editor`, `ImageEditor`, `IconEditor`, `RichTextEditor` | [editors](references/editors.md) |
 | FKs, lookups, cascading items, many-to-many, related values | `UseTitle`, `Reference`, `UseResource<T>`, `DependsOn` | [relationships](references/relationships.md) |
 | View pages and record summaries under view/edit titles | `AllowView`, `Summary`, `AddText`, `SeparateItems` | [view-pages](references/view-pages.md), [summary](references/view-pages.md#record-summary) |
+| Custom resource and record actions, confirmations, modal forms | `Actions`, `AddAction`, `AddRecordAction`, `ResourceActionResult` | [actions](references/actions.md) |
 | Sidebar, branding, logo, user menu, logout, host pages | `SidebarItem`, `ConfigureBranding`, `ConfigureUserMenu`, `StellarAdminLayouts` | [sidebar](references/sidebar.md) |
 | Authorization for panel, resources, links, widgets | `RequireAuthorization` | [authorization](references/authorization.md) |
 | Widgets on home, index, view, create, edit pages | `Widgets`, `IWidgetHandler<T>`, `Parameters`, `[WidgetInput]` | [widgets](references/widgets.md) |
@@ -103,7 +104,7 @@ When `Program.cs` grows, split resources into extension methods under `Admin/` (
 | --- | --- | --- |
 | `StellarAdmin` | StellarAdmin | `AddStellarAdmin`, `MapStellarAdmin`, `StellarAdminLayouts`, `EnvironmentIndicator`, `EnvironmentColor` |
 | `StellarAdmin.EntityFrameworkCore` | StellarAdmin.EntityFrameworkCore | `AddEfCoreResource`, `IEfCoreDataLayoutHandler`, `EfCoreResourceEvents`, `EfCoreDeleteEvents`, `EfCoreQueryKind`, EF `UseItems<TEntity>` |
-| `StellarAdmin.Resources` | StellarAdmin | Data source/handler interfaces, `IResourceValidator<T>`, `ResourceValidationContext<T>`, `ResourceValidationOperation`, `ResourceOperationResult`, `IRichTextSanitizer`, `InlineRowAfterSave`, `InlineCreatePosition`, `ResourceCard*` |
+| `StellarAdmin.Resources` | StellarAdmin | Data source/handler interfaces, `IResourceValidator<T>`, `ResourceValidationContext<T>`, `ResourceValidationOperation`, `ResourceOperationResult`, `IResourceActionHandler`, `IRecordActionHandler<T>`, `ResourceActionResult`, `ResourceActionDisplay`, `ResourceActionPlacement`, `RecordActionPlacement`, `IRichTextSanitizer`, `InlineRowAfterSave`, `InlineCreatePosition`, `ResourceCard*` |
 | `StellarAdmin.Resources.Editors` / `.Displays` / `.Builders` | StellarAdmin | Editors (`ChoiceItem`, `LookupSource`), displays (`NumberDisplay`, `BadgeDisplay`), builders |
 | `StellarAdmin.Sidebar` | StellarAdmin | `SidebarLinkTarget`, `BrandingLogo`, `UserMenuItem` |
 | `StellarAdmin.Widgets` | StellarAdmin | `IWidgetHandler<TModel>`, `WidgetPlacement`, `[WidgetInput]`, `WidgetLoadContext`, `IndexWidgetContext`, `RecordWidgetContext` |
@@ -130,7 +131,7 @@ Post-configuration options are in `StellarAdmin.Resources.Options`, and override
 
 Say so rather than inventing an API:
 
-- Custom row, page or bulk actions (row actions are view, edit, delete).
+- Bulk / batch actions on multiple selected rows (custom resource actions and single-record actions are supported; see [actions](references/actions.md)).
 - Index filters other than scopes.
 - Built-in board, map or calendar data layouts (use `AddPartial`).
 - Changing the user menu's "Log out" text or per-item auth (override `_SidebarUserMenu.cshtml`).
@@ -141,5 +142,5 @@ Say so rather than inventing an API:
 - Search/scope predicates for non-EF sources (read `ResourceListRequest.Search` and `Scope`).
 - Displays with handlers in index columns or cards (the column or card value keeps its default display).
 - Localization via `IStringLocalizer` (use `ConfigureResourceLabels`).
-- Per-action authorization (requirements apply to the panel, a resource, a link or a widget).
+- Per-operation CRUD authorization (for example, everyone can view but only managers can delete; custom actions do support per-action `RequireAuthorization`).
 - Global record search (command palette searches navigation only).

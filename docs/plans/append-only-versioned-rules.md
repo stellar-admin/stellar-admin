@@ -1,6 +1,6 @@
 # Append-only versioned rules
 
-Status: done (2026-12-11) on branch `append-only-versioned-rules`. Phases 1, 2, 3, 5 and 6 complete; Phase 4 deferred to [custom-resource-actions.md](custom-resource-actions.md).
+Status: done (2026-12-11) on branch `append-only-versioned-rules`. Phases 1, 2, 3, 5 and 6 complete; Phase 4 completed via [custom-resource-actions.md](custom-resource-actions.md) (2026-12-13).
 
 Prove out a real-world append-only versioned entity scenario in `AdminPlayground` (`PricingRule` with `PricingOption` JSON rows) and fill the generic StellarAdmin gaps it exposes. The goal is not an append-only-specific feature, but a clean set of general-purpose capabilities that also cover soft-delete, multi-tenant filtering, audit trails and custom delete workflows without forcing applications onto a custom data source.
 
@@ -64,9 +64,9 @@ Bring Delete to parity with Create and Edit.
 3. Added integration tests in `ResourceDeleteTests` (19/19 passed) and `ResourceDeleteEventsTests` (5 tests; full `StellarAdmin.EntityFrameworkCore.IntegrationTests` suite passed: 222/222).
 4. Wired `AllowDelete` on `PricingRule` in `AdminPlayground` to archive the current row and insert an `IsDeleted = true` tombstone row inside `OnDeleting`.
 
-### Phase 4 — Delete confirmation input (required reason / `Notes`) — deferred to custom actions
+### Phase 4 — Delete confirmation input (required reason / `Notes`) — completed via custom actions
 
-Deferred in favour of [custom-resource-actions.md](custom-resource-actions.md). Collecting validated user input in a dialog (such as a required delete or archive reason) belongs on a general-purpose custom resource actions feature rather than bolting form models onto `AllowDelete`. Until custom actions are built, `PricingRule`'s `AllowDelete` handler records a fixed tombstone note.
+Completed as part of [custom-resource-actions.md](custom-resource-actions.md) (Phase 4). `PricingRule` now registers an **Archive** record action (`AddRecordAction<ArchivePricingRuleInput, ArchivePricingRuleHandler>`) with a modal form requiring `Notes`, archiving the current version and writing an `IsDeleted = true` tombstone row.
 
 ### Phase 5 — Polish and edge cases
 

@@ -72,7 +72,7 @@ Every data layout builder has `Title` and `Icon`. `Title` is the segment's toolt
 
 `AddTable(key)` returns the table builder, and `AddTable(key, configure)` returns the index builder. A table has `Columns` ([columns](columns.md)), `DefaultSortBy`/`DefaultSortByDescending`, `EnablePaging`, `EnableRowDetails` ([index pages](index-pages.md#row-details)), `RowActions`, and `EnableInlineEditing`/`EnableInlineCreate` ([inline editing](inline-editing.md)).
 
-- `RowActions(actions => ...)` sets `View`, `Edit` and `Delete` to `false` to hide them in that table. Setting `true` can't show an action the resource doesn't allow.
+- `RowActions(actions => ...)` sets `View`, `Edit`, `Delete` and `CustomActions` to `false` to hide them in that table. Setting `true` can't show an action the resource doesn't allow.
 - Inline editing belongs to the table that enables it. Other data layouts, such as cards, link to the edit and create pages.
 - Cards take `RowActions` too ([cards](cards.md#row-actions)).
 

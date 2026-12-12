@@ -25,12 +25,13 @@ builder.Services.AddStellarAdmin(admin =>
 | --- | --- | --- |
 | `admin.RequireAuthorization(...)` | Every admin panel route | — |
 | `app.MapStellarAdmin().RequireAuthorization(...)` | Every admin panel route (endpoint convention) | — |
-| `resource.RequireAuthorization(...)` | Every endpoint of the resource: index, create, edit, view, delete, inline rows, row details, lookups, lookup remote sheet, image uploads, dependent fields, and resource widgets | Hides the resource's item |
+| `resource.RequireAuthorization(...)` | Every endpoint of the resource: index, create, edit, view, delete, custom actions, inline rows, row details, lookups, lookup remote sheet, image uploads, dependent fields, and resource widgets | Hides the resource's item |
+| `action.RequireAuthorization(...)` | That custom resource or record action's `GET` and `POST` endpoints (on top of the panel's and resource's requirements) | — |
 | `widget.RequireAuthorization(...)` | The widget and its loading endpoint (on the home page or a resource page) | — |
 | `link.RequireAuthorization(...)` | **Nothing**: the destination is outside the panel | Hides the link |
 | `[Authorize]` on a host page or controller | That page | — |
 
-All `RequireAuthorization` methods (panel, resource, widget and sidebar link) take the same five overloads as endpoint `RequireAuthorization`: none (any authenticated user), policy names (`"Sales"`), an `AuthorizationPolicy`, `IAuthorizeData` (`new AuthorizeAttribute { Roles = "Admin" }`) or a policy-builder callback (`policy => policy.RequireRole("Sales")`). A policy name must be registered with `AddAuthorization(options => options.AddPolicy(...))`. A role check needs no registered policy when written as a callback.
+All `RequireAuthorization` methods (panel, resource, custom action, widget and sidebar link) take the same five overloads as endpoint `RequireAuthorization`: none (any authenticated user), policy names (`"Sales"`), an `AuthorizationPolicy`, `IAuthorizeData` (`new AuthorizeAttribute { Roles = "Admin" }`) or a policy-builder callback (`policy => policy.RequireRole("Sales")`). A policy name must be registered with `AddAuthorization(options => options.AddPolicy(...))`. A role check needs no registered policy when written as a callback.
 
 ## Requirements
 
@@ -38,7 +39,7 @@ All `RequireAuthorization` methods (panel, resource, widget and sidebar link) ta
 - Anonymous users get the authentication challenge, and signed-in users who fail get the forbidden response. With cookie authentication both are redirects, to `LoginPath` and `AccessDeniedPath` (`/Account/Login`, `/Account/AccessDenied` by default). Make sure those pages exist.
 - Widgets check their own requirements on top of the panel's (and the resource's, for resource widgets). A user who doesn't meet a widget's requirements doesn't see the widget on the page, and requesting its endpoint directly returns 404 ([widgets](widgets.md#widget-settings)).
 - `resource.SidebarItem(item => item.Visible = false)` hides an item but leaves its pages reachable.
-- There are no per-action rules (for example, everyone can view but only managers can delete). To restrict an action, leave it disabled for that resource, or enforce the rule in a custom handler or data source and return `ValidationFailed`.
+- Built-in CRUD operations have no per-operation rules (for example, everyone can view but only managers can delete). To restrict a built-in CRUD operation, leave it disabled for that resource, or enforce the rule in a custom handler or data source and return `ValidationFailed`. Custom actions configured with `resource.Actions(...)` do support per-action `RequireAuthorization(...)` ([actions](actions.md#visibility-and-authorization)).
 - Scopes are not access control. Restrict which records a user can see with EF global query filters or a custom data source.
 
 ## Signing out

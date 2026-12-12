@@ -1,6 +1,6 @@
 # Custom resource actions
 
-Status: in progress (2026-12-12). Phases 1–3 completed; Phases 4–5 pending.
+Status: done (2026-12-13) on branch `custom-resource-actions`. All 5 phases completed and verified.
 
 Allow applications to register custom actions on a resource that act on a single record or on the resource as a whole, without being limited to the built-in view, edit and delete operations.
 
@@ -276,10 +276,17 @@ Verified (2026-12-12): `npm --prefix src/StellarAdmin/Client run fmt && npm --pr
 
 Verified (2026-12-12): `dotnet build sandbox/AdminPlayground/AdminPlayground.csproj --no-restore -p:SkipClientBuild=true` (0 warnings, 0 errors) and end-to-end HTTP verification against a temporary copy of `app.db` covering Index table, Index cards layout, View page, Edit page, "Clear cache" confirmation + toast, "Duplicate" immediate redirect to Edit + toast, "Activate" / "Deactivate" append-only version redirects from Edit and View + toasts, and "Archive" modal GET, validation error re-render on empty `Notes`, and valid POST redirect to Index + toast + 404 on the archived version.
 
-### Phase 5 — Documentation, skills and verification
+### Phase 5 — Documentation, skills and verification (completed)
 
-1. Update public API tracking files (`PublicAPI.Unshipped.txt`), XML docs on all new public types, website docs, consumer skills reference, and [admin-panel-backlog.md](admin-panel-backlog.md).
-2. Run the full solution test suites and update this plan with completed checks.
+1. Audited `src/StellarAdmin/PublicAPI.Unshipped.txt` and XML documentation across all new public types and members (0 errors, 0 warnings in new files).
+2. Added consumer skill reference `skills/stellar-admin/references/actions.md` and updated `skills/stellar-admin/SKILL.md`, `authorization.md`, `layouts.md` and `configuration-problems.md`.
+3. Added website documentation page `../website/content/docs/admin/actions.mdx` and updated `../website/content/docs/admin/meta.json` and `authorization.mdx`.
+4. Updated [admin-panel-backlog.md](admin-panel-backlog.md), [append-only-versioned-rules.md](append-only-versioned-rules.md) and [README.md](README.md).
+5. Ran full solution verification (2026-12-13):
+   - `npm --prefix src/StellarAdmin/Client run fmt:check` (passed)
+   - `npm run check --prefix build/skill-validation && npm run check:export --prefix build/skill-validation` (4 skills, 103 Markdown files passed)
+   - `pnpm --dir ../website lint && pnpm --dir ../website types:check && pnpm --dir ../website build` (0 warnings, 0 errors, `/docs/admin/actions` prerendered)
+   - Solution test suites sequentially with `--no-restore -p:SkipClientBuild=true`: `StellarAdmin.Tests` (485/485), `StellarAdmin.IntegrationTests` (873/873), `StellarAdmin.EntityFrameworkCore.IntegrationTests` (226/226), `StellarAdmin.UI.Tests` (1070/1070), `StellarAdmin.UI.IntegrationTests` (22/22), `StellarAdmin.Generators.Tests` (3/3), `StellarAdmin.Cli.Tests` (4/4) — **2,683 passed, 0 failed, 0 skipped** — and `sandbox/AdminPlayground` built with 0 warnings and 0 errors.
 
 ## Future follow-ups (out of v1)
 

@@ -75,4 +75,4 @@ services.AddOptions<ResourceOptions<Booking>>().PostConfigure(options =>
 - `ReportInfo` takes the same arguments, for an adjustment that keeps what was configured.
 - `ReportUnavailable(eventId, message, fix)` reports an error that makes the whole resource unavailable, for a problem with no narrower fallback.
 - `ResourceOptions<T>`, `ResourceFormOptions.RemoveField` and `DataGridColumnOptions.DisableSorting` are in `StellarAdmin.Resources.Options`.
-- Use event IDs of your own. StellarAdmin uses event IDs starting at 1000 (currently 1000 to 1123), so pick IDs outside that range.
+- Use event IDs of your own. StellarAdmin uses event IDs starting at 1000 (currently 1000 to 1134), so pick IDs outside that range.
