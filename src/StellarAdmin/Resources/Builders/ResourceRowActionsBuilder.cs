@@ -17,6 +17,21 @@ public sealed class ResourceRowActionsBuilder<TResource>
     private readonly IServiceCollection _services;
 
     /// <summary>
+    ///     Sets a value that indicates whether rows show custom record actions.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> to show custom record actions configured for the index;
+    ///     otherwise, <see langword="false" />. The default is <see langword="true" />.
+    /// </value>
+    public bool CustomActions
+    {
+        set =>
+            _services.Configure<ResourceOptions<TResource>>(options =>
+                _actions(options.Index).CustomActions = value
+            );
+    }
+
+    /// <summary>
     ///     Sets a value that indicates whether rows have a delete button.
     /// </summary>
     /// <value>

@@ -139,7 +139,7 @@ internal sealed partial class ResourceController<TResource>
             _resourceOptions.Create is { } create
             && IndexTable?.InlineCreate is not null
             && _resourceOptions.KeySelector is not null
-            ? NewRowView(
+            ? await NewRowView(
                 await create.CreateModelAsync(HttpContext.RequestServices, cancellationToken),
                 query
             )
@@ -178,7 +178,7 @@ internal sealed partial class ResourceController<TResource>
         var addedBefore = _resourceOptions.Create.AddAnother is null ? 0 : Math.Max(added, 0);
         if (result is not { IsSuccess: true })
         {
-            return NewRowView(resource, query, addedBefore);
+            return await NewRowView(resource, query, addedBefore);
         }
 
         // A create model other than the resource has no key selector, so its handler returns the key
@@ -528,6 +528,14 @@ internal sealed partial class ResourceController<TResource>
             ViewActionName,
             new ResourceViewPageViewModel
             {
+                Actions = await ResolveHeaderActionsAsync(
+                    ResourceActionPlacement.View,
+                    RecordActionPlacement.View,
+                    "view",
+                    resource,
+                    id,
+                    cancellationToken: cancellationToken
+                ),
                 Delete = CreateDeleteDialog(id, "view", labels),
                 DisplayData = await PrepareDisplaysAsync(fields, resource, cancellationToken),
                 EditLabel = HasEditPage
@@ -642,6 +650,12 @@ internal sealed partial class ResourceController<TResource>
     {
         // The create sheet of a lookup has no add another button: it closes and selects what it created
         var model = await CreateFormModelAsync(resource, cancellationToken);
+        model.Actions = await ResolveHeaderActionsAsync(
+            ResourceActionPlacement.Create,
+            null,
+            "create",
+            cancellationToken: cancellationToken
+        );
         model.AddAnotherLabel = _resourceOptions.Create!.AddAnother is { } addAnother
             ? addAnother.Label ?? _labelOptions.Create.AddAnotherLabel(CreateLabelContext())
             : null;
@@ -684,6 +698,14 @@ internal sealed partial class ResourceController<TResource>
             nameof(Edit),
             new ResourceFormPageViewModel
             {
+                Actions = await ResolveHeaderActionsAsync(
+                    ResourceActionPlacement.Edit,
+                    RecordActionPlacement.Edit,
+                    "edit",
+                    resource,
+                    id,
+                    cancellationToken: cancellationToken
+                ),
                 Delete = CreateDeleteDialog(id, "edit", labels),
                 Entity = resource,
                 Fields = edit.Fields,

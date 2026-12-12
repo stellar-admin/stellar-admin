@@ -15,6 +15,7 @@
         <sa-page-header-actions>
             <sa-slot-outlet name="form-leading-actions"/>
             <sa-slot-outlet name="pre-form-actions"/>
+            <partial name="_PageHeaderActions" model="Model.Actions" />
             <sa-link-button asp-action="Index" asp-route-id="" variant="ButtonVariant.Outline" data-slot="form-cancel">Cancel</sa-link-button>
             @if (Model.AddAnotherLabel is { } addAnotherLabel)
             {
@@ -76,3 +77,11 @@
         </div>
     }
 </sa-page-container>
+@if (Model.Actions.Any(action => action.Confirmation is not null))
+{
+    <partial name="_ActionConfirmDialog" />
+}
+@if (Model.Actions.Any(action => action.HasForm))
+{
+    <partial name="_ActionFormDialog" />
+}

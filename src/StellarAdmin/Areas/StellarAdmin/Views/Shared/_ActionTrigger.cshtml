@@ -1,0 +1,98 @@
+@model ActionTriggerViewModel
+@{
+    var action = Model.Action;
+    var mode = Model.Mode;
+    var hasIcon = !string.IsNullOrWhiteSpace(action.Icon);
+    var buttonVariant = action.Destructive ? ButtonVariant.OutlineDestructive : ButtonVariant.Outline;
+    var menuItemVariant = action.Destructive ? MenuItemVariant.Destructive : MenuItemVariant.Default;
+    var confirm = action.Confirmation;
+}
+
+@if (action.HasForm)
+{
+    if (mode == ActionTriggerMode.MenuItem)
+    {
+        <sa-menu-item as-child="true" variant="menuItemVariant">
+            <button type="button" data-action-open="@action.Url" data-action-name="@action.Name">
+                @if (hasIcon)
+                {
+                    <sa-icon name="@action.Icon" />
+                }
+                @action.Label
+            </button>
+        </sa-menu-item>
+    }
+    else if (mode == ActionTriggerMode.RowIconButton && hasIcon)
+    {
+        <sa-tooltip>
+            <sa-tooltip-trigger>
+                <sa-button type="button" variant="buttonVariant" size="ButtonSize.IconSmall"
+                           data-action-open="@action.Url" data-action-name="@action.Name"
+                           aria-label="@action.Label">
+                    <sa-icon name="@action.Icon" />
+                </sa-button>
+            </sa-tooltip-trigger>
+            <sa-tooltip-content>@action.Label</sa-tooltip-content>
+        </sa-tooltip>
+    }
+    else
+    {
+        <sa-button type="button" variant="buttonVariant"
+                   size="@(mode == ActionTriggerMode.RowIconButton ? ButtonSize.Small : ButtonSize.Default)"
+                   data-action-open="@action.Url" data-action-name="@action.Name">
+            @if (hasIcon)
+            {
+                <sa-icon name="@action.Icon" />
+            }
+            @action.Label
+        </sa-button>
+    }
+}
+else
+{
+    <form method="post" action="@action.Url" asp-antiforgery="true" hx-boost="false"
+          class="@(mode == ActionTriggerMode.MenuItem ? null : "inline-block")"
+          data-resource-action="@(confirm is not null ? "confirm" : "immediate")"
+          data-action-name="@action.Name"
+          data-action-title="@confirm?.Title"
+          data-action-message="@confirm?.Message"
+          data-action-confirm-label="@confirm?.ConfirmLabel"
+          data-action-cancel-label="@confirm?.CancelLabel"
+          data-action-destructive="@(confirm is not null ? (action.Destructive ? "true" : "false") : null)">
+        @if (mode == ActionTriggerMode.MenuItem)
+        {
+            <sa-menu-item as-child="true" variant="menuItemVariant">
+                <button type="submit">
+                    @if (hasIcon)
+                    {
+                        <sa-icon name="@action.Icon" />
+                    }
+                    @action.Label
+                </button>
+            </sa-menu-item>
+        }
+        else if (mode == ActionTriggerMode.RowIconButton && hasIcon)
+        {
+            <sa-tooltip>
+                <sa-tooltip-trigger>
+                    <sa-button type="submit" variant="buttonVariant" size="ButtonSize.IconSmall"
+                               aria-label="@action.Label">
+                        <sa-icon name="@action.Icon" />
+                    </sa-button>
+                </sa-tooltip-trigger>
+                <sa-tooltip-content>@action.Label</sa-tooltip-content>
+            </sa-tooltip>
+        }
+        else
+        {
+            <sa-button type="submit" variant="buttonVariant"
+                       size="@(mode == ActionTriggerMode.RowIconButton ? ButtonSize.Small : ButtonSize.Default)">
+                @if (hasIcon)
+                {
+                    <sa-icon name="@action.Icon" />
+                }
+                @action.Label
+            </sa-button>
+        }
+    </form>
+}

@@ -2543,3 +2543,27 @@ virtual StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetCode(T
 virtual StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetDescription(TItem item) -> string?
 virtual StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetIcon(TItem item) -> string?
 virtual StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetImage(TItem item) -> string?
+StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.Actions.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel!>!
+StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.GetRecordActions(object! resource) -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel!>!
+StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.HasRecordActions.get -> bool
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionConfirmationViewModel
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionConfirmationViewModel.CancelLabel.get -> string!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionConfirmationViewModel.ConfirmLabel.get -> string!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionConfirmationViewModel.Message.get -> string!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionConfirmationViewModel.Title.get -> string!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel.Confirmation.get -> StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionConfirmationViewModel?
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel.Destructive.get -> bool
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel.Display.get -> StellarAdmin.Resources.ResourceActionDisplay
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel.HasForm.get -> bool
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel.Icon.get -> string?
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel.Label.get -> string!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel.Name.get -> string!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel.Url.get -> string!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceFormPageViewModel.Actions.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel!>!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.Actions.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel!>!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.Actions.init -> void
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.HasRecordActions.get -> bool
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceViewPageViewModel.Actions.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel!>!
+StellarAdmin.Resources.Builders.ResourceRowActionsBuilder<TResource>.CustomActions.set -> void
+StellarAdmin.Resources.Options.ResourceRowActionsOptions.CustomActions.get -> bool

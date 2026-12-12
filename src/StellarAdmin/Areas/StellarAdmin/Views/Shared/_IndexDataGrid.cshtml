@@ -47,7 +47,7 @@
         ViewContext.ViewData.Remove(ViewDataKeys.FieldDisplay);
         ViewContext.ViewData.Remove(ViewDataKeys.FieldLabel);
     }
-    @if (Model.CanView || Model.CanEdit || Model.Delete is not null || inline is not null)
+    @if (Model.CanView || Model.CanEdit || Model.Delete is not null || Model.HasRecordActions || inline is not null)
     {
         @* With inline rows, the column keeps room for Save and Cancel, since its width stays while a row is edited *@
         <sa-data-grid-column sortable="false" class="@(inline is null ? "w-px whitespace-nowrap" : "w-px whitespace-nowrap sa-inline-row-actions")">
@@ -56,6 +56,9 @@
                     // A row a table's handler loads may not be a record, and then has no actions
                     var item = Html.GridItem<object>();
                     var resourceId = Model.GetKey(item);
+                    var recordActions = Model.HasRecordActions ? Model.GetRecordActions(item) : [];
+                    var inlineActions = recordActions.Where(action => action.Display == ResourceActionDisplay.Inline).ToArray();
+                    var overflowActions = recordActions.Where(action => action.Display is ResourceActionDisplay.Auto or ResourceActionDisplay.Overflow).ToArray();
                 }
                 @if (Model.CanView && Model.GetViewUrl(item) is { } viewUrl)
                 {
@@ -112,6 +115,24 @@
                             <sa-tooltip-content>@Model.DeleteLabel</sa-tooltip-content>
                         </sa-tooltip>
                     </form>
+                }
+                @foreach (var action in inlineActions)
+                {
+                    <partial name="_ActionTrigger" model="new ActionTriggerViewModel(action, ActionTriggerMode.RowIconButton)" />
+                }
+                @if (overflowActions.Length > 0)
+                {
+                    <sa-menu>
+                        <sa-menu-trigger variant="ButtonVariant.Outline" size="ButtonSize.IconSmall" aria-label="More actions" data-row-actions-overflow>
+                            <sa-icon name="ellipsis" />
+                        </sa-menu-trigger>
+                        <sa-menu-content align="MenuAlign.End">
+                            @foreach (var action in overflowActions)
+                            {
+                                <partial name="_ActionTrigger" model="new ActionTriggerViewModel(action, ActionTriggerMode.MenuItem)" />
+                            }
+                        </sa-menu-content>
+                    </sa-menu>
                 }
             </sa-data-grid-item-template>
             @* Renders only in a row in edit mode; on the page it switches on the grid's editing behaviour *@

@@ -14,6 +14,11 @@ namespace StellarAdmin.Areas.StellarAdmin.ViewModels;
 public interface IResourceIndexPageViewModel
 {
     /// <summary>
+    ///     Gets the custom resource actions shown in the index page header.
+    /// </summary>
+    IReadOnlyList<ResourceActionViewModel> Actions { get; }
+
+    /// <summary>
     ///     Gets a value that indicates whether the resource has a create page.
     /// </summary>
     /// <value>
@@ -65,6 +70,15 @@ public interface IResourceIndexPageViewModel
     ///     Gets the label of the edit link.
     /// </summary>
     string? EditLabel { get; }
+
+    /// <summary>
+    ///     Gets a value that indicates whether rows may display custom record actions.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if custom record actions are enabled and authorized for the
+    ///     index; otherwise, <see langword="false" />.
+    /// </value>
+    bool HasRecordActions { get; }
 
     /// <summary>
     ///     Gets the settings of the inline rows, or <see langword="null" /> when records are
@@ -147,6 +161,15 @@ public interface IResourceIndexPageViewModel
     ///     isn't a record.
     /// </returns>
     string? GetKey(object resource);
+
+    /// <summary>
+    ///     Returns the visible custom record actions for a row's record.
+    /// </summary>
+    /// <param name="resource">The row.</param>
+    /// <returns>
+    ///     The custom record actions visible for the record, or an empty list when none apply.
+    /// </returns>
+    IReadOnlyList<ResourceActionViewModel> GetRecordActions(object resource);
 
     /// <summary>
     ///     Returns the URL of the view page that a row links to.

@@ -33,6 +33,11 @@ public static class ViewDataKeys
     // The column definitions of the form scope whose items are rendered
     internal const string FormColumns = "StellarAdminFormColumns";
 
+    // Whether the index page needs the shared custom action confirmation or form dialogs
+    internal const string HasActionConfirmDialog = "StellarAdminHasActionConfirmDialog";
+
+    internal const string HasActionFormDialog = "StellarAdminHasActionFormDialog";
+
     // The cards data layout the index page shows, which renders its items as cards
     internal const string IndexCards = "StellarAdminIndexCards";
 

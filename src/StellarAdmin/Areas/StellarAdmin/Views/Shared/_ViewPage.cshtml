@@ -12,6 +12,7 @@
         <partial name="_PageSummary" />
         <sa-page-header-actions>
             <sa-slot-outlet name="pre-page-actions"/>
+            <partial name="_PageHeaderActions" model="Model.Actions" />
             @if (Model.Delete is { } delete)
             {
                 <sa-alert-dialog-trigger for="delete-confirm-dialog">
@@ -73,4 +74,12 @@
 @if (Model.Delete is not null)
 {
     <partial name="_FormDeleteDialog" model="Model.Delete" />
+}
+@if (Model.Actions.Any(action => action.Confirmation is not null))
+{
+    <partial name="_ActionConfirmDialog" />
+}
+@if (Model.Actions.Any(action => action.HasForm))
+{
+    <partial name="_ActionFormDialog" />
 }

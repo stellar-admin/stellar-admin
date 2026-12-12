@@ -118,7 +118,7 @@ internal sealed partial class ResourceController<TResource>
         );
 
         var savedRows = key is null ? [] : await LoadRowsAsync(key, cancellationToken);
-        var newRow = CreateIndexModel(
+        var newRow = await CreateIndexModelAsync(
             [],
             query,
             new(),
@@ -127,7 +127,7 @@ internal sealed partial class ResourceController<TResource>
             newItem: next,
             added: added
         );
-        var saved = CreateIndexModel(savedRows, new(), new(), null, rowsOnly: true);
+        var saved = await CreateIndexModelAsync(savedRows, new(), new(), null, rowsOnly: true);
         if (savedRows.Length > 0)
         {
             Response.Headers["SA-Saved-Row"] = key;
@@ -141,7 +141,7 @@ internal sealed partial class ResourceController<TResource>
         );
     }
 
-    private ResourceIndexPageViewModel<TResource> CreateIndexModel(
+    private async Task<ResourceIndexPageViewModel<TResource>> CreateIndexModelAsync(
         IReadOnlyList<TResource> items,
         ResourceIndexQuery query,
         ResourceListRequest request,
@@ -160,11 +160,40 @@ internal sealed partial class ResourceController<TResource>
         var title = _resourceOptions.Index.Title ?? _labelOptions.Index.Title(labels);
         var createLabel =
             _resourceOptions.Index.CreateLabel ?? _labelOptions.Index.CreateLabel(labels);
+        var actionQuery = new ResourceIndexQuery
+        {
+            Layout = query.Layout,
+            Page = query.Page is null ? null : pagingModel?.Page ?? query.Page,
+            PageSize = query.PageSize,
+            Search = query.Search,
+            Scope = query.Scope,
+            SortBy = query.SortBy,
+            SortDirection = query.SortDirection,
+        };
+        var headerActions = rowsOnly
+            ? []
+            : await ResolveHeaderActionsAsync(
+                ResourceActionPlacement.Index,
+                null,
+                "index",
+                query: actionQuery
+            );
         if (IndexLayout is not { } layout)
         {
+            if (!rowsOnly)
+            {
+                ViewData[ViewDataKeys.HasActionConfirmDialog] = headerActions.Any(action =>
+                    action.Confirmation is not null
+                );
+                ViewData[ViewDataKeys.HasActionFormDialog] = headerActions.Any(action =>
+                    action.HasForm
+                );
+            }
+
             // An index without data layouts shows its page without records
             return new()
             {
+                Actions = headerActions,
                 CanCreate = HasCreatePage,
                 Columns = [],
                 CreateLabel = createLabel,
@@ -191,6 +220,15 @@ internal sealed partial class ResourceController<TResource>
             : table is not null ? table.RowActions
             : (layout as ResourceCardsDataLayoutOptions)?.RowActions;
         var keySelector = _resourceOptions.KeySelector;
+        var recordActions = await ResolveIndexRecordActionsAsync(actions, actionQuery, rowKey);
+        if (!rowsOnly)
+        {
+            ViewData[ViewDataKeys.HasActionConfirmDialog] =
+                recordActions.HasConfirmation
+                || headerActions.Any(action => action.Confirmation is not null);
+            ViewData[ViewDataKeys.HasActionFormDialog] =
+                recordActions.HasForm || headerActions.Any(action => action.HasForm);
+        }
         Func<object, string?>? viewUrl = null;
         if (handler && layout.Link is not null)
         {
@@ -205,6 +243,7 @@ internal sealed partial class ResourceController<TResource>
 
         return new ResourceIndexPageViewModel<TResource>
         {
+            Actions = headerActions,
             // A table that creates or edits inline does so instead of linking to the page
             CanCreate = HasCreatePage && table?.InlineCreate is null,
             CanEdit = HasEditPage && actions?.Edit == true && table?.InlineEditing is null,
@@ -238,6 +277,7 @@ internal sealed partial class ResourceController<TResource>
                 ? new(partial.PartialName, layoutModel ?? CreateLayoutModel(items, query, request))
                 : null,
             Query = query,
+            RecordActions = recordActions.Resolver,
             RowDetails = GetRowDetails(),
             RowKey = rowKey,
             RowsOnly = rowsOnly,
@@ -415,7 +455,7 @@ internal sealed partial class ResourceController<TResource>
         return rows.Length == 0
             ? NotFound()
             : RowsView(
-                CreateIndexModel(
+                await CreateIndexModelAsync(
                     rows,
                     query,
                     new(),
@@ -561,7 +601,7 @@ internal sealed partial class ResourceController<TResource>
 
             return ResourceView(
                 nameof(Index),
-                CreateIndexModel(
+                await CreateIndexModelAsync(
                     items,
                     query,
                     request,
@@ -683,13 +723,13 @@ internal sealed partial class ResourceController<TResource>
     }
 
     // The row keeps the page's query, so a save can reload the page as it shows
-    private PartialViewResult NewRowView(
+    private async Task<PartialViewResult> NewRowView(
         object resource,
         ResourceIndexQuery query,
         int added = 0
     ) =>
         RowsView(
-            CreateIndexModel(
+            await CreateIndexModelAsync(
                 [],
                 query,
                 new(),
@@ -773,7 +813,7 @@ internal sealed partial class ResourceController<TResource>
             return Ok();
         }
 
-        return RowsView(CreateIndexModel(rows, new(), new(), null, rowsOnly: true));
+        return RowsView(await CreateIndexModelAsync(rows, new(), new(), null, rowsOnly: true));
     }
 
     private bool TryCreateListRequest(ResourceIndexQuery query, out ResourceListRequest request)

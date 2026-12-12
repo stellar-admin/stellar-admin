@@ -21,6 +21,11 @@ public sealed class ResourceFormPageViewModel
     public const string BindingPrefix = nameof(Entity);
 
     /// <summary>
+    ///     Gets the custom actions shown in the page header.
+    /// </summary>
+    public IReadOnlyList<ResourceActionViewModel> Actions { get; internal set; } = [];
+
+    /// <summary>
     ///     Gets the label of the button that saves the new record and opens the create page
     ///     again, or <see langword="null" /> when the form has no such button.
     /// </summary>

@@ -207,7 +207,7 @@ document.addEventListener(
     const button = event.target;
     if (
       !button.matches?.("ui-menu-item[as-child] > button[type='submit']") ||
-      !button.closest("#sa-user-menu, [data-resource-delete]")
+      !button.closest("#sa-user-menu, [data-resource-delete], [data-resource-action]")
     ) {
       return;
     }
@@ -760,6 +760,259 @@ document.addEventListener("htmx:finally:request", (event) => {
   alert.querySelector("[data-slot='alert-description']").textContent = messages.join(" ");
   alert.hidden = false;
   run.reject(new Error(messages.join(" ")));
+});
+
+// Custom action confirmation dialog: a form with data-resource-action="confirm" opens the shared alert dialog,
+// populated from its data-action-* attributes. Confirming posts the form with HX-Request: true while keeping the
+// dialog in a pending state, displays 422 JSON errors in-dialog, and follows HX-Redirect on success.
+let actionConfirmForm = null;
+
+function actionConfirmDialog() {
+  return document.getElementById("--action-confirmation-dialog");
+}
+
+document.addEventListener("submit", (event) => {
+  const form =
+    event.target instanceof HTMLFormElement && event.target.dataset.resourceAction === "confirm"
+      ? event.target
+      : null;
+  const dialog = actionConfirmDialog();
+  if (!form || !dialog) {
+    return;
+  }
+
+  event.preventDefault();
+  actionConfirmForm = form;
+  dialog.querySelector("[data-action-confirm='title']").textContent =
+    form.dataset.actionTitle ?? "";
+  dialog.querySelector("[data-action-confirm='message']").textContent =
+    form.dataset.actionMessage ?? "";
+  dialog.querySelector("[data-action-confirm='cancel']").textContent =
+    form.dataset.actionCancelLabel ?? "Cancel";
+  const submitButton = dialog.querySelector("[data-action-confirm='submit-button']");
+  submitButton.textContent = form.dataset.actionConfirmLabel ?? "Confirm";
+  const destructive = form.dataset.actionDestructive === "true";
+  submitButton.classList.toggle("sa-button-variant-destructive", destructive);
+  submitButton.classList.toggle("sa-button-variant-default", !destructive);
+  dialog.querySelector("[data-action-confirm='error']").hidden = true;
+  dialog.open = true;
+});
+
+document.addEventListener(
+  "action",
+  (event) => {
+    const close =
+      event.target instanceof Element
+        ? event.target.closest("[data-action-confirm='submit']")
+        : null;
+    const form = actionConfirmForm;
+    const dialog = actionConfirmDialog();
+    if (!close || !form || !dialog) {
+      return;
+    }
+
+    const alert = dialog.querySelector("[data-action-confirm='error']");
+    alert.hidden = true;
+    const done = (async () => {
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { "HX-Request": "true" },
+          credentials: "same-origin",
+        });
+
+        const redirect = response.headers.get("HX-Redirect");
+        if (redirect) {
+          actionConfirmForm = null;
+          window.location.assign(redirect);
+          return;
+        }
+
+        if (response.ok) {
+          actionConfirmForm = null;
+          window.location.reload();
+          return;
+        }
+
+        let messages = [];
+        try {
+          const payload = await response.json();
+          if (Array.isArray(payload?.errors)) {
+            messages = payload.errors.filter((message) => typeof message === "string" && message);
+          }
+        } catch {
+          // Non-JSON error response falls back to the default message
+        }
+
+        const text = messages.length ? messages.join(" ") : alert.dataset.actionConfirmDefaultError;
+        alert.querySelector("[data-slot='alert-description']").textContent = text;
+        alert.hidden = false;
+        throw new Error(text);
+      } catch (error) {
+        if (alert.hidden) {
+          const text = alert.dataset.actionConfirmDefaultError;
+          alert.querySelector("[data-slot='alert-description']").textContent = text;
+          alert.hidden = false;
+        }
+
+        throw error;
+      }
+    })();
+
+    event.detail.waitUntil(done);
+  },
+  true,
+);
+
+// Custom action modal form dialog: clicking a trigger with data-action-open opens the shared modal dialog, loads
+// _ActionFormModalContent via htmx, shows loading and error/retry states, and focuses the first invalid or editable
+// field after each swap.
+class AdminActionDialog extends HTMLElement {
+  #opener = null;
+  #url = null;
+
+  constructor() {
+    super();
+
+    this.addEventListener(
+      "openchange",
+      (event) => {
+        if (event.target !== this.#dialog || event.detail.value) {
+          return;
+        }
+
+        for (const element of [
+          this.#opener,
+          ...this.#content.querySelectorAll("[data-htmx-powered]"),
+        ]) {
+          if (element) {
+            htmx.trigger(element, "htmx:abort");
+          }
+        }
+      },
+      { capture: true },
+    );
+
+    this.addEventListener(
+      "openchangecomplete",
+      (event) => {
+        if (event.target === this.#dialog && !event.detail.value) {
+          this.#content.replaceChildren();
+        }
+      },
+      { capture: true },
+    );
+
+    this.addEventListener("click", (event) => {
+      if (event.target.closest("[data-action-form='retry']")) {
+        this.#show("loading");
+        this.#load();
+      }
+    });
+
+    this.addEventListener("htmx:config:request", () => {
+      const error = this.#content.querySelector("[data-action-form='error']");
+      if (error) {
+        error.hidden = true;
+      }
+    });
+
+    this.addEventListener("htmx:after:swap", (event) => {
+      if (event.target !== this.#content) {
+        return;
+      }
+
+      queueMicrotask(() => {
+        focusTarget(
+          this.#content.querySelector(invalidFieldSelector) ??
+            this.#content.querySelector(".validation-summary-errors") ??
+            this.#content.querySelector(firstFieldSelector),
+        );
+      });
+    });
+  }
+
+  connectedCallback() {
+    for (const name of ["htmx:response:error", "htmx:error"]) {
+      document.addEventListener(name, this.#onError);
+    }
+  }
+
+  disconnectedCallback() {
+    for (const name of ["htmx:response:error", "htmx:error"]) {
+      document.removeEventListener(name, this.#onError);
+    }
+  }
+
+  open(opener, url) {
+    this.#opener = opener;
+    this.#url = url;
+    this.#show("loading");
+    this.#dialog.open = true;
+    this.#load();
+  }
+
+  #onError = (event) => {
+    const ctx = event.detail.ctx;
+    if (event.detail.error?.name === "AbortError") {
+      return;
+    }
+
+    if (ctx.sourceElement === this.#opener) {
+      ctx.swap = "none";
+      this.#show("error");
+      return;
+    }
+
+    if (this.contains(ctx.sourceElement)) {
+      ctx.swap = "none";
+      const error = this.#content.querySelector("[data-action-form='error']");
+      if (error) {
+        error.hidden = false;
+      }
+    }
+  };
+
+  get #dialog() {
+    return this.querySelector(":scope > ui-dialog");
+  }
+
+  get #content() {
+    return this.querySelector("[data-action-form='content']");
+  }
+
+  #load() {
+    htmx.ajax("GET", this.#url, {
+      source: this.#opener,
+      target: this.#content,
+      swap: "innerHTML",
+      select: undefined,
+      selectOOB: undefined,
+      push: undefined,
+      replace: undefined,
+    });
+  }
+
+  #show(name) {
+    this.#content.replaceChildren(
+      this.querySelector(`template[data-action-form='${name}']`).content.cloneNode(true),
+    );
+  }
+}
+
+customElements.define("admin-action-dialog", AdminActionDialog);
+
+document.addEventListener("click", (event) => {
+  const opener = event.target.closest("[data-action-open]");
+  if (!opener) {
+    return;
+  }
+
+  const dialog = document.querySelector("admin-action-dialog");
+  if (dialog) {
+    dialog.open(opener, opener.dataset.actionOpen);
+  }
 });
 
 document.addEventListener("mousemove", (event) => {

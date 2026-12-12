@@ -13,6 +13,11 @@ namespace StellarAdmin.Areas.StellarAdmin.ViewModels;
 public sealed class ResourceViewPageViewModel
 {
     /// <summary>
+    ///     Gets the custom actions shown in the view page header.
+    /// </summary>
+    public IReadOnlyList<ResourceActionViewModel> Actions { get; internal init; } = [];
+
+    /// <summary>
     ///     Gets the page's delete confirmation dialog, or <see langword="null" /> when the
     ///     record can't be deleted.
     /// </summary>

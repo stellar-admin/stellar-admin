@@ -10,6 +10,9 @@ namespace StellarAdmin.Areas.StellarAdmin.ViewModels;
 public sealed class ResourceIndexPageViewModel<TResource> : IResourceIndexPageViewModel
 {
     /// <inheritdoc />
+    public IReadOnlyList<ResourceActionViewModel> Actions { get; init; } = [];
+
+    /// <inheritdoc />
     public bool CanCreate { get; init; }
 
     /// <inheritdoc />
@@ -32,6 +35,9 @@ public sealed class ResourceIndexPageViewModel<TResource> : IResourceIndexPageVi
 
     /// <inheritdoc />
     public string? EditLabel { get; init; }
+
+    /// <inheritdoc />
+    public bool HasRecordActions => RecordActions is not null;
 
     /// <inheritdoc />
     public ResourceIndexInlineRowsViewModel? InlineRows { get; init; }
@@ -89,6 +95,9 @@ public sealed class ResourceIndexPageViewModel<TResource> : IResourceIndexPageVi
     // The rows a table's handler loads, or null when the table shows the resources
     internal IReadOnlyList<object>? HandlerRows { get; init; }
 
+    // The visible custom record actions for a row's record, or null when none apply to the index
+    internal Func<object, IReadOnlyList<ResourceActionViewModel>>? RecordActions { get; init; }
+
     // The key of a row's record, or null to use KeySelector
     internal Func<object, string?>? RowKey { get; init; }
 
@@ -100,6 +109,10 @@ public sealed class ResourceIndexPageViewModel<TResource> : IResourceIndexPageVi
     // A resource without a key has no keys, such as for the cards of a resource without UseKey
     string? IResourceIndexPageViewModel.GetKey(object resource) =>
         RowKey is { } rowKey ? rowKey(resource) : KeySelector?.Invoke((TResource)resource);
+
+    IReadOnlyList<ResourceActionViewModel> IResourceIndexPageViewModel.GetRecordActions(
+        object resource
+    ) => RecordActions?.Invoke(resource) ?? [];
 
     string? IResourceIndexPageViewModel.GetViewUrl(object resource) => ViewUrl?.Invoke(resource);
 }

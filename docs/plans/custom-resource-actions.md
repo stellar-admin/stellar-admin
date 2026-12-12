@@ -1,6 +1,6 @@
 # Custom resource actions
 
-Status: in progress (2026-12-12). Phases 1–2 completed; Phases 3–5 pending.
+Status: in progress (2026-12-12). Phases 1–3 completed; Phases 4–5 pending.
 
 Allow applications to register custom actions on a resource that act on a single record or on the resource as a whole, without being limited to the built-in view, edit and delete operations.
 
@@ -255,13 +255,15 @@ Verified (2026-12-12): `dotnet build tests/StellarAdmin.Tests/StellarAdmin.Tests
 
 Verified (2026-12-12): `dotnet build tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj --no-restore -p:SkipClientBuild=true` (0 errors, 0 warnings in new files) and `dotnet test --project tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj --no-build` (864 passed, 0 failed, including 28 new tests in `ResourceActionExecutionTests`).
 
-### Phase 3 — UI partials, client behavior and page integration
+### Phase 3 — UI partials, client behavior and page integration (completed)
 
 1. Add view models for resolved resource/record actions and modal form rendering under `src/StellarAdmin/Areas/StellarAdmin/ViewModels/`.
-2. Add shared partials `_ActionConfirmDialog.cshtml`, `_ActionFormDialog.cshtml`, `_ActionFormModalContent.cshtml`, and `_ActionTrigger.cshtml` (or helper partial for buttons vs menu items).
-3. Extend `src/StellarAdmin/wwwroot/stellar-admin-panel.js` to wire dynamic confirmation dialog population/pending/error states and remote modal dialog open/load/retry/reset behavior.
-4. Integrate custom actions into `_IndexPage.cshtml`, `_IndexDataGrid.cshtml` (inline buttons + `...` overflow menu), `_IndexCards.cshtml`, `_ViewPage.cshtml`, and `_FormPage.cshtml` (Create and Edit), respecting `ResourceActionDisplay` (`Auto`, `Inline`, `Overflow`), `ResourceActionPlacement`, and `RecordActionPlacement`.
-5. Add integration tests verifying rendered HTML across Index table, Index cards, Create, View and Edit pages for `Auto`, `Inline` and `Overflow` display modes, `Destructive` styling, and per-record `VisibleWhen` filtering.
+2. Add shared partials `_ActionConfirmDialog.cshtml`, `_ActionFormDialog.cshtml`, `_ActionFormModalContent.cshtml`, `_ActionTrigger.cshtml`, and `_PageHeaderActions.cshtml`.
+3. Extend `src/StellarAdmin/Client/js/stellar-admin-panel.js` (and rebuild `src/StellarAdmin/wwwroot/stellar-admin-panel.js`) to wire dynamic confirmation dialog population/pending/error states and remote modal dialog open/load/retry/reset behavior.
+4. Integrate custom actions into `_IndexPage.cshtml`, `_IndexDataGrid.cshtml` (inline buttons + `...` overflow menu), `_IndexCards.cshtml`, `_ViewPage.cshtml`, and `_FormPage.cshtml` (Create and Edit), respecting `ResourceActionDisplay` (`Auto`, `Inline`, `Overflow`), `ResourceActionPlacement`, `RecordActionPlacement`, and `ResourceRowActionsBuilder<TResource>.CustomActions`.
+5. Add integration tests verifying rendered HTML across Index table, Index cards, Create, View and Edit pages for `Auto`, `Inline` and `Overflow` display modes, `Destructive` styling, per-action authorization caching, and per-record `VisibleWhen` filtering.
+
+Verified (2026-12-12): `npm --prefix src/StellarAdmin/Client run fmt && npm --prefix src/StellarAdmin/Client run build:js`, `dotnet build tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj --no-restore -p:SkipClientBuild=true` (0 errors, 0 warnings in new files, `PublicAPI.Unshipped.txt` updated with 24 symbols), `dotnet test --project tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj --no-build` (873 passed, 0 failed, including 9 new tests in `ResourceActionRenderingTests`), and `dotnet test --project tests/StellarAdmin.Tests/StellarAdmin.Tests.csproj --no-build` (485 passed, 0 failed).
 
 ### Phase 4 — `AdminPlayground` proof on `PricingRule`
 

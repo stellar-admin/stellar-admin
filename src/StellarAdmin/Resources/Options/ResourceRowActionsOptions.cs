@@ -9,6 +9,15 @@ namespace StellarAdmin.Resources.Options;
 public sealed class ResourceRowActionsOptions
 {
     /// <summary>
+    ///     Gets a value that indicates whether rows show custom record actions.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> to show custom record actions configured for the index;
+    ///     otherwise, <see langword="false" />. The default is <see langword="true" />.
+    /// </value>
+    public bool CustomActions { get; internal set; } = true;
+
+    /// <summary>
     ///     Gets a value that indicates whether rows have a delete button.
     /// </summary>
     /// <value>

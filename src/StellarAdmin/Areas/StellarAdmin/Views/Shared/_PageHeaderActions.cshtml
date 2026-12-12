@@ -1,0 +1,28 @@
+@using StellarAdmin.Resources
+@model IReadOnlyList<ResourceActionViewModel>
+
+@if (Model.Count > 0)
+{
+    var visible = Model.Where(action => action.Display is ResourceActionDisplay.Auto or ResourceActionDisplay.Inline).ToArray();
+    var overflow = Model.Where(action => action.Display == ResourceActionDisplay.Overflow).ToArray();
+
+    foreach (var action in visible)
+    {
+        <partial name="_ActionTrigger" model="new ActionTriggerViewModel(action, ActionTriggerMode.HeaderButton)" />
+    }
+
+    if (overflow.Length > 0)
+    {
+        <sa-menu>
+            <sa-menu-trigger variant="ButtonVariant.Outline" size="ButtonSize.Icon" aria-label="More actions" data-page-actions-overflow>
+                <sa-icon name="ellipsis" />
+            </sa-menu-trigger>
+            <sa-menu-content align="MenuAlign.End">
+                @foreach (var action in overflow)
+                {
+                    <partial name="_ActionTrigger" model="new ActionTriggerViewModel(action, ActionTriggerMode.MenuItem)" />
+                }
+            </sa-menu-content>
+        </sa-menu>
+    }
+}

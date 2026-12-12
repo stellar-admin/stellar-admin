@@ -10,6 +10,7 @@
         <sa-page-header-title>@Model.Title</sa-page-header-title>
         <sa-page-header-actions>
             <sa-slot-outlet name="pre-page-actions" />
+            <partial name="_PageHeaderActions" model="Model.Actions" />
             @if (Model.CanCreate)
             {
                 <sa-link-button asp-action="Create">@Model.CreateLabel</sa-link-button>
@@ -64,5 +65,13 @@
     @if (Model.Delete is not null)
     {
         <partial name="_IndexDeleteDialog" model="Model.Delete" />
+    }
+    @if (ViewData[ViewDataKeys.HasActionConfirmDialog] is true || Model.Actions.Any(action => action.Confirmation is not null))
+    {
+        <partial name="_ActionConfirmDialog" />
+    }
+    @if (ViewData[ViewDataKeys.HasActionFormDialog] is true || Model.Actions.Any(action => action.HasForm))
+    {
+        <partial name="_ActionFormDialog" />
     }
 </sa-page-container>

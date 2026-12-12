@@ -17,6 +17,8 @@ internal sealed partial class ResourceController<TResource>
     private const string ActionFailedMessage = "This action couldn't be completed. Try again.";
     private const string ActionFailedToastTitle = "This action couldn't be completed.";
 
+    private Dictionary<ResourceActionOptions, bool>? _actionAuthorizationCache;
+
     [HttpGet]
     public async Task<IActionResult> Action(
         [FromRoute(Name = "id")] string? actionName,
@@ -412,7 +414,7 @@ internal sealed partial class ResourceController<TResource>
             return (null, NotFound());
         }
 
-        if (!await AuthorizationMetadata.AuthorizeAsync(action.AuthorizationMetadata, HttpContext))
+        if (!await IsActionAuthorizedAsync(action))
         {
             return (null, User.Identity?.IsAuthenticated == true ? Forbid() : Challenge());
         }
@@ -520,6 +522,223 @@ internal sealed partial class ResourceController<TResource>
 
             return ResourceActionResult.ValidationFailed(null, ActionFailedMessage);
         }
+    }
+
+    private ResourceActionViewModel CreateActionViewModel(
+        ResourceActionOptions action,
+        string? key,
+        string origin,
+        ResourceIndexQuery? query
+    )
+    {
+        var url = Url.Action(
+            nameof(Action),
+            new
+            {
+                id = action.Name,
+                key,
+                origin,
+                layout = query?.Layout,
+                page = query?.Page,
+                pageSize = query?.PageSize,
+                search = query?.Search,
+                scope = query?.Scope,
+                sortBy = query?.SortBy,
+                sortDirection = query?.SortDirection,
+            }
+        )!;
+        var confirmation = action.Confirmation is { } confirm
+            ? new ResourceActionConfirmationViewModel(
+                confirm.Title ?? action.Label,
+                confirm.Message ?? $"Are you sure you want to {action.Label.ToLowerInvariant()}?",
+                confirm.ConfirmLabel ?? action.Label,
+                confirm.CancelLabel ?? "Cancel"
+            )
+            : null;
+
+        return new ResourceActionViewModel(
+            action.Name,
+            action.Label,
+            action.Icon,
+            action.Destructive,
+            action.Display,
+            url,
+            action.Form is not null,
+            confirmation
+        );
+    }
+
+    private async Task<bool> IsActionAuthorizedAsync(ResourceActionOptions action)
+    {
+        if (action.AuthorizationMetadata.Count == 0)
+        {
+            return true;
+        }
+
+        _actionAuthorizationCache ??= new Dictionary<ResourceActionOptions, bool>();
+        if (_actionAuthorizationCache.TryGetValue(action, out var authorized))
+        {
+            return authorized;
+        }
+
+        authorized = await AuthorizationMetadata.AuthorizeAsync(
+            action.AuthorizationMetadata,
+            HttpContext
+        );
+        _actionAuthorizationCache[action] = authorized;
+        return authorized;
+    }
+
+    private async Task<IReadOnlyList<ResourceActionViewModel>> ResolveHeaderActionsAsync(
+        ResourceActionPlacement resourcePlacement,
+        RecordActionPlacement? recordPlacement,
+        string origin,
+        object? record = null,
+        string? key = null,
+        ResourceIndexQuery? query = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (_resourceOptions.Actions.Count == 0)
+        {
+            return [];
+        }
+
+        var result = new List<ResourceActionViewModel>();
+        TResource? loadedEntity = default;
+        var entityLoaded = false;
+
+        foreach (var action in _resourceOptions.Actions)
+        {
+            if (action is StandaloneActionOptions standalone)
+            {
+                if (
+                    (standalone.Placement & resourcePlacement) == 0
+                    || !await IsActionAuthorizedAsync(standalone)
+                )
+                {
+                    continue;
+                }
+
+                result.Add(CreateActionViewModel(standalone, null, origin, query));
+            }
+            else if (
+                action is RecordActionOptions recordAction
+                && recordPlacement is { } placement
+                && (recordAction.Placement & placement) != 0
+                && !string.IsNullOrEmpty(key)
+                && _resourceOptions.KeySelector is not null
+            )
+            {
+                if (!await IsActionAuthorizedAsync(recordAction))
+                {
+                    continue;
+                }
+
+                if (recordAction.VisibilityPredicate is { } isVisible)
+                {
+                    if (!entityLoaded)
+                    {
+                        entityLoaded = true;
+                        loadedEntity = record is not null
+                            ? FindResource(record, _resourceOptions.Edit)
+                            : default;
+                        if (
+                            loadedEntity is null
+                            && dataSource is IResourceViewHandler<TResource> viewHandler
+                        )
+                        {
+                            loadedEntity = await viewHandler.FindAsync(key, cancellationToken);
+                        }
+                    }
+
+                    if (loadedEntity is null || !isVisible(loadedEntity))
+                    {
+                        continue;
+                    }
+                }
+
+                result.Add(CreateActionViewModel(recordAction, key, origin, query));
+            }
+        }
+
+        return result;
+    }
+
+    private async Task<IndexRecordActions> ResolveIndexRecordActionsAsync(
+        ResourceRowActionsOptions? rowActions,
+        ResourceIndexQuery query,
+        Func<object, string?>? rowKey
+    )
+    {
+        if (
+            rowActions?.CustomActions != true
+            || _resourceOptions.KeySelector is null
+            || _resourceOptions.Actions.Count == 0
+        )
+        {
+            return IndexRecordActions.Empty;
+        }
+
+        var authorized = new List<RecordActionOptions>();
+        foreach (var action in _resourceOptions.Actions)
+        {
+            if (
+                action is RecordActionOptions recordAction
+                && (recordAction.Placement & RecordActionPlacement.Index) != 0
+                && await IsActionAuthorizedAsync(recordAction)
+            )
+            {
+                authorized.Add(recordAction);
+            }
+        }
+
+        if (authorized.Count == 0)
+        {
+            return IndexRecordActions.Empty;
+        }
+
+        var keySelector = _resourceOptions.KeySelector;
+        var hasConfirm = authorized.Any(action => action.Confirmation is not null);
+        var hasForm = authorized.Any(action => action.Form is not null);
+
+        return new IndexRecordActions(
+            hasConfirm,
+            hasForm,
+            item =>
+            {
+                var key = rowKey is not null ? rowKey(item) : keySelector((TResource)item);
+                if (string.IsNullOrEmpty(key))
+                {
+                    return [];
+                }
+
+                var visible = new List<ResourceActionViewModel>(authorized.Count);
+                foreach (var action in authorized)
+                {
+                    if (
+                        action.VisibilityPredicate is { } isVisible
+                        && (item is not TResource || !isVisible(item))
+                    )
+                    {
+                        continue;
+                    }
+
+                    visible.Add(CreateActionViewModel(action, key, "index", query));
+                }
+
+                return visible;
+            }
+        );
+    }
+
+    private readonly record struct IndexRecordActions(
+        bool HasConfirmation,
+        bool HasForm,
+        Func<object, IReadOnlyList<ResourceActionViewModel>>? Resolver
+    )
+    {
+        public static IndexRecordActions Empty => new(false, false, null);
     }
 
     // Sets HX-Redirect while keeping TempData (such as queued toasts) for the redirected page
