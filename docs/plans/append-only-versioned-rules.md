@@ -1,6 +1,6 @@
 # Append-only versioned rules
 
-Status: done (2026-12-11) on branch `append-only-versioned-rules`. Phases 1, 2, 3, 5 and 6 complete; Phase 4 completed via [custom-resource-actions.md](custom-resource-actions.md) (2026-12-13).
+Status: done (2026-12-11) on branch `append-only-versioned-rules`. Phases 1, 2, 3, 5 and 6 complete; Phase 4 completed via [custom-resource-actions.md](archive/custom-resource-actions.md) (2026-12-13).
 
 Prove out a real-world append-only versioned entity scenario in `AdminPlayground` (`PricingRule` with `PricingOption` JSON rows) and fill the generic StellarAdmin gaps it exposes. The goal is not an append-only-specific feature, but a clean set of general-purpose capabilities that also cover soft-delete, multi-tenant filtering, audit trails and custom delete workflows without forcing applications onto a custom data source.
 
@@ -66,7 +66,7 @@ Bring Delete to parity with Create and Edit.
 
 ### Phase 4 — Delete confirmation input (required reason / `Notes`) — completed via custom actions
 
-Completed as part of [custom-resource-actions.md](custom-resource-actions.md) (Phase 4). `PricingRule` now registers an **Archive** record action (`AddRecordAction<ArchivePricingRuleInput, ArchivePricingRuleHandler>`) with a modal form requiring `Notes`, archiving the current version and writing an `IsDeleted = true` tombstone row.
+Completed as part of [custom-resource-actions.md](archive/custom-resource-actions.md) (Phase 4). `PricingRule` now registers an **Archive** record action (`AddRecordAction<ArchivePricingRuleInput, ArchivePricingRuleHandler>`) with a modal form requiring `Notes`, archiving the current version and writing an `IsDeleted = true` tombstone row.
 
 ### Phase 5 — Polish and edge cases
 
@@ -86,7 +86,7 @@ Applications managing append-only versioned entities can stay on `AddEfCoreResou
 - **Base visibility filter (built-in):** Use `resource.Events(events => events.OnQuerying = ...)` (or `UseEvents<TEvents>()`) to apply `!r.IsArchive && !r.IsDeleted` once across index lists, scopes, search, counts, direct `/view/{id}` and `/edit/{id}` lookups, row details and references.
 - **Create (built-in):** Use `AllowCreate` with `OnCreating` to stamp `Id`, `RuleId = Id`, `UserName`, `DateChanged` and normalized fields.
 - **Edit with replacement row (built-in):** Use standard EF `AllowEdit` with `OnLoaded` (to clear per-version fields such as `Notes`) and `OnUpdating` to build the new version, revert the tracked entity via `context.Entry.CurrentValues.SetValues(context.Entry.OriginalValues)`, set `IsArchive = true`, call `context.Db.Add(next)` and call `context.ReplaceWith(next)`. StellarAdmin validates `next`, runs both the archive update and insert in one transaction with concurrency checks intact, passes `next` to `OnUpdated` and returns `next`'s key so redirects and inline row edits follow the new key.
-- **Delete as tombstone (built-in):** Use `AllowDelete` with `OnDeleting` to archive the current row, insert the `IsDeleted = true` tombstone row, save and call `context.Handled()`. Collecting a required delete reason in a dialog is deferred to [custom-resource-actions.md](custom-resource-actions.md).
+- **Delete as tombstone (built-in):** Use `AllowDelete` with `OnDeleting` to archive the current row, insert the `IsDeleted = true` tombstone row, save and call `context.Handled()`. Collecting a required delete reason in a dialog is deferred to [custom-resource-actions.md](archive/custom-resource-actions.md).
 - **Multi-word search and DB paging (built-in):** Use `EnableSearch(...)` with an EF-translatable expression predicate and `EnableScopes(...)`.
 - **Code lists and free-text normalization (built-in):** Use `HasConversion(...)` with `UseSelectEditor(...)` or `UseTextareaEditor()`.
 - **JSON list of flat objects (built-in conversion + custom editor):** Pair `HasConversion<List<TOption>>(...)` with a small custom editor template (`EditorTemplates/PricingOptionsEditor.cshtml`). `ConvertedFieldBinder` runs `IObjectModelValidator` on converted complex/collection values and preserves posted rows on validation failure. Custom collection editors should emit `<input type="hidden" name="__sa_collection.{prefix}" value="true" />` so deleting all rows binds an empty list, and prefer `ModelState[key].AttemptedValue` so cleared numeric inputs stay blank on re-render.

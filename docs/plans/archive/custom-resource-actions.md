@@ -6,8 +6,8 @@ Allow applications to register custom actions on a resource that act on a single
 
 ## Motivation
 
-- Replaces ad-hoc workarounds for operations like "archive with reason" or "delete with required notes" (such as Phase 4 of the append-only `PricingRule` tombstone workflow in [append-only-versioned-rules.md](append-only-versioned-rules.md)) instead of bolting form inputs onto `AllowDelete`.
-- Addresses the custom row and page actions item in [admin-panel-backlog.md](admin-panel-backlog.md).
+- Replaces ad-hoc workarounds for operations like "archive with reason" or "delete with required notes" (such as Phase 4 of the append-only `PricingRule` tombstone workflow in [append-only-versioned-rules.md](../append-only-versioned-rules.md)) instead of bolting form inputs onto `AllowDelete`.
+- Addresses the custom row and page actions item in [admin-panel-backlog.md](../admin-panel-backlog.md).
 - Establishes a shared action pipeline (confirmation, modal forms, validation, authorization, toasts and redirects) that future batch actions on selected grid rows can plug into directly.
 
 ## Settled design decisions
@@ -23,7 +23,7 @@ Allow applications to register custom actions on a resource that act on a single
 
 ### Registration on `ResourceBuilderBase<TResource, TBuilder>`
 
-Add a single collection scope on `ResourceBuilderBase<TResource, TBuilder>` following [options-builders.md](../conventions/options-builders.md):
+Add a single collection scope on `ResourceBuilderBase<TResource, TBuilder>` following [options-builders.md](../../conventions/options-builders.md):
 
 ```csharp
 resource.Actions(actions =>
@@ -268,7 +268,7 @@ Verified (2026-12-12): `npm --prefix src/StellarAdmin/Client run fmt && npm --pr
 ### Phase 4 — `AdminPlayground` proof on `PricingRule` (completed)
 
 1. Wire custom actions into `PricingRuleResourceRegistration` in `sandbox/AdminPlayground/Resources/PricingRules/`:
-   - **"Archive"** (`AddRecordAction<ArchivePricingRuleInput, ArchivePricingRuleHandler>`): modal form with required `Notes` textarea, `Destructive = true`, `Display = ResourceActionDisplay.Overflow`, archives the current version and writes an `IsDeleted = true` tombstone row, returning `RedirectToIndex("Pricing rule archived.")`. This completes Phase 4 of [append-only-versioned-rules.md](append-only-versioned-rules.md).
+   - **"Archive"** (`AddRecordAction<ArchivePricingRuleInput, ArchivePricingRuleHandler>`): modal form with required `Notes` textarea, `Destructive = true`, `Display = ResourceActionDisplay.Overflow`, archives the current version and writes an `IsDeleted = true` tombstone row, returning `RedirectToIndex("Pricing rule archived.")`. This completes Phase 4 of [append-only-versioned-rules.md](../append-only-versioned-rules.md).
    - **"Deactivate" / "Activate"** (`AddRecordAction`): confirmation dialog with `VisibleWhen(r => r.Active)` / `VisibleWhen(r => !r.Active)`.
    - **"Duplicate"** (`AddRecordAction`): immediate action with `Display = ResourceActionDisplay.Inline`, redirecting to the new rule's Edit page.
    - **"Clear cache"** (`AddAction`): resource action on the Index header with confirmation and success toast.
@@ -281,7 +281,7 @@ Verified (2026-12-12): `dotnet build sandbox/AdminPlayground/AdminPlayground.csp
 1. Audited `src/StellarAdmin/PublicAPI.Unshipped.txt` and XML documentation across all new public types and members (0 errors, 0 warnings in new files).
 2. Added consumer skill reference `skills/stellar-admin/references/actions.md` and updated `skills/stellar-admin/SKILL.md`, `authorization.md`, `layouts.md` and `configuration-problems.md`.
 3. Added website documentation page `../website/content/docs/admin/actions.mdx` and updated `../website/content/docs/admin/meta.json` and `authorization.mdx`.
-4. Updated [admin-panel-backlog.md](admin-panel-backlog.md), [append-only-versioned-rules.md](append-only-versioned-rules.md) and [README.md](README.md).
+4. Updated [admin-panel-backlog.md](../admin-panel-backlog.md), [append-only-versioned-rules.md](../append-only-versioned-rules.md) and [README.md](../README.md).
 5. Ran full solution verification (2026-12-13):
    - `npm --prefix src/StellarAdmin/Client run fmt:check` (passed)
    - `npm run check --prefix build/skill-validation && npm run check:export --prefix build/skill-validation` (4 skills, 103 Markdown files passed)
