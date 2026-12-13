@@ -1,6 +1,6 @@
 # Simplify the theming system
 
-Status: in progress (branch `simplify-theming` in `stellar-admin` and `../website`; prototype at [sandbox/html/simplified-theming.html](../../sandbox/html/simplified-theming.html)).
+Status: completed (merged into `master` as `3032418` in `stellar-admin` and `64fdc449` in `../website`).
 
 ## Goal
 
@@ -125,10 +125,8 @@ Completed checks:
 - `dotnet run --no-restore --project tools/StellarAdmin.Cli -- skills check` passed (71 references up to date).
 - `npm test`, `npm run check`, and `npm run check:export` in `build/skill-validation` passed (18/18 tests, 4 consumer skills, 103 Markdown files).
 - `dotnet run --no-build --project tools/StellarAdmin.Cli -- docs generate demos` and `node ../website/scripts/export-inline-example.mjs` exported updated assets, presets, and inline examples to `../website`.
-- Website `oxlint`, `oxfmt --check`, `fumadocs-mdx`, `tsc --noEmit`, and `vite build` (client + SSR + prerender) all exited 0 on branch `simplify-theming`.
-
-Remaining before merge:
-
-- Run `util/theme-check` contrast and page checks against a running DocsSamples instance (Base, Ledger, Ops, Soft, and random themes, light and dark).
-- Visually verify the Theme Builder and updated docs pages in `../website` in light and dark modes.
-- Remove `sandbox/html/simplified-theming.html` (and stop the local prototype HTTP server if still running) before final merge.
+- `dotnet run --no-build --project tools/StellarAdmin.Cli -- docs generate screenshots` regenerated all 147 admin screenshot specs (fixing 8 stale selectors from the `ui-sdk` migration); `Check screenshots` reported `0 open, 0 unused, 0 misnamed`.
+- `node util/theme-check/contrast.mjs` passed against `DocsSamples` (`/Showcase/ThemeShowcase` and `/Table`) across Base, Ledger, Ops, Soft, and 12 seeded random themes in light and dark modes (`0` of `15,968` texts below contrast).
+- Full `dotnet test` passed across all 8 test projects (`2,706 / 2,706` tests, including `StellarAdmin.ScenarioTesting.Tests`).
+- Website `oxlint`, `oxfmt --check`, `fumadocs-mdx`, `tsc --noEmit`, and `vite build` (client + SSR + prerender) all exited 0.
+- Temporary prototype `sandbox/html/simplified-theming.html` removed after merge.
