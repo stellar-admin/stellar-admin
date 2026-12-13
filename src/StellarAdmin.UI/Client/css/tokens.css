@@ -4,26 +4,22 @@
  * theme variables and foundation tokens directly and have no public tokens of their own. The public names are
  * documented in docs/design/tokens.md; anything starting --_ is internal.
  *
- *   Tier 0  variables    --sa-accent, --sa-danger, --sa-neutral-*, --sa-radius, --sa-density, … and the
- *                        tier 1 tokens that need no formula (fonts, weights, label case, switches).
+ *   Tier 0  variables    The 14 theme variables (--sa-accent, --sa-neutral-*, --sa-surface-depth,
+ *                        --sa-line-strength, --sa-accent-tint, --sa-radius, --sa-pills, --sa-elevation,
+ *                        --sa-relief, --sa-density, --sa-font-*).
  *                        A theme is usually a few of these:
  *                          :root { --sa-accent: #0f766e; --sa-radius: 2px; --sa-density: 0.85; }
  *   Tier 1  foundation   --sa-color-*, --sa-text-*, --sa-radius-*, --sa-control-*, --sa-space-*,
- *                        --sa-focus-*, --sa-shadow-*: derived here. A theme may still set one directly.
- *   Tier 2  overrides    Raw .sa-* rules in sa.overrides. The escape hatch; every rule there is a sign
- *                        the vocabulary is missing something.
- *
- * Kinds of theme variable:
- *   - required theme variables have a default on :root;
- *   - optional theme variables have no default and are read through a var() fallback (--sa-accent-dark,
- *     --sa-radius-outer, --sa-on-accent, --sa-focus-color, --sa-danger-dark, --sa-neutral-hue-dark,
- *     --sa-neutral-chroma-dark, and per-component ones: --sa-dialog-footer-fill/-rule, --sa-kbd-font), so when unset
- *     they re-derive in every scope from the theme variables they would otherwise follow.
+ *                        --sa-focus-*, --sa-shadow-*, --sa-weight-*, --sa-border-width: derived or
+ *                        fixed here. A theme may still override one directly.
+ *   Tier 2  overrides    Raw .sa-* rules in sa.overrides. The escape hatch for structural or
+ *                        component-specific adjustments.
  *
  * Scoping. Custom properties that reference other custom properties resolve where they are declared,
  * and descendants inherit the resolved value. So formulas are declared on every element that can change
  * a theme variable: :root, a .dark or .light scope, a [data-sa-density] scope and a [data-sa-scope] (any element that
  * sets its own theme variables, e.g. a branded panel). Colour formulas are split by mode; geometry is mode-independent.
+ * A theme that shifts its palette in dark mode overrides Tier 0 variables inside a .dark rule in @layer sa.theme.
  *
  * Modifier rule. A modifier class (a variant, MenuAccent.Bold, …) never redefines a token. It sets a
  * private --_* variable that the component's rules read.
@@ -40,70 +36,34 @@
   :root {
     /* Colour */
     --sa-accent: oklch(0.5 0.16 258);    /* brand colour: primary buttons, focus, bold highlights */
-    --sa-danger: oklch(0.58 0.22 27);
-    --sa-success: oklch(0.6 0.15 150);   /* status colours: toast icons (later alerts, status badges) */
-    --sa-warning: oklch(0.72 0.16 70);
-    --sa-info: oklch(0.6 0.14 240);
     --sa-neutral-hue: 255;               /* greys lean toward this hue … */
     --sa-neutral-chroma: 0.006;          /* … by this much (0 = pure grey) */
-    --sa-accent-tint: 0.15;              /* 0–1: how much the accent tints hover, selection, highlight */
     --sa-surface-depth: 0.8;             /* 0–1: canvas vs card separation (0 = one flat surface) */
-    --sa-nav-tint: 0.5;                  /* 0–1: sidebar from canvas to sunken */
     --sa-line-strength: 1;               /* 0.75–2: dividers and control borders */
+    --sa-accent-tint: 0.15;              /* 0–1: how much the accent tints hover, selection, highlight */
 
-    /* Shape and depth: one decision each, applied to every component */
+    /* Shape and depth */
     --sa-radius: 6px;                    /* controls; 9999px for pill controls */
     --sa-pills: 0;                       /* 0 or 1: tags (badges, chips, the switch) are pills, or follow --sa-radius */
-    --sa-outlines: 1;                    /* 0 or 1: filled parts draw an outline too (buttons, badges, chips,
-                                            the switch track); 0 leaves outlines to outline-style parts */
-    --sa-relief: 0;                      /* 0 flat; 1 raised (a drop shadow under buttons); 2 tactile (also a
-                                            bottom edge, a hover lift, a pressed state and recessed fields) */
-    --sa-sheen: 1;                       /* 0 flat; 1 solid buttons get a lit surface: a top-to-bottom gradient, a
-                                            highlight along the top edge, a darker edge and a pressed shadow */
-    --sa-stroke: 1px;
     --sa-elevation: 0.7;                 /* 0 = flat, 1 = soft, 2+ = floating */
+    --sa-relief: 1;                      /* 0 flat; 1 raised (subtle sheen + outlines); 2 tactile (bevel, hover lift, press nudge, recessed fields) */
 
     /* Space and type */
     --sa-density: 1;                     /* 0.75 dense … 1.25 roomy; spacing only, not type */
-    --sa-type-scale: 1;
-
-    /* Focus */
-    --sa-focus-width: 3px;
-    --sa-focus-offset: 0px;              /* > 0 draws a surface-coloured gap before the ring */
-
-    /* Type: tier 1 tokens that need no formula, so they act as theme variables as they are */
     --sa-font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-    --sa-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     --sa-font-heading: var(--sa-font-sans);
+    --sa-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* Fixed tokens */
     --sa-weight-control: 500;
     --sa-weight-heading: 600;
     --sa-leading-body: 1.5;
-
-    /* Section labels: menu labels, sidebar group labels (and column heads, see --sa-column-head-label) */
-    --sa-section-label-font: inherit;
-    --sa-section-label-text: calc(0.71875rem * var(--sa-type-scale));   /* 11.5px, between the 2xs and xs steps */
-    --sa-section-label-weight: 500;
-    --sa-section-label-transform: none;
-    --sa-section-label-tracking: 0em;            /* a length, so switches can scale it */
-
-    /* Structural switches: 0 or 1 (some blend in between), read by the components */
-    --sa-footer-fill: 0;                 /* card footer: tinted band */
-    --sa-footer-rule: 1;                 /* card footer: divider above it */
-    --sa-column-head-label: 0;           /* column heads take the section label role */
-    --sa-column-head-fill: 1;            /* column heads sit on a sunken band */
-    --sa-column-head-case: none;         /* keyword: switches cannot scale it */
-    --sa-column-head-font: inherit;      /* keyword too: e.g. var(--sa-font-mono) */
-    --sa-current-page-fill: 0;           /* current page: 0 outline … 1 solid accent */
-    --sa-solid-destructive: 1;           /* destructive button: 0 soft tint … 1 solid */
-    --sa-filled-secondary: 1;            /* secondary button: 0 bordered surface … 1 sunken fill */
-    --sa-link-decoration: none;          /* keyword: link buttons at rest (underline or none) */
-
-    /* Fixed tokens */
+    --sa-border-width: 1px;
+    --sa-focus-ring-width: 3px;
     --sa-radius-round: 9999px;           /* avatars, dots: meaning, not style */
     --sa-control-icon: 1rem;
     --sa-motion-fast: 150ms;
     --sa-motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
-    --sa-press-offset: 1px;              /* button nudge on :active */
     --sa-disabled-opacity: 0.5;
   }
 
@@ -117,10 +77,10 @@
   [data-sa-scope] {
     --sa-unit: calc(0.25rem * var(--sa-density) * var(--_density-step, 1));
 
-    --sa-text-2xs: calc(0.6875rem * var(--sa-type-scale));
-    --sa-text-xs: calc(0.75rem * var(--sa-type-scale));
-    --sa-text-sm: calc(0.875rem * var(--sa-type-scale));
-    --sa-text-base: calc(1rem * var(--sa-type-scale));
+    --sa-text-2xs: 0.6875rem;
+    --sa-text-xs: 0.75rem;
+    --sa-text-sm: 0.875rem;
+    --sa-text-base: 1rem;
     --sa-text-body: var(--sa-text-sm);
     --sa-text-control: var(--sa-text-sm);
     --sa-leading-ui: calc(var(--sa-text-body) * 1.4286);
@@ -128,7 +88,7 @@
     --sa-radius-control: var(--sa-radius);
     --sa-radius-control-sm: max(0px, calc(var(--sa-radius) - 2px));
     --sa-radius-box: min(var(--sa-radius), var(--sa-radius-container));  /* boxes taller than a control: textareas, alerts, items */
-    --sa-radius-container: var(--sa-radius-outer, min(calc(var(--sa-radius) * 1.5), 1.25rem));
+    --sa-radius-container: min(calc(var(--sa-radius) * 1.5), 1.25rem);
     --sa-radius-overlay: min(var(--sa-radius-container), calc(var(--sa-radius) * 1.25));
     --sa-radius-item: max(0px, calc(var(--sa-radius-overlay) - var(--sa-space-overlay)));  /* concentric */
     --sa-radius-inner: calc(var(--sa-radius) * 0.6);
@@ -149,9 +109,6 @@
     --sa-space-item-y: calc(1 * var(--sa-unit));
     --sa-space-item-gap: calc(1.5 * var(--sa-unit));
     --sa-space-page: calc(5 * var(--sa-unit));                                             /* the page container's padding */
-
-    --sa-border-width: var(--sa-stroke);
-    --sa-focus-ring-width: var(--sa-focus-width);
   }
   @media (width >= 48rem) {
     :root,
@@ -193,11 +150,11 @@
 
     --sa-color-accent: var(--sa-accent);
     --sa-color-accent-text: oklch(from var(--sa-accent) min(l, 0.5) min(c, 0.2) h);   /* 4.5:1 on light surfaces, whatever the hue */
-    --sa-color-danger: var(--sa-danger);
-    --sa-color-danger-text: oklch(from var(--sa-danger) min(l, 0.48) c h);   /* danger as text: 4.5:1 on light surfaces and its tint */
-    --sa-color-success: var(--sa-success);
-    --sa-color-warning: var(--sa-warning);
-    --sa-color-info: var(--sa-info);
+    --sa-color-danger: oklch(0.58 0.22 27);
+    --sa-color-danger-text: oklch(from var(--sa-color-danger) min(l, 0.48) c h);   /* danger as text: 4.5:1 on light surfaces and its tint */
+    --sa-color-success: oklch(0.6 0.15 150);
+    --sa-color-warning: oklch(0.72 0.16 70);
+    --sa-color-info: oklch(0.6 0.14 240);
     --sa-color-danger-soft: color-mix(in oklab, oklch(from var(--sa-color-danger) min(l, 0.58) c h) 10%, transparent);   /* a light danger would give no tint */
     --sa-color-danger-soft-hover: color-mix(in oklab, oklch(from var(--sa-color-danger) min(l, 0.58) c h) 18%, transparent);
     --sa-invalid-ring-color: color-mix(in oklab, var(--sa-color-danger) 22%, transparent);
@@ -209,8 +166,11 @@
   @scope (.dark) to (.light) {
     :scope,
     [data-sa-scope] {
-      --_h: var(--sa-neutral-hue-dark, var(--sa-neutral-hue));
-      --_c: var(--sa-neutral-chroma-dark, var(--sa-neutral-chroma));
+      --_h: var(--sa-neutral-hue);
+      --_c: var(--sa-neutral-chroma);
+      --_d: var(--sa-surface-depth);
+      --_s: max(0.75, var(--sa-line-strength));
+      --_e: var(--sa-elevation);
       --sa-color-canvas: oklch(0.155 calc(var(--_c) * 1.2) var(--_h));
       --sa-color-surface: oklch(calc(0.155 + 0.1 * var(--_d)) calc(var(--_c) * 1.2) var(--_h));
       --sa-color-surface-subtle: oklch(calc(0.175 + 0.1 * var(--_d)) calc(var(--_c) * 1.2) var(--_h));
@@ -228,13 +188,13 @@
       --sa-color-line-control-hover: oklch(0.9 var(--_c) var(--_h) / calc(0.26 * var(--_s)));
       --sa-color-nav-line: var(--sa-color-line);
 
-      --sa-color-accent: var(--sa-accent-dark, oklch(from var(--sa-accent) max(l, 0.72) c h));
+      --sa-color-accent: oklch(from var(--sa-accent) max(l, 0.72) c h);
       --sa-color-accent-text: oklch(from var(--sa-color-accent) max(l, 0.75) c h);
-      --sa-color-danger: var(--sa-danger-dark, oklch(from var(--sa-danger) max(l, 0.68) c h));
+      --sa-color-danger: oklch(0.68 0.22 27);
       --sa-color-danger-text: oklch(from var(--sa-color-danger) max(l, 0.88) c h);   /* 4.5:1 on its hover tint over raised surfaces too */
-      --sa-color-success: oklch(from var(--sa-success) max(l, 0.72) c h);
-      --sa-color-warning: oklch(from var(--sa-warning) max(l, 0.78) c h);
-      --sa-color-info: oklch(from var(--sa-info) max(l, 0.72) c h);
+      --sa-color-success: oklch(0.72 0.15 150);
+      --sa-color-warning: oklch(0.78 0.16 70);
+      --sa-color-info: oklch(0.72 0.14 240);
       --sa-color-danger-soft: color-mix(in oklab, var(--sa-color-danger) 20%, transparent);
       --sa-color-danger-soft-hover: color-mix(in oklab, var(--sa-color-danger) 30%, transparent);
       --sa-invalid-ring-color: color-mix(in oklab, var(--sa-color-danger) 40%, transparent);
@@ -263,7 +223,7 @@
       calc(clamp(0, r, 1) * (1 - clamp(0, ((0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1)) - 0.18) * 1e6, 1) * clamp(0, (0.37 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) * (1 - 0.175 / (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1)))))
       calc(clamp(0, g, 1) * (1 - clamp(0, ((0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1)) - 0.18) * 1e6, 1) * clamp(0, (0.37 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) * (1 - 0.175 / (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1)))))
       calc(clamp(0, b, 1) * (1 - clamp(0, ((0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1)) - 0.18) * 1e6, 1) * clamp(0, (0.37 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) * (1 - 0.175 / (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))))));
-    --sa-color-on-accent: var(--sa-on-accent, color(from var(--sa-color-accent-fill) srgb-linear clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1)));
+    --sa-color-on-accent: color(from var(--sa-color-accent-fill) srgb-linear clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1));
     --sa-color-on-danger: color(from var(--sa-color-danger-fill) srgb-linear clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1));
     --sa-color-accent-hover: color-mix(in oklab, var(--sa-color-accent-fill) 88%, var(--sa-color-ink));
     --sa-color-hover: color-mix(in oklab, var(--sa-color-accent) calc(var(--sa-accent-tint) * 8%), var(--sa-color-surface-sunken));
@@ -272,7 +232,7 @@
     --sa-color-on-highlight: var(--sa-color-ink);
     --sa-color-tint: color-mix(in oklab, var(--sa-color-ink) 8%, transparent);   /* translucent, so it steps from whatever it sits on: tracks, keys, chips, skeletons */
 
-    --sa-color-nav-surface: color-mix(in oklab, var(--sa-color-surface-sunken) calc(var(--sa-nav-tint) * 100%), var(--sa-color-canvas));
+    --sa-color-nav-surface: color-mix(in oklab, var(--sa-color-surface-sunken) 50%, var(--sa-color-canvas));
     --sa-color-nav-ink: var(--sa-color-ink);
     --sa-color-nav-highlight: color-mix(in oklab, var(--sa-color-accent) calc(var(--sa-accent-tint) * 18%),
       color-mix(in oklab, var(--sa-color-ink) 6%, var(--sa-color-nav-surface)));
@@ -280,12 +240,11 @@
     --sa-color-nav-accent: var(--sa-color-accent-fill);
 
     --sa-focus-border: var(--sa-color-accent);
-    --sa-focus-ring-color: var(--sa-focus-color, color-mix(in oklab, var(--sa-color-accent) 40%, transparent));
-    --sa-focus-shadow: 0 0 0 var(--sa-focus-offset) var(--sa-color-surface),
-      0 0 0 calc(var(--sa-focus-offset) + var(--sa-focus-width)) var(--sa-focus-ring-color);
+    --sa-focus-ring-color: color-mix(in oklab, var(--sa-color-accent) 40%, transparent);
+    --sa-focus-shadow: 0 0 0 var(--sa-focus-ring-width) var(--sa-focus-ring-color);
     --sa-focus-shadow-field: var(--sa-focus-shadow);
     --sa-invalid-shadow: 0 0 #0000;
-    --sa-invalid-focus-shadow: 0 0 0 var(--sa-focus-width) var(--sa-invalid-ring-color);
+    --sa-invalid-focus-shadow: 0 0 0 var(--sa-focus-ring-width) var(--sa-invalid-ring-color);
 
     /* One elevation theme variable scales every shadow's opacity; dark mode needs about 2.5× to read. */
     --_shadow: oklch(0.2 calc(var(--_c) * 3) var(--_h) / calc(0.07 * var(--_shadow-a)));

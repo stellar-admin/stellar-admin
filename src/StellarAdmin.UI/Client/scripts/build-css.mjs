@@ -47,8 +47,7 @@ write("stellar-admin.theme-variables.json", JSON.stringify(checkThemeVariables(J
 
 // Fails the build when the manifest and the stylesheet disagree: every theme variable declared on the
 // theme variable :root block of tokens.css (above its fixed tokens) has an entry with the same default,
-// every entry names a theme variable, and optional ones are read through a var() fallback. `essential`
-// marks the few a tool shows first (the builder's simple mode); only required ones can be essential.
+// and every manifest entry matches a declared theme variable.
 function checkThemeVariables(manifest) {
   const errors = [];
   const normalize = (value) => value.replace(/\s+/g, " ").trim();
@@ -63,8 +62,6 @@ function checkThemeVariables(manifest) {
   const fixedAt = block.indexOf("/* Fixed tokens */");
   if (start < 0 || fixedAt < 0) throw new Error("variables: cannot find the variable block in tokens.css");
   const variables = declarations(block.slice(0, fixedAt));
-  const fixed = declarations(block.slice(fixedAt));
-  const sources = [tokens, read("structure.css"), ...cssFiles("components").map((file) => read(`components/${file}`))].join("\n");
 
   const groups = new Set(manifest.groups.map((group) => group.id));
   const entries = new Map();
@@ -74,24 +71,14 @@ function checkThemeVariables(manifest) {
     if (!groups.has(variable.group)) errors.push(`${variable.name}: unknown group ${variable.group}`);
     if (!["color", "number", "length", "choice", "font", "switch"].includes(variable.type)) errors.push(`${variable.name}: unknown type ${variable.type}`);
     if ((variable.type === "choice" || variable.type === "font") && !variable.choices?.length) errors.push(`${variable.name}: no choices`);
-    if ("essential" in variable && (variable.essential !== true || variable.optional)) errors.push(`${variable.name}: essential must be true, and only on a required variable`);
     if ((variable.type === "number" || variable.type === "length") && [variable.min, variable.max, variable.step].some((n) => typeof n !== "number"))
       errors.push(`${variable.name}: needs min, max and step`);
 
-    if (variable.optional) {
-      if ("default" in variable) errors.push(`${variable.name}: an optional variable has no default`);
-      if (variables.has(variable.name) || fixed.has(variable.name)) errors.push(`${variable.name}: optional, but tokens.css gives it a default`);
-      if (!sources.includes(`var(${variable.name},`)) errors.push(`${variable.name}: optional, but no stylesheet reads it through a var() fallback`);
-      if (!manifest.variables.some((other) => other.name === variable.follows)) errors.push(`${variable.name}: follows unknown variable ${variable.follows}`);
-      if (variable.initial === undefined) errors.push(`${variable.name}: an optional variable needs an initial value`);
-    } else {
-      const declared = variables.get(variable.name) ?? fixed.get(variable.name);
-      if (declared === undefined) errors.push(`${variable.name}: not a variable in tokens.css`);
-      else if (normalize(variable.default) !== declared) errors.push(`${variable.name}: default ${variable.default}, tokens.css has ${declared}`);
-      if (variable.choices && !variable.choices.some((choice) => choice.value === variable.default)) errors.push(`${variable.name}: the default is not a choice`);
-    }
+    const declared = variables.get(variable.name);
+    if (declared === undefined) errors.push(`${variable.name}: not a variable in tokens.css`);
+    else if (normalize(variable.default) !== declared) errors.push(`${variable.name}: default ${variable.default}, tokens.css has ${declared}`);
+    if (variable.choices && !variable.choices.some((choice) => choice.value === variable.default)) errors.push(`${variable.name}: the default is not a choice`);
   }
-  if (!manifest.variables.some((variable) => variable.essential)) errors.push("no variable is essential");
   for (const name of variables.keys()) if (!entries.has(name)) errors.push(`${name}: a variable in tokens.css without a manifest entry`);
 
   if (errors.length) throw new Error(`theme-variables.json disagrees with the stylesheets:\n  ${errors.join("\n  ")}`);

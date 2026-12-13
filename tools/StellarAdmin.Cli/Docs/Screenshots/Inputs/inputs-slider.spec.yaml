@@ -5,7 +5,7 @@ steps:
   - viewport: { width: 1280, height: 400 }
   - goto: /stellaradmin/trips/edit/1
   # From the minimum of 2 to 10 people
-  - click: "[role='slider']"
+  - click: ".sa-slider-thumb"
   - press: Home
   - press: ArrowRight
   - press: ArrowRight

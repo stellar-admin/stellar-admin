@@ -31,7 +31,7 @@
     --_media: calc(calc(5.25 * var(--sa-unit)) - 2 * var(--sa-border-width) - 2 * 2px);
     --_media-radius: max(0px, calc(var(--sa-radius-tag) - var(--sa-border-width) - 2px));
     --_bg: var(--sa-color-tint);
-    --_border: color-mix(in oklab, var(--sa-color-line) calc(var(--sa-outlines) * 100%), transparent);
+    --_border: color-mix(in oklab, var(--sa-color-line) calc(clamp(0, var(--sa-relief), 1) * 100%), transparent);
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;

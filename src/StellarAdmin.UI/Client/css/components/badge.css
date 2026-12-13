@@ -3,6 +3,7 @@
 
 @layer sa.tokens {
   .sa-badge {
+    --_relief-lift: clamp(0, var(--sa-relief), 1);
     --_badge-danger-fg: var(--sa-color-danger-text);
   }
   @scope (.dark) to (.light) {
@@ -65,13 +66,13 @@
     --_bg: var(--sa-color-accent-fill);
     --_bg-hover: var(--sa-color-accent-hover);
     --_fg: var(--sa-color-on-accent);
-    --_border: oklch(0.2 0 0 / calc(var(--sa-outlines) * 0.2));
+    --_border: oklch(0.2 0 0 / calc(var(--_relief-lift) * 0.2));
   }
   .sa-badge[data-variant="secondary"] {
     --_bg: var(--sa-color-surface-sunken);
     --_bg-hover: color-mix(in oklab, var(--sa-color-surface-sunken), var(--sa-color-ink) 6%);
     --_fg: var(--sa-color-ink);
-    --_border: color-mix(in oklab, var(--sa-color-line) calc(var(--sa-outlines) * 100%), transparent);
+    --_border: color-mix(in oklab, var(--sa-color-line) calc(var(--_relief-lift) * 100%), transparent);
   }
   .sa-badge[data-variant="outline"] {
     --_bg-hover: var(--sa-color-hover);
@@ -82,7 +83,7 @@
     --_bg: var(--sa-color-danger-soft);
     --_bg-hover: var(--sa-color-danger-soft-hover);
     --_fg: var(--_badge-danger-fg);
-    --_border: color-mix(in oklab, var(--sa-color-danger) calc(var(--sa-outlines) * 45%), transparent);
+    --_border: color-mix(in oklab, var(--sa-color-danger) calc(var(--_relief-lift) * 45%), transparent);
     --sa-focus-border: var(--sa-color-danger);
     --sa-focus-shadow: var(--sa-invalid-focus-shadow);
   }

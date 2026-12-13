@@ -64,10 +64,9 @@
     display: flex;
     align-items: center;
     gap: calc(2 * var(--sa-unit));
-    /* With neither a band nor a rule, the footer sits flush: the card's gap already spaces it. */
-    padding: calc(var(--_card-p) * max(var(--sa-footer-fill), var(--sa-footer-rule))) var(--_card-p) var(--_card-p);
-    border-top: var(--sa-border-width) solid color-mix(in oklab, var(--sa-color-line) calc(var(--sa-footer-rule) * 100%), transparent);
-    background: color-mix(in oklab, var(--sa-color-surface-subtle) calc(var(--sa-footer-fill) * 100%), transparent);
+    padding: var(--_card-p);
+    border-top: var(--sa-border-width) solid var(--sa-color-line);
+    background: transparent;
     color: inherit;
     font-size: inherit;
   }

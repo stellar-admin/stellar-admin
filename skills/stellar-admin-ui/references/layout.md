@@ -197,7 +197,7 @@ Parts in fixed order: header (title / description / optional action) → content
 ```
 
 - **A submit button in the footer is outside the form** — the `<form>` lives in `<sa-card-content>`, so give the form an `id` and point the button at it with the native `form` attribute, as above. (It passes straight through to the `<button>`. See [conventions.md §3](conventions.md#3-unlisted-attributes-pass-straight-through).) The alternative is to wrap the whole card in the `<form>` instead.
-- `<sa-card-footer>` has a theme-driven top divider controlled by `--sa-footer-rule` (on by default), whereas `<sa-card-header class="border-b">` is an opt-in header divider that requires Tailwind's `border-b` utility or a theme override.
+- `<sa-card-footer>` has a subtle top divider by default, whereas `<sa-card-header class="border-b">` is an opt-in header divider that requires Tailwind's `border-b` utility or a rule in `@layer sa.overrides`.
 - `size="CardSize.Small"` tightens the padding.
 - The `class` values above (`mx-auto`, `w-full`, `max-w-sm`, `flex-col gap-2`) are Tailwind utilities, so they only take effect if the app runs its own Tailwind build — see [conventions.md §4](conventions.md#4-class-is-appended-not-replaced). Without one, size and center the card with your own CSS class instead.
 - Building the form inside the card? See the [forms](forms.md) guide.

@@ -31,6 +31,7 @@ This index lists the live plans: proposed, open, deferred or in progress. Comple
 - [field-value-conversion-and-validation](field-value-conversion-and-validation.md) (proposed): field value conversion (`ConvertWith`), string-path `Fail` overload, wrapped-entity validation fix, and library-agnostic async `IResourceValidator<T>` integration, driven by a before/after reproducing scenario.
 - [append-only-versioned-rules](append-only-versioned-rules.md) (done): prove out an append-only versioned `PricingRule` scenario in `AdminPlayground` and fill the generic gaps it exposes (resource-level query events, `AllowDelete<THandler>` and EF delete events, `ReplaceWith` entity replacement, and converted collection validation).
 - [repeater-component](repeater-component.md) (completed): composable `<sa-repeater>` form control in `StellarAdmin.UI` with `Table`, `Cards`, and `Stacked` layouts, single-template `Html.RepeaterItem<T>()` rendering, drag/keyboard reorder, duplicate, and complex-collection empty binding.
+- [simplify-theming](simplify-theming.md) (proposed): reduce Tier 0 theme variables from 54 to 14 generative variables across CSS, presets, theme checks, docs, consumer/contributor skills, and the website Theme Builder.
 
 ## Maintaining these records
 

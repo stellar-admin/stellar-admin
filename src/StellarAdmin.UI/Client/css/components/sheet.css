@@ -1,16 +1,8 @@
 /* Sheet: a panel over ui-sdk's ui-dialog-content that slides in from an edge of the screen (data-side), drawn
-   like the dialog (scrim, raised surface, footer switches), with a corner close button and a body
+   like the dialog (scrim, raised surface), with a corner close button and a body
    that stretches the footer to the bottom.
    Replaces: .sa-sheet-content, .sa-sheet-close, .sa-sheet-body,
    .sa-sheet-header, .sa-sheet-footer, .sa-sheet-title, .sa-sheet-description */
-
-@layer sa.tokens {
-  .sa-sheet-content {
-    /* The dialog's footer switches: banded or ruled like the dialog's footer. */
-    --_footer-fill: var(--sa-dialog-footer-fill, var(--sa-footer-fill));
-    --_footer-rule: var(--sa-dialog-footer-rule, var(--sa-footer-rule));
-  }
-}
 
 @layer sa.components {
   .sa-sheet-content {
@@ -112,8 +104,8 @@
     gap: calc(2 * var(--sa-unit));
     margin-top: auto;
     padding: var(--sa-space-container);
-    border-top: var(--sa-border-width) solid color-mix(in oklab, var(--sa-color-line) calc(var(--_footer-rule) * 100%), transparent);
-    background: color-mix(in oklab, var(--sa-color-surface-subtle) calc(var(--_footer-fill) * 100%), transparent);
+    border-top: var(--sa-border-width) solid var(--sa-color-line);
+    background: transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {

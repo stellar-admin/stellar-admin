@@ -1,5 +1,5 @@
 /* Pagination: a row of page links. Links are buttons (button.css): ghost, with the current page an
-   outline button by default (--sa-current-page-fill blends it toward a solid accent).
+   outline button.
    Replaces: .sa-pagination, .sa-pagination-content, .sa-pagination-ellipsis, .sa-pagination-previous,
    .sa-pagination-next, .sa-pagination-link-label */
 
@@ -19,11 +19,11 @@
   .sa-button.sa-pagination-link {
     min-width: var(--_h);
     &[data-active="true"] {
-      --_bg: color-mix(in oklab, var(--sa-color-accent-fill) calc(var(--sa-current-page-fill) * 100%), var(--_button-outline-bg));
-      --_bg-hover: color-mix(in oklab, var(--sa-color-accent-hover) calc(var(--sa-current-page-fill) * 100%), var(--sa-color-hover));
-      --_bg-active: color-mix(in oklab, var(--sa-color-accent-hover) calc(var(--sa-current-page-fill) * 100%), var(--sa-color-hover));
-      --_fg: color-mix(in oklab, var(--sa-color-on-accent) calc(var(--sa-current-page-fill) * 100%), var(--sa-color-ink));
-      --_border: color-mix(in oklab, var(--sa-color-accent-fill) calc(var(--sa-current-page-fill) * 100%), var(--_button-outline-border));
+      --_bg: var(--_button-outline-bg);
+      --_bg-hover: var(--sa-color-hover);
+      --_bg-active: var(--sa-color-hover);
+      --_fg: var(--sa-color-ink);
+      --_border: var(--_button-outline-border);
     }
   }
   /* First and Previous carry .sa-pagination-previous, Next and Last .sa-pagination-next. */

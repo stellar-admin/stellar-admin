@@ -81,7 +81,7 @@ Read the Radix JSON from Phase 1 for the look: its class strings have everything
 
 Write the rules in `Client/css/components/<component>.css`: a header comment naming the component and its tags, the rules in `@layer sa.components`, and private `--_*` variables for values that vary by variant, size or state (the variant classes set them; the base rule reads them). Values that differ in dark mode go in `@layer sa.tokens` under `.dark`. Style off the `data-*` attributes and native state, never marker classes. A file must not rely on another file's order: a rule that adjusts another component's part out-ranks it by selector. Follow an existing file of the same kind (`badge.css`, `button.css`, `card.css`).
 
-When upstream's look needs a decision the tokens don't make (an outline only some themes want, a band behind a header), check the theme variables first: `--sa-outlines`, `--sa-footer-fill`, `--sa-column-head-fill` and the rest already switch such treatments across components, and a new part should honour the ones that apply to it. A treatment that must differ between themes and no theme variable covers is a new theme variable, which needs Jerrie's approval; see the [theme skill](../create-custom-theme/SKILL.md). Don't add one just for this component.
+When upstream's look needs a treatment that varies across themes (such as outlines or relief on filled parts), honour the existing theme variables (`--sa-relief`, `--sa-pills`, `--sa-elevation`, `--sa-density`). Don't add a component-specific theme variable; themes that want a bespoke structural adjustment use `@layer sa.overrides`. A new Tier 0 theme variable requires Jerrie's approval; see the [theme skill](../create-custom-theme/SKILL.md).
 
 Build the CSS directly; it fails loudly where `dotnet build` can succeed over a silently failed CSS build:
 
@@ -89,7 +89,7 @@ Build the CSS directly; it fails loudly where `dotnet build` can succeed over a 
 cd src/StellarAdmin.UI/Client && npm run build:css
 ```
 
-Then check the component in DocsSamples (Phase 4) in the default theme against upstream, and in the theme fixtures (`?theme=ledger|ops|soft`, light and dark), which move radius, density, outlines and elevation the furthest. Run `util/theme-check/contrast.mjs` on its page (see its README): no text failures, and no new faint parts or pill corners.
+Then check the component in DocsSamples (Phase 4) in the default theme against upstream, and in the theme fixtures (`?theme=ledger|ops|soft`, light and dark), which move radius, density, relief and elevation the furthest. Run `util/theme-check/contrast.mjs` on its page (see its README): no text failures, and no new faint parts or pill corners.
 
 ## Phase 3 — tag helpers
 

@@ -8,7 +8,7 @@ steps:
   - screenshot: { name: configuration-problems-notification-dark, locator: ".sa-configuration-problems-trigger", margin: 48 }
   - colorScheme: light
   - click: .sa-configuration-problems-trigger
-  - expectVisible: "#configuration-problems"
+  - expectVisible: "#configuration-problems .sa-sheet-content"
   - screenshot: configuration-problems-panel
   - colorScheme: dark
   - screenshot: configuration-problems-panel-dark

@@ -6,14 +6,6 @@
    .sa-table-row-detail, .sa-table-row-detail-cell, .sa-table-row-detail-reveal,
    .sa-table-row-detail-clip, .sa-table-row-detail-content, .sa-table-row-detail-toggle */
 
-@layer sa.tokens {
-  .sa-table-container,
-  .sa-table {
-    /* The two switches blend between plain heads and section labels on a band. */
-    --_label: var(--sa-column-head-label);
-  }
-}
-
 @layer sa.components {
   .sa-table-container {
     position: relative;
@@ -29,7 +21,7 @@
   }
   .sa-table-header {
     border-bottom: var(--sa-border-width) solid var(--sa-color-line);
-    background: color-mix(in oklab, var(--sa-color-surface-sunken) calc(var(--sa-column-head-fill) * 100%), transparent);
+    background: var(--sa-color-surface-sunken);
     /* The header's rows run into each other; the header's own line closes it off from the body. */
     & > .sa-table-row { border-bottom-width: 0; }
   }
@@ -45,13 +37,10 @@
   .sa-table-head {
     height: calc(10 * var(--sa-unit));
     padding: 0px var(--sa-space-cell-x);
-    color: color-mix(in oklab, var(--sa-color-ink-muted) calc(var(--_label) * 100%), var(--sa-color-ink));
-    font-family: var(--sa-column-head-font);
-    font-size: calc(var(--sa-section-label-text) * var(--_label) + var(--sa-text-body) * (1 - var(--_label)));
-    font-weight: calc(var(--sa-section-label-weight) * var(--_label) + var(--sa-weight-control) * (1 - var(--_label)));
-    letter-spacing: calc(var(--sa-section-label-tracking) * var(--_label));
+    color: var(--sa-color-ink);
+    font-size: var(--sa-text-body);
+    font-weight: var(--sa-weight-control);
     text-align: left;
-    text-transform: var(--sa-column-head-case);
     vertical-align: middle;
     white-space: nowrap;
     &:has([role="checkbox"]) { padding-inline-end: 0; }

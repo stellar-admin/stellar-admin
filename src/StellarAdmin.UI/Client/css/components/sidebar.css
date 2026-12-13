@@ -154,11 +154,8 @@
     padding-inline: calc(2 * var(--sa-unit));
     border-radius: var(--sa-radius-item);
     color: color-mix(in oklab, var(--sa-color-nav-ink) 70%, transparent);
-    font-family: var(--sa-section-label-font);
-    font-size: var(--sa-section-label-text);
-    font-weight: var(--sa-section-label-weight);
-    letter-spacing: var(--sa-section-label-tracking);
-    text-transform: var(--sa-section-label-transform);
+    font-size: var(--sa-text-xs);
+    font-weight: var(--sa-weight-control);
     outline: none;
     transition-property: margin, opacity;
     transition-duration: var(--sa-motion-fast);

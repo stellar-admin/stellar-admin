@@ -5,7 +5,7 @@
   .sa-kbd {
     --_bg: var(--sa-color-tint);
     --_fg: color-mix(in oklab, var(--sa-color-ink-muted) 65%, var(--sa-color-ink));
-    --_border: color-mix(in oklab, var(--sa-color-line) calc(var(--sa-outlines) * 100%), transparent);
+    --_border: color-mix(in oklab, var(--sa-color-line) calc(clamp(0, var(--sa-relief), 1) * 100%), transparent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -19,7 +19,7 @@
     background: var(--_bg);
     background-clip: padding-box;
     color: var(--_fg);
-    font-family: var(--sa-kbd-font, var(--sa-font-sans));
+    font-family: var(--sa-font-sans);
     font-size: var(--sa-text-xs);
     font-weight: var(--sa-weight-control);
     line-height: 1;

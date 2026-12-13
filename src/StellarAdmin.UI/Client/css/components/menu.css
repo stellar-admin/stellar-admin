@@ -186,12 +186,9 @@
   .sa-menu-label {
     padding: var(--sa-space-item-y) var(--sa-space-item-x) var(--sa-space-item-y);
     color: var(--sa-color-ink-muted);
-    font-family: var(--sa-section-label-font);
-    font-size: var(--sa-section-label-text);
-    font-weight: var(--sa-section-label-weight);
-    letter-spacing: var(--sa-section-label-tracking);
+    font-size: var(--sa-text-xs);
+    font-weight: var(--sa-weight-control);
     line-height: 1rem;
-    text-transform: var(--sa-section-label-transform);
 
     &[data-inset] { padding-inline-start: calc(var(--sa-space-item-x) + var(--sa-control-icon) + var(--sa-space-item-gap)); }
   }
