@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidebar Cleanup — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lexend:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../src/StellarAdmin.UI/wwwroot/stellar-admin.css">
+<link rel="stylesheet" id="theme">
+<style>
+/* ==========================================================================
+   Brand header styles from src/StellarAdmin/Client/css/client.css
+   (Included here because stellar-admin.css is StellarAdmin.UI only.)
+   ========================================================================== */
+@layer sa.components {
+  .sa-sidebar-brand-mark {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: calc(8 * var(--sa-unit));
+    aspect-ratio: 1;
+    border-radius: var(--sa-radius-item);
+    background: var(--sa-color-accent-fill);
+    color: var(--sa-color-on-accent);
+    & > svg {
+      width: calc(4 * var(--sa-unit));
+      height: calc(4 * var(--sa-unit));
+    }
+  }
+  .sa-sidebar-brand-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+    text-align: start;
+  }
+  .sa-sidebar-brand-title {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sa-sidebar-brand-subtitle {
+    overflow: hidden;
+    color: color-mix(in oklab, currentColor 62%, transparent);
+    font-size: var(--sa-text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* ==========================================================================
+   Proposed Sidebar Cleanup
+   - Scroll-only hairline + soft edge fade when content overflows
+   - Subtle thin scrollbar on hover (instead of hiding scrollbars completely)
+   - Zero visual change on short sidebars that don't overflow
+   ========================================================================== */
+@layer sa.components {
+  .opt-proposed {
+    & .sa-sidebar-header {
+      border-block-end: var(--sa-border-width) solid transparent;
+      transition: border-color var(--sa-motion-fast) var(--sa-motion-ease);
+    }
+
+    & .sa-sidebar-footer {
+      border-block-start: var(--sa-border-width) solid transparent;
+      transition: border-color var(--sa-motion-fast) var(--sa-motion-ease);
+    }
+
+    & .sa-sidebar-inner[data-scrolled-top="true"] .sa-sidebar-header {
+      border-block-end-color: var(--sa-color-nav-line);
+    }
+
+    & .sa-sidebar-inner[data-scrolled-bottom="true"] .sa-sidebar-footer {
+      border-block-start-color: var(--sa-color-nav-line);
+    }
+
+    & .sa-sidebar-content {
+      --_fade-top: 0px;
+      --_fade-bottom: 0px;
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        black var(--_fade-top),
+        black calc(100% - var(--_fade-bottom)),
+        transparent 100%
+      );
+
+      /* Discoverable thin scrollbar on hover */
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+      &:hover {
+        scrollbar-color: color-mix(in oklab, var(--sa-color-nav-ink) 22%, transparent) transparent;
+      }
+      &::-webkit-scrollbar {
+        display: block;
+        width: 6px;
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      &::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background: transparent;
+      }
+      &:hover::-webkit-scrollbar-thumb {
+        background: color-mix(in oklab, var(--sa-color-nav-ink) 22%, transparent);
+      }
+    }
+
+    & .sa-sidebar-inner[data-scrolled-top="true"] .sa-sidebar-content {
+      --_fade-top: 16px;
+    }
+
+    & .sa-sidebar-inner[data-scrolled-bottom="true"] .sa-sidebar-content {
+      --_fade-bottom: 16px;
+    }
+  }
+}
+
+/* ==========================================================================
+   Prototype page chrome (not extracted)
+   ========================================================================== */
+body {
+  margin: 0;
+  background: var(--sa-color-canvas);
+  color: var(--sa-color-ink);
+  font-family: var(--sa-font-sans);
+}
+
+.proto-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 24px 96px;
+}
+
+.proto-header {
+  margin-bottom: 24px;
+}
+
+.proto-header h1 {
+  margin: 0 0 6px;
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.proto-lede {
+  margin: 0;
+  max-width: 76ch;
+  color: var(--sa-color-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.sidebar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+
+.specimen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.specimen-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.specimen-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.specimen-tag {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--sa-color-ink-muted);
+  background: var(--sa-color-surface-sunken);
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.specimen-desc {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--sa-color-ink-muted);
+  line-height: 1.45;
+  min-height: 2.9em;
+}
+
+.viewport-frame {
+  display: flex;
+  height: 600px;
+  border: 1px solid var(--sa-color-line);
+  border-radius: var(--sa-radius-container);
+  overflow: hidden;
+  background: var(--sa-color-canvas);
+  box-shadow: var(--sa-shadow-container);
+}
+
+.viewport-frame[data-layout="inset"] {
+  background: var(--sa-color-nav-surface);
+  padding: calc(2 * var(--sa-unit));
+  gap: calc(2 * var(--sa-unit));
+}
+
+.viewport-sidebar {
+  width: 256px;
+  flex-shrink: 0;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+}
+
+.viewport-frame[data-layout="inset"] .viewport-sidebar {
+  width: 248px;
+}
+
+.viewport-frame[data-layout="inset"] .sa-sidebar-inner[data-side="left"] {
+  border-inline-end: none;
+}
+
+.viewport-main {
+  flex: 1;
+  min-width: 60px;
+  background: var(--sa-color-canvas);
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.viewport-frame[data-layout="inset"] .viewport-main {
+  border-radius: var(--sa-radius-container);
+  box-shadow: 0 0 0 var(--sa-border-width) var(--sa-color-nav-line), var(--sa-shadow-container);
+}
+
+.mock-bar {
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--sa-color-surface-sunken);
+  width: 68%;
+}
+.mock-bar.short { width: 40%; height: 8px; }
+.mock-card {
+  margin-top: 6px;
+  height: 92px;
+  border-radius: var(--sa-radius-box);
+  border: 1px solid var(--sa-color-line);
+  background: var(--sa-color-surface);
+}
+
+/* Utility classes used inside _SidebarUserMenu.cshtml & Default.cshtml */
+.w-full { width: 100%; }
+.justify-between { justify-content: space-between; }
+.text-muted-foreground { color: var(--sa-color-ink-muted); }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.gap-2 { gap: calc(2 * var(--sa-unit)); }
+.grid { display: grid; }
+.flex-1 { flex: 1; }
+.text-left { text-align: left; }
+.text-sm { font-size: var(--sa-text-sm); }
+.text-xs { font-size: var(--sa-text-xs); }
+.leading-tight { line-height: 1.25; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.font-semibold { font-weight: 600; }
+.ml-auto { margin-left: auto; }
+
+/* Fixed control bar */
+.proto-controls {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--sa-color-line);
+  border-radius: var(--sa-radius-overlay);
+  background: var(--sa-color-surface-raised);
+  box-shadow: var(--sa-shadow-overlay);
+  font-size: 0.75rem;
+}
+
+.proto-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sa-color-ink-muted);
+  font-weight: 500;
+}
+
+.proto-controls select {
+  font: inherit;
+  color: var(--sa-color-ink);
+  background: var(--sa-color-field);
+  border: 1px solid var(--sa-color-line-control);
+  border-radius: var(--sa-radius-control-sm);
+  padding: 3px 6px;
+}
+
+.proto-btn-group {
+  display: inline-flex;
+  border: 1px solid var(--sa-color-line-control);
+  border-radius: var(--sa-radius-control-sm);
+  overflow: hidden;
+}
+
+.proto-btn-group button {
+  font: inherit;
+  border: 0;
+  border-right: 1px solid var(--sa-color-line-control);
+  background: var(--sa-color-surface);
+  color: var(--sa-color-ink-muted);
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.proto-btn-group button:last-child { border-right: 0; }
+.proto-btn-group button[aria-pressed="true"] {
+  background: var(--sa-color-accent-fill);
+  color: var(--sa-color-on-accent);
+  font-weight: 500;
+}
+</style>
+</head>
+<body>
+<div class="proto-page" id="proto-root">
+  <header class="proto-header">
+    <h1>Sidebar overflow cleanup</h1>
+    <p class="proto-lede">
+      Comparing the current shipped sidebar against a minimal scroll-aware cleanup: a hairline border and soft edge fade appear only when content actually scrolls underneath the header or footer, plus a subtle thin scrollbar on hover. Short sidebars that don't overflow remain unchanged.
+    </p>
+  </header>
+
+  <div class="sidebar-grid" id="full-grid"></div>
+</div>
+
+<div class="proto-controls" role="region" aria-label="Prototype controls">
+  <label>Theme
+    <select id="ctrl-theme">
+      <option value="">Default</option>
+      <option value="ops">Ops</option>
+      <option value="soft">Soft</option>
+      <option value="ledger">Ledger</option>
+    </select>
+  </label>
+
+  <label>Density
+    <select id="ctrl-density">
+      <option value="">Default</option>
+      <option value="compact">Compact</option>
+      <option value="comfortable">Comfortable</option>
+    </select>
+  </label>
+
+  <div class="proto-btn-group" role="group" aria-label="Color mode">
+    <button type="button" data-mode="light" aria-pressed="true">Light</button>
+    <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+  </div>
+
+  <div class="proto-btn-group" role="group" aria-label="Sidebar variant">
+    <button type="button" data-layout="sidebar" aria-pressed="true">Sidebar</button>
+    <button type="button" data-layout="inset" aria-pressed="false">Inset</button>
+  </div>
+
+  <div class="proto-btn-group" role="group" aria-label="Menu dataset">
+    <button type="button" data-menu="short" aria-pressed="false">Short (8)</button>
+    <button type="button" data-menu="grouped" aria-pressed="false">Grouped (19)</button>
+    <button type="button" data-menu="flat50" aria-pressed="true">Flat (50)</button>
+  </div>
+
+  <div class="proto-btn-group" role="group" aria-label="Item icons">
+    <button type="button" data-icons="on" aria-pressed="false">Icons on</button>
+    <button type="button" data-icons="off" aria-pressed="true">Icons off</button>
+  </div>
+
+  <div class="proto-btn-group" role="group" aria-label="Scroll position">
+    <button type="button" data-scroll="top" aria-pressed="false">Top</button>
+    <button type="button" data-scroll="mid" aria-pressed="true">Mid</button>
+    <button type="button" data-scroll="bottom" aria-pressed="false">Bottom</button>
+  </div>
+</div>
+
+<script>
+  const svg = (paths, cls = "") =>
+    `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
+  const icons = {
+    compass: svg(`<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>`),
+    search: svg(`<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>`),
+    chevronsUpDown: svg(`<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>`, "ml-auto"),
+    dashboard: svg(`<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>`),
+    inbox: svg(`<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>`),
+    calendar: svg(`<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>`),
+    ticket: svg(`<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>`),
+    users: svg(`<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`),
+    receipt: svg(`<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>`),
+    mapPin: svg(`<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>`),
+    plane: svg(`<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>`),
+    hotel: svg(`<path d="M10 22v-6.57"/><path d="M12 11h.01"/><path d="M12 7h.01"/><path d="M14 15.43V22"/><path d="M15 16a5 5 0 0 0-6 0"/><path d="M16 11h.01"/><path d="M16 7h.01"/><path d="M8 11h.01"/><path d="M8 7h.01"/><rect x="4" y="2" width="16" height="20" rx="2"/>`),
+    ship: svg(`<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>`),
+    tag: svg(`<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>`),
+    building: svg(`<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>`),
+    shield: svg(`<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>`),
+    chart: svg(`<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>`),
+    bell: svg(`<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>`),
+    fileText: svg(`<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>`),
+    settings: svg(`<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>`),
+    webhook: svg(`<path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/>`),
+    key: svg(`<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>`),
+  };
+
+  const menuDatasets = {
+    short: [
+      {
+        label: null,
+        items: [
+          { icon: "dashboard", label: "Overview" },
+          { icon: "inbox", label: "Support inbox", badge: "12" },
+        ],
+      },
+      {
+        label: "Bookings",
+        items: [
+          { icon: "ticket", label: "Reservations", active: true, badge: "48" },
+          { icon: "calendar", label: "Departures" },
+          { icon: "users", label: "Travelers" },
+          { icon: "receipt", label: "Invoices & refunds" },
+        ],
+      },
+      {
+        label: "Workspace",
+        items: [
+          { icon: "chart", label: "Revenue reports" },
+          { icon: "settings", label: "Settings" },
+        ],
+      },
+    ],
+    grouped: [
+      {
+        label: null,
+        items: [
+          { icon: "dashboard", label: "Overview" },
+          { icon: "inbox", label: "Support inbox", badge: "12" },
+        ],
+      },
+      {
+        label: "Bookings",
+        items: [
+          { icon: "ticket", label: "Reservations", active: true, badge: "48" },
+          { icon: "calendar", label: "Departures" },
+          { icon: "users", label: "Travelers" },
+          { icon: "receipt", label: "Invoices & refunds" },
+        ],
+      },
+      {
+        label: "Catalog",
+        items: [
+          { icon: "mapPin", label: "Destinations" },
+          { icon: "plane", label: "Flight routes" },
+          { icon: "hotel", label: "Partner hotels" },
+          { icon: "ship", label: "Cruises & charters" },
+          { icon: "tag", label: "Seasonal promos", badge: "3" },
+        ],
+      },
+      {
+        label: "Operations",
+        items: [
+          { icon: "building", label: "Agencies" },
+          { icon: "chart", label: "Revenue reports" },
+          { icon: "bell", label: "Disruption alerts", badge: "2" },
+          { icon: "fileText", label: "Audit log" },
+        ],
+      },
+      {
+        label: "Administration",
+        items: [
+          { icon: "shield", label: "Roles & permissions" },
+          { icon: "webhook", label: "Webhooks" },
+          { icon: "key", label: "API keys" },
+          { icon: "settings", label: "Workspace settings" },
+        ],
+      },
+    ],
+    flat50: [
+      {
+        label: "Resources",
+        items: [
+          { icon: "dashboard", label: "Overview" },
+          { icon: "inbox", label: "Support inbox", badge: "12" },
+          { icon: "ticket", label: "Reservations", badge: "48" },
+          { icon: "calendar", label: "Departures" },
+          { icon: "calendar", label: "Arrivals" },
+          { icon: "users", label: "Travelers" },
+          { icon: "users", label: "Travel companions" },
+          { icon: "users", label: "VIP memberships" },
+          { icon: "receipt", label: "Invoices" },
+          { icon: "receipt", label: "Refund requests", badge: "5" },
+          { icon: "receipt", label: "Credit notes" },
+          { icon: "receipt", label: "Payment methods" },
+          { icon: "receipt", label: "Currency rates" },
+          { icon: "mapPin", label: "Destinations" },
+          { icon: "mapPin", label: "Regions & zones" },
+          { icon: "mapPin", label: "Airports" },
+          { icon: "mapPin", label: "Cruise ports" },
+          { icon: "mapPin", label: "Transfer hubs" },
+          { icon: "plane", label: "Flight routes" },
+          { icon: "plane", label: "Airline partners" },
+          { icon: "plane", label: "Charter flights" },
+          { icon: "hotel", label: "Partner hotels", active: true },
+          { icon: "hotel", label: "Room categories" },
+          { icon: "hotel", label: "Rate plans" },
+          { icon: "hotel", label: "Allotments" },
+          { icon: "ship", label: "Cruises & charters" },
+          { icon: "ship", label: "Cabin decks" },
+          { icon: "ship", label: "Shore excursions" },
+          { icon: "compass", label: "Guided tours" },
+          { icon: "compass", label: "Day trips" },
+          { icon: "compass", label: "Local guides" },
+          { icon: "tag", label: "Seasonal promos", badge: "3" },
+          { icon: "tag", label: "Voucher codes" },
+          { icon: "tag", label: "Group discounts" },
+          { icon: "tag", label: "Loyalty tiers" },
+          { icon: "building", label: "Agencies" },
+          { icon: "building", label: "Corporate accounts" },
+          { icon: "building", label: "Supplier contracts" },
+          { icon: "chart", label: "Revenue reports" },
+          { icon: "chart", label: "Occupancy trends" },
+          { icon: "chart", label: "Cancellation analytics" },
+          { icon: "bell", label: "Disruption alerts", badge: "2" },
+          { icon: "bell", label: "Email templates" },
+          { icon: "bell", label: "SMS notifications" },
+          { icon: "fileText", label: "Travel advisories" },
+          { icon: "fileText", label: "Visa requirements" },
+          { icon: "fileText", label: "Audit log" },
+          { icon: "shield", label: "Roles & permissions" },
+          { icon: "webhook", label: "Webhooks" },
+          { icon: "settings", label: "Workspace settings" },
+        ],
+      },
+    ],
+  };
+
+  let currentMenuKey = "flat50";
+  let showIcons = false;
+  let currentScrollPos = "mid";
+
+  const renderMenuItem = (item) => `
+    <li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="sa-sidebar-menu-item">
+      <a href="#_" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="default"
+         ${item.active ? 'data-active=""' : ""} class="sa-sidebar-menu-button" onclick="return false">
+        ${showIcons ? icons[item.icon] : ""}
+        <span>${item.label}</span>
+      </a>
+      ${item.badge ? `<div data-slot="sidebar-menu-badge" data-sidebar="menu-badge" class="sa-sidebar-menu-badge">${item.badge}</div>` : ""}
+    </li>`;
+
+  const renderGroup = (group) => `
+    <div data-slot="sidebar-group" data-sidebar="group" class="sa-sidebar-group">
+      ${group.label ? `<div data-slot="sidebar-group-label" data-sidebar="group-label" class="sa-sidebar-group-label">${group.label}</div>` : ""}
+      <div data-slot="sidebar-group-content" data-sidebar="group-content" class="sa-sidebar-group-content">
+        <ul data-slot="sidebar-menu" data-sidebar="menu" class="sa-sidebar-menu">
+          ${group.items.map(renderMenuItem).join("")}
+        </ul>
+      </div>
+    </div>`;
+
+  const renderSidebarMarkup = () => `
+    <div data-sidebar="sidebar" data-slot="sidebar-inner" data-side="left" class="sa-sidebar-inner">
+      <div data-slot="sidebar-header" data-sidebar="header" class="sa-sidebar-header">
+        <ul data-slot="sidebar-menu" data-sidebar="menu" class="sa-sidebar-menu">
+          <li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="sa-sidebar-menu-item">
+            <a href="#_" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="lg"
+               class="sa-sidebar-menu-button" onclick="return false">
+              <span class="sa-sidebar-brand-mark" aria-hidden="true">${icons.compass}</span>
+              <span class="sa-sidebar-brand-text">
+                <span class="sa-sidebar-brand-title">Voyager Travel</span>
+                <span class="sa-sidebar-brand-subtitle">Admin Console</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+        <button type="button" class="sa-button sa-button-variant-outline sa-button-size-default w-full justify-between text-muted-foreground">
+          <span class="flex items-center gap-2">${icons.search}Search...</span>
+          <span class="sa-kbd-group" data-slot="kbd-group" aria-hidden="true">
+            <kbd class="sa-kbd" data-slot="kbd">Ctrl</kbd>
+            <kbd class="sa-kbd" data-slot="kbd">K</kbd>
+          </span>
+        </button>
+      </div>
+
+      <div data-slot="sidebar-content" data-sidebar="content" class="sa-sidebar-content"></div>
+
+      <div data-slot="sidebar-footer" data-sidebar="footer" class="sa-sidebar-footer">
+        <ul data-slot="sidebar-menu" data-sidebar="menu" class="sa-sidebar-menu">
+          <li data-slot="sidebar-menu-item" data-sidebar="menu-item" class="sa-sidebar-menu-item">
+            <button type="button" data-slot="sidebar-menu-button" data-sidebar="menu-button" data-size="lg"
+                    class="sa-sidebar-menu-button">
+              <span class="sa-avatar sa-avatar-size-default" data-slot="avatar">
+                <span class="sa-avatar-fallback" data-slot="avatar-fallback">EC</span>
+              </span>
+              <div class="grid flex-1 text-left text-sm leading-tight">
+                <span class="truncate font-semibold">Elena Cruz</span>
+                <span class="truncate text-xs text-muted-foreground">elena@voyager.travel</span>
+              </div>
+              ${icons.chevronsUpDown}
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>`;
+
+  const specimens = [
+    {
+      cls: "opt-current",
+      title: "Current (ships today)",
+      tag: "Baseline",
+      desc: "Items clip directly against the header and footer when scrolled, and scrollbars are hidden.",
+    },
+    {
+      cls: "opt-proposed",
+      title: "Proposed cleanup",
+      tag: "Scroll-aware",
+      desc: "Scroll-only hairline + soft edge fade when content overflows, plus a subtle thin scrollbar on hover. Identical to Current when short.",
+    },
+  ];
+
+  document.getElementById("full-grid").innerHTML = specimens.map(opt => `
+    <article class="specimen ${opt.cls}">
+      <div class="specimen-head">
+        <h2 class="specimen-title">${opt.title}</h2>
+        <span class="specimen-tag">${opt.tag}</span>
+      </div>
+      <p class="specimen-desc">${opt.desc}</p>
+      <div class="viewport-frame" data-layout="sidebar">
+        <div class="viewport-sidebar">${renderSidebarMarkup()}</div>
+        <div class="viewport-main" aria-hidden="true">
+          <div class="mock-bar"></div>
+          <div class="mock-bar short"></div>
+          <div class="mock-card"></div>
+          <div class="mock-card"></div>
+        </div>
+      </div>
+    </article>`).join("");
+
+  const scrollables = Array.from(document.querySelectorAll("#full-grid .sa-sidebar-content"));
+
+  const updateScrollState = (contentEl) => {
+    const inner = contentEl.closest(".sa-sidebar-inner");
+    if (!inner) return;
+    const top = contentEl.scrollTop > 2;
+    const bottom = contentEl.scrollTop + contentEl.clientHeight < contentEl.scrollHeight - 2;
+    inner.dataset.scrolledTop = String(top);
+    inner.dataset.scrolledBottom = String(bottom);
+  };
+
+  scrollables.forEach(el => {
+    el.addEventListener("scroll", () => updateScrollState(el), { passive: true });
+  });
+
+  const setAllScroll = (pos) => {
+    currentScrollPos = pos;
+    scrollables.forEach(el => {
+      const max = Math.max(0, el.scrollHeight - el.clientHeight);
+      if (pos === "top") el.scrollTop = 0;
+      else if (pos === "mid") el.scrollTop = Math.round(max * 0.42);
+      else if (pos === "bottom") el.scrollTop = max;
+      updateScrollState(el);
+    });
+    document.querySelectorAll("button[data-scroll]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.scroll === pos));
+    });
+  };
+
+  const renderMenus = () => {
+    const html = menuDatasets[currentMenuKey].map(renderGroup).join("");
+    scrollables.forEach(el => { el.innerHTML = html; });
+    requestAnimationFrame(() => setAllScroll(currentScrollPos));
+  };
+
+  const params = new URLSearchParams(location.search);
+  const themeSelect = document.getElementById("ctrl-theme");
+  const densitySelect = document.getElementById("ctrl-density");
+  const rootEl = document.getElementById("proto-root");
+
+  const applyTheme = () => {
+    const link = document.getElementById("theme");
+    if (themeSelect.value) link.href = `../../util/theme-check/presets/${themeSelect.value}.css`;
+    else link.removeAttribute("href");
+  };
+  themeSelect.value = params.get("theme") ?? "";
+  themeSelect.addEventListener("change", applyTheme);
+  applyTheme();
+
+  const applyDensity = () => {
+    if (densitySelect.value) rootEl.setAttribute("data-sa-density", densitySelect.value);
+    else rootEl.removeAttribute("data-sa-density");
+    requestAnimationFrame(() => scrollables.forEach(updateScrollState));
+  };
+  densitySelect.value = params.get("density") ?? "";
+  densitySelect.addEventListener("change", applyDensity);
+  applyDensity();
+
+  const applyMode = (mode) => {
+    document.documentElement.classList.toggle("dark", mode === "dark");
+    document.querySelectorAll("button[data-mode]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    });
+  };
+  document.querySelectorAll("button[data-mode]").forEach(b => {
+    b.addEventListener("click", () => applyMode(b.dataset.mode));
+  });
+  applyMode(params.get("mode") === "dark" ? "dark" : "light");
+
+  const applyLayout = (layout) => {
+    document.querySelectorAll(".viewport-frame").forEach(f => { f.dataset.layout = layout; });
+    document.querySelectorAll("button[data-layout]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.layout === layout));
+    });
+  };
+  document.querySelectorAll("button[data-layout]").forEach(b => {
+    b.addEventListener("click", () => applyLayout(b.dataset.layout));
+  });
+  if (params.get("layout") === "inset") applyLayout("inset");
+
+  const applyMenu = (key) => {
+    currentMenuKey = menuDatasets[key] ? key : "flat50";
+    document.querySelectorAll("button[data-menu]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.menu === currentMenuKey));
+    });
+    renderMenus();
+  };
+  document.querySelectorAll("button[data-menu]").forEach(b => {
+    b.addEventListener("click", () => applyMenu(b.dataset.menu));
+  });
+
+  const applyIcons = (val) => {
+    showIcons = val === "on";
+    document.querySelectorAll("button[data-icons]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.icons === (showIcons ? "on" : "off")));
+    });
+    renderMenus();
+  };
+  document.querySelectorAll("button[data-icons]").forEach(b => {
+    b.addEventListener("click", () => applyIcons(b.dataset.icons));
+  });
+
+  document.querySelectorAll("button[data-scroll]").forEach(b => {
+    b.addEventListener("click", () => setAllScroll(b.dataset.scroll));
+  });
+
+  currentScrollPos = params.get("scroll") ?? "mid";
+  showIcons = params.get("icons") === "on";
+  document.querySelectorAll("button[data-icons]").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.icons === (showIcons ? "on" : "off")));
+  });
+  applyMenu(params.get("menu") ?? "flat50");
+</script>
+</body>
+</html>

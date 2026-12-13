@@ -111,17 +111,42 @@
     flex-direction: column;
     gap: calc(2 * var(--sa-unit));
     padding: calc(2 * var(--sa-unit));
+    transition: border-color var(--sa-motion-fast) var(--sa-motion-ease);
+  }
+  .sa-sidebar-header {
+    border-block-end: var(--sa-border-width) solid transparent;
+    .sa-sidebar-inner[data-scrolled-top="true"] > & { border-block-end-color: var(--sa-color-nav-line); }
+  }
+  .sa-sidebar-footer {
+    border-block-start: var(--sa-border-width) solid transparent;
+    .sa-sidebar-inner[data-scrolled-bottom="true"] > & { border-block-start-color: var(--sa-color-nav-line); }
   }
 
   .sa-sidebar-content {
+    --_fade-top: 0px;
+    --_fade-bottom: 0px;
     display: flex;
     flex: 1;
     flex-direction: column;
     gap: 0px;
     min-height: 0;
     overflow: auto;
-    scrollbar-width: none;
-    &::-webkit-scrollbar { display: none; }
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      black var(--_fade-top),
+      black calc(100% - var(--_fade-bottom)),
+      transparent 100%
+    );
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    &:hover { scrollbar-color: color-mix(in oklab, var(--sa-color-nav-ink) 22%, transparent) transparent; }
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { border-radius: var(--sa-radius-round); background: transparent; }
+    &:hover::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--sa-color-nav-ink) 22%, transparent); }
+    .sa-sidebar-inner[data-scrolled-top="true"] > & { --_fade-top: calc(4 * var(--sa-unit)); }
+    .sa-sidebar-inner[data-scrolled-bottom="true"] > & { --_fade-bottom: calc(4 * var(--sa-unit)); }
     .sa-sidebar[data-collapsible="icon"] & { overflow: hidden; }
   }
 
@@ -299,8 +324,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :is(.sa-sidebar-backdrop, .sa-sidebar-gap, .sa-sidebar-container, .sa-sidebar-group-label,
-      .sa-sidebar-menu-button, .sa-sidebar-menu-sub-button) {
+    :is(.sa-sidebar-backdrop, .sa-sidebar-gap, .sa-sidebar-container, .sa-sidebar-header,
+      .sa-sidebar-footer, .sa-sidebar-group-label, .sa-sidebar-menu-button, .sa-sidebar-menu-sub-button) {
       transition-duration: 0s;
     }
   }

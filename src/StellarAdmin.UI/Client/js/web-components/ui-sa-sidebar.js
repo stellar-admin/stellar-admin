@@ -374,6 +374,30 @@ export const sidebar = definePrimitive({
       backdropEl = /** @type {HTMLElement | null} */ (
         sidebarEl?.querySelector('[data-slot="sidebar-backdrop"]') ?? null
       );
+      const innerEl = /** @type {HTMLElement | null} */ (
+        sidebarEl?.querySelector('[data-slot="sidebar-inner"]') ?? sidebarEl
+      );
+      const contentEl = /** @type {HTMLElement | null} */ (
+        innerEl?.querySelector('[data-slot="sidebar-content"]') ?? null
+      );
+
+      const syncScroll = () => {
+        if (!innerEl || !contentEl) return;
+        const scrolledTop = contentEl.scrollTop > 2;
+        const scrolledBottom =
+          contentEl.scrollTop + contentEl.clientHeight < contentEl.scrollHeight - 2;
+        if (scrolledTop) innerEl.dataset.scrolledTop = "true";
+        else delete innerEl.dataset.scrolledTop;
+        if (scrolledBottom) innerEl.dataset.scrolledBottom = "true";
+        else delete innerEl.dataset.scrolledBottom;
+      };
+
+      contentEl?.addEventListener("scroll", syncScroll, { passive: true });
+      const resizeObserver =
+        contentEl && typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncScroll) : null;
+      if (resizeObserver && contentEl) {
+        resizeObserver.observe(contentEl);
+      }
 
       // Hydrate desktop state from cookie when uncontrolled (covers static/cached pages).
       if (options().open === undefined) {
@@ -409,11 +433,17 @@ export const sidebar = definePrimitive({
         mql.addEventListener("change", onBreakpointChange);
       }
 
-      const unsub = store.subscribe(syncDom);
+      const unsub = store.subscribe(() => {
+        syncDom();
+        syncScroll();
+      });
       syncDom();
+      syncScroll();
 
       return () => {
         unsub();
+        contentEl?.removeEventListener("scroll", syncScroll);
+        resizeObserver?.disconnect();
         mql?.removeEventListener("change", onBreakpointChange);
         releaseMobileModal(false);
         rootEl = null;
