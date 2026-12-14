@@ -66,6 +66,7 @@ StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.Search.ge
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.Sort.get -> StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexSortViewModel?
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.Title.get -> string!
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.ViewLabel.get -> string?
+StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.Width.get -> StellarAdmin.UI.PageContainerWidth?
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceFormDeleteDialogViewModel
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceFormDeleteDialogViewModel.CancelLabel.get -> string!
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceFormDeleteDialogViewModel.ConfirmLabel.get -> string!
@@ -85,6 +86,7 @@ StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceFormPageViewModel.Items.get -
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceFormPageViewModel.SectionLayout.get -> StellarAdmin.UI.FormSectionLayout?
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceFormPageViewModel.SubmitLabel.get -> string!
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceFormPageViewModel.Title.get -> string!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceFormPageViewModel.Width.get -> StellarAdmin.UI.PageContainerWidth?
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexDataLayoutViewModel
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexDataLayoutViewModel.Icon.get -> string?
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexDataLayoutViewModel.IsActive.get -> bool
@@ -166,6 +168,8 @@ StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.Title.init -> void
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.ViewLabel.get -> string?
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.ViewLabel.init -> void
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.Width.get -> StellarAdmin.UI.PageContainerWidth?
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.Width.init -> void
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPagingViewModel
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPagingViewModel.Page.get -> int
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPagingViewModel.PageSize.get -> int
@@ -212,6 +216,7 @@ StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceViewPageViewModel.Fields.get 
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceViewPageViewModel.Items.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Options.FormItemOptions!>!
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceViewPageViewModel.SectionLayout.get -> StellarAdmin.UI.FormSectionLayout?
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceViewPageViewModel.Title.get -> string!
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceViewPageViewModel.Width.get -> StellarAdmin.UI.PageContainerWidth?
 StellarAdmin.BannerEnvironmentIndicator
 StellarAdmin.BannerEnvironmentIndicator.Description.get -> string?
 StellarAdmin.BannerEnvironmentIndicator.Description.set -> void
@@ -457,6 +462,7 @@ StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.UseInitializer(Sys
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.UseResourceProperty(string! propertyName) -> void
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.UseValidator<TValidator>() -> StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.Widgets(System.Action<StellarAdmin.Widgets.WidgetsBuilder<StellarAdmin.Widgets.CreateWidgetContext<TModel>!>!>! configure) -> StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>!
+StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.Width.set -> void
 StellarAdmin.Resources.Builders.ResourceCreateLabelsBuilder
 StellarAdmin.Resources.Builders.ResourceCreateLabelsBuilder.AddAnotherLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceCreateLabelsBuilder.SubmitLabel.set -> void
@@ -514,6 +520,7 @@ StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.Title.set -> void
 StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.UseResourceProperty(string! propertyName) -> void
 StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.UseValidator<TValidator>() -> StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.Widgets(System.Action<StellarAdmin.Widgets.WidgetsBuilder<StellarAdmin.Widgets.RecordWidgetContext<TModel>!>!>! configure) -> StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>!
+StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>.Width.set -> void
 StellarAdmin.Resources.Builders.ResourceEditLabelsBuilder
 StellarAdmin.Resources.Builders.ResourceEditLabelsBuilder.SubmitLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceEditLabelsBuilder.Title.set -> void
@@ -703,6 +710,7 @@ StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.Se
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.Title.set -> void
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.ViewLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.Widgets(System.Action<StellarAdmin.Widgets.WidgetsBuilder<StellarAdmin.Widgets.IndexWidgetContext<TResource>!>!>! configure) -> TBuilder!
+StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.Width.set -> void
 StellarAdmin.Resources.Builders.ResourceIndexLabelsBuilder
 StellarAdmin.Resources.Builders.ResourceIndexLabelsBuilder.CancelLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceIndexLabelsBuilder.CreateLabel.set -> void
@@ -855,6 +863,7 @@ StellarAdmin.Resources.Builders.ResourceViewBuilder<TModel>.SectionLayout.set ->
 StellarAdmin.Resources.Builders.ResourceViewBuilder<TModel>.Summary(System.Action<StellarAdmin.Resources.Builders.ResourceSummaryBuilder<TModel>!>! configure) -> StellarAdmin.Resources.Builders.ResourceViewBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceViewBuilder<TModel>.Title.set -> void
 StellarAdmin.Resources.Builders.ResourceViewBuilder<TModel>.Widgets(System.Action<StellarAdmin.Widgets.WidgetsBuilder<StellarAdmin.Widgets.RecordWidgetContext<TModel>!>!>! configure) -> StellarAdmin.Resources.Builders.ResourceViewBuilder<TModel>!
+StellarAdmin.Resources.Builders.ResourceViewBuilder<TModel>.Width.set -> void
 StellarAdmin.Resources.Builders.ResourceViewFieldsBuilder<TModel>
 StellarAdmin.Resources.Builders.ResourceViewFieldsBuilder<TModel>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TModel, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder!
 StellarAdmin.Resources.Builders.ResourceViewFieldsBuilder<TModel>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TModel, TProperty>!>! field, System.Action<StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceViewFieldsBuilder<TModel>!
@@ -1769,6 +1778,7 @@ StellarAdmin.Resources.Options.ResourceFormOptions.ResourceFormOptions() -> void
 StellarAdmin.Resources.Options.ResourceFormOptions.SectionLayout.get -> StellarAdmin.UI.FormSectionLayout?
 StellarAdmin.Resources.Options.ResourceFormOptions.SubmitLabel.get -> string?
 StellarAdmin.Resources.Options.ResourceFormOptions.Title.get -> string?
+StellarAdmin.Resources.Options.ResourceFormOptions.Width.get -> StellarAdmin.UI.PageContainerWidth?
 StellarAdmin.Resources.Options.ResourceIndexLabelOptions
 StellarAdmin.Resources.Options.ResourceIndexLabelOptions.CancelLabel.get -> System.Func<StellarAdmin.Resources.ResourceLabelContext!, string!>!
 StellarAdmin.Resources.Options.ResourceIndexLabelOptions.CancelLabel.set -> void
@@ -1808,6 +1818,7 @@ StellarAdmin.Resources.Options.ResourceIndexOptions.Scopes.get -> StellarAdmin.R
 StellarAdmin.Resources.Options.ResourceIndexOptions.Search.get -> StellarAdmin.Resources.Options.ResourceSearchOptions?
 StellarAdmin.Resources.Options.ResourceIndexOptions.Title.get -> string?
 StellarAdmin.Resources.Options.ResourceIndexOptions.ViewLabel.get -> string?
+StellarAdmin.Resources.Options.ResourceIndexOptions.Width.get -> StellarAdmin.UI.PageContainerWidth?
 StellarAdmin.Resources.Options.ResourceInlineCreateOptions
 StellarAdmin.Resources.Options.ResourceInlineCreateOptions.AddButton.get -> StellarAdmin.Resources.InlineAddButton
 StellarAdmin.Resources.Options.ResourceInlineCreateOptions.AfterSave.get -> StellarAdmin.Resources.InlineRowAfterSave
@@ -1932,6 +1943,7 @@ StellarAdmin.Resources.Options.ResourceViewOptions.Fields.get -> System.Collecti
 StellarAdmin.Resources.Options.ResourceViewOptions.Items.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Options.FormItemOptions!>!
 StellarAdmin.Resources.Options.ResourceViewOptions.SectionLayout.get -> StellarAdmin.UI.FormSectionLayout?
 StellarAdmin.Resources.Options.ResourceViewOptions.Title.get -> string?
+StellarAdmin.Resources.Options.ResourceViewOptions.Width.get -> StellarAdmin.UI.PageContainerWidth?
 StellarAdmin.Resources.Options.ResourceViewOptions<TModel>
 StellarAdmin.Resources.Options.ResourceViewOptions<TModel>.ResourceViewOptions() -> void
 StellarAdmin.Resources.Options.StandaloneActionOptions

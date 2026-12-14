@@ -1,4 +1,5 @@
 using StellarAdmin.Diagnostics;
+using StellarAdmin.UI;
 using StellarAdmin.Widgets;
 
 namespace StellarAdmin.Resources.Options;
@@ -135,6 +136,15 @@ public sealed class ResourceIndexOptions
     ///     <see langword="null" />.
     /// </value>
     public string? ViewLabel { get; internal set; }
+
+    /// <summary>
+    ///     Gets the maximum width of the page container.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the width, or <see langword="null" /> to
+    ///     use <see cref="PageContainerWidth.Full" />. The default is <see langword="null" />.
+    /// </value>
+    public PageContainerWidth? Width { get; internal set; }
 
     // The cards data layouts, in data layout order
     internal IEnumerable<ResourceCardsDataLayoutOptions> Cards =>

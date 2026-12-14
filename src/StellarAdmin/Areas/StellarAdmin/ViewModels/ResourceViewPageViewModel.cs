@@ -76,6 +76,12 @@ public sealed class ResourceViewPageViewModel
     /// </summary>
     public string Title { get; internal init; } = "";
 
+    /// <summary>
+    ///     Gets the maximum width of the page container, or <see langword="null" /> to use the
+    ///     default.
+    /// </summary>
+    public PageContainerWidth? Width { get; internal init; }
+
     internal FormGridColumnDefinitions Columns { get; init; }
 
     internal ResourceViewPageViewModel() { }

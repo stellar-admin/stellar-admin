@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Resources.Options;
+using StellarAdmin.UI;
 using StellarAdmin.Widgets;
 
 namespace StellarAdmin.Resources.Builders;
@@ -172,6 +173,19 @@ public abstract class ResourceIndexBuilderBase<TResource, TBuilder>
             Services.Configure<ResourceOptions<TResource>>(options =>
                 options.Index.ViewLabel = value
             );
+    }
+
+    /// <summary>
+    ///     Sets the maximum width of the page container.
+    /// </summary>
+    /// <value>
+    ///     The width, or <see langword="null" /> to use <see cref="PageContainerWidth.Full" />.
+    ///     The default is <see langword="null" />.
+    /// </value>
+    public PageContainerWidth? Width
+    {
+        set =>
+            Services.Configure<ResourceOptions<TResource>>(options => options.Index.Width = value);
     }
 
     /// <summary>

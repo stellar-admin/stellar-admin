@@ -47,6 +47,15 @@ public abstract class ResourceViewOptions : IFormScope
     /// </value>
     public string? Title { get; internal set; }
 
+    /// <summary>
+    ///     Gets the maximum width of the page container.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the width, or <see langword="null" /> to
+    ///     use <see cref="PageContainerWidth.Large" />. The default is <see langword="null" />.
+    /// </value>
+    public PageContainerWidth? Width { get; internal set; }
+
     internal FormGridColumnDefinitions Columns { get; set; }
 
     internal List<FormItemOptions> MutableItems { get; } = [];

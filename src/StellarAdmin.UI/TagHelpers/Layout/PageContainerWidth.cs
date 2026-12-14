@@ -28,4 +28,9 @@ public enum PageContainerWidth
     ///     A narrow layout that suits single-column forms.
     /// </summary>
     Small,
+
+    /// <summary>
+    ///     An extra-wide layout that suits forms and detail pages with side panels.
+    /// </summary>
+    ExtraLarge,
 }

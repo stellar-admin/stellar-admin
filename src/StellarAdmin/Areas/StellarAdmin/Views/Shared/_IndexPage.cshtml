@@ -5,7 +5,7 @@
     var hasList = ViewData[ViewDataKeys.IndexWithoutDataLayouts] is not true;
 }
 
-<sa-page-container>
+<sa-page-container width="@(Model.Width ?? PageContainerWidth.Full)">
     <sa-page-header sticky="true">
         <sa-page-header-title>@Model.Title</sa-page-header-title>
         <sa-page-header-actions>

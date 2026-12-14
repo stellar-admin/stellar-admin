@@ -108,7 +108,7 @@ When `Program.cs` grows, split resources into extension methods under `Admin/` (
 | `StellarAdmin.Resources.Editors` / `.Displays` / `.Builders` | StellarAdmin | Editors (`ChoiceItem`, `LookupSource`), displays (`NumberDisplay`, `BadgeDisplay`), builders |
 | `StellarAdmin.Sidebar` | StellarAdmin | `SidebarLinkTarget`, `BrandingLogo`, `UserMenuItem` |
 | `StellarAdmin.Widgets` | StellarAdmin | `IWidgetHandler<TModel>`, `WidgetPlacement`, `[WidgetInput]`, `WidgetLoadContext`, `IndexWidgetContext`, `RecordWidgetContext` |
-| `StellarAdmin.UI` | StellarAdmin.UI | `FormSectionLayout`, `BadgeVariant`, `FieldOrientation`, `DataGridColumnAlign`, `DataGridRowDetail*` |
+| `StellarAdmin.UI` | StellarAdmin.UI | `FormSectionLayout`, `PageContainerWidth`, `BadgeVariant`, `FieldOrientation`, `DataGridColumnAlign`, `DataGridRowDetail*` |
 
 Post-configuration options are in `StellarAdmin.Resources.Options`, and override view models (`ResourceIndexPageViewModel<T>`) are in `StellarAdmin.Areas.StellarAdmin.ViewModels`.
 

@@ -1,5 +1,5 @@
 /* Page container: <sa-page-container>, the padded, centred column a page's content sits in, full width
-   or capped at one of three widths.
+   or capped at one of four widths.
    Replaces: .sa-page-container */
 
 @layer sa.components {
@@ -14,4 +14,5 @@
   .sa-page-container[data-width="small"] { max-width: 42rem; }
   .sa-page-container[data-width="medium"] { max-width: 56rem; }
   .sa-page-container[data-width="large"] { max-width: 72rem; }
+  .sa-page-container[data-width="extra-large"] { max-width: 90rem; }
 }

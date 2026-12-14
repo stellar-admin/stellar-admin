@@ -1,5 +1,6 @@
 using System.Collections;
 using StellarAdmin.Resources.Options;
+using StellarAdmin.UI;
 
 namespace StellarAdmin.Areas.StellarAdmin.ViewModels;
 
@@ -89,6 +90,9 @@ public sealed class ResourceIndexPageViewModel<TResource> : IResourceIndexPageVi
 
     /// <inheritdoc />
     public string? ViewLabel { get; init; }
+
+    /// <inheritdoc />
+    public PageContainerWidth? Width { get; init; }
 
     IEnumerable IResourceIndexPageViewModel.Items => (IEnumerable?)HandlerRows ?? Items;
 

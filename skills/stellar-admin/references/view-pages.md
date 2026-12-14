@@ -41,6 +41,7 @@ resource.AllowView(view =>
 - A custom display used here needs `DisplayTemplates/{TemplateName}.cshtml` (index cells use `DisplayTemplates/Compact/`).
 - The header shows Delete (with `AllowDelete`), Back and Edit (with `AllowEdit`).
 - The page title is `view.Title` when set, else the record's title (`UseTitle` or the convention), else `View {singular label}` when the title would only be the key. The row action label is `index.ViewLabel`.
+- `view.Width` sets the page container width (`PageContainerWidth` from `StellarAdmin.UI`: `Small`, `Medium`, `Large` default, `ExtraLarge` or `Full`). Set `ExtraLarge` or `Full` when the page has `WidgetPlacement.Aside` widgets or wide column layouts.
 - Custom data sources need `IResourceViewHandler<T>` (`FindAsync`), and `IResourceEditHandler<T>` includes it.
 - `AllowView<TModel, THandler>(...)` shows a different model, loaded by `THandler : IResourceViewHandler<TModel>`.
 

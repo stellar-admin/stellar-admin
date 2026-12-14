@@ -548,6 +548,7 @@ internal sealed partial class ResourceController<TResource>
                 Columns = view.Columns,
                 SectionLayout = view.SectionLayout,
                 Title = view.Title ?? FindRecordTitle(resource) ?? _labelOptions.View.Title(labels),
+                Width = view.Width,
             }
         );
     }
@@ -618,6 +619,7 @@ internal sealed partial class ResourceController<TResource>
             SectionLayout = create.SectionLayout,
             Title = create.Title ?? _labelOptions.Create.Title(labels),
             SubmitLabel = create.SubmitLabel ?? _labelOptions.Create.SubmitLabel(labels),
+            Width = create.Width,
         };
     }
 
@@ -717,6 +719,7 @@ internal sealed partial class ResourceController<TResource>
                 SectionLayout = edit.SectionLayout,
                 Title = edit.Title ?? recordTitle ?? _labelOptions.Edit.Title(labels),
                 SubmitLabel = edit.SubmitLabel ?? _labelOptions.Edit.SubmitLabel(labels),
+                Width = edit.Width,
             }
         );
     }

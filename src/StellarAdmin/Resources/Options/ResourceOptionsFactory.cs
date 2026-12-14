@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using StellarAdmin.Diagnostics;
+using StellarAdmin.UI;
 using StellarAdmin.UI.Icons;
 using StellarAdmin.Widgets;
 
@@ -66,6 +67,7 @@ internal sealed class ResourceOptionsFactory<TResource>(
     {
         options.RepairLabels();
         ResourceHandlerCheck.Run(options);
+        CheckPageWidths(options);
         ResourceActionsCheck.Run(options);
         ValueTextCheck.Run(options, resourceTypes);
         BadgeDisplayCheck.Run(options);
@@ -109,5 +111,48 @@ internal sealed class ResourceOptionsFactory<TResource>(
         }
 
         options.Problems.AddRange(WidgetsCheck.Run(form.Widgets, null, true));
+    }
+
+    private static void CheckPageWidths(ResourceOptions<TResource> options)
+    {
+        if (options.Index.Width is { } indexWidth && !Enum.IsDefined(indexWidth))
+        {
+            options.Index.Width = null;
+            options.Report(
+                ConfigurationProblemKind.InvalidValue,
+                "The index page uses the full width because its `Width` isn't a `PageContainerWidth` value.",
+                "Set `Width` to a `PageContainerWidth` value, or leave it unset."
+            );
+        }
+
+        if (options.Create?.Width is { } createWidth && !Enum.IsDefined(createWidth))
+        {
+            options.Create.Width = null;
+            options.Report(
+                ConfigurationProblemKind.InvalidValue,
+                "The create page uses the large width because its `Width` isn't a `PageContainerWidth` value.",
+                "Set `Width` to a `PageContainerWidth` value, or leave it unset."
+            );
+        }
+
+        if (options.Edit?.Width is { } editWidth && !Enum.IsDefined(editWidth))
+        {
+            options.Edit.Width = null;
+            options.Report(
+                ConfigurationProblemKind.InvalidValue,
+                "The edit page uses the large width because its `Width` isn't a `PageContainerWidth` value.",
+                "Set `Width` to a `PageContainerWidth` value, or leave it unset."
+            );
+        }
+
+        if (options.View?.Width is { } viewWidth && !Enum.IsDefined(viewWidth))
+        {
+            options.View.Width = null;
+            options.Report(
+                ConfigurationProblemKind.InvalidValue,
+                "The view page uses the large width because its `Width` isn't a `PageContainerWidth` value.",
+                "Set `Width` to a `PageContainerWidth` value, or leave it unset."
+            );
+        }
     }
 }

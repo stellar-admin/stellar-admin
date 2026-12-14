@@ -43,10 +43,13 @@ resource.AllowCreate(create => create.Fields(fields =>
 | `Title` | `Create {singular label}` | The record's title (`UseTitle` or convention), else `Edit {singular label}` |
 | `SubmitLabel` | `Create {singular label}` | `Save {singular label}` |
 | `SectionLayout` | The app-wide forms setting (`Split` by default) | The app-wide forms setting (`Split` by default) |
+| `Width` | `PageContainerWidth.Large` | `PageContainerWidth.Large` |
 
 The edit page also shows the resource's record summary under its title. Call `edit.Summary(...)` to replace it or `edit.Summary(summary => summary.Clear())` to hide it ([view pages](view-pages.md#record-summary)).
 
 `SectionLayout` is a `FormSectionLayout` from `StellarAdmin.UI`: `Split` (the default, title and description beside the fields), `Stacked` or `Card`. Leave it unset when you want `Split`. Set another default for every form and view page with `admin.ConfigureUI(ui => ui.ConfigureForms(forms => forms.SectionLayout = FormSectionLayout.Card))`, or override one section with `section.Layout`.
+
+`Width` is a `PageContainerWidth` from `StellarAdmin.UI`: `Small`, `Medium`, `Large` (the default), `ExtraLarge` or `Full`. Set `ExtraLarge` or `Full` on wide forms or forms with `WidgetPlacement.Aside` widgets.
 
 ## Defaults and generated values
 

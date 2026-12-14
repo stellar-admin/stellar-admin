@@ -48,7 +48,7 @@ Renders a layout that arranges its children in a row.
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
-| `width` | `PageContainerWidth` | `Full` | `Full`, `Large`, `Medium`, `Small` |
+| `width` | `PageContainerWidth` | `Full` | `Full`, `Large`, `Medium`, `Small`, `ExtraLarge` |
 
 ### `<sa-stack>`
 

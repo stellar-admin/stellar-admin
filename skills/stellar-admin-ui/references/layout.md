@@ -146,7 +146,7 @@ Don't confuse the two headers: `<sa-app-header>` is persistent app chrome that h
 
 Reach for these instead of hand-rolling flex utilities, and control spacing with the `gap` / `align` / `justify` enum attributes.
 
-- **`<sa-page-container>`** — centered page wrapper: horizontal centering, a consistent gutter, vertical spacing between its children, and an optional max width. `width` (`PageContainerWidth`): `Full` (default), `Large`, `Medium`, `Small`.
+- **`<sa-page-container>`** — centered page wrapper: horizontal centering, a consistent gutter, vertical spacing between its children, and an optional max width. `width` (`PageContainerWidth`): `Full` (default), `ExtraLarge`, `Large`, `Medium`, `Small`.
 - **`<sa-stack>`** — vertical column (`flex-col`). `gap` (`StackGap`), `align` (`StackAlign`), `justify` (`StackJustify`).
 - **`<sa-group>`** — horizontal row (`flex-row`). `gap` (`GroupGap`), `align` (`GroupAlign`), `justify` (`GroupJustify`).
 

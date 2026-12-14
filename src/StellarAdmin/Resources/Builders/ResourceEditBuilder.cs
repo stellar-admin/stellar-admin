@@ -49,6 +49,18 @@ public class ResourceEditBuilder<TModel>
         set => _configure(options => options.Title = value);
     }
 
+    /// <summary>
+    ///     Sets the maximum width of the page container.
+    /// </summary>
+    /// <value>
+    ///     The width, or <see langword="null" /> to use <see cref="PageContainerWidth.Large" />.
+    ///     The default is <see langword="null" />.
+    /// </value>
+    public PageContainerWidth? Width
+    {
+        set => _configure(options => options.Width = value);
+    }
+
     internal ResourceEditBuilder(
         IServiceCollection services,
         Action<Action<ResourceEditOptions<TModel>>> configure

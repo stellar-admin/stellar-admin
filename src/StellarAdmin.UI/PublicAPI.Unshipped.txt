@@ -21,6 +21,7 @@ StellarAdmin.UI.DialogTriggerTagHelper.For.get -> string?
 StellarAdmin.UI.DialogTriggerTagHelper.For.set -> void
 StellarAdmin.UI.DialogTriggerTagHelper.Shortcut.get -> string?
 StellarAdmin.UI.DialogTriggerTagHelper.Shortcut.set -> void
+StellarAdmin.UI.PageContainerWidth.ExtraLarge = 4 -> StellarAdmin.UI.PageContainerWidth
 StellarAdmin.UI.SheetCloseTagHelper
 StellarAdmin.UI.SheetCloseTagHelper.SheetCloseTagHelper() -> void
 StellarAdmin.UI.SheetCloseTagHelper.Value.get -> string?

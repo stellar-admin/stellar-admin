@@ -310,6 +310,7 @@ internal sealed partial class ResourceController<TResource>
             Title = title,
             ViewLabel = _resourceOptions.Index.ViewLabel ?? _labelOptions.Index.ViewLabel(labels),
             ViewUrl = viewUrl,
+            Width = _resourceOptions.Index.Width,
         };
     }
 

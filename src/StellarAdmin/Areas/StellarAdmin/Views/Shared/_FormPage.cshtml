@@ -6,7 +6,7 @@
     var widgets = ViewData[ViewDataKeys.Widgets] as PageWidgetsViewModel;
 }
 
-<sa-page-container width="PageContainerWidth.Large" class="sa-resource-form" data-form-layout="@layout.GetDataAttributeText()">
+<sa-page-container width="@(Model.Width ?? PageContainerWidth.Large)" class="sa-resource-form" data-form-layout="@layout.GetDataAttributeText()">
     @* The form's actions sit in the header, which stays in view as the form scrolls. The header is outside the form, so
        the submit buttons name it with their form attribute *@
     <sa-page-header sticky="true">

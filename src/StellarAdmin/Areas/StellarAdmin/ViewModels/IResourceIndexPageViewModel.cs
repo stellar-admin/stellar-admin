@@ -1,5 +1,6 @@
 using System.Collections;
 using StellarAdmin.Resources.Options;
+using StellarAdmin.UI;
 
 namespace StellarAdmin.Areas.StellarAdmin.ViewModels;
 
@@ -151,6 +152,12 @@ public interface IResourceIndexPageViewModel
     ///     Gets the label of the view link.
     /// </summary>
     string? ViewLabel { get; }
+
+    /// <summary>
+    ///     Gets the maximum width of the page container, or <see langword="null" /> to use the
+    ///     default.
+    /// </summary>
+    PageContainerWidth? Width { get; }
 
     /// <summary>
     ///     Returns the key of a row's record, for use in links.

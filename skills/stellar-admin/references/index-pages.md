@@ -36,6 +36,7 @@ Search, scopes, sorting and paging all update the data layout in place, keep eac
 | `index.Title` | The plural label |
 | `index.CreateLabel` | `Create` |
 | `index.EditLabel`, `index.ViewLabel`, `index.DeleteLabel` | `Edit {singular}`, `View {singular}`, `Delete {singular}` (row action labels) |
+| `index.Width` | `PageContainerWidth.Full` (`StellarAdmin.UI`: `Small`, `Medium`, `Large`, `ExtraLarge`, `Full`) |
 
 For inline-row button and toast labels (`SaveLabel`, `CancelLabel`, `CreatedMessage`, `SavedMessage`, `NotShownMessage`), see [inline editing](inline-editing.md#labels).
 
