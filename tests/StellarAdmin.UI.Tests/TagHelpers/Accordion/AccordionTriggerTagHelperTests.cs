@@ -109,7 +109,7 @@ public class AccordionTriggerTagHelperTests
     public async Task ProcessAsync_WhenNonCollapsibleOpenItem_MarksButtonAriaDisabledWithoutDataDisabled()
     {
         // Arrange
-        var accordion = new AccordionTagHelper { Collapsible = false, DefaultValue = "overview" };
+        var accordion = new AccordionTagHelper { Collapsible = false, Value = "overview" };
         var item = new AccordionItemTagHelper { Value = "overview" };
         var sut = new AccordionTriggerTagHelper(Options.Create(new IconOptions()));
 

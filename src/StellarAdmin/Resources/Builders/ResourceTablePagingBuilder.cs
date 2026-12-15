@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Diagnostics;
 using StellarAdmin.Resources.Options;
 
@@ -7,11 +6,9 @@ namespace StellarAdmin.Resources.Builders;
 /// <summary>
 ///     Configures paging on a resource's index page.
 /// </summary>
-/// <typeparam name="TResource">The type of the resource the index lists.</typeparam>
-public sealed class ResourceTablePagingBuilder<TResource>
+public sealed class ResourceTablePagingBuilder
 {
-    private readonly IServiceCollection _services;
-    private readonly string _tableKey;
+    private readonly Action<Action<ResourcePagingOptions>> _configure;
 
     /// <summary>
     ///     Sets the number of records per page when the user hasn't chosen a page size.
@@ -27,10 +24,10 @@ public sealed class ResourceTablePagingBuilder<TResource>
         set
         {
             var source = ConfigurationSource.Capture();
-            _services.Configure<ResourceOptions<TResource>>(options =>
+            _configure(paging =>
             {
-                options.Index.GetOrAddTable(_tableKey).Paging!.PageSize = value;
-                options.Index.GetOrAddTable(_tableKey).Paging!.PageSizeSource = source;
+                paging.PageSize = value;
+                paging.PageSizeSource = source;
             });
         }
     }
@@ -54,17 +51,14 @@ public sealed class ResourceTablePagingBuilder<TResource>
             ArgumentNullException.ThrowIfNull(value);
             var sizes = value.ToArray();
             var source = ConfigurationSource.Capture();
-            _services.Configure<ResourceOptions<TResource>>(options =>
+            _configure(paging =>
             {
-                options.Index.GetOrAddTable(_tableKey).Paging!.PageSizes = sizes.ToArray();
-                options.Index.GetOrAddTable(_tableKey).Paging!.PageSizesSource = source;
+                paging.PageSizes = sizes.ToArray();
+                paging.PageSizesSource = source;
             });
         }
     }
 
-    internal ResourceTablePagingBuilder(IServiceCollection services, string tableKey)
-    {
-        _services = services;
-        _tableKey = tableKey;
-    }
+    internal ResourceTablePagingBuilder(Action<Action<ResourcePagingOptions>> configure) =>
+        _configure = configure;
 }

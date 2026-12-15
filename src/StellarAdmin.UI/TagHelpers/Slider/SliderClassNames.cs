@@ -3,7 +3,7 @@ namespace StellarAdmin.UI;
 /// <summary>
 ///     Holds additional CSS classes for the parts of a slider.
 /// </summary>
-public class SliderClassNames : FieldClassNames
+public sealed class SliderClassNames : FieldClassNames
 {
     /// <summary>
     ///     Gets or sets additional CSS classes for the slider element that holds the track and

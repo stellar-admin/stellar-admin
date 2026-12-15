@@ -87,7 +87,7 @@ public class ResourceIndexWidgetTests
                 widget =>
                 {
                     widget.Placement = WidgetPlacement.Aside;
-                    widget.ShowWhen(context => context.Search is not null);
+                    widget.VisibleWhen(context => context.Search is not null);
                 }
             )
         );

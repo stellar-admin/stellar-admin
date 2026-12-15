@@ -119,9 +119,7 @@ internal sealed partial class ResourceController<TResource>
                 .ToHashSet(StringComparer.Ordinal);
             await TryUpdateModelAsync(
                 model,
-                form is ResourceEditOptions edit
-                    ? edit.ModelType
-                    : ((ResourceCreateOptions)form).ModelType,
+                form.ModelType,
                 DependencyPrefix,
                 new ConfiguredFieldValueProvider(source, fields, DependencyPrefix),
                 metadata => propertyNames.Contains(metadata.PropertyName ?? "")

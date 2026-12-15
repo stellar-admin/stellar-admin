@@ -50,23 +50,25 @@ public class SidebarLinkTests
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
-        {
-            admin.AddSidebarLink(
-                "Revenue",
-                SidebarLinkTarget.Url("/revenue"),
-                link => link.Group = "Analytics"
-            );
-            admin.AddSidebarLink(
-                "Reports",
-                SidebarLinkTarget.Url("/reports"),
-                link => link.Group = "Resources"
-            );
-            admin.AddSidebarLink(
-                "Traffic",
-                SidebarLinkTarget.Url("/traffic"),
-                link => link.Group = "Analytics"
-            );
-        });
+            admin.ConfigureSidebar(sidebar =>
+            {
+                sidebar.AddLink(
+                    "Revenue",
+                    SidebarLinkTarget.Url("/revenue"),
+                    link => link.Group = "Analytics"
+                );
+                sidebar.AddLink(
+                    "Reports",
+                    SidebarLinkTarget.Url("/reports"),
+                    link => link.Group = "Resources"
+                );
+                sidebar.AddLink(
+                    "Traffic",
+                    SidebarLinkTarget.Url("/traffic"),
+                    link => link.Group = "Analytics"
+                );
+            })
+        );
         using var client = sut.GetTestClient();
 
         // Act
@@ -89,26 +91,28 @@ public class SidebarLinkTests
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
-        {
-            admin.AddSidebarLink(
-                "Status",
-                SidebarLinkTarget.Url("https://status.example.com"),
-                link =>
-                {
-                    link.Group = "Resources";
-                    link.Order = 5;
-                }
-            );
-            admin.AddSidebarLink(
-                "Reports",
-                SidebarLinkTarget.Url("/reports"),
-                link =>
-                {
-                    link.Group = "Resources";
-                    link.Order = -1;
-                }
-            );
-        });
+            admin.ConfigureSidebar(sidebar =>
+            {
+                sidebar.AddLink(
+                    "Status",
+                    SidebarLinkTarget.Url("https://status.example.com"),
+                    link =>
+                    {
+                        link.Group = "Resources";
+                        link.Order = 5;
+                    }
+                );
+                sidebar.AddLink(
+                    "Reports",
+                    SidebarLinkTarget.Url("/reports"),
+                    link =>
+                    {
+                        link.Group = "Resources";
+                        link.Order = -1;
+                    }
+                );
+            })
+        );
         using var client = sut.GetTestClient();
 
         // Act
@@ -137,14 +141,16 @@ public class SidebarLinkTests
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
-        {
-            admin.AddSidebarLink(
-                "Reports",
-                SidebarLinkTarget.Url("/reports"),
-                link => link.Icon = "chart-line"
-            );
-            admin.AddSidebarLink("Status", SidebarLinkTarget.Url("https://status.example.com"));
-        });
+            admin.ConfigureSidebar(sidebar =>
+            {
+                sidebar.AddLink(
+                    "Reports",
+                    SidebarLinkTarget.Url("/reports"),
+                    link => link.Icon = "chart-line"
+                );
+                sidebar.AddLink("Status", SidebarLinkTarget.Url("https://status.example.com"));
+            })
+        );
         using var client = sut.GetTestClient();
 
         // Act
@@ -185,14 +191,15 @@ public class SidebarLinkTests
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(
             configureAdmin: admin =>
-            {
-                admin.AddSidebarLink("Missing report", SidebarLinkTarget.Page("/Missing"));
-                admin.AddSidebarLink(
-                    "Missing invoices",
-                    SidebarLinkTarget.Action("Index", "Missing")
-                );
-                admin.AddSidebarLink("Reports", SidebarLinkTarget.Page("/Reports"));
-            },
+                admin.ConfigureSidebar(sidebar =>
+                {
+                    sidebar.AddLink("Missing report", SidebarLinkTarget.Page("/Missing"));
+                    sidebar.AddLink(
+                        "Missing invoices",
+                        SidebarLinkTarget.Action("Index", "Missing")
+                    );
+                    sidebar.AddLink("Reports", SidebarLinkTarget.Page("/Reports"));
+                }),
             // The conventional route generates a URL even for a missing page or controller
             configureApp: app =>
             {
@@ -220,14 +227,16 @@ public class SidebarLinkTests
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
-        {
-            admin.AddSidebarLink(
-                "Status",
-                SidebarLinkTarget.Url("https://status.example.com"),
-                link => link.OpenInNewTab = true
-            );
-            admin.AddSidebarLink("Reports", SidebarLinkTarget.Url("/reports"));
-        });
+            admin.ConfigureSidebar(sidebar =>
+            {
+                sidebar.AddLink(
+                    "Status",
+                    SidebarLinkTarget.Url("https://status.example.com"),
+                    link => link.OpenInNewTab = true
+                );
+                sidebar.AddLink("Reports", SidebarLinkTarget.Url("/reports"));
+            })
+        );
         using var client = sut.GetTestClient();
 
         // Act
@@ -260,14 +269,16 @@ public class SidebarLinkTests
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(
             configureAdmin: admin =>
-                admin.AddSidebarLink(
-                    "Invoices",
-                    SidebarLinkTarget.Url("/invoices"),
-                    link =>
-                    {
-                        link.Group = "Resources";
-                        link.RequireAuthorization(policy => policy.RequireRole("Finance"));
-                    }
+                admin.ConfigureSidebar(sidebar =>
+                    sidebar.AddLink(
+                        "Invoices",
+                        SidebarLinkTarget.Url("/invoices"),
+                        link =>
+                        {
+                            link.Group = "Resources";
+                            link.RequireAuthorization(policy => policy.RequireRole("Finance"));
+                        }
+                    )
                 ),
             configureServices: TestAuthenticationHandler.Register
         );
@@ -289,12 +300,13 @@ public class SidebarLinkTests
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(
             configureAdmin: admin =>
-            {
-                admin.AddSidebarLink("Reports", SidebarLinkTarget.Page("/Reports"));
-                admin.AddSidebarLink("Invoices", SidebarLinkTarget.Action("Index", "Invoices"));
-                admin.AddSidebarLink("Status", SidebarLinkTarget.Url("https://status.example.com"));
-                admin.AddSidebarLink("Help", SidebarLinkTarget.Url("~/help"));
-            },
+                admin.ConfigureSidebar(sidebar =>
+                {
+                    sidebar.AddLink("Reports", SidebarLinkTarget.Page("/Reports"));
+                    sidebar.AddLink("Invoices", SidebarLinkTarget.Action("Index", "Invoices"));
+                    sidebar.AddLink("Status", SidebarLinkTarget.Url("https://status.example.com"));
+                    sidebar.AddLink("Help", SidebarLinkTarget.Url("~/help"));
+                }),
             configureApp: app =>
             {
                 app.MapRazorPages();
@@ -325,7 +337,9 @@ public class SidebarLinkTests
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
-            admin.AddSidebarLink("Reports", SidebarLinkTarget.Url("/reports"))
+            admin.ConfigureSidebar(sidebar =>
+                sidebar.AddLink("Reports", SidebarLinkTarget.Url("/reports"))
+            )
         );
         using var client = sut.GetTestClient();
 
@@ -349,18 +363,20 @@ public class SidebarLinkTests
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
-        {
-            admin.AddSidebarLink(
-                "Reports",
-                SidebarLinkTarget.Url("/reports"),
-                link => link.Order = 10
-            );
-            admin.AddSidebarLink(
-                "Overview",
-                SidebarLinkTarget.Url("/overview"),
-                link => link.Order = 5
-            );
-        });
+            admin.ConfigureSidebar(sidebar =>
+            {
+                sidebar.AddLink(
+                    "Reports",
+                    SidebarLinkTarget.Url("/reports"),
+                    link => link.Order = 10
+                );
+                sidebar.AddLink(
+                    "Overview",
+                    SidebarLinkTarget.Url("/overview"),
+                    link => link.Order = 5
+                );
+            })
+        );
         using var client = sut.GetTestClient();
 
         // Act

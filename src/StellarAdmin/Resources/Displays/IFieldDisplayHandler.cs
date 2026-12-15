@@ -14,7 +14,10 @@ public interface IFieldDisplayHandler
     /// <remarks>
     ///     The display template reads the data from <c>DisplayData</c>.
     /// </remarks>
-    Task<object?> PrepareAsync(FieldDisplayContext context, CancellationToken cancellationToken);
+    Task<object?> PrepareAsync(
+        FieldDisplayContext context,
+        CancellationToken cancellationToken = default
+    );
 }
 
 /// <summary>

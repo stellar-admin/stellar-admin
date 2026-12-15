@@ -44,7 +44,7 @@ generated: true
 | `arrow-padding` | `int` | `6` | — |
 | `collision-padding` | `int` | `8` | — |
 | `container` | `string` | — | — |
-| `side` | `TooltipSide` | `Top` | `Top`, `Right`, `Bottom`, `Left` |
+| `side` | `TooltipSide` | `Top` | `Top`, `Right`, `Bottom`, `Left`, `Start`, `End` |
 | `side-offset` | `int` | `8` | — |
 
 ### `<sa-tooltip-shortcut>`

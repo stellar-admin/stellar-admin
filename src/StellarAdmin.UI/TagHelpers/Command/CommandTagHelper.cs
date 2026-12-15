@@ -24,31 +24,6 @@ public sealed class CommandTagHelper : StellarAdminTagHelperBase
     public bool? AutoHighlight { get; set; }
 
     /// <summary>
-    ///     Gets or sets the pages that are open when the command loads.
-    /// </summary>
-    /// <value>
-    ///     A comma-separated list of <c>&lt;sa-command-page&gt;</c> values, from the first page
-    ///     opened to the current one. The default is the first page.
-    /// </value>
-    [HtmlAttributeName("default-pages")]
-    public string? DefaultPages { get; set; }
-
-    /// <summary>
-    ///     Gets or sets the search text when the command loads.
-    /// </summary>
-    [HtmlAttributeName("default-query")]
-    public string? DefaultQuery { get; set; }
-
-    /// <summary>
-    ///     Gets or sets the <c>value</c> of the item that is highlighted when the command loads.
-    /// </summary>
-    /// <value>
-    ///     The default is the first item.
-    /// </value>
-    [HtmlAttributeName("default-value")]
-    public string? DefaultValue { get; set; }
-
-    /// <summary>
     ///     Gets or sets how the items are filtered as the user types.
     /// </summary>
     /// <value>
@@ -79,6 +54,16 @@ public sealed class CommandTagHelper : StellarAdminTagHelperBase
     public bool? Loop { get; set; }
 
     /// <summary>
+    ///     Gets or sets the pages that are open when the command loads.
+    /// </summary>
+    /// <value>
+    ///     A comma-separated list of <c>&lt;sa-command-page&gt;</c> values, from the first page
+    ///     opened to the current one. The default is the first page.
+    /// </value>
+    [HtmlAttributeName("pages")]
+    public string? Pages { get; set; }
+
+    /// <summary>
     ///     Gets or sets what screen readers hear once a command's action has been running for a
     ///     second.
     /// </summary>
@@ -87,6 +72,21 @@ public sealed class CommandTagHelper : StellarAdminTagHelperBase
     /// </value>
     [HtmlAttributeName("pending-announcement")]
     public string? PendingAnnouncement { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the search text when the command loads.
+    /// </summary>
+    [HtmlAttributeName("query")]
+    public string? Query { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the <c>value</c> of the item that is highlighted when the command loads.
+    /// </summary>
+    /// <value>
+    ///     The default is the first item.
+    /// </value>
+    [HtmlAttributeName("value")]
+    public string? Value { get; set; }
 
     /// <summary>
     ///     Gets or sets the context of the executing view.
@@ -127,19 +127,19 @@ public sealed class CommandTagHelper : StellarAdminTagHelperBase
             output.Attributes.SetAttribute("auto-highlight", "false");
         }
 
-        if (!string.IsNullOrEmpty(DefaultPages))
+        if (!string.IsNullOrEmpty(Pages))
         {
-            output.Attributes.SetAttribute("default-pages", DefaultPages);
+            output.Attributes.SetAttribute("default-pages", Pages);
         }
 
-        if (!string.IsNullOrEmpty(DefaultQuery))
+        if (!string.IsNullOrEmpty(Query))
         {
-            output.Attributes.SetAttribute("default-query", DefaultQuery);
+            output.Attributes.SetAttribute("default-query", Query);
         }
 
-        if (!string.IsNullOrEmpty(DefaultValue))
+        if (!string.IsNullOrEmpty(Value))
         {
-            output.Attributes.SetAttribute("default-value", DefaultValue);
+            output.Attributes.SetAttribute("default-value", Value);
         }
 
         if (PendingAnnouncement is not null)

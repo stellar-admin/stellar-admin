@@ -21,8 +21,15 @@ public class EfCoreDeleteEvents<TEntity>
     ///     The delete is already committed, so an exception is logged and the delete continues as
     ///     completed.
     /// </remarks>
-    public Func<EfCoreDeleteContext<TEntity>, CancellationToken, Task> OnDeleted { get; set; } =
-        (_, _) => Task.CompletedTask;
+    public Func<EfCoreDeleteContext<TEntity>, CancellationToken, Task> OnDeleted
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
 
     /// <summary>
     ///     Gets or sets the delegate that runs before a record is deleted.
@@ -36,8 +43,15 @@ public class EfCoreDeleteEvents<TEntity>
     ///     with <c>Fail</c>, or perform a soft-delete or tombstone insert itself and call
     ///     <c>Handled</c>.
     /// </remarks>
-    public Func<EfCoreDeletingContext<TEntity>, CancellationToken, Task> OnDeleting { get; set; } =
-        (_, _) => Task.CompletedTask;
+    public Func<EfCoreDeletingContext<TEntity>, CancellationToken, Task> OnDeleting
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
 
     /// <summary>
     ///     Runs after a record is deleted.

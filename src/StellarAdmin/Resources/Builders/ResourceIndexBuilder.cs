@@ -395,7 +395,7 @@ public sealed class ResourceIndexBuilder<TResource>
     ///     Enables searching on the index.
     /// </summary>
     /// <returns>A builder that configures searching.</returns>
-    public ResourceSearchBuilder<TResource> EnableSearch() => CreateSearchBuilder(() => new());
+    public ResourceSearchBuilder EnableSearch() => CreateSearchBuilder(() => new());
 
     /// <summary>
     ///     Enables and configures searching on the index.
@@ -405,9 +405,7 @@ public sealed class ResourceIndexBuilder<TResource>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public ResourceIndexBuilder<TResource> EnableSearch(
-        Action<ResourceSearchBuilder<TResource>> configure
-    )
+    public ResourceIndexBuilder<TResource> EnableSearch(Action<ResourceSearchBuilder> configure)
     {
         ArgumentNullException.ThrowIfNull(configure);
         configure(EnableSearch());

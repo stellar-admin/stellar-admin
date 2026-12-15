@@ -57,7 +57,7 @@ generated: true
 | `align-offset` | `int` | `0` | — |
 | `collision-padding` | `int` | `8` | — |
 | `final-focus` | `string` | — | — |
-| `side` | `MenuSide` | `Bottom` | `Top`, `Right`, `Bottom`, `Left` |
+| `side` | `MenuSide` | `Bottom` | `Top`, `Right`, `Bottom`, `Left`, `Start`, `End` |
 | `side-offset` | `int` | `8` | — |
 
 ### `<sa-menu-context-trigger>`
@@ -111,7 +111,7 @@ generated: true
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `align` | `MenuAlign` | `Start` | `Start`, `Center`, `End` |
-| `side` | `MenuSide` | `Right` | `Top`, `Right`, `Bottom`, `Left` |
+| `side` | `MenuSide` | `Right` | `Top`, `Right`, `Bottom`, `Left`, `Start`, `End` |
 
 ### `<sa-menu-sub-trigger>`
 

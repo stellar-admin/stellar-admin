@@ -20,6 +20,6 @@ public interface ISidebarItemsProvider
     /// <returns>A task that returns the sidebar items.</returns>
     Task<IReadOnlyList<SidebarItem>> GetItemsAsync(
         HttpContext httpContext,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken = default
     );
 }

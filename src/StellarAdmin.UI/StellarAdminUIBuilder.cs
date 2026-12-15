@@ -5,7 +5,7 @@ using StellarAdmin.UI.Icons;
 namespace StellarAdmin.UI;
 
 /// <summary>
-///     Configures the StellarAdmin tag helpers, including icons, menus and forms.
+///     Configures the StellarAdmin tag helpers, including icons and forms.
 /// </summary>
 public sealed class StellarAdminUIBuilder
 {
@@ -37,8 +37,15 @@ public sealed class StellarAdminUIBuilder
     /// <param name="name">The name that components use to render the icon.</param>
     /// <param name="iconDefinition">The icon to add.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="name" /> or <paramref name="iconDefinition" /> is
+    ///     <see langword="null" />.
+    /// </exception>
     public StellarAdminUIBuilder AddIcon(string name, IconDefinition iconDefinition)
     {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(iconDefinition);
+
         Services.Configure<IconOptions>(options => options.AddIcon(name, iconDefinition));
 
         return this;
@@ -111,6 +118,46 @@ public sealed class StellarAdminUIBuilder
         Services.Configure<StellarAdminFormsOptions>(options =>
             configure(new StellarAdminFormsBuilder(options))
         );
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Maps a registered icon to a semantic role.
+    /// </summary>
+    /// <remarks>
+    ///     Components render the icon wherever they need the icon for <paramref name="role" />. An
+    ///     icon name that isn't registered is a configuration problem: it is logged, and the
+    ///     mapping is skipped.
+    /// </remarks>
+    /// <param name="role">One of the enumeration values that specifies the semantic role.</param>
+    /// <param name="name">The name of the registered icon.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="name" /> is <see langword="null" />.
+    /// </exception>
+    public StellarAdminUIBuilder MapSemanticIcon(SemanticIconRole role, string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        Services.Configure<IconOptions>(options => options.MapSemanticIcon(role, name));
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Removes an icon and its semantic icon mappings.
+    /// </summary>
+    /// <param name="name">The name of the icon to remove.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="name" /> is <see langword="null" />.
+    /// </exception>
+    public StellarAdminUIBuilder RemoveIcon(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        Services.Configure<IconOptions>(options => options.RemoveIcon(name));
 
         return this;
     }

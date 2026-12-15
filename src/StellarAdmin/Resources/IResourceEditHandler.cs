@@ -25,6 +25,6 @@ public interface IResourceEditHandler<TModel> : IResourceViewHandler<TModel>
     Task<ResourceOperationResult> UpdateAsync(
         string id,
         TModel model,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken = default
     );
 }

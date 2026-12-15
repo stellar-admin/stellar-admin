@@ -22,12 +22,12 @@ generated: true
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `collapsible` | `bool` | `true` | `true`, `false` |
-| `default-value` | `string` | `null` | — |
 | `disabled` | `bool` | `false` | `true`, `false` |
 | `heading-level` | `int` | `3` | — |
 | `hidden-until-found` | `bool` | `false` | `true`, `false` |
 | `keep-mounted` | `bool` | `false` | `true`, `false` |
 | `multiple` | `bool` | `false` | `true`, `false` |
+| `value` | `string` | `null` | — |
 | `variant` | `AccordionVariant` | `Default` | `Default`, `Contained` |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
@@ -127,7 +127,7 @@ generated: true
 *From `Pages/Accordion/_Collapsible.cshtml`*
 
 ```razor
-<sa-accordion collapsible="false" default-value="overview">
+<sa-accordion collapsible="false" value="overview">
     <sa-accordion-item value="overview">
         <sa-accordion-trigger>
             Overview

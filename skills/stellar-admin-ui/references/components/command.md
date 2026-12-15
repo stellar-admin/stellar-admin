@@ -13,7 +13,7 @@ Renders a searchable menu of commands or options that the keyboard navigates fro
 
 Put one `<sa-command-input>` and one `<sa-command-list>` inside `<sa-command>`. The list holds `<sa-command-empty>`, `<sa-command-item>`/`<sa-command-item-link>` entries, optional `<sa-command-group title="...">` sections and `<sa-command-separator>` between groups. Name the menu with `label` (a visually hidden label for the input); a placeholder is not a label. Focus stays in the input: the arrow keys move the highlighted item and Enter runs it. Escape clears the search. Navigation wraps from the last item to the first; `loop="false"` stops at the ends.
 
-With the default `filter="CommandFilter.Fuzzy"`, typing hides items that don't contain the typed letters in order (in their text, `label` or `keywords`) and ranks the best match first; `CommandFilter.Contains` and `CommandFilter.StartsWith` match the typed text itself. Groups and separators left empty are hidden too. Set `label` on an item whose content isn't plain text. Wrap an item's text in `<sa-command-item-text>` to mark what matched, and its icon in `<sa-command-item-icon>` (`mirror="true"` for arrows that flip in right-to-left text). By default the first item, and then the best match, is highlighted; `auto-highlight="false"` waits for an arrow key or the pointer. `default-value`, `default-query` and `default-pages` set the highlighted item, the search text and the open pages when the command loads. Running an item (click, Enter or its shortcut) raises an `action` event on the `<sa-command>` element with the item's `value` in `event.detail.value`. The event doesn't bubble, so listen on the command itself. Set `value` on items whose handler needs to know which one ran; without it the value is generated. Link items also navigate. Use `checked="true"` for a check mark (hidden when the item has a shortcut) and move it yourself in the `action` handler by setting `data-checked="true"` on the item with that `value`.
+With the default `filter="CommandFilter.Fuzzy"`, typing hides items that don't contain the typed letters in order (in their text, `label` or `keywords`) and ranks the best match first; `CommandFilter.Contains` and `CommandFilter.StartsWith` match the typed text itself. Groups and separators left empty are hidden too. Set `label` on an item whose content isn't plain text. Wrap an item's text in `<sa-command-item-text>` to mark what matched, and its icon in `<sa-command-item-icon>` (`mirror="true"` for arrows that flip in right-to-left text). By default the first item, and then the best match, is highlighted; `auto-highlight="false"` waits for an arrow key or the pointer. `value`, `query` and `pages` set the highlighted item, the search text and the open pages when the command loads. Running an item (click, Enter or its shortcut) raises an `action` event on the `<sa-command>` element with the item's `value` in `event.detail.value`. The event doesn't bubble, so listen on the command itself. Set `value` on items whose handler needs to know which one ran; without it the value is generated. Link items also navigate. Use `checked="true"` for a check mark (hidden when the item has a shortcut) and move it yourself in the `action` handler by setting `data-checked="true"` on the item with that `value`.
 
 For nested choices, put `<sa-command-page>` elements in the list: one without `value` holds the first items, and an item with `page="theme"` opens `<sa-command-page value="theme">`. Backspace in the empty search goes back, Escape clears the search and then goes back, and the command raises `pageschange` with the stack of pages in `event.detail.value`; a Go back item can call `api.pop()` on the command element. 
 `shortcut="mod+p"` on an item runs it while the command is on the page, even when the search hides it (`mod` is ⌘ on Apple platforms, Ctrl elsewhere); inside a dialog, only while the dialog is open. An empty `<sa-command-shortcut />` in the item shows the keys for the user's platform.
@@ -49,13 +49,13 @@ For server-side search set `filter="CommandFilter.None"`: the menu never hides i
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `auto-highlight` | `bool` | `true` | `true`, `false` |
-| `default-pages` | `string` | — | — |
-| `default-query` | `string` | — | — |
-| `default-value` | `string` | — | — |
 | `filter` | `CommandFilter` | `Fuzzy` | `Fuzzy`, `Contains`, `StartsWith`, `None` |
 | `label` | `string` | — | — |
 | `loop` | `bool` | `true` | `true`, `false` |
+| `pages` | `string` | — | — |
 | `pending-announcement` | `string` | — | — |
+| `query` | `string` | — | — |
+| `value` | `string` | — | — |
 
 > In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 

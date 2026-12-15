@@ -110,22 +110,25 @@ builder.Services.AddStellarAdmin(admin =>
     admin.AddFormLayoutGallery();
     admin.AddMisconfiguredExcursionResource();
 
-    admin.AddSidebarLink(
-        "Sales report",
-        SidebarLinkTarget.Page("/Reports"),
-        link =>
-        {
-            link.Group = "Commerce";
-            link.Icon = "chart-line";
-            link.Order = 30;
-        }
-    );
-    admin.AddSidebarLink("Privacy policy", SidebarLinkTarget.Action("Privacy", "Home"));
-    admin.AddSidebarLink(
-        "ASP.NET Core docs",
-        SidebarLinkTarget.Url("https://learn.microsoft.com/aspnet/core/"),
-        link => link.OpenInNewTab = true
-    );
+    admin.ConfigureSidebar(sidebar =>
+    {
+        sidebar.AddLink(
+            "Sales report",
+            SidebarLinkTarget.Page("/Reports"),
+            link =>
+            {
+                link.Group = "Commerce";
+                link.Icon = "chart-line";
+                link.Order = 30;
+            }
+        );
+        sidebar.AddLink("Privacy policy", SidebarLinkTarget.Action("Privacy", "Home"));
+        sidebar.AddLink(
+            "ASP.NET Core docs",
+            SidebarLinkTarget.Url("https://learn.microsoft.com/aspnet/core/"),
+            link => link.OpenInNewTab = true
+        );
+    });
 });
 
 var app = builder.Build();

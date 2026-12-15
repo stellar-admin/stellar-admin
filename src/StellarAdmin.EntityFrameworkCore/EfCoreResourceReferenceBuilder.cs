@@ -43,6 +43,32 @@ public sealed class EfCoreResourceReferenceBuilder<TEntity>
     }
 
     /// <summary>
+    ///     Orders the records by an entity property in descending order.
+    /// </summary>
+    /// <typeparam name="TSort">The type of the property to order by.</typeparam>
+    /// <param name="selector">An expression that selects the property to order by.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="selector" /> is <see langword="null" />.
+    /// </exception>
+    /// <remarks>
+    ///     By default, the records are in the order of the index's default sort, or else ordered by
+    ///     their title.
+    /// </remarks>
+    public EfCoreResourceReferenceBuilder<TEntity> OrderByDescending<TSort>(
+        Expression<Func<TEntity, TSort>> selector
+    )
+    {
+        ArgumentNullException.ThrowIfNull(selector);
+
+        Services.Configure<EfCoreResourceReferenceOptions<TEntity>>(options =>
+            options.OrderQuery = query => query.OrderByDescending(selector)
+        );
+
+        return this;
+    }
+
+    /// <summary>
     ///     Sets the properties a search matches.
     /// </summary>
     /// <param name="selector">An expression that selects a property to search.</param>

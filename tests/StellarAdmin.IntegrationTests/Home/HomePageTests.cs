@@ -96,7 +96,9 @@ public class HomePageTests
                         resource.SidebarItem(item => item.Group = "Catalog");
                     }
                 );
-                admin.ConfigureSidebarGroup("Catalog", group => group.Order = 1);
+                admin.ConfigureSidebar(sidebar =>
+                    sidebar.ConfigureGroup("Catalog", group => group.Order = 1)
+                );
             },
             environmentName: "Production"
         );

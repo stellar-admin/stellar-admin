@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Diagnostics;
 using StellarAdmin.Resources.Options;
 
@@ -7,11 +6,9 @@ namespace StellarAdmin.Resources.Builders;
 /// <summary>
 ///     Configures paging on a cards data layout.
 /// </summary>
-/// <typeparam name="TResource">The type of the resource the index lists.</typeparam>
-public sealed class ResourceCardsPagingBuilder<TResource>
+public sealed class ResourceCardsPagingBuilder
 {
-    private readonly string _layoutKey;
-    private readonly IServiceCollection _services;
+    private readonly Action<Action<ResourcePagingOptions>> _configure;
 
     /// <summary>
     ///     Sets the number of cards per page.
@@ -24,18 +21,14 @@ public sealed class ResourceCardsPagingBuilder<TResource>
         set
         {
             var source = ConfigurationSource.Capture();
-            _services.Configure<ResourceOptions<TResource>>(options =>
+            _configure(paging =>
             {
-                var paging = options.Index.GetCards(_layoutKey).Paging!;
                 paging.PageSize = value;
                 paging.PageSizeSource = source;
             });
         }
     }
 
-    internal ResourceCardsPagingBuilder(IServiceCollection services, string layoutKey)
-    {
-        _services = services;
-        _layoutKey = layoutKey;
-    }
+    internal ResourceCardsPagingBuilder(Action<Action<ResourcePagingOptions>> configure) =>
+        _configure = configure;
 }

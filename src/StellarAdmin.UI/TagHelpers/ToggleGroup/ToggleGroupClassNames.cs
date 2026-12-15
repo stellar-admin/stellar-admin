@@ -3,7 +3,7 @@ namespace StellarAdmin.UI;
 /// <summary>
 ///     Holds additional CSS classes for the parts of a toggle group.
 /// </summary>
-public class ToggleGroupClassNames : FieldClassNames
+public sealed class ToggleGroupClassNames : FieldClassNames
 {
     /// <summary>
     ///     Gets or sets additional CSS classes for the element that holds the items.

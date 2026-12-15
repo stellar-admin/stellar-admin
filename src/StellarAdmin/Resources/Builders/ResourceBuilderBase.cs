@@ -44,19 +44,9 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
             );
     }
 
-    /// <summary>
-    ///     Gets the service collection the resource's configuration is added to.
-    /// </summary>
-    protected IServiceCollection Services { get; }
+    internal IServiceCollection Services { get; }
 
-    /// <summary>
-    ///     Initializes a new instance of the
-    ///     <see cref="ResourceBuilderBase{TResource, TBuilder}" /> class.
-    /// </summary>
-    /// <param name="services">
-    ///     The service collection the resource's configuration is added to.
-    /// </param>
-    protected ResourceBuilderBase(IServiceCollection services) => Services = services;
+    internal ResourceBuilderBase(IServiceCollection services) => Services = services;
 
     /// <summary>
     ///     Configures custom actions on the resource.
@@ -71,46 +61,6 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
         ArgumentNullException.ThrowIfNull(configure);
 
         configure(new(Services));
-
-        return (TBuilder)this;
-    }
-
-    /// <summary>
-    ///     Enables the create page.
-    /// </summary>
-    /// <returns>A builder that configures the create page.</returns>
-    /// <remarks>
-    ///     The resource's data source must implement
-    ///     <see cref="IResourceCreateHandler{TResource}" />.
-    /// </remarks>
-    public ResourceCreateBuilder<TResource> AllowCreate()
-    {
-        var source = ConfigurationSource.Capture();
-        Services.Configure<ResourceOptions<TResource>>(options =>
-        {
-            options.Create = new ResourceCreateOptions<TResource> { Source = source };
-            options.CreateHandler = null;
-        });
-
-        return CreateBuilder<TResource>(source);
-    }
-
-    /// <summary>
-    ///     Enables and configures the create page.
-    /// </summary>
-    /// <param name="configure">A delegate that configures the create page.</param>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="configure" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     The resource's data source must implement
-    ///     <see cref="IResourceCreateHandler{TResource}" />.
-    /// </remarks>
-    public TBuilder AllowCreate(Action<ResourceCreateBuilder<TResource>> configure)
-    {
-        ArgumentNullException.ThrowIfNull(configure);
-        configure(AllowCreate());
 
         return (TBuilder)this;
     }
@@ -170,47 +120,6 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
     }
 
     /// <summary>
-    ///     Enables deleting records.
-    /// </summary>
-    /// <returns>A builder that configures deletion.</returns>
-    /// <remarks>
-    ///     The resource's data source must implement
-    ///     <see cref="IResourceDeleteHandler{TResource}" />.
-    /// </remarks>
-    public ResourceDeleteBuilder<TResource> AllowDelete()
-    {
-        var source = ConfigurationSource.Capture();
-        Services.Configure<ResourceOptions<TResource>>(options =>
-        {
-            options.Delete = new() { Source = source };
-            options.DeleteHandler = null;
-        });
-
-        return new(Services);
-    }
-
-    /// <summary>
-    ///     Enables and configures deleting records.
-    /// </summary>
-    /// <param name="configure">A delegate that configures deletion.</param>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="configure" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     The resource's data source must implement
-    ///     <see cref="IResourceDeleteHandler{TResource}" />.
-    /// </remarks>
-    public TBuilder AllowDelete(Action<ResourceDeleteBuilder<TResource>> configure)
-    {
-        ArgumentNullException.ThrowIfNull(configure);
-
-        configure(AllowDelete());
-
-        return (TBuilder)this;
-    }
-
-    /// <summary>
     ///     Enables deleting records with its own handler.
     /// </summary>
     /// <typeparam name="THandler">The type of the handler that deletes the record.</typeparam>
@@ -252,48 +161,6 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
     {
         ArgumentNullException.ThrowIfNull(configure);
         configure(AllowDelete<THandler>());
-
-        return (TBuilder)this;
-    }
-
-    /// <summary>
-    ///     Enables the edit page.
-    /// </summary>
-    /// <returns>A builder that configures the edit page.</returns>
-    /// <remarks>
-    ///     The resource's data source must implement
-    ///     <see cref="IResourceEditHandler{TResource}" />.
-    /// </remarks>
-    public ResourceEditBuilder<TResource> AllowEdit()
-    {
-        var source = ConfigurationSource.Capture();
-        Services.Configure<ResourceOptions<TResource>>(options =>
-        {
-            options.Edit = new ResourceEditOptions<TResource> { Source = source };
-            options.EditLoader = null;
-            options.EditHandler = null;
-        });
-
-        return EditBuilder<TResource>(source);
-    }
-
-    /// <summary>
-    ///     Enables and configures the edit page.
-    /// </summary>
-    /// <param name="configure">A delegate that configures the edit page.</param>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="configure" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     The resource's data source must implement
-    ///     <see cref="IResourceEditHandler{TResource}" />.
-    /// </remarks>
-    public TBuilder AllowEdit(Action<ResourceEditBuilder<TResource>> configure)
-    {
-        ArgumentNullException.ThrowIfNull(configure);
-
-        configure(AllowEdit());
 
         return (TBuilder)this;
     }
@@ -524,11 +391,17 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public TBuilder SidebarItem(Action<ResourceSidebarItemBuilder<TResource>> configure)
+    public TBuilder SidebarItem(Action<ResourceSidebarItemBuilder> configure)
     {
         ArgumentNullException.ThrowIfNull(configure);
 
-        configure(new(Services));
+        configure(
+            new(action =>
+                Services.Configure<ResourceOptions<TResource>>(options =>
+                    action(options.SidebarItem)
+                )
+            )
+        );
 
         return (TBuilder)this;
     }
@@ -606,14 +479,7 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
         return (TBuilder)this;
     }
 
-    private void AddAuthorizationMetadata(object[] metadata)
-    {
-        Services.Configure<ResourceAuthorizationOptions<TResource>>(options =>
-            options.Metadata.AddRange(metadata)
-        );
-    }
-
-    private ResourceCreateBuilder<TModel> CreateBuilder<TModel>(ConfigurationSource? source) =>
+    internal ResourceCreateBuilder<TModel> CreateBuilder<TModel>(ConfigurationSource? source) =>
         new(
             Services,
             configure =>
@@ -636,7 +502,7 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
                 })
         );
 
-    private ResourceEditBuilder<TModel> EditBuilder<TModel>(ConfigurationSource? source) =>
+    internal ResourceEditBuilder<TModel> EditBuilder<TModel>(ConfigurationSource? source) =>
         new(
             Services,
             configure =>
@@ -658,6 +524,13 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
                     configure(edit);
                 })
         );
+
+    private void AddAuthorizationMetadata(object[] metadata)
+    {
+        Services.Configure<ResourceAuthorizationOptions<TResource>>(options =>
+            options.Metadata.AddRange(metadata)
+        );
+    }
 
     private ResourceViewBuilder<TModel> ViewBuilder<TModel>(ConfigurationSource? source) =>
         new(

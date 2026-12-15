@@ -579,18 +579,10 @@ internal sealed partial class ResourceController<TResource>
     private static TResource? FindResource(object model, ResourceFormOptions? form) =>
         model is TResource resource ? resource
         : form is { ResourcePropertyName: { } name }
-        && FormModelType(form) == model.GetType()
+        && form.ModelType == model.GetType()
         && model.GetType().GetProperty(name)?.GetValue(model) is TResource wrapped
             ? wrapped
         : default;
-
-    private static Type? FormModelType(ResourceFormOptions form) =>
-        form switch
-        {
-            ResourceCreateOptions create => create.ModelType,
-            ResourceEditOptions edit => edit.ModelType,
-            _ => null,
-        };
 
     private async Task<ResourceFormPageViewModel> CreateFormModelAsync(
         object resource,

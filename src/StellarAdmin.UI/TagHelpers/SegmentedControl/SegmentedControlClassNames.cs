@@ -3,7 +3,7 @@ namespace StellarAdmin.UI;
 /// <summary>
 ///     Specifies additional CSS classes for the parts of a segmented control.
 /// </summary>
-public class SegmentedControlClassNames : FieldClassNames
+public sealed class SegmentedControlClassNames : FieldClassNames
 {
     /// <summary>
     ///     Gets or sets additional CSS classes for the element that holds the options.

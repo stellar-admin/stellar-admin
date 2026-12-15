@@ -18,4 +18,6 @@ public class ResourceScopeOptions
     public required string Title { get; init; }
 
     internal ConfigurationSource? Source { get; set; }
+
+    internal ResourceScopeOptions() { }
 }

@@ -57,7 +57,7 @@ generated: true
 | `initial-focus` | `string` | `auto` | — |
 | `inline` | `bool` | `false` | `true`, `false` |
 | `keep-mounted` | `bool` | `false` | `true`, `false` |
-| `side` | `PopoverSide` | `Bottom` | `Top`, `Right`, `Bottom`, `Left` |
+| `side` | `PopoverSide` | `Bottom` | `Top`, `Right`, `Bottom`, `Left`, `Start`, `End` |
 | `side-offset` | `int` | `8` | — |
 
 ### `<sa-popover-description>`

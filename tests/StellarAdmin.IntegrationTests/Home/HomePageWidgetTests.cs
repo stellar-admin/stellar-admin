@@ -36,7 +36,7 @@ public class HomePageWidgetTests
     {
         // Arrange
         await using var sut = await CreateHostAsync(widgets =>
-            widgets.Add("Notice", "_NoticeWidget", widget => widget.ShowWhen(_ => false))
+            widgets.Add("Notice", "_NoticeWidget", widget => widget.VisibleWhen(_ => false))
         );
         using var client = sut.GetTestClient();
 

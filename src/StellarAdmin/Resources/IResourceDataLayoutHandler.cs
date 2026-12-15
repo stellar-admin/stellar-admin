@@ -21,6 +21,6 @@ public interface IResourceDataLayoutHandler<TItem>
     /// </remarks>
     Task<ResourceListResult<TItem>> ListAsync(
         ResourceListRequest request,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken = default
     );
 }

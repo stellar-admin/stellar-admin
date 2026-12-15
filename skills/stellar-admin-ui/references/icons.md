@@ -133,7 +133,7 @@ builder.Services.AddStellarAdminUI()
 
 `TIconPack` must have a parameterless constructor. Packs are evaluated when the app starts. Invalid semantic mappings do not throw or stop startup — they are recorded in `IconOptions.Problems`, logged as warnings at startup under the `StellarAdmin.Configuration` logger category, and skipped so the role keeps its previous icon. Each service provider has its own icon options. Configure icons on the builder before building the application: once configured, the options are frozen, and changing them throws `InvalidOperationException`.
 
-Icon registration uses `IconOptions` in `StellarAdmin.UI.Icons`. Configure it through `services.Configure<IconOptions>(...)` using `AddIcon`, `AddIconPack<TIconPack>`, `RemoveIcon`, and `ClearIcons`. Use `GetIconNames` to list registered names and `TryGetIcon` to look up a definition. Tag helpers read the configured options directly. Treat the options and icon definitions as read-only after startup.
+Icon registration uses `IconOptions` in `StellarAdmin.UI.Icons`, and `AddStellarAdminUI()` forwards `AddIcon`, `AddIconPack<TIconPack>`, `MapSemanticIcon`, `RemoveIcon`, and `ClearIcons`. You can also configure `IconOptions` directly through `services.Configure<IconOptions>(...)`. Use `GetIconNames` to list registered names and `TryGetIcon` to look up a definition. Tag helpers read the configured options directly. Treat the options and icon definitions as read-only after startup.
 
 ## Prefixing an icon pack
 
@@ -171,13 +171,11 @@ public IReadOnlyDictionary<SemanticIconRole, string> GetSemanticIconMappings()
 
 Each mapped name must exist in the icons supplied by that same pack, even if an icon with that name is already registered. If a pack maps a role to a name it does not supply (or `MapSemanticIcon` names an unregistered icon), registration does not throw or stop startup — it records the issue in `IconOptions.Problems`, logs a warning at startup (`StellarAdmin.Configuration`), and skips the mapping so the role keeps its previous icon. Later packs replace mappings for the roles they supply and preserve other mappings. Packs can omit `GetSemanticIconMappings()`, which defaults to an empty mapping.
 
-Override a role using an already registered icon:
+Override a role using an already registered icon on `AddStellarAdminUI()` (or `IconOptions`):
 
 ```csharp
-builder.Services.Configure<IconOptions>(icons =>
-{
-    icons.MapSemanticIcon(SemanticIconRole.PaginationEllipsis, "ellipsis-vertical");
-});
+builder.Services.AddStellarAdminUI()
+    .MapSemanticIcon(SemanticIconRole.PaginationEllipsis, "ellipsis-vertical");
 ```
 
 To replace Lucide completely, call `ClearIcons()` followed by `AddIconPack<TIconPack>()` on `AddStellarAdminUI()` (or `IconOptions`). Clearing removes both icons and mappings. A replacement pack should map all 73 roles below, because unmapped roles render the missing-icon placeholder. Partial mappings are allowed (for example, `TablerFilledIconPack` maps 39 roles and leaves `RichText*` and `CollectionEditor*` unmapped unless paired with an outline pack). `RemoveIcon(name)` also removes mappings targeting that name, case-insensitively. Replacing a named definition updates every role that refers to it.

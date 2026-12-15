@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Resources.Options;
 
 namespace StellarAdmin.Resources.Builders;
@@ -6,15 +5,13 @@ namespace StellarAdmin.Resources.Builders;
 /// <summary>
 ///     Configures which of the resource's row actions a table or cards data layout shows.
 /// </summary>
-/// <typeparam name="TResource">The type of the resource the index lists.</typeparam>
 /// <remarks>
 ///     A data layout shows an action only when the resource also allows it, so these settings can
 ///     only turn actions off.
 /// </remarks>
-public sealed class ResourceRowActionsBuilder<TResource>
+public sealed class ResourceRowActionsBuilder
 {
-    private readonly Func<ResourceIndexOptions, ResourceRowActionsOptions> _actions;
-    private readonly IServiceCollection _services;
+    private readonly Action<Action<ResourceRowActionsOptions>> _configure;
 
     /// <summary>
     ///     Sets a value that indicates whether rows show custom record actions.
@@ -25,10 +22,7 @@ public sealed class ResourceRowActionsBuilder<TResource>
     /// </value>
     public bool CustomActions
     {
-        set =>
-            _services.Configure<ResourceOptions<TResource>>(options =>
-                _actions(options.Index).CustomActions = value
-            );
+        set => _configure(actions => actions.CustomActions = value);
     }
 
     /// <summary>
@@ -40,10 +34,7 @@ public sealed class ResourceRowActionsBuilder<TResource>
     /// </value>
     public bool Delete
     {
-        set =>
-            _services.Configure<ResourceOptions<TResource>>(options =>
-                _actions(options.Index).Delete = value
-            );
+        set => _configure(actions => actions.Delete = value);
     }
 
     /// <summary>
@@ -55,10 +46,7 @@ public sealed class ResourceRowActionsBuilder<TResource>
     /// </value>
     public bool Edit
     {
-        set =>
-            _services.Configure<ResourceOptions<TResource>>(options =>
-                _actions(options.Index).Edit = value
-            );
+        set => _configure(actions => actions.Edit = value);
     }
 
     /// <summary>
@@ -70,22 +58,9 @@ public sealed class ResourceRowActionsBuilder<TResource>
     /// </value>
     public bool View
     {
-        set =>
-            _services.Configure<ResourceOptions<TResource>>(options =>
-                _actions(options.Index).View = value
-            );
+        set => _configure(actions => actions.View = value);
     }
 
-    internal ResourceRowActionsBuilder(IServiceCollection services, string tableKey)
-        : this(services, index => index.GetOrAddTable(tableKey).RowActions) { }
-
-    // Configures the row actions the delegate finds, such as a cards data layout's
-    internal ResourceRowActionsBuilder(
-        IServiceCollection services,
-        Func<ResourceIndexOptions, ResourceRowActionsOptions> actions
-    )
-    {
-        _services = services;
-        _actions = actions;
-    }
+    internal ResourceRowActionsBuilder(Action<Action<ResourceRowActionsOptions>> configure) =>
+        _configure = configure;
 }

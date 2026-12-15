@@ -124,13 +124,5 @@ public sealed class DataGridColumnOptions
         FieldName = fieldName;
     }
 
-    /// <summary>
-    ///     Stops the list from being sorted by the column.
-    /// </summary>
-    /// <remarks>
-    ///     An integration calls it from a post-configuration callback when it can't sort by the
-    ///     column, and reports the problem with
-    ///     <see cref="ResourceOptions{TResource}.ReportProblem" />.
-    /// </remarks>
-    public void DisableSorting() => Sortable = false;
+    internal void DisableSorting() => Sortable = false;
 }

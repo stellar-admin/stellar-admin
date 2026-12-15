@@ -160,13 +160,17 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     ///     Enables paging on the table.
     /// </summary>
     /// <returns>A builder that configures paging.</returns>
-    public ResourceTablePagingBuilder<TResource> EnablePaging()
+    public ResourceTablePagingBuilder EnablePaging()
     {
         Services.Configure<ResourceOptions<TResource>>(options =>
             options.Index.GetOrAddTable(LayoutKey).Paging = new()
         );
 
-        return new(Services, LayoutKey);
+        return new(action =>
+            Services.Configure<ResourceOptions<TResource>>(options =>
+                action(options.Index.GetOrAddTable(LayoutKey).Paging!)
+            )
+        );
     }
 
     /// <summary>
@@ -177,7 +181,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public TBuilder EnablePaging(Action<ResourceTablePagingBuilder<TResource>> configure)
+    public TBuilder EnablePaging(Action<ResourceTablePagingBuilder> configure)
     {
         ArgumentNullException.ThrowIfNull(configure);
         configure(EnablePaging());
@@ -199,7 +203,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     /// <exception cref="ArgumentException">
     ///     <paramref name="partialName" /> is empty or whitespace.
     /// </exception>
-    public ResourceTableRowDetailsBuilder<TResource> EnableRowDetails(string partialName) =>
+    public ResourceTableRowDetailsBuilder EnableRowDetails(string partialName) =>
         RegisterRowDetails(partialName, null);
 
     /// <summary>
@@ -220,7 +224,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     /// </exception>
     public TBuilder EnableRowDetails(
         string partialName,
-        Action<ResourceTableRowDetailsBuilder<TResource>> configure
+        Action<ResourceTableRowDetailsBuilder> configure
     )
     {
         ArgumentNullException.ThrowIfNull(configure);
@@ -246,9 +250,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     /// <exception cref="ArgumentException">
     ///     <paramref name="partialName" /> is empty or whitespace.
     /// </exception>
-    public ResourceTableRowDetailsBuilder<TResource> EnableRowDetails<TModel, THandler>(
-        string partialName
-    )
+    public ResourceTableRowDetailsBuilder EnableRowDetails<TModel, THandler>(string partialName)
         where THandler : class, IResourceRowDetailHandler<TModel> =>
         RegisterRowDetails(partialName, HandlerRowDetailLoader.Create<TModel, THandler>(Services));
 
@@ -274,7 +276,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     /// </exception>
     public TBuilder EnableRowDetails<TModel, THandler>(
         string partialName,
-        Action<ResourceTableRowDetailsBuilder<TResource>> configure
+        Action<ResourceTableRowDetailsBuilder> configure
     )
         where THandler : class, IResourceRowDetailHandler<TModel>
     {
@@ -297,7 +299,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="panels" /> is <see langword="null" />.
     /// </exception>
-    public ResourceTableRowDetailsBuilder<TResource> EnableRowDetails(
+    public ResourceTableRowDetailsBuilder EnableRowDetails(
         Action<ResourceTableRowDetailPanelsBuilder<TResource>> panels
     )
     {
@@ -324,7 +326,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     /// </exception>
     public TBuilder EnableRowDetails(
         Action<ResourceTableRowDetailPanelsBuilder<TResource>> panels,
-        Action<ResourceTableRowDetailsBuilder<TResource>> configure
+        Action<ResourceTableRowDetailsBuilder> configure
     )
     {
         ArgumentNullException.ThrowIfNull(configure);
@@ -344,10 +346,16 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
-    public TBuilder RowActions(Action<ResourceRowActionsBuilder<TResource>> configure)
+    public TBuilder RowActions(Action<ResourceRowActionsBuilder> configure)
     {
         ArgumentNullException.ThrowIfNull(configure);
-        configure(new(Services, LayoutKey));
+        configure(
+            new(action =>
+                Services.Configure<ResourceOptions<TResource>>(options =>
+                    action(options.Index.GetOrAddTable(LayoutKey).RowActions)
+                )
+            )
+        );
 
         return (TBuilder)this;
     }
@@ -369,7 +377,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     ///     An empty or white space partial name is a configuration problem, and rows don't
     ///     expand.
     /// </remarks>
-    protected ResourceTableRowDetailsBuilder<TResource> RegisterRowDetails(
+    protected ResourceTableRowDetailsBuilder RegisterRowDetails(
         string partialName,
         Func<IServiceProvider, string, CancellationToken, Task<object?>>? loader
     )
@@ -397,7 +405,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
             };
         });
 
-        return new(Services, LayoutKey);
+        return CreateRowDetailsBuilder();
     }
 
     /// <summary>
@@ -413,7 +421,7 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
     ///     problems. A panel without a name, and the later panel with a repeated name, are left
     ///     out, and without panels rows don't expand.
     /// </remarks>
-    protected ResourceTableRowDetailsBuilder<TResource> RegisterRowDetails(
+    protected ResourceTableRowDetailsBuilder RegisterRowDetails(
         ResourceTableRowDetailPanelsBuilder<TResource> panels
     )
     {
@@ -497,8 +505,15 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
             }
         });
 
-        return new(Services, LayoutKey);
+        return CreateRowDetailsBuilder();
     }
+
+    private ResourceTableRowDetailsBuilder CreateRowDetailsBuilder() =>
+        new(action =>
+            Services.Configure<ResourceOptions<TResource>>(options =>
+                action(options.Index.GetOrAddTable(LayoutKey).RowDetails!)
+            )
+        );
 
     private TBuilder ConfigureDefaultSort(LambdaExpression field, ResourceSortDirection direction)
     {

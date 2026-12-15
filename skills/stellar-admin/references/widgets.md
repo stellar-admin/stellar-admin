@@ -130,7 +130,7 @@ A widget can have its own controls, such as a period selector. Mark the properti
 | `Inline` | `false` | Runs the handler while the page renders instead of after it. Inline handlers run one after another, since they share the request's services. |
 | `RefreshInterval` | none | Loads the widget again on this interval, at least one second. A failed refresh keeps what the widget showed. Widgets without a handler don't refresh. |
 | `Placement` | `Top` | Resource pages only: `WidgetPlacement.Top` above the data layout, fields or form, `Aside` in a column beside it, `Bottom` below it. See [index pages](#index-pages) and [view, create and edit pages](#view-create-and-edit-pages). |
-| `ShowWhen(context => ...)` | shown | Hides the widget when the delegate returns `false`, when the page renders. |
+| `VisibleWhen(context => ...)` | shown | Hides the widget when the delegate returns `false`, when the page renders. |
 | `RequireAuthorization(...)` | none | The same overloads as resources. A user who doesn't meet them doesn't see the widget, and its URL returns 404. |
 
 Widgets in a row share its height, so cards line up.
@@ -162,7 +162,7 @@ admin.AddEfCoreResource<Booking>(resource =>
 ```
 
 - `Top` widgets sit between the page header and the data layout, `Bottom` widgets below the data layout, both in a 12-column grid. `Aside` widgets stack in a 20rem column beside the data layout once the page is about 56rem wide, and below it when narrower. `Span` doesn't matter there.
-- The widgets render again when the search changes, and with the page when the scope changes, so `Parameters` and `ShowWhen` see the new values. Paging and sorting leave them as they are.
+- The widgets render again when the search changes, and with the page when the scope changes, so `Parameters` and `VisibleWhen` see the new values. Paging and sorting leave them as they are.
 - The handler gets only what `Parameters` passes: to cover the records the index lists, pass `Scope` and `Search` and apply the same filters in the handler.
 - Partial views resolve from `Areas/StellarAdmin/Views/{slug}/`, then `Areas/StellarAdmin/Views/Shared/`, then `Views/Shared/`. A partial used on the home page and an index page goes in `Shared`.
 - A widget without a handler gets the `IndexWidgetContext<TResource>` as its model.
@@ -181,7 +181,7 @@ admin.AddEfCoreResource<Customer>(resource =>
             widgets.Add<LoginActivityHandler>("Login activity", "_LoginActivityWidget", widget =>
             {
                 widget.Parameters(context => new LoginActivityParameters(context.Record.Id));
-                widget.ShowWhen(context => context.Record.LastLoginAt is not null);
+                widget.VisibleWhen(context => context.Record.LastLoginAt is not null);
             })));
 
     resource.AllowEdit(edit => edit

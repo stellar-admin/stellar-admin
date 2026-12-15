@@ -14,10 +14,12 @@ public sealed class HostPagesDeparturesScenario : Scenario
     public override void ConfigureAdmin(StellarAdminBuilder admin)
     {
         admin.ConfigureBranding(branding => branding.Title = "Voyager Travel");
-        admin.AddSidebarLink(
-            "Departures this week",
-            SidebarLinkTarget.Page("/Admin/Departures"),
-            link => link.Group = "Sales"
+        admin.ConfigureSidebar(sidebar =>
+            sidebar.AddLink(
+                "Departures this week",
+                SidebarLinkTarget.Page("/Admin/Departures"),
+                link => link.Group = "Sales"
+            )
         );
     }
 }

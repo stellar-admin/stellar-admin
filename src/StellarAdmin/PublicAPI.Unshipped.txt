@@ -36,12 +36,9 @@ StellarAdmin.Areas.StellarAdmin.FormFieldsBaseView<TModel>
 StellarAdmin.Areas.StellarAdmin.FormFieldsBaseView<TModel>.Fields.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Options.FormFieldOptions!>!
 StellarAdmin.Areas.StellarAdmin.FormFieldsBaseView<TModel>.FormFieldsBaseView() -> void
 StellarAdmin.Areas.StellarAdmin.FormFieldsBaseView<TModel>.Items.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Options.FormItemOptions!>!
-StellarAdmin.Areas.StellarAdmin.GridEditorHtmlHelperExtensions
-StellarAdmin.Areas.StellarAdmin.TempDataKeys
 StellarAdmin.Areas.StellarAdmin.ViewComponents.SidebarViewComponent
 StellarAdmin.Areas.StellarAdmin.ViewComponents.SidebarViewComponent.InvokeAsync() -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IViewComponentResult!>!
 StellarAdmin.Areas.StellarAdmin.ViewComponents.SidebarViewComponent.SidebarViewComponent(System.Collections.Generic.IEnumerable<StellarAdmin.Sidebar.ISidebarItemsProvider!>! sidebarItemsProviders) -> void
-StellarAdmin.Areas.StellarAdmin.ViewDataKeys
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.CanCreate.get -> bool
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.CanEdit.get -> bool
@@ -377,22 +374,22 @@ StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>
 StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>.KeepForNext<TProperty>(System.Linq.Expressions.Expression<System.Func<TModel, TProperty>!>! property) -> StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>.Label.set -> void
 StellarAdmin.Resources.Builders.ResourceBuilder<TResource>
+StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.AllowCreate() -> StellarAdmin.Resources.Builders.ResourceCreateBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.AllowCreate(System.Action<StellarAdmin.Resources.Builders.ResourceCreateBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.AllowDelete() -> StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.AllowDelete(System.Action<StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.AllowEdit() -> StellarAdmin.Resources.Builders.ResourceEditBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.AllowEdit(System.Action<StellarAdmin.Resources.Builders.ResourceEditBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.Index(System.Action<StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.Reference(System.Action<StellarAdmin.Resources.Builders.ResourceReferenceBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.UseDataSource<TDataSource>() -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.UseKey<TKey>(System.Linq.Expressions.Expression<System.Func<TResource, TKey>!>! key) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.Actions(System.Action<StellarAdmin.Resources.Builders.ResourceActionsBuilder<TResource>!>! configure) -> TBuilder!
-StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowCreate() -> StellarAdmin.Resources.Builders.ResourceCreateBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowCreate(System.Action<StellarAdmin.Resources.Builders.ResourceCreateBuilder<TResource>!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowCreate<TModel, THandler>() -> StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowCreate<TModel, THandler>(System.Action<StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>!>! configure) -> TBuilder!
-StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowDelete() -> StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowDelete(System.Action<StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowDelete<THandler>() -> StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowDelete<THandler>(System.Action<StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>!>! configure) -> TBuilder!
-StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowEdit() -> StellarAdmin.Resources.Builders.ResourceEditBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowEdit(System.Action<StellarAdmin.Resources.Builders.ResourceEditBuilder<TResource>!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowEdit<TModel, THandler>() -> StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowEdit<TModel, THandler>(System.Action<StellarAdmin.Resources.Builders.ResourceEditBuilder<TModel>!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.AllowView() -> StellarAdmin.Resources.Builders.ResourceViewBuilder<TResource>!
@@ -405,9 +402,7 @@ StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.Require
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.RequireAuthorization(System.Action<Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder!>! configurePolicy) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.RequireAuthorization(params Microsoft.AspNetCore.Authorization.IAuthorizeData![]! authorizeData) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.RequireAuthorization(params string![]! policyNames) -> TBuilder!
-StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.ResourceBuilderBase(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
-StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.SidebarItem(System.Action<StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder<TResource>!>! configure) -> TBuilder!
+StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.SidebarItem(System.Action<StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.SingularLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.Summary(System.Action<StellarAdmin.Resources.Builders.ResourceSummaryBuilder<TResource>!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.UseTitle(System.Linq.Expressions.Expression<System.Func<TResource, string?>!>! title) -> TBuilder!
@@ -444,11 +439,11 @@ StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>.Card(System.Action<StellarAdmin.Resources.Builders.ResourceCardBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>.DefaultSortBy<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>.DefaultSortByDescending<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>.EnablePaging() -> StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>.EnablePaging(System.Action<StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>.RowActions(System.Action<StellarAdmin.Resources.Builders.ResourceRowActionsBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder<TResource>
-StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder<TResource>.PageSize.set -> void
+StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>.EnablePaging() -> StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder!
+StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>.EnablePaging(System.Action<StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>.RowActions(System.Action<StellarAdmin.Resources.Builders.ResourceRowActionsBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder
+StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder.PageSize.set -> void
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.EnableAddAnother() -> StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.EnableAddAnother(System.Action<StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>!>! configure) -> StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>!
@@ -532,10 +527,12 @@ StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.ColumnSt
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.ColumnStart(int start) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.DependsOn<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.DependsOn<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource, TProperty>!>! field, System.Action<StellarAdmin.Resources.Builders.FieldDependencyBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
+StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.Description.set -> void
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.Disabled() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.HasConversion<TConverted>(System.Func<TValue, TConverted>! convert, System.Func<TConverted, TValue>! convertBack) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.ReadOnly() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.ReadOnly(System.Func<TResource, bool>! predicate) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
+StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.Title.set -> void
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.UseCheckboxEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.UseCheckboxEditor(System.Action<StellarAdmin.Resources.Editors.CheckboxEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.UseCheckboxGroupEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
@@ -580,63 +577,6 @@ StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.UseToggl
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.UseToggleEditor(System.Action<StellarAdmin.Resources.Editors.ToggleEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.UseToggleGroupEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.UseToggleGroupEditor(System.Action<StellarAdmin.Resources.Editors.ToggleGroupEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.ColumnSpan(System.Action<StellarAdmin.Resources.Builders.ColumnSpanBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.ColumnSpan(int span) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.ColumnSpanFull() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.ColumnStart(System.Action<StellarAdmin.Resources.Builders.ColumnStartBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.ColumnStart(int start) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.DependsOn<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.DependsOn<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource, TProperty>!>! field, System.Action<StellarAdmin.Resources.Builders.FieldDependencyBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.Description.set -> void
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.Disabled() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.ReadOnly() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.ReadOnly(System.Func<TResource, bool>! predicate) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.Title.set -> void
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseCheckboxEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseCheckboxEditor(System.Action<StellarAdmin.Resources.Editors.CheckboxEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseCheckboxGroupEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseCheckboxGroupEditor(System.Action<StellarAdmin.Resources.Editors.CheckboxGroupEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseDateInputEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseDateInputEditor(System.Action<StellarAdmin.Resources.Editors.DateInputEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseDateTimeInputEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseDateTimeInputEditor(System.Action<StellarAdmin.Resources.Editors.DateTimeInputEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseDictionaryEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseDictionaryEditor(System.Action<StellarAdmin.Resources.Editors.DictionaryEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseEditor<TEditor>() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseEditor<TEditor>(System.Action<TEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseIconEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseIconEditor(System.Action<StellarAdmin.Resources.Editors.IconEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseImageEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseImageEditor(System.Action<StellarAdmin.Resources.Editors.ImageEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseListEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseListEditor(System.Action<StellarAdmin.Resources.Editors.ListEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseLookupSelectEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseLookupSelectEditor(System.Action<StellarAdmin.Resources.Editors.LookupSelectEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseNativeSelectEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseNativeSelectEditor(System.Action<StellarAdmin.Resources.Editors.NativeSelectEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseOneTimeCodeEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseOneTimeCodeEditor(System.Action<StellarAdmin.Resources.Editors.OneTimeCodeEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseRadioGroupEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseRadioGroupEditor(System.Action<StellarAdmin.Resources.Editors.RadioGroupEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseRichTextEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseRichTextEditor(System.Action<StellarAdmin.Resources.Editors.RichTextEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSegmentedControlEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSegmentedControlEditor(System.Action<StellarAdmin.Resources.Editors.SegmentedControlEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSelectEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSelectEditor(System.Action<StellarAdmin.Resources.Editors.SelectEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSliderEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseSliderEditor(System.Action<StellarAdmin.Resources.Editors.SliderEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseTextInputEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseTextInputEditor(System.Action<StellarAdmin.Resources.Editors.TextInputEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseTextareaEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseTextareaEditor(System.Action<StellarAdmin.Resources.Editors.TextareaEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseTimeInputEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseTimeInputEditor(System.Action<StellarAdmin.Resources.Editors.TimeInputEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseToggleEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseToggleEditor(System.Action<StellarAdmin.Resources.Editors.ToggleEditor!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseToggleGroupEditor() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>.UseToggleGroupEditor(System.Action<StellarAdmin.Resources.Editors.ToggleGroupEditor<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceFieldsBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceFieldsBuilder<TResource>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TProperty>!
 StellarAdmin.Resources.Builders.ResourceFieldsBuilder<TResource>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource, TProperty>!>! field, System.Action<StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TProperty>!>! configure) -> StellarAdmin.Resources.Builders.ResourceFieldsBuilder<TResource>!
@@ -661,11 +601,11 @@ StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource,
 StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>.Card(System.Action<StellarAdmin.Resources.Builders.ResourceCardBuilder<TItem>!>! configure) -> StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>.DefaultSortBy<TProperty>(System.Linq.Expressions.Expression<System.Func<TItem, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>.DefaultSortByDescending<TProperty>(System.Linq.Expressions.Expression<System.Func<TItem, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>!
-StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>.EnablePaging() -> StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>.EnablePaging(System.Action<StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>!
+StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>.EnablePaging() -> StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder!
+StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>.EnablePaging(System.Action<StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>.HasRecordKey(System.Func<TItem, object?>! key) -> StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>.LinkTo<TOther>(System.Func<TItem, object?>! key) -> StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>!
-StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>.RowActions(System.Action<StellarAdmin.Resources.Builders.ResourceRowActionsBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>!
+StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>.RowActions(System.Action<StellarAdmin.Resources.Builders.ResourceRowActionsBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerPartialDataLayoutBuilder<TResource, TItem>
 StellarAdmin.Resources.Builders.ResourceHandlerPartialDataLayoutBuilder<TResource, TItem>.HasRecordKey(System.Func<TItem, object?>! key) -> StellarAdmin.Resources.Builders.ResourceHandlerPartialDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerPartialDataLayoutBuilder<TResource, TItem>.LinkTo<TOther>(System.Func<TItem, object?>! key) -> StellarAdmin.Resources.Builders.ResourceHandlerPartialDataLayoutBuilder<TResource, TItem>!
@@ -673,11 +613,11 @@ StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource,
 StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.Columns(System.Action<StellarAdmin.Resources.Builders.ResourceTableColumnsBuilder<TItem>!>! configure) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.DefaultSortBy<TProperty>(System.Linq.Expressions.Expression<System.Func<TItem, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.DefaultSortByDescending<TProperty>(System.Linq.Expressions.Expression<System.Func<TItem, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
-StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.EnablePaging() -> StellarAdmin.Resources.Builders.ResourceTablePagingBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.EnablePaging(System.Action<StellarAdmin.Resources.Builders.ResourceTablePagingBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
+StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.EnablePaging() -> StellarAdmin.Resources.Builders.ResourceTablePagingBuilder!
+StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.EnablePaging(System.Action<StellarAdmin.Resources.Builders.ResourceTablePagingBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.HasRecordKey(System.Func<TItem, object?>! key) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.LinkTo<TOther>(System.Func<TItem, object?>! key) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
-StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.RowActions(System.Action<StellarAdmin.Resources.Builders.ResourceRowActionsBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
+StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.RowActions(System.Action<StellarAdmin.Resources.Builders.ResourceRowActionsBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>.AddCards(string! key) -> StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>.AddCards(string! key, System.Action<StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>!
@@ -693,20 +633,17 @@ StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>.AddTable<TItem, 
 StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>.AddTable<TItem, THandler>(string! key, System.Action<StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!>! configure) -> StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>.EnableScopes() -> StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>.EnableScopes(System.Action<StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>.EnableSearch() -> StellarAdmin.Resources.Builders.ResourceSearchBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>.EnableSearch(System.Action<StellarAdmin.Resources.Builders.ResourceSearchBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>.EnableSearch() -> StellarAdmin.Resources.Builders.ResourceSearchBuilder!
+StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>.EnableSearch(System.Action<StellarAdmin.Resources.Builders.ResourceSearchBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.CancelLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.CreateLabel.set -> void
-StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.CreateSearchBuilder(System.Func<StellarAdmin.Resources.Options.ResourceSearchOptions!>! createSearch) -> StellarAdmin.Resources.Builders.ResourceSearchBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.CreatedMessage.set -> void
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.DeleteLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.EditLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.NotShownMessage.set -> void
-StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.ResourceIndexBuilderBase(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.SaveLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.SavedMessage.set -> void
-StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.Title.set -> void
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.ViewLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceIndexBuilderBase<TResource, TBuilder>.Widgets(System.Action<StellarAdmin.Widgets.WidgetsBuilder<StellarAdmin.Widgets.IndexWidgetContext<TResource>!>!>! configure) -> TBuilder!
@@ -746,25 +683,23 @@ StellarAdmin.Resources.Builders.ResourceLabelsBuilder.View(System.Action<Stellar
 StellarAdmin.Resources.Builders.ResourcePartialDataLayoutBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceReferenceBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceReferenceBuilderBase<TResource, TBuilder>
-StellarAdmin.Resources.Builders.ResourceReferenceBuilderBase<TResource, TBuilder>.ResourceReferenceBuilderBase(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
-StellarAdmin.Resources.Builders.ResourceReferenceBuilderBase<TResource, TBuilder>.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 StellarAdmin.Resources.Builders.ResourceReferenceBuilderBase<TResource, TBuilder>.UseAvatar(System.Linq.Expressions.Expression<System.Func<TResource, string?>!>! imageUrl) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceReferenceBuilderBase<TResource, TBuilder>.UseCode(System.Linq.Expressions.Expression<System.Func<TResource, string?>!>! code) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceReferenceBuilderBase<TResource, TBuilder>.UseDescription(System.Linq.Expressions.Expression<System.Func<TResource, string?>!>! description) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceReferenceBuilderBase<TResource, TBuilder>.UseIcon(System.Linq.Expressions.Expression<System.Func<TResource, string?>!>! iconName) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceReferenceBuilderBase<TResource, TBuilder>.UseImage(System.Linq.Expressions.Expression<System.Func<TResource, string?>!>! imageUrl) -> TBuilder!
-StellarAdmin.Resources.Builders.ResourceRowActionsBuilder<TResource>
-StellarAdmin.Resources.Builders.ResourceRowActionsBuilder<TResource>.Delete.set -> void
-StellarAdmin.Resources.Builders.ResourceRowActionsBuilder<TResource>.Edit.set -> void
-StellarAdmin.Resources.Builders.ResourceRowActionsBuilder<TResource>.View.set -> void
+StellarAdmin.Resources.Builders.ResourceRowActionsBuilder
+StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.Delete.set -> void
+StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.Edit.set -> void
+StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.View.set -> void
 StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>.Add(string! id, string! title) -> StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceScopesBuilderBase<TResource>
 StellarAdmin.Resources.Builders.ResourceScopesBuilderBase<TResource>.AddScope(StellarAdmin.Resources.Options.ResourceScopeOptions! scope) -> void
 StellarAdmin.Resources.Builders.ResourceScopesBuilderBase<TResource>.DefaultScope.set -> void
 StellarAdmin.Resources.Builders.ResourceScopesBuilderBase<TResource>.ResourceScopesBuilderBase(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
-StellarAdmin.Resources.Builders.ResourceSearchBuilder<TResource>
-StellarAdmin.Resources.Builders.ResourceSearchBuilder<TResource>.Placeholder.set -> void
+StellarAdmin.Resources.Builders.ResourceSearchBuilder
+StellarAdmin.Resources.Builders.ResourceSearchBuilder.Placeholder.set -> void
 StellarAdmin.Resources.Builders.ResourceSectionBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceSectionBuilder<TResource>.ColumnSpan(System.Action<StellarAdmin.Resources.Builders.ColumnSpanBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceSectionBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceSectionBuilder<TResource>.ColumnSpan(int span) -> StellarAdmin.Resources.Builders.ResourceSectionBuilder<TResource>!
@@ -778,12 +713,12 @@ StellarAdmin.Resources.Builders.ResourceSheetLabelsBuilder.ErrorDescription.set 
 StellarAdmin.Resources.Builders.ResourceSheetLabelsBuilder.ErrorTitle.set -> void
 StellarAdmin.Resources.Builders.ResourceSheetLabelsBuilder.RetryLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceSheetLabelsBuilder.SaveErrorDescription.set -> void
-StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder<TResource>
-StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder<TResource>.Group.set -> void
-StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder<TResource>.Icon.set -> void
-StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder<TResource>.Label.set -> void
-StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder<TResource>.Order.set -> void
-StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder<TResource>.Visible.set -> void
+StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder
+StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder.Group.set -> void
+StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder.Icon.set -> void
+StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder.Label.set -> void
+StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder.Order.set -> void
+StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder.Visible.set -> void
 StellarAdmin.Resources.Builders.ResourceSummaryBuilder<TModel>
 StellarAdmin.Resources.Builders.ResourceSummaryBuilder<TModel>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TModel, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceSummaryItemBuilder!
 StellarAdmin.Resources.Builders.ResourceSummaryBuilder<TModel>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TModel, TProperty>!>! field, System.Action<StellarAdmin.Resources.Builders.ResourceSummaryItemBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceSummaryBuilder<TModel>!
@@ -825,18 +760,18 @@ StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TB
 StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableInlineCreate(System.Action<StellarAdmin.Resources.Builders.ResourceInlineCreateBuilder!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableInlineEditing() -> StellarAdmin.Resources.Builders.ResourceInlineEditBuilder!
 StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableInlineEditing(System.Action<StellarAdmin.Resources.Builders.ResourceInlineEditBuilder!>! configure) -> TBuilder!
-StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnablePaging() -> StellarAdmin.Resources.Builders.ResourceTablePagingBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnablePaging(System.Action<StellarAdmin.Resources.Builders.ResourceTablePagingBuilder<TResource>!>! configure) -> TBuilder!
-StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails(System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>!>! panels) -> StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails(System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>!>! panels, System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>!>! configure) -> TBuilder!
-StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails(string! partialName) -> StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails(string! partialName, System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>!>! configure) -> TBuilder!
-StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails<TModel, THandler>(string! partialName) -> StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails<TModel, THandler>(string! partialName, System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>!>! configure) -> TBuilder!
-StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.RowActions(System.Action<StellarAdmin.Resources.Builders.ResourceRowActionsBuilder<TResource>!>! configure) -> TBuilder!
-StellarAdmin.Resources.Builders.ResourceTablePagingBuilder<TResource>
-StellarAdmin.Resources.Builders.ResourceTablePagingBuilder<TResource>.PageSize.set -> void
-StellarAdmin.Resources.Builders.ResourceTablePagingBuilder<TResource>.PageSizes.set -> void
+StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnablePaging() -> StellarAdmin.Resources.Builders.ResourceTablePagingBuilder!
+StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnablePaging(System.Action<StellarAdmin.Resources.Builders.ResourceTablePagingBuilder!>! configure) -> TBuilder!
+StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails(System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>!>! panels) -> StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder!
+StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails(System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>!>! panels, System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder!>! configure) -> TBuilder!
+StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails(string! partialName) -> StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder!
+StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails(string! partialName, System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder!>! configure) -> TBuilder!
+StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails<TModel, THandler>(string! partialName) -> StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder!
+StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableRowDetails<TModel, THandler>(string! partialName, System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder!>! configure) -> TBuilder!
+StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.RowActions(System.Action<StellarAdmin.Resources.Builders.ResourceRowActionsBuilder!>! configure) -> TBuilder!
+StellarAdmin.Resources.Builders.ResourceTablePagingBuilder
+StellarAdmin.Resources.Builders.ResourceTablePagingBuilder.PageSize.set -> void
+StellarAdmin.Resources.Builders.ResourceTablePagingBuilder.PageSizes.set -> void
 StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelBuilder
 StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelBuilder.Icon.set -> void
 StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelBuilder.Name.set -> void
@@ -845,18 +780,15 @@ StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>.A
 StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>.Add(string! title, string! partialName, System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>.Add<TModel, THandler>(string! title, string! partialName) -> StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelBuilder!
 StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>.Add<TModel, THandler>(string! title, string! partialName, System.Action<StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>!
-StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>.AddPanel(string! title, string! partialName, System.Func<System.IServiceProvider!, string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<object?>!>? loader) -> StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelBuilder!
-StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>.ResourceTableRowDetailPanelsBuilder(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
-StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelsBuilder<TResource>.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>
-StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>.Animate.set -> void
-StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>.Divider.set -> void
-StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>.Emphasis.set -> void
-StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>.ExpandMode.set -> void
-StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>.Inset.set -> void
-StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>.PanelLayout.set -> void
-StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>.RowClick.set -> void
-StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder<TResource>.Toggle.set -> void
+StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder
+StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder.Animate.set -> void
+StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder.Divider.set -> void
+StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder.Emphasis.set -> void
+StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder.ExpandMode.set -> void
+StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder.Inset.set -> void
+StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder.PanelLayout.set -> void
+StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder.RowClick.set -> void
+StellarAdmin.Resources.Builders.ResourceTableRowDetailsBuilder.Toggle.set -> void
 StellarAdmin.Resources.Builders.ResourceViewBuilder<TModel>
 StellarAdmin.Resources.Builders.ResourceViewBuilder<TModel>.Fields(System.Action<StellarAdmin.Resources.Builders.ResourceViewFieldsBuilder<TModel>!>! configure) -> StellarAdmin.Resources.Builders.ResourceViewBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceViewBuilder<TModel>.SectionLayout.set -> void
@@ -951,7 +883,7 @@ StellarAdmin.Resources.Displays.IFieldDisplay
 StellarAdmin.Resources.Displays.IFieldDisplay.HandlerType.get -> System.Type!
 StellarAdmin.Resources.Displays.IFieldDisplay<THandler>
 StellarAdmin.Resources.Displays.IFieldDisplayHandler
-StellarAdmin.Resources.Displays.IFieldDisplayHandler.PrepareAsync(StellarAdmin.Resources.Displays.FieldDisplayContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<object?>!
+StellarAdmin.Resources.Displays.IFieldDisplayHandler.PrepareAsync(StellarAdmin.Resources.Displays.FieldDisplayContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<object?>!
 StellarAdmin.Resources.Displays.IFieldDisplayHandler<TDisplay>
 StellarAdmin.Resources.Displays.IconDisplay
 StellarAdmin.Resources.Displays.IconDisplay.IconDisplay() -> void
@@ -1137,12 +1069,12 @@ StellarAdmin.Resources.Editors.FieldEditorHandler<TEditor>
 StellarAdmin.Resources.Editors.FieldEditorHandler<TEditor>.Editor.get -> TEditor!
 StellarAdmin.Resources.Editors.FieldEditorHandler<TEditor>.FieldEditorHandler(TEditor! editor) -> void
 StellarAdmin.Resources.Editors.IChoiceItemsProvider
-StellarAdmin.Resources.Editors.IChoiceItemsProvider.GetItemsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Editors.ChoiceItem!>!>!
+StellarAdmin.Resources.Editors.IChoiceItemsProvider.GetItemsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Editors.ChoiceItem!>!>!
 StellarAdmin.Resources.Editors.IFieldEditor
 StellarAdmin.Resources.Editors.IFieldEditor.HandlerType.get -> System.Type!
 StellarAdmin.Resources.Editors.IFieldEditor<THandler>
 StellarAdmin.Resources.Editors.IFieldEditorHandler
-StellarAdmin.Resources.Editors.IFieldEditorHandler.PrepareAsync(StellarAdmin.Resources.Editors.FieldEditorContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<object?>!
+StellarAdmin.Resources.Editors.IFieldEditorHandler.PrepareAsync(StellarAdmin.Resources.Editors.FieldEditorContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<object?>!
 StellarAdmin.Resources.Editors.IFieldEditorHandler<TEditor>
 StellarAdmin.Resources.Editors.IconEditor
 StellarAdmin.Resources.Editors.IconEditor.IconEditor() -> void
@@ -1496,22 +1428,22 @@ StellarAdmin.Resources.IResourceActionHandler.ExecuteAsync(StellarAdmin.Resource
 StellarAdmin.Resources.IResourceActionHandler<TInput>
 StellarAdmin.Resources.IResourceActionHandler<TInput>.ExecuteAsync(StellarAdmin.Resources.ResourceActionContext<TInput>! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceActionResult!>!
 StellarAdmin.Resources.IResourceCreateHandler<TModel>
-StellarAdmin.Resources.IResourceCreateHandler<TModel>.CreateAsync(TModel model, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceOperationResult!>!
+StellarAdmin.Resources.IResourceCreateHandler<TModel>.CreateAsync(TModel model, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceOperationResult!>!
 StellarAdmin.Resources.IResourceCrudDataSource<TResource>
 StellarAdmin.Resources.IResourceDataLayoutHandler<TItem>
-StellarAdmin.Resources.IResourceDataLayoutHandler<TItem>.ListAsync(StellarAdmin.Resources.ResourceListRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceListResult<TItem>!>!
+StellarAdmin.Resources.IResourceDataLayoutHandler<TItem>.ListAsync(StellarAdmin.Resources.ResourceListRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceListResult<TItem>!>!
 StellarAdmin.Resources.IResourceDataSource<TResource>
-StellarAdmin.Resources.IResourceDataSource<TResource>.ListAsync(StellarAdmin.Resources.ResourceListRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceListResult<TResource>!>!
+StellarAdmin.Resources.IResourceDataSource<TResource>.ListAsync(StellarAdmin.Resources.ResourceListRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceListResult<TResource>!>!
 StellarAdmin.Resources.IResourceDeleteHandler<TResource>
-StellarAdmin.Resources.IResourceDeleteHandler<TResource>.DeleteAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceOperationResult!>!
+StellarAdmin.Resources.IResourceDeleteHandler<TResource>.DeleteAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceOperationResult!>!
 StellarAdmin.Resources.IResourceEditHandler<TModel>
-StellarAdmin.Resources.IResourceEditHandler<TModel>.UpdateAsync(string! id, TModel model, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceOperationResult!>!
+StellarAdmin.Resources.IResourceEditHandler<TModel>.UpdateAsync(string! id, TModel model, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<StellarAdmin.Resources.ResourceOperationResult!>!
 StellarAdmin.Resources.IResourceRowDetailHandler<TModel>
-StellarAdmin.Resources.IResourceRowDetailHandler<TModel>.FindAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TModel?>!
+StellarAdmin.Resources.IResourceRowDetailHandler<TModel>.FindAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TModel?>!
 StellarAdmin.Resources.IResourceValidator<TResource>
-StellarAdmin.Resources.IResourceValidator<TResource>.ValidateAsync(StellarAdmin.Resources.ResourceValidationContext<TResource>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+StellarAdmin.Resources.IResourceValidator<TResource>.ValidateAsync(StellarAdmin.Resources.ResourceValidationContext<TResource>! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 StellarAdmin.Resources.IResourceViewHandler<TModel>
-StellarAdmin.Resources.IResourceViewHandler<TModel>.FindAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TModel?>!
+StellarAdmin.Resources.IResourceViewHandler<TModel>.FindAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TModel?>!
 StellarAdmin.Resources.IRichTextSanitizer
 StellarAdmin.Resources.IRichTextSanitizer.Sanitize(string! html) -> string!
 StellarAdmin.Resources.InlineAddButton
@@ -1559,7 +1491,6 @@ StellarAdmin.Resources.Options.DataGridColumnGroupOptions.Parent.get -> StellarA
 StellarAdmin.Resources.Options.DataGridColumnGroupOptions.Title.get -> string!
 StellarAdmin.Resources.Options.DataGridColumnOptions
 StellarAdmin.Resources.Options.DataGridColumnOptions.Align.get -> StellarAdmin.UI.DataGridColumnAlign?
-StellarAdmin.Resources.Options.DataGridColumnOptions.DisableSorting() -> void
 StellarAdmin.Resources.Options.DataGridColumnOptions.Display.get -> StellarAdmin.Resources.Displays.FieldDisplay?
 StellarAdmin.Resources.Options.DataGridColumnOptions.EditsFieldName.get -> string?
 StellarAdmin.Resources.Options.DataGridColumnOptions.EmptyText.get -> string?
@@ -1622,7 +1553,6 @@ StellarAdmin.Resources.Options.FormFieldOptions.Description.get -> string?
 StellarAdmin.Resources.Options.FormFieldOptions.Editor.get -> StellarAdmin.Resources.Editors.FieldEditor?
 StellarAdmin.Resources.Options.FormFieldOptions.FieldExpression.get -> System.Linq.Expressions.LambdaExpression!
 StellarAdmin.Resources.Options.FormFieldOptions.FieldName.get -> string!
-StellarAdmin.Resources.Options.FormFieldOptions.InferResource(System.Type! resourceType) -> void
 StellarAdmin.Resources.Options.FormFieldOptions.IsDisabled.get -> bool
 StellarAdmin.Resources.Options.FormFieldOptions.IsReadOnly(object! model) -> bool
 StellarAdmin.Resources.Options.FormFieldOptions.PropertyPath.get -> System.Collections.Generic.IReadOnlyList<System.Reflection.PropertyInfo!>!
@@ -1773,7 +1703,6 @@ StellarAdmin.Resources.Options.ResourceFormOptions
 StellarAdmin.Resources.Options.ResourceFormOptions.DisplayFields.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Options.FormDisplayFieldOptions!>!
 StellarAdmin.Resources.Options.ResourceFormOptions.Fields.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Options.FormFieldOptions!>!
 StellarAdmin.Resources.Options.ResourceFormOptions.Items.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Options.FormItemOptions!>!
-StellarAdmin.Resources.Options.ResourceFormOptions.RemoveField(StellarAdmin.Resources.Options.FormFieldOptions! field) -> bool
 StellarAdmin.Resources.Options.ResourceFormOptions.ResourceFormOptions() -> void
 StellarAdmin.Resources.Options.ResourceFormOptions.SectionLayout.get -> StellarAdmin.UI.FormSectionLayout?
 StellarAdmin.Resources.Options.ResourceFormOptions.SubmitLabel.get -> string?
@@ -1850,20 +1779,11 @@ StellarAdmin.Resources.Options.ResourceOptions<TResource>.KeySelector.get -> Sys
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.PluralLabel.get -> string!
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.PluralLabel.set -> void
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.Reference.get -> StellarAdmin.Resources.Options.ResourceReferenceOptions<TResource>!
-StellarAdmin.Resources.Options.ResourceOptions<TResource>.ReportInfo(Microsoft.Extensions.Logging.EventId eventId, string! message, string! fix) -> void
-StellarAdmin.Resources.Options.ResourceOptions<TResource>.ReportInfo(Microsoft.Extensions.Logging.EventId eventId, string! message, string! fix, StellarAdmin.Resources.Options.DataGridColumnOptions! column) -> void
-StellarAdmin.Resources.Options.ResourceOptions<TResource>.ReportInfo(Microsoft.Extensions.Logging.EventId eventId, string! message, string! fix, StellarAdmin.Resources.Options.FormItemOptions! item) -> void
-StellarAdmin.Resources.Options.ResourceOptions<TResource>.ReportProblem(Microsoft.Extensions.Logging.EventId eventId, string! message, string! fix) -> void
-StellarAdmin.Resources.Options.ResourceOptions<TResource>.ReportProblem(Microsoft.Extensions.Logging.EventId eventId, string! message, string! fix, StellarAdmin.Resources.Options.DataGridColumnOptions! column) -> void
-StellarAdmin.Resources.Options.ResourceOptions<TResource>.ReportProblem(Microsoft.Extensions.Logging.EventId eventId, string! message, string! fix, StellarAdmin.Resources.Options.FormItemOptions! item) -> void
-StellarAdmin.Resources.Options.ResourceOptions<TResource>.ReportUnavailable(Microsoft.Extensions.Logging.EventId eventId, string! message, string! fix) -> void
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.ResourceOptions() -> void
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.SidebarItem.get -> StellarAdmin.Resources.Options.ResourceSidebarItemOptions!
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.SingularLabel.get -> string!
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.SingularLabel.set -> void
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.Title.get -> System.Linq.Expressions.Expression<System.Func<TResource, string?>!>?
-StellarAdmin.Resources.Options.ResourceOptions<TResource>.UseKey(System.Reflection.PropertyInfo! property) -> void
-StellarAdmin.Resources.Options.ResourceOptions<TResource>.UseReferenceItems(System.Func<System.Collections.Generic.IReadOnlyList<System.Linq.Expressions.LambdaExpression!>!, StellarAdmin.Resources.Editors.ResourceReferenceItems!>! createItems) -> void
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.View.get -> StellarAdmin.Resources.Options.ResourceViewOptions?
 StellarAdmin.Resources.Options.ResourcePagingOptions
 StellarAdmin.Resources.Options.ResourcePagingOptions.PageSize.get -> int
@@ -1899,7 +1819,6 @@ StellarAdmin.Resources.Options.ResourceRowDetailsOptions.Toggle.get -> StellarAd
 StellarAdmin.Resources.Options.ResourceScopeOptions
 StellarAdmin.Resources.Options.ResourceScopeOptions.Id.get -> string!
 StellarAdmin.Resources.Options.ResourceScopeOptions.Id.init -> void
-StellarAdmin.Resources.Options.ResourceScopeOptions.ResourceScopeOptions() -> void
 StellarAdmin.Resources.Options.ResourceScopeOptions.Title.get -> string!
 StellarAdmin.Resources.Options.ResourceScopeOptions.Title.init -> void
 StellarAdmin.Resources.Options.ResourceScopesOptions
@@ -1908,7 +1827,6 @@ StellarAdmin.Resources.Options.ResourceScopesOptions.Items.get -> System.Collect
 StellarAdmin.Resources.Options.ResourceScopesOptions.ResourceScopesOptions() -> void
 StellarAdmin.Resources.Options.ResourceSearchOptions
 StellarAdmin.Resources.Options.ResourceSearchOptions.Placeholder.get -> string?
-StellarAdmin.Resources.Options.ResourceSearchOptions.ResourceSearchOptions() -> void
 StellarAdmin.Resources.Options.ResourceSheetLabelOptions
 StellarAdmin.Resources.Options.ResourceSheetLabelOptions.ErrorDescription.get -> string!
 StellarAdmin.Resources.Options.ResourceSheetLabelOptions.ErrorDescription.set -> void
@@ -2129,7 +2047,7 @@ StellarAdmin.Sidebar.BrandingBuilder.Subtitle.set -> void
 StellarAdmin.Sidebar.BrandingBuilder.Title.set -> void
 StellarAdmin.Sidebar.BrandingLogo
 StellarAdmin.Sidebar.ISidebarItemsProvider
-StellarAdmin.Sidebar.ISidebarItemsProvider.GetItemsAsync(Microsoft.AspNetCore.Http.HttpContext! httpContext, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Sidebar.SidebarItem!>!>!
+StellarAdmin.Sidebar.ISidebarItemsProvider.GetItemsAsync(Microsoft.AspNetCore.Http.HttpContext! httpContext, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Sidebar.SidebarItem!>!>!
 StellarAdmin.Sidebar.IconBrandingLogo
 StellarAdmin.Sidebar.IconBrandingLogo.Name.get -> string!
 StellarAdmin.Sidebar.ImageBrandingLogo
@@ -2162,6 +2080,9 @@ StellarAdmin.Sidebar.SidebarBrandModel.Logo.get -> StellarAdmin.Sidebar.Branding
 StellarAdmin.Sidebar.SidebarBrandModel.Subtitle.get -> string?
 StellarAdmin.Sidebar.SidebarBrandModel.Title.get -> string!
 StellarAdmin.Sidebar.SidebarBuilder
+StellarAdmin.Sidebar.SidebarBuilder.AddLink(string! label, StellarAdmin.Sidebar.SidebarLinkTarget! target) -> StellarAdmin.Sidebar.SidebarBuilder!
+StellarAdmin.Sidebar.SidebarBuilder.AddLink(string! label, StellarAdmin.Sidebar.SidebarLinkTarget! target, System.Action<StellarAdmin.Sidebar.SidebarLinkBuilder!>! configure) -> StellarAdmin.Sidebar.SidebarBuilder!
+StellarAdmin.Sidebar.SidebarBuilder.ConfigureGroup(string! label, System.Action<StellarAdmin.Sidebar.SidebarGroupBuilder!>! configure) -> StellarAdmin.Sidebar.SidebarBuilder!
 StellarAdmin.Sidebar.SidebarBuilder.SortGroupsByLabel.set -> void
 StellarAdmin.Sidebar.SidebarBuilder.SortItemsByLabel.set -> void
 StellarAdmin.Sidebar.SidebarGroupBuilder
@@ -2226,17 +2147,12 @@ StellarAdmin.Sidebar.WordmarkLayout.Center = 0 -> StellarAdmin.Sidebar.WordmarkL
 StellarAdmin.Sidebar.WordmarkLayout.Fill = 2 -> StellarAdmin.Sidebar.WordmarkLayout
 StellarAdmin.Sidebar.WordmarkLayout.Start = 1 -> StellarAdmin.Sidebar.WordmarkLayout
 StellarAdmin.StellarAdminBuilder
-StellarAdmin.StellarAdminBuilder.AddApplicationPart(System.Reflection.Assembly! assembly) -> StellarAdmin.StellarAdminBuilder!
-StellarAdmin.StellarAdminBuilder.AddController(System.Type! controllerType, string! controllerName) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.AddScript(string! path) -> StellarAdmin.StellarAdminBuilder!
-StellarAdmin.StellarAdminBuilder.AddSidebarLink(string! label, StellarAdmin.Sidebar.SidebarLinkTarget! target) -> StellarAdmin.StellarAdminBuilder!
-StellarAdmin.StellarAdminBuilder.AddSidebarLink(string! label, StellarAdmin.Sidebar.SidebarLinkTarget! target, System.Action<StellarAdmin.Sidebar.SidebarLinkBuilder!>! configure) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.AddStylesheet(string! path) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.ConfigureBranding(System.Action<StellarAdmin.Sidebar.BrandingBuilder!>! configure) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.ConfigureDiagnostics(System.Action<StellarAdmin.Diagnostics.DiagnosticsBuilder!>! configure) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.ConfigureHomePage(System.Action<StellarAdmin.Home.HomePageBuilder!>! configure) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.ConfigureSidebar(System.Action<StellarAdmin.Sidebar.SidebarBuilder!>! configure) -> StellarAdmin.StellarAdminBuilder!
-StellarAdmin.StellarAdminBuilder.ConfigureSidebarGroup(string! label, System.Action<StellarAdmin.Sidebar.SidebarGroupBuilder!>! configure) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.ConfigureUI(System.Action<StellarAdmin.UI.StellarAdminUIBuilder!>! configure) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.ConfigureUserMenu(System.Action<StellarAdmin.Sidebar.UserMenuBuilder!>! configure) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.EnableEnvironmentIndicator(StellarAdmin.EnvironmentIndicator! indicator) -> StellarAdmin.StellarAdminBuilder!
@@ -2275,9 +2191,9 @@ StellarAdmin.WidgetFormTagHelper.ViewContext.set -> void
 StellarAdmin.WidgetFormTagHelper.WidgetFormTagHelper() -> void
 StellarAdmin.Widgets.CreateWidgetContext<TModel>
 StellarAdmin.Widgets.IWidgetHandler<TModel>
-StellarAdmin.Widgets.IWidgetHandler<TModel>.LoadAsync(StellarAdmin.Widgets.WidgetLoadContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TModel?>!
+StellarAdmin.Widgets.IWidgetHandler<TModel>.LoadAsync(StellarAdmin.Widgets.WidgetLoadContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TModel?>!
 StellarAdmin.Widgets.IWidgetHandler<TParameters, TModel>
-StellarAdmin.Widgets.IWidgetHandler<TParameters, TModel>.LoadAsync(TParameters parameters, StellarAdmin.Widgets.WidgetLoadContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TModel?>!
+StellarAdmin.Widgets.IWidgetHandler<TParameters, TModel>.LoadAsync(TParameters parameters, StellarAdmin.Widgets.WidgetLoadContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TModel?>!
 StellarAdmin.Widgets.IndexWidgetContext<TResource>
 StellarAdmin.Widgets.IndexWidgetContext<TResource>.Scope.get -> string?
 StellarAdmin.Widgets.IndexWidgetContext<TResource>.Search.get -> string?
@@ -2294,7 +2210,7 @@ StellarAdmin.Widgets.WidgetBuilder<TContext>.RequireAuthorization(Microsoft.AspN
 StellarAdmin.Widgets.WidgetBuilder<TContext>.RequireAuthorization(System.Action<Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder!>! configurePolicy) -> StellarAdmin.Widgets.WidgetBuilder<TContext!>!
 StellarAdmin.Widgets.WidgetBuilder<TContext>.RequireAuthorization(params Microsoft.AspNetCore.Authorization.IAuthorizeData![]! authorizeData) -> StellarAdmin.Widgets.WidgetBuilder<TContext!>!
 StellarAdmin.Widgets.WidgetBuilder<TContext>.RequireAuthorization(params string![]! policyNames) -> StellarAdmin.Widgets.WidgetBuilder<TContext!>!
-StellarAdmin.Widgets.WidgetBuilder<TContext>.ShowWhen(System.Func<TContext!, bool>! predicate) -> StellarAdmin.Widgets.WidgetBuilder<TContext!>!
+StellarAdmin.Widgets.WidgetBuilder<TContext>.VisibleWhen(System.Func<TContext!, bool>! predicate) -> StellarAdmin.Widgets.WidgetBuilder<TContext!>!
 StellarAdmin.Widgets.WidgetBuilder<TContext>.Span.set -> void
 StellarAdmin.Widgets.WidgetContext
 StellarAdmin.Widgets.WidgetContext.HttpContext.get -> Microsoft.AspNetCore.Http.HttpContext!
@@ -2331,14 +2247,8 @@ abstract StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.FindAsyn
 abstract StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetTitle(TItem item) -> string!
 abstract StellarAdmin.Resources.Editors.LookupSourceBase<TItem, TValue>.GetValue(TItem item) -> TValue
 abstract StellarAdmin.Resources.Editors.ResourceReferenceItems.ListAsync(System.IServiceProvider! services, object? model, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Editors.ChoiceItem!>!>!
-abstract StellarAdmin.Resources.Options.ActionFormOptions.ModelType.get -> System.Type!
-abstract StellarAdmin.Resources.Options.ResourceCreateOptions.ModelType.get -> System.Type!
-abstract StellarAdmin.Resources.Options.ResourceEditOptions.ModelType.get -> System.Type!
+abstract StellarAdmin.Resources.Options.ResourceFormOptions.ModelType.get -> System.Type!
 abstract StellarAdmin.Resources.Options.ResourceViewOptions.ModelType.get -> System.Type!
-const StellarAdmin.Areas.StellarAdmin.TempDataKeys.DeleteErrors = "StellarAdminDeleteErrors" -> string!
-const StellarAdmin.Areas.StellarAdmin.TempDataKeys.ErrorMessage = "StellarAdminErrorMessage" -> string!
-const StellarAdmin.Areas.StellarAdmin.ViewDataKeys.FieldDisplay = "StellarAdminFieldDisplay" -> string!
-const StellarAdmin.Areas.StellarAdmin.ViewDataKeys.FieldDisplayData = "StellarAdminFieldDisplayData" -> string!
 const StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceFormPageViewModel.BindingPrefix = "Entity" -> string!
 const StellarAdmin.StellarAdminLayouts.Default = "/Areas/StellarAdmin/Views/Shared/_Layout.cshtml" -> string!
 override StellarAdmin.Areas.StellarAdmin.FormFieldProperties.Equals(object? obj) -> bool
@@ -2448,7 +2358,6 @@ override sealed StellarAdmin.Resources.Editors.ItemMedia.Icon.Equals(StellarAdmi
 override sealed StellarAdmin.Resources.Editors.ItemMedia.Image.Equals(StellarAdmin.Resources.Editors.ItemMedia? other) -> bool
 static StellarAdmin.Areas.StellarAdmin.FormFieldProperties.operator !=(StellarAdmin.Areas.StellarAdmin.FormFieldProperties? left, StellarAdmin.Areas.StellarAdmin.FormFieldProperties? right) -> bool
 static StellarAdmin.Areas.StellarAdmin.FormFieldProperties.operator ==(StellarAdmin.Areas.StellarAdmin.FormFieldProperties? left, StellarAdmin.Areas.StellarAdmin.FormFieldProperties? right) -> bool
-static StellarAdmin.Areas.StellarAdmin.GridEditorHtmlHelperExtensions.GridEditorAsync(this Microsoft.AspNetCore.Mvc.Rendering.IHtmlHelper! html, StellarAdmin.Resources.Options.FormFieldOptions! field, object! model) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Html.IHtmlContent!>!
 static StellarAdmin.EnvironmentColor.Custom(string! color) -> StellarAdmin.CustomEnvironmentColor!
 static StellarAdmin.EnvironmentColor.Custom(string! color, string! darkColor) -> StellarAdmin.CustomEnvironmentColor!
 static StellarAdmin.EnvironmentColor.Danger.get -> StellarAdmin.EnvironmentColor!
@@ -2577,5 +2486,5 @@ StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.Actions.init -> void
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.HasRecordActions.get -> bool
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceViewPageViewModel.Actions.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel!>!
-StellarAdmin.Resources.Builders.ResourceRowActionsBuilder<TResource>.CustomActions.set -> void
+StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.CustomActions.set -> void
 StellarAdmin.Resources.Options.ResourceRowActionsOptions.CustomActions.get -> bool

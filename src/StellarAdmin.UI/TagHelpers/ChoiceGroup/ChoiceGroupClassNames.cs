@@ -3,7 +3,7 @@ namespace StellarAdmin.UI;
 /// <summary>
 ///     Specifies additional CSS classes for the parts of a radio or checkbox group.
 /// </summary>
-public class ChoiceGroupClassNames : FieldClassNames
+public sealed class ChoiceGroupClassNames : FieldClassNames
 {
     /// <summary>
     ///     Gets or sets additional CSS classes for the element that holds the options.

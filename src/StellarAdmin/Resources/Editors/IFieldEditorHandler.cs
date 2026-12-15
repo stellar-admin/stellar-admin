@@ -13,7 +13,10 @@ public interface IFieldEditorHandler
     /// <returns>
     ///     The data the template reads from <c>EditorData</c>, or <see langword="null" /> for none.
     /// </returns>
-    Task<object?> PrepareAsync(FieldEditorContext context, CancellationToken cancellationToken);
+    Task<object?> PrepareAsync(
+        FieldEditorContext context,
+        CancellationToken cancellationToken = default
+    );
 }
 
 /// <summary>

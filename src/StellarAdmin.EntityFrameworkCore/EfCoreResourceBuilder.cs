@@ -22,7 +22,7 @@ public sealed class EfCoreResourceBuilder<TEntity>
     ///     Enables the create page.
     /// </summary>
     /// <returns>A builder that configures the create page.</returns>
-    public new EfCoreResourceCreateBuilder<TEntity, TEntity> AllowCreate() =>
+    public EfCoreResourceCreateBuilder<TEntity, TEntity> AllowCreate() =>
         new(
             Services,
             AllowCreate<TEntity, EfCoreCreateHandler<TEntity, TEntity>>(),
@@ -45,6 +45,34 @@ public sealed class EfCoreResourceBuilder<TEntity>
         configure(AllowCreate());
 
         return this;
+    }
+
+    /// <summary>
+    ///     Enables the create page with a model that wraps the entity with fields of its own.
+    /// </summary>
+    /// <typeparam name="TModel">The type of the model the create form binds to.</typeparam>
+    /// <param name="entity">An expression that selects the model's property that holds the entity.</param>
+    /// <returns>A builder that configures the create page.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="entity" /> is <see langword="null" />.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    ///     <paramref name="entity" /> doesn't select a property of the model with a public getter
+    ///     and setter.
+    /// </exception>
+    /// <remarks>
+    ///     The new model's property must hold an entity, from its initializer or <c>UseFactory</c>.
+    ///     The entity's fields are saved as the record; the model's other fields reach the
+    ///     events. A table's columns match the entity's fields without the property's name.
+    /// </remarks>
+    public EfCoreResourceCreateBuilder<TEntity, TModel> AllowCreate<TModel>(
+        Expression<Func<TModel, TEntity>> entity
+    )
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        var form = EfCoreFormEntity.Wrapped(entity);
+
+        return new(Services, AllowCreate<TModel, EfCoreCreateHandler<TEntity, TModel>>(), form);
     }
 
     /// <summary>
@@ -75,9 +103,7 @@ public sealed class EfCoreResourceBuilder<TEntity>
     {
         ArgumentNullException.ThrowIfNull(entity);
         ArgumentNullException.ThrowIfNull(configure);
-        var form = EfCoreFormEntity.Wrapped(entity);
-
-        configure(new(Services, AllowCreate<TModel, EfCoreCreateHandler<TEntity, TModel>>(), form));
+        configure(AllowCreate(entity));
 
         return this;
     }
@@ -86,7 +112,7 @@ public sealed class EfCoreResourceBuilder<TEntity>
     ///     Enables deleting records.
     /// </summary>
     /// <returns>A builder that configures deletion.</returns>
-    public new EfCoreResourceDeleteBuilder<TEntity> AllowDelete() =>
+    public EfCoreResourceDeleteBuilder<TEntity> AllowDelete() =>
         new(Services, AllowDelete<EfCoreDeleteHandler<TEntity>>());
 
     /// <summary>
@@ -111,7 +137,7 @@ public sealed class EfCoreResourceBuilder<TEntity>
     ///     Enables the edit page.
     /// </summary>
     /// <returns>A builder that configures the edit page.</returns>
-    public new EfCoreResourceEditBuilder<TEntity, TEntity> AllowEdit() =>
+    public EfCoreResourceEditBuilder<TEntity, TEntity> AllowEdit() =>
         new(
             Services,
             AllowEdit<TEntity, EfCoreEditHandler<TEntity, TEntity>>(),
@@ -134,6 +160,35 @@ public sealed class EfCoreResourceBuilder<TEntity>
         configure(AllowEdit());
 
         return this;
+    }
+
+    /// <summary>
+    ///     Enables the edit page with a model that wraps the entity with fields of its own.
+    /// </summary>
+    /// <typeparam name="TModel">The type of the model the edit form binds to.</typeparam>
+    /// <param name="entity">An expression that selects the model's property that holds the entity.</param>
+    /// <returns>A builder that configures the edit page.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="entity" /> is <see langword="null" />.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    ///     <paramref name="entity" /> doesn't select a property of the model with a public getter
+    ///     and setter.
+    /// </exception>
+    /// <remarks>
+    ///     The model is created with its parameterless constructor and holds the stored entity.
+    ///     The entity's fields are copied onto the stored entity when the form is saved; the
+    ///     model's other fields reach the events. A table's columns match the entity's fields
+    ///     without the property's name.
+    /// </remarks>
+    public EfCoreResourceEditBuilder<TEntity, TModel> AllowEdit<TModel>(
+        Expression<Func<TModel, TEntity>> entity
+    )
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        var form = EfCoreFormEntity.Wrapped(entity);
+
+        return new(Services, AllowEdit<TModel, EfCoreEditHandler<TEntity, TModel>>(), form);
     }
 
     /// <summary>
@@ -165,9 +220,7 @@ public sealed class EfCoreResourceBuilder<TEntity>
     {
         ArgumentNullException.ThrowIfNull(entity);
         ArgumentNullException.ThrowIfNull(configure);
-        var form = EfCoreFormEntity.Wrapped(entity);
-
-        configure(new(Services, AllowEdit<TModel, EfCoreEditHandler<TEntity, TModel>>(), form));
+        configure(AllowEdit(entity));
 
         return this;
     }
@@ -189,6 +242,7 @@ public sealed class EfCoreResourceBuilder<TEntity>
 
         Services.Configure<EfCoreResourceOptions<TEntity>>(options =>
         {
+            options.EventsType = null;
             options.HasEvents = true;
             configure(options.Events);
         });

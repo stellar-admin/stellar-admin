@@ -52,10 +52,7 @@ public abstract class ResourceDataLayoutBuilderBase<TResource, TBuilder>
             );
     }
 
-    /// <summary>
-    ///     Gets the service collection the builder adds the resource's configuration to.
-    /// </summary>
-    protected IServiceCollection Services { get; }
+    internal IServiceCollection Services { get; }
 
     // The key of the data layout the builder configures
     private protected string LayoutKey { get; }

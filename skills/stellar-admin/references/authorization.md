@@ -14,8 +14,11 @@ builder.Services.AddStellarAdmin(admin =>
         resource.RequireAuthorization(policy => policy.RequireRole("Sales"));   // and the Sales role
     });
 
-    admin.AddSidebarLink("Departures this week", SidebarLinkTarget.Page("/Admin/Departures"), link =>
-        link.RequireAuthorization(policy => policy.RequireRole("Sales")));      // hides the link only
+    admin.ConfigureSidebar(sidebar =>
+    {
+        sidebar.AddLink("Departures this week", SidebarLinkTarget.Page("/Admin/Departures"), link =>
+            link.RequireAuthorization(policy => policy.RequireRole("Sales")));      // hides the link only
+    });
 });
 ```
 

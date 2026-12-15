@@ -19,11 +19,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="StellarAdmin.EntityFrameworkCore" />
+    <InternalsVisibleTo Include="StellarAdmin.IntegrationTests" />
     <InternalsVisibleTo Include="StellarAdmin.Tests" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="../Shared/ComputedValue.cs" Link="Shared/ComputedValue.cs" />
   </ItemGroup>
 
   <ItemGroup>

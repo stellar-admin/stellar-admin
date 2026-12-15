@@ -3,7 +3,7 @@ namespace StellarAdmin.UI;
 /// <summary>
 ///     Holds the CSS classes added to the parts of an image upload.
 /// </summary>
-public class ImageUploadClassNames : FieldClassNames
+public sealed class ImageUploadClassNames : FieldClassNames
 {
     /// <summary>
     ///     Gets or sets the CSS classes added to the image upload's container.

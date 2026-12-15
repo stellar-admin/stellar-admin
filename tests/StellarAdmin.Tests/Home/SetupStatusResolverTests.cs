@@ -250,7 +250,9 @@ public partial class SetupStatusResolverTests
         // Arrange
         var services = CreateServices();
         services.AddStellarAdmin(admin =>
-            admin.AddSidebarLink("Reports", SidebarLinkTarget.Url("/reports"))
+            admin.ConfigureSidebar(sidebar =>
+                sidebar.AddLink("Reports", SidebarLinkTarget.Url("/reports"))
+            )
         );
         using var provider = services.BuildServiceProvider();
         var sut = provider.GetRequiredService<SetupStatusResolver>();
@@ -313,7 +315,9 @@ public partial class SetupStatusResolverTests
             switch (change)
             {
                 case "Group":
-                    admin.ConfigureSidebarGroup("Resources", group => group.Order = 1);
+                    admin.ConfigureSidebar(sidebar =>
+                        sidebar.ConfigureGroup("Resources", group => group.Order = 1)
+                    );
                     break;
                 case "SortGroups":
                     admin.ConfigureSidebar(sidebar => sidebar.SortGroupsByLabel = true);

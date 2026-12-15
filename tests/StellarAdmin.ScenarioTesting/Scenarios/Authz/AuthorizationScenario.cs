@@ -47,10 +47,12 @@ public sealed class AuthorizationScenario : Scenario
                 )
             );
         });
-        admin.AddSidebarLink(
-            "Audit log",
-            SidebarLinkTarget.Url("/audit-log"),
-            link => link.RequireAuthorization(policy => policy.RequireRole("Admin"))
+        admin.ConfigureSidebar(sidebar =>
+            sidebar.AddLink(
+                "Audit log",
+                SidebarLinkTarget.Url("/audit-log"),
+                link => link.RequireAuthorization(policy => policy.RequireRole("Admin"))
+            )
         );
     }
 }

@@ -22,11 +22,15 @@ public class EfCoreCreateEvents<TEntity, TModel>
     ///     The record is already saved, so an exception is logged, and the form continues as
     ///     saved.
     /// </remarks>
-    public Func<
-        EfCoreFormContext<TEntity, TModel>,
-        CancellationToken,
-        Task
-    > OnCreated { get; set; } = (_, _) => Task.CompletedTask;
+    public Func<EfCoreFormContext<TEntity, TModel>, CancellationToken, Task> OnCreated
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
 
     /// <summary>
     ///     Gets or sets the delegate that runs before a new record is saved.
@@ -40,11 +44,15 @@ public class EfCoreCreateEvents<TEntity, TModel>
     ///     the context, reject the save with <c>Fail</c>, or save the record itself and call
     ///     <c>Handled</c>.
     /// </remarks>
-    public Func<
-        EfCoreSaveContext<TEntity, TModel>,
-        CancellationToken,
-        Task
-    > OnCreating { get; set; } = (_, _) => Task.CompletedTask;
+    public Func<EfCoreSaveContext<TEntity, TModel>, CancellationToken, Task> OnCreating
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
 
     /// <summary>
     ///     Gets or sets the delegate that runs before a create form shows a new record.
@@ -59,11 +67,15 @@ public class EfCoreCreateEvents<TEntity, TModel>
     ///     the user sees and can change. A value the form doesn't show belongs in
     ///     <see cref="OnCreating" />.
     /// </remarks>
-    public Func<
-        EfCoreFormContext<TEntity, TModel>,
-        CancellationToken,
-        Task
-    > OnInitialized { get; set; } = (_, _) => Task.CompletedTask;
+    public Func<EfCoreFormContext<TEntity, TModel>, CancellationToken, Task> OnInitialized
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
 
     /// <summary>
     ///     Runs after a new record is saved.

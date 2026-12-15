@@ -48,7 +48,7 @@ public class AccordionTagHelperTests
         var sut = new AccordionTagHelper
         {
             Collapsible = false,
-            DefaultValue = "shipping",
+            Value = "shipping",
             Disabled = true,
             HiddenUntilFound = true,
             KeepMounted = true,

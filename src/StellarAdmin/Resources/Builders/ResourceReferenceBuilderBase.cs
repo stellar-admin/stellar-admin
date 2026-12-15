@@ -14,17 +14,9 @@ namespace StellarAdmin.Resources.Builders;
 public abstract class ResourceReferenceBuilderBase<TResource, TBuilder>
     where TBuilder : ResourceReferenceBuilderBase<TResource, TBuilder>
 {
-    /// <summary>
-    ///     Initializes a new instance of the
-    ///     <see cref="ResourceReferenceBuilderBase{TResource, TBuilder}" /> class.
-    /// </summary>
-    /// <param name="services">The services the configuration is registered with.</param>
-    protected ResourceReferenceBuilderBase(IServiceCollection services) => Services = services;
+    internal IServiceCollection Services { get; }
 
-    /// <summary>
-    ///     Gets the services the configuration is registered with.
-    /// </summary>
-    protected IServiceCollection Services { get; }
+    internal ResourceReferenceBuilderBase(IServiceCollection services) => Services = services;
 
     /// <summary>
     ///     Shows an avatar with each record, from an image URL or, without one, the title's

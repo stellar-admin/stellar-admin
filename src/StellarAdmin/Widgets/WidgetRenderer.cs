@@ -110,7 +110,7 @@ internal sealed class WidgetRenderer(WidgetParameters parameters, ILogger<Widget
                     widget.AuthorizationMetadata,
                     context.HttpContext
                 )
-                || widget.ShowWhen?.Invoke(context) == false
+                || widget.VisibleWhen?.Invoke(context) == false
             )
             {
                 continue;

@@ -44,14 +44,16 @@ public sealed class SidebarMissingLinkScenario : Scenario
                 )
             );
         });
-        admin.AddSidebarLink(
-            "Reports",
-            SidebarLinkTarget.Page("/Admin/Reports"),
-            link =>
-            {
-                link.Group = "Sales";
-                link.Icon = "chart-bar";
-            }
+        admin.ConfigureSidebar(sidebar =>
+            sidebar.AddLink(
+                "Reports",
+                SidebarLinkTarget.Page("/Admin/Reports"),
+                link =>
+                {
+                    link.Group = "Sales";
+                    link.Icon = "chart-bar";
+                }
+            )
         );
     }
 }

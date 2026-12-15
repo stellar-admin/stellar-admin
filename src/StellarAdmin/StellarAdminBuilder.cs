@@ -34,18 +34,7 @@ public sealed class StellarAdminBuilder
         _options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    /// <summary>
-    ///     Adds an assembly's controllers and compiled Razor views to MVC.
-    /// </summary>
-    /// <param name="assembly">The assembly to add.</param>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="assembly" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     Adding the same assembly more than once adds it only once.
-    /// </remarks>
-    public StellarAdminBuilder AddApplicationPart(Assembly assembly)
+    internal StellarAdminBuilder AddApplicationPart(Assembly assembly)
     {
         ArgumentNullException.ThrowIfNull(assembly);
 
@@ -68,25 +57,7 @@ public sealed class StellarAdminBuilder
         return this;
     }
 
-    /// <summary>
-    ///     Adds a controller to MVC under a name.
-    /// </summary>
-    /// <param name="controllerType">The type of the controller.</param>
-    /// <param name="controllerName">
-    ///     The name that the controller is routed and finds its views under.
-    /// </param>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="controllerType" /> or <paramref name="controllerName" /> is
-    ///     <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     This also adds the compiled Razor views of the controller's assembly. Adding the same
-    ///     controller more than once adds it only once. A blank name, a name another controller
-    ///     has, or a second name for the same controller is a configuration problem, and the
-    ///     controller keeps its first registration.
-    /// </remarks>
-    public StellarAdminBuilder AddController(Type controllerType, string controllerName)
+    internal StellarAdminBuilder AddController(Type controllerType, string controllerName)
     {
         ArgumentNullException.ThrowIfNull(controllerType);
         ArgumentNullException.ThrowIfNull(controllerName);
@@ -218,104 +189,6 @@ public sealed class StellarAdminBuilder
     }
 
     /// <summary>
-    ///     Adds a link to the sidebar.
-    /// </summary>
-    /// <param name="label">The label of the link.</param>
-    /// <param name="target">The destination of the link.</param>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="label" /> or <paramref name="target" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     An empty or white space label, or a target created with an empty or white space value,
-    ///     is a configuration problem, and the link is left out.
-    /// </remarks>
-    public StellarAdminBuilder AddSidebarLink(string label, SidebarLinkTarget target)
-    {
-        return AddSidebarLink(label, target, _ => { });
-    }
-
-    /// <summary>
-    ///     Adds a link to the sidebar and configures it.
-    /// </summary>
-    /// <param name="label">The label of the link.</param>
-    /// <param name="target">The destination of the link.</param>
-    /// <param name="configure">A delegate that configures the link.</param>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="label" />, <paramref name="target" /> or <paramref name="configure" />
-    ///     is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     An empty or white space label, or a target created with an empty or white space value,
-    ///     is a configuration problem, and the link is left out. An empty or white space group or
-    ///     icon is ignored.
-    /// </remarks>
-    public StellarAdminBuilder AddSidebarLink(
-        string label,
-        SidebarLinkTarget target,
-        Action<SidebarLinkBuilder> configure
-    )
-    {
-        ArgumentNullException.ThrowIfNull(label);
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(configure);
-
-        var link = new SidebarLinkOptions(label, target);
-        configure(new SidebarLinkBuilder(link));
-        if (string.IsNullOrWhiteSpace(label))
-        {
-            Report(
-                ConfigurationProblemKind.InvalidLink,
-                "A sidebar link isn't in the sidebar because its label is blank.",
-                "Pass a label to `AddSidebarLink`."
-            );
-
-            return this;
-        }
-
-        if (target.Problem is { } problem)
-        {
-            Report(
-                ConfigurationProblemKind.InvalidLink,
-                $"`{label}` isn't in the sidebar because {problem.Cause}.",
-                problem.Fix
-            );
-
-            return this;
-        }
-
-        if (link.Group is { } linkGroup && string.IsNullOrWhiteSpace(linkGroup))
-        {
-            link.Group = null;
-            Report(
-                ConfigurationProblemKind.InvalidValue,
-                $"`{label}` is in the default group because its group is blank.",
-                "Set the link's `Group` to the label of a group, or leave it unset."
-            );
-        }
-
-        if (link.Icon is { } icon && string.IsNullOrWhiteSpace(icon))
-        {
-            link.Icon = null;
-            Report(
-                ConfigurationProblemKind.InvalidValue,
-                $"`{label}` has no icon because its icon is blank.",
-                "Set the link's `Icon` to the name of an icon, or leave it unset."
-            );
-        }
-
-        link.Position = _options.NextSidebarPosition();
-        _options.SidebarLinks.Add(link);
-
-        Services.TryAddEnumerable(
-            ServiceDescriptor.Singleton<ISidebarItemsProvider, SidebarLinkItemsProvider>()
-        );
-
-        return this;
-    }
-
-    /// <summary>
     ///     Adds a stylesheet to every admin panel page.
     /// </summary>
     /// <param name="path">
@@ -422,7 +295,7 @@ public sealed class StellarAdminBuilder
     }
 
     /// <summary>
-    ///     Configures how the sidebar sorts its groups and items.
+    ///     Configures the sidebar, including its links, groups, and sorting.
     /// </summary>
     /// <param name="configure">A delegate that configures the sidebar.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
@@ -433,55 +306,13 @@ public sealed class StellarAdminBuilder
     {
         ArgumentNullException.ThrowIfNull(configure);
 
-        configure(new SidebarBuilder(_options.Sidebar));
+        configure(new SidebarBuilder(_options, Services));
 
         return this;
     }
 
     /// <summary>
-    ///     Configures the sidebar group with a label.
-    /// </summary>
-    /// <param name="label">The label of the group.</param>
-    /// <param name="configure">A delegate that configures the group.</param>
-    /// <returns>The builder, so that calls can be chained.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="label" /> or <paramref name="configure" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     Configuring a group doesn't add it. The group appears when a resource or link is in it.
-    /// </remarks>
-    public StellarAdminBuilder ConfigureSidebarGroup(
-        string label,
-        Action<SidebarGroupBuilder> configure
-    )
-    {
-        ArgumentNullException.ThrowIfNull(label);
-        ArgumentNullException.ThrowIfNull(configure);
-        if (string.IsNullOrWhiteSpace(label))
-        {
-            Report(
-                ConfigurationProblemKind.InvalidValue,
-                "The settings of `ConfigureSidebarGroup` apply to no group because its label is blank.",
-                "Pass the label of a sidebar group to `ConfigureSidebarGroup`."
-            );
-
-            return this;
-        }
-
-        if (!_options.Sidebar.Groups.TryGetValue(label, out var group))
-        {
-            group = new SidebarGroupOptions();
-            _options.Sidebar.Groups.Add(label, group);
-        }
-
-        configure(new SidebarGroupBuilder(group));
-
-        return this;
-    }
-
-    /// <summary>
-    ///     Configures the StellarAdmin UI components, such as their icons, menu defaults and form
-    ///     defaults.
+    ///     Configures the StellarAdmin UI components, such as their icons and form defaults.
     /// </summary>
     /// <param name="configure">A delegate that configures the UI components.</param>
     /// <returns>The builder, so that calls can be chained.</returns>

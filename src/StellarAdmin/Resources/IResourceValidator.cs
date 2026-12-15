@@ -22,6 +22,6 @@ public interface IResourceValidator<TResource>
     /// <returns>A task that completes when validation finishes.</returns>
     Task ValidateAsync(
         ResourceValidationContext<TResource> context,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken = default
     );
 }

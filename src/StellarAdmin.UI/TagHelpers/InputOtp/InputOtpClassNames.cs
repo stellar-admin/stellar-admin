@@ -3,7 +3,7 @@ namespace StellarAdmin.UI;
 /// <summary>
 ///     Holds the CSS classes added to the parts of a one-time code input.
 /// </summary>
-public class InputOtpClassNames : FieldClassNames
+public sealed class InputOtpClassNames : FieldClassNames
 {
     /// <summary>
     ///     Gets or sets the CSS classes added to the container of the slots.

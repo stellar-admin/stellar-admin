@@ -191,19 +191,7 @@ public sealed class ResourceOptions<TResource>
 
     private static string DefaultSingularLabel => typeof(TResource).Name.Split('`')[0].Humanize();
 
-    /// <summary>
-    ///     Sets the property that identifies a record.
-    /// </summary>
-    /// <param name="property">The property that holds the record's key.</param>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="property" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     The key is converted to a string with the invariant culture. A property that isn't a
-    ///     property of the resource with a public instance getter, or is an indexer, is a
-    ///     configuration problem, and the key is left unchanged.
-    /// </remarks>
-    public void UseKey(PropertyInfo property)
+    internal void UseKey(PropertyInfo property)
     {
         ArgumentNullException.ThrowIfNull(property);
         if (
@@ -225,21 +213,7 @@ public sealed class ResourceOptions<TResource>
         KeyPropertyName = property.Name;
     }
 
-    /// <summary>
-    ///     Sets how an integration creates the items of fields that refer to the resource.
-    /// </summary>
-    /// <param name="createItems">
-    ///     A delegate that creates a field's items from its filters. Each filter is an expression
-    ///     that takes a record and the field's form, and returns whether the record is an item.
-    /// </param>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="createItems" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     By default, the items load through the resource's data source, which doesn't apply
-    ///     filters.
-    /// </remarks>
-    public void UseReferenceItems(
+    internal void UseReferenceItems(
         Func<IReadOnlyList<LambdaExpression>, ResourceReferenceItems> createItems
     )
     {
@@ -248,40 +222,10 @@ public sealed class ResourceOptions<TResource>
         ReferenceItemsFactory = createItems;
     }
 
-    /// <summary>
-    ///     Reports an adjustment that an integration made next to what the app configured.
-    /// </summary>
-    /// <param name="eventId">The ID of the log event, which identifies the kind of problem.</param>
-    /// <param name="message">What the developer notices, why, and what the admin panel does instead.</param>
-    /// <param name="fix">How to fix the configuration.</param>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="message" /> or <paramref name="fix" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     Call it from a post-configuration callback after correcting the options, so that they
-    ///     can still be used. Backticks mark code in <paramref name="message" /> and
-    ///     <paramref name="fix" />. The problem is logged once when the app starts, and
-    ///     Development shows it.
-    /// </remarks>
-    public void ReportInfo(EventId eventId, string message, string fix) =>
+    internal void ReportInfo(EventId eventId, string message, string fix) =>
         ReportIntegrationProblem(eventId, message, fix, null, ConfigurationProblemLevel.Info);
 
-    /// <summary>
-    ///     Reports an adjustment that an integration made next to an index column.
-    /// </summary>
-    /// <param name="eventId">The ID of the log event, which identifies the kind of problem.</param>
-    /// <param name="message">What the developer notices, why, and what the admin panel does instead.</param>
-    /// <param name="fix">How to fix the configuration.</param>
-    /// <param name="column">The column the problem is about.</param>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="message" />, <paramref name="fix" /> or <paramref name="column" /> is
-    ///     <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     Call it from a post-configuration callback after correcting the options, so that they
-    ///     can still be used. The problem names the line of the app's code that added the column.
-    /// </remarks>
-    public void ReportInfo(
+    internal void ReportInfo(
         EventId eventId,
         string message,
         string fix,
@@ -299,23 +243,7 @@ public sealed class ResourceOptions<TResource>
         );
     }
 
-    /// <summary>
-    ///     Reports an adjustment that an integration made next to a form field or another form
-    ///     item.
-    /// </summary>
-    /// <param name="eventId">The ID of the log event, which identifies the kind of problem.</param>
-    /// <param name="message">What the developer notices, why, and what the admin panel does instead.</param>
-    /// <param name="fix">How to fix the configuration.</param>
-    /// <param name="item">The field or other form item the problem is about.</param>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="message" />, <paramref name="fix" /> or <paramref name="item" /> is
-    ///     <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     Call it from a post-configuration callback after correcting the options, so that they
-    ///     can still be used. The problem names the line of the app's code that added the item.
-    /// </remarks>
-    public void ReportInfo(EventId eventId, string message, string fix, FormItemOptions item)
+    internal void ReportInfo(EventId eventId, string message, string fix, FormItemOptions item)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -328,40 +256,10 @@ public sealed class ResourceOptions<TResource>
         );
     }
 
-    /// <summary>
-    ///     Reports a problem in the resource's configuration that an integration worked around.
-    /// </summary>
-    /// <param name="eventId">The ID of the log event, which identifies the kind of problem.</param>
-    /// <param name="message">What the developer notices, why, and what the admin panel does instead.</param>
-    /// <param name="fix">How to fix the configuration.</param>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="message" /> or <paramref name="fix" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     Call it from a post-configuration callback after correcting the options, so that they
-    ///     can still be used. Backticks mark code in <paramref name="message" /> and
-    ///     <paramref name="fix" />. The problem is logged once when the app starts, and
-    ///     Development shows it.
-    /// </remarks>
-    public void ReportProblem(EventId eventId, string message, string fix) =>
+    internal void ReportProblem(EventId eventId, string message, string fix) =>
         ReportIntegrationProblem(eventId, message, fix, null, ConfigurationProblemLevel.Warning);
 
-    /// <summary>
-    ///     Reports a problem with an index column that an integration worked around.
-    /// </summary>
-    /// <param name="eventId">The ID of the log event, which identifies the kind of problem.</param>
-    /// <param name="message">What the developer notices, why, and what the admin panel does instead.</param>
-    /// <param name="fix">How to fix the configuration.</param>
-    /// <param name="column">The column the problem is about.</param>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="message" />, <paramref name="fix" /> or <paramref name="column" /> is
-    ///     <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     Call it from a post-configuration callback after correcting the options, so that they
-    ///     can still be used. The problem names the line of the app's code that added the column.
-    /// </remarks>
-    public void ReportProblem(
+    internal void ReportProblem(
         EventId eventId,
         string message,
         string fix,
@@ -379,23 +277,7 @@ public sealed class ResourceOptions<TResource>
         );
     }
 
-    /// <summary>
-    ///     Reports a problem with a form field or another form item that an integration worked
-    ///     around.
-    /// </summary>
-    /// <param name="eventId">The ID of the log event, which identifies the kind of problem.</param>
-    /// <param name="message">What the developer notices, why, and what the admin panel does instead.</param>
-    /// <param name="fix">How to fix the configuration.</param>
-    /// <param name="item">The field or other form item the problem is about.</param>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="message" />, <paramref name="fix" /> or <paramref name="item" /> is
-    ///     <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     Call it from a post-configuration callback after correcting the options, so that they
-    ///     can still be used. The problem names the line of the app's code that added the item.
-    /// </remarks>
-    public void ReportProblem(EventId eventId, string message, string fix, FormItemOptions item)
+    internal void ReportProblem(EventId eventId, string message, string fix, FormItemOptions item)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -408,21 +290,7 @@ public sealed class ResourceOptions<TResource>
         );
     }
 
-    /// <summary>
-    ///     Reports a problem in the resource's configuration that makes the resource unavailable.
-    /// </summary>
-    /// <param name="eventId">The ID of the log event, which identifies the kind of problem.</param>
-    /// <param name="message">What the developer notices and why.</param>
-    /// <param name="fix">How to fix the configuration.</param>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="message" /> or <paramref name="fix" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     The resource is hidden from the sidebar, and its pages return 404. Backticks mark code
-    ///     in <paramref name="message" /> and <paramref name="fix" />. The problem is logged once
-    ///     when the app starts, and Development shows it.
-    /// </remarks>
-    public void ReportUnavailable(EventId eventId, string message, string fix)
+    internal void ReportUnavailable(EventId eventId, string message, string fix)
     {
         ArgumentNullException.ThrowIfNull(message);
         ArgumentNullException.ThrowIfNull(fix);

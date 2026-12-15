@@ -188,19 +188,9 @@ public abstract class ResourceIndexBuilderBase<TResource, TBuilder>
             Services.Configure<ResourceOptions<TResource>>(options => options.Index.Width = value);
     }
 
-    /// <summary>
-    ///     Gets the service collection the builder adds the resource's configuration to.
-    /// </summary>
-    protected IServiceCollection Services { get; }
+    internal IServiceCollection Services { get; }
 
-    /// <summary>
-    ///     Initializes a new instance of the
-    ///     <see cref="ResourceIndexBuilderBase{TResource, TBuilder}" /> class.
-    /// </summary>
-    /// <param name="services">
-    ///     The service collection to add the resource's configuration to.
-    /// </param>
-    protected ResourceIndexBuilderBase(IServiceCollection services) => Services = services;
+    internal ResourceIndexBuilderBase(IServiceCollection services) => Services = services;
 
     /// <summary>
     ///     Configures the widgets shown on the index page.
@@ -227,29 +217,15 @@ public abstract class ResourceIndexBuilderBase<TResource, TBuilder>
         return (TBuilder)this;
     }
 
-    /// <summary>
-    ///     Enables searching on the index and creates a builder that configures it.
-    /// </summary>
-    /// <param name="createSearch">
-    ///     A delegate that creates the search options, which the data source reads.
-    /// </param>
-    /// <returns>A builder that configures searching.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="createSearch" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     The delegate runs each time the resource's options are created, so each service
-    ///     provider gets its own search options.
-    /// </remarks>
-    protected ResourceSearchBuilder<TResource> CreateSearchBuilder(
-        Func<ResourceSearchOptions> createSearch
-    )
+    internal ResourceSearchBuilder CreateSearchBuilder(Func<ResourceSearchOptions> createSearch)
     {
         ArgumentNullException.ThrowIfNull(createSearch);
         Services.Configure<ResourceOptions<TResource>>(options =>
             options.Index.Search = createSearch()
         );
 
-        return new(Services);
+        return new(action =>
+            Services.Configure<ResourceOptions<TResource>>(options => action(options.Index.Search!))
+        );
     }
 }

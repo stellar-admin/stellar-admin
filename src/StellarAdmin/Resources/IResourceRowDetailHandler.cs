@@ -15,5 +15,5 @@ public interface IResourceRowDetailHandler<TModel>
     ///     A task that returns the details model, or <see langword="null" /> when the record
     ///     doesn't exist.
     /// </returns>
-    Task<TModel?> FindAsync(string id, CancellationToken cancellationToken);
+    Task<TModel?> FindAsync(string id, CancellationToken cancellationToken = default);
 }

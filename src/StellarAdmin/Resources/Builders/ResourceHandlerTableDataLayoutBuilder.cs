@@ -94,11 +94,11 @@ public sealed class ResourceHandlerTableDataLayoutBuilder<TResource, TItem>
     ///     The handler pages the rows: <see cref="ResourceListRequest.Paging" /> holds the page,
     ///     and the total it returns counts the pages.
     /// </remarks>
-    public ResourceTablePagingBuilder<TResource> EnablePaging()
+    public ResourceTablePagingBuilder EnablePaging()
     {
         ConfigureTable(table => table.Paging = new());
 
-        return new(Services, LayoutKey);
+        return new(action => ConfigureTable(table => action(table.Paging!)));
     }
 
     /// <summary>
@@ -110,7 +110,7 @@ public sealed class ResourceHandlerTableDataLayoutBuilder<TResource, TItem>
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
     public ResourceHandlerTableDataLayoutBuilder<TResource, TItem> EnablePaging(
-        Action<ResourceTablePagingBuilder<TResource>> configure
+        Action<ResourceTablePagingBuilder> configure
     )
     {
         ArgumentNullException.ThrowIfNull(configure);
@@ -188,11 +188,11 @@ public sealed class ResourceHandlerTableDataLayoutBuilder<TResource, TItem>
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
     public ResourceHandlerTableDataLayoutBuilder<TResource, TItem> RowActions(
-        Action<ResourceRowActionsBuilder<TResource>> configure
+        Action<ResourceRowActionsBuilder> configure
     )
     {
         ArgumentNullException.ThrowIfNull(configure);
-        configure(new(Services, LayoutKey));
+        configure(new(action => ConfigureTable(table => action(table.RowActions))));
 
         return this;
     }

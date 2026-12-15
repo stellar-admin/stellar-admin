@@ -26,9 +26,9 @@ internal sealed class WidgetOptions(string name, string partialName, WidgetLoade
 
     public TimeSpan? RefreshInterval { get; set; }
 
-    public Func<WidgetContext, bool>? ShowWhen { get; set; }
-
     public ConfigurationSource? Source { get; init; }
 
     public int Span { get; set; } = DefaultSpan;
+
+    public Func<WidgetContext, bool>? VisibleWhen { get; set; }
 }

@@ -13,11 +13,6 @@ public abstract class ResourceCreateOptions : ResourceFormOptions
     /// </value>
     public ResourceAddAnotherOptions? AddAnother { get; internal set; }
 
-    /// <summary>
-    ///     Gets the type of the model the create form binds to.
-    /// </summary>
-    public abstract Type ModelType { get; }
-
     // Fills a new model the form shows, after it's created, such as with defaults that need services
     internal Func<IServiceProvider, object, CancellationToken, Task>? Initializer { get; set; }
 

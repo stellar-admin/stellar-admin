@@ -10,5 +10,5 @@ public interface IChoiceItemsProvider
     /// </summary>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>The choices, in display order.</returns>
-    Task<IReadOnlyList<ChoiceItem>> GetItemsAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<ChoiceItem>> GetItemsAsync(CancellationToken cancellationToken = default);
 }

@@ -212,11 +212,15 @@ public sealed class IconOptions
     ///     <see langword="true" /> if the icon was registered and is removed; otherwise,
     ///     <see langword="false" />.
     /// </returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="name" /> is <see langword="null" />.
+    /// </exception>
     /// <exception cref="InvalidOperationException">
     ///     The options have already been configured.
     /// </exception>
     public bool RemoveIcon(string name)
     {
+        ArgumentNullException.ThrowIfNull(name);
         ThrowIfFrozen();
         if (!_icons.Remove(name))
         {

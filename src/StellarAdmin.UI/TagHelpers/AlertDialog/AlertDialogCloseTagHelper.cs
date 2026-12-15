@@ -25,7 +25,7 @@ public sealed class AlertDialogCloseTagHelper : StellarAdminTagHelperBase
     ///     <see langword="false" />.
     /// </value>
     [HtmlAttributeName("action")]
-    public bool Action { get; set; }
+    public bool? Action { get; set; }
 
     /// <summary>
     ///     Gets or sets the dialog's return value when this button closes it.
@@ -42,7 +42,7 @@ public sealed class AlertDialogCloseTagHelper : StellarAdminTagHelperBase
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         DialogInternals.RenderWrapper(output, "ui-alert-dialog-close");
-        if (Action)
+        if (Action == true)
         {
             output.Attributes.SetAttribute(new TagHelperAttribute("action"));
         }

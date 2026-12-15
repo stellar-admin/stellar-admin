@@ -25,4 +25,14 @@ public enum MenuSide
     ///     To the left of the trigger.
     /// </summary>
     Left,
+
+    /// <summary>
+    ///     On the inline-start side of the trigger, following the reading direction.
+    /// </summary>
+    Start,
+
+    /// <summary>
+    ///     On the inline-end side of the trigger, following the reading direction.
+    /// </summary>
+    End,
 }

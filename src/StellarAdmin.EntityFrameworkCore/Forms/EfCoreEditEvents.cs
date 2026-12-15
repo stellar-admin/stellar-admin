@@ -23,11 +23,15 @@ public class EfCoreEditEvents<TEntity, TModel>
     ///     a submitted form's values are bound to it. The entity isn't tracked by the context's
     ///     <see cref="EfCoreFormContext{TEntity, TModel}.Db" />.
     /// </remarks>
-    public Func<
-        EfCoreFormContext<TEntity, TModel>,
-        CancellationToken,
-        Task
-    > OnLoaded { get; set; } = (_, _) => Task.CompletedTask;
+    public Func<EfCoreFormContext<TEntity, TModel>, CancellationToken, Task> OnLoaded
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
 
     /// <summary>
     ///     Gets or sets the delegate that runs after the record is saved.
@@ -39,11 +43,15 @@ public class EfCoreEditEvents<TEntity, TModel>
     ///     The record is already saved, so an exception is logged, and the form continues as
     ///     saved.
     /// </remarks>
-    public Func<
-        EfCoreFormContext<TEntity, TModel>,
-        CancellationToken,
-        Task
-    > OnUpdated { get; set; } = (_, _) => Task.CompletedTask;
+    public Func<EfCoreFormContext<TEntity, TModel>, CancellationToken, Task> OnUpdated
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
 
     /// <summary>
     ///     Gets or sets the delegate that runs before the record is saved.
@@ -57,11 +65,15 @@ public class EfCoreEditEvents<TEntity, TModel>
     ///     records to the context, reject the save with <c>Fail</c>, or save the record itself
     ///     and call <c>Handled</c>.
     /// </remarks>
-    public Func<
-        EfCoreSaveContext<TEntity, TModel>,
-        CancellationToken,
-        Task
-    > OnUpdating { get; set; } = (_, _) => Task.CompletedTask;
+    public Func<EfCoreSaveContext<TEntity, TModel>, CancellationToken, Task> OnUpdating
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
 
     /// <summary>
     ///     Runs after the form's record is loaded.

@@ -64,9 +64,9 @@ public class CommandTagHelperTests
         var sut = new CommandTagHelper
         {
             AutoHighlight = false,
-            DefaultPages = "bookings,flights",
-            DefaultQuery = "kyo",
-            DefaultValue = "kyoto",
+            Pages = "bookings,flights",
+            Query = "kyo",
+            Value = "kyoto",
             PendingAnnouncement = "Still booking…",
         };
 

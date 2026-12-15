@@ -58,6 +58,8 @@ internal static class ExcursionResourceRegistration
         admin.AddEfCoreResource<ExcursionBooking>();
 
         // A blank page name: the link is left out
-        admin.AddSidebarLink("Excursion report", SidebarLinkTarget.Page(" "));
+        admin.ConfigureSidebar(sidebar =>
+            sidebar.AddLink("Excursion report", SidebarLinkTarget.Page(" "))
+        );
     }
 }

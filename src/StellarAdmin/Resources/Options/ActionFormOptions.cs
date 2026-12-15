@@ -23,11 +23,6 @@ public abstract class ActionFormOptions : ResourceFormOptions
     /// </value>
     public string? Description { get; internal set; }
 
-    /// <summary>
-    ///     Gets the type of the model the action form binds to.
-    /// </summary>
-    public abstract Type ModelType { get; }
-
     internal ActionFormOptions() { }
 
     internal abstract object CreateModel();

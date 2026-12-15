@@ -9,16 +9,18 @@ public class StellarAdminBuilderTests
     [Test]
     [Arguments("")]
     [Arguments(" ")]
-    public async Task AddSidebarLink_WithBlankGroup_UsesDefaultGroup(string group)
+    public async Task ConfigureSidebar_AddLinkWithBlankGroup_UsesDefaultGroup(string group)
     {
         // Arrange
         var sut = new ServiceCollection().AddStellarAdmin();
 
         // Act
-        sut.AddSidebarLink(
-            "Reports",
-            SidebarLinkTarget.Url("/reports"),
-            link => link.Group = group
+        sut.ConfigureSidebar(sidebar =>
+            sidebar.AddLink(
+                "Reports",
+                SidebarLinkTarget.Url("/reports"),
+                link => link.Group = group
+            )
         );
 
         // Assert
@@ -28,13 +30,15 @@ public class StellarAdminBuilderTests
     [Test]
     [Arguments("")]
     [Arguments(" ")]
-    public async Task AddSidebarLink_WithBlankIcon_ShowsNoIcon(string icon)
+    public async Task ConfigureSidebar_AddLinkWithBlankIcon_ShowsNoIcon(string icon)
     {
         // Arrange
         var sut = new ServiceCollection().AddStellarAdmin();
 
         // Act
-        sut.AddSidebarLink("Reports", SidebarLinkTarget.Url("/reports"), link => link.Icon = icon);
+        sut.ConfigureSidebar(sidebar =>
+            sidebar.AddLink("Reports", SidebarLinkTarget.Url("/reports"), link => link.Icon = icon)
+        );
 
         // Assert
         await Assert.That(sut.Options.SidebarLinks.Single().Icon).IsNull();
@@ -43,13 +47,13 @@ public class StellarAdminBuilderTests
     [Test]
     [Arguments("")]
     [Arguments(" ")]
-    public async Task AddSidebarLink_WithBlankLabel_LeavesOutLink(string label)
+    public async Task ConfigureSidebar_AddLinkWithBlankLabel_LeavesOutLink(string label)
     {
         // Arrange
         var sut = new ServiceCollection().AddStellarAdmin();
 
         // Act
-        sut.AddSidebarLink(label, SidebarLinkTarget.Url("/reports"));
+        sut.ConfigureSidebar(sidebar => sidebar.AddLink(label, SidebarLinkTarget.Url("/reports")));
 
         // Assert
         await Assert.That(sut.Options.SidebarLinks).IsEmpty();
@@ -59,13 +63,13 @@ public class StellarAdminBuilderTests
     }
 
     [Test]
-    public async Task AddSidebarLink_WithBlankTarget_LeavesOutLink()
+    public async Task ConfigureSidebar_AddLinkWithBlankTarget_LeavesOutLink()
     {
         // Arrange
         var sut = new ServiceCollection().AddStellarAdmin();
 
         // Act
-        sut.AddSidebarLink("Reports", SidebarLinkTarget.Page(" "));
+        sut.ConfigureSidebar(sidebar => sidebar.AddLink("Reports", SidebarLinkTarget.Page(" ")));
 
         // Assert
         await Assert.That(sut.Options.SidebarLinks).IsEmpty();

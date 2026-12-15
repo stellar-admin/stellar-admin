@@ -452,7 +452,7 @@ public sealed class EfCoreResourceIndexBuilder<TEntity>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="predicate" /> is <see langword="null" />.
     /// </exception>
-    public ResourceSearchBuilder<TEntity> EnableSearch(
+    public ResourceSearchBuilder EnableSearch(
         Func<string, Expression<Func<TEntity, bool>>> predicate
     )
     {
@@ -476,7 +476,7 @@ public sealed class EfCoreResourceIndexBuilder<TEntity>
     /// </exception>
     public EfCoreResourceIndexBuilder<TEntity> EnableSearch(
         Func<string, Expression<Func<TEntity, bool>>> predicate,
-        Action<ResourceSearchBuilder<TEntity>> configure
+        Action<ResourceSearchBuilder> configure
     )
     {
         ArgumentNullException.ThrowIfNull(configure);

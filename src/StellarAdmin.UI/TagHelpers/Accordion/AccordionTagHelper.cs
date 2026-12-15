@@ -30,16 +30,6 @@ public sealed class AccordionTagHelper : StellarAdminTagHelperBase
     public bool? Collapsible { get; set; }
 
     /// <summary>
-    ///     Gets or sets the values of items that start open, separated by commas.
-    /// </summary>
-    /// <value>
-    ///     A comma-separated list of item values, or <see langword="null" /> to start with no items
-    ///     selected at the root. The default is <see langword="null" />.
-    /// </value>
-    [HtmlAttributeName("default-value")]
-    public string? DefaultValue { get; set; }
-
-    /// <summary>
     ///     Gets or sets a value that indicates whether every item in the accordion is disabled.
     /// </summary>
     /// <value>
@@ -93,6 +83,16 @@ public sealed class AccordionTagHelper : StellarAdminTagHelperBase
     public bool? Multiple { get; set; }
 
     /// <summary>
+    ///     Gets or sets the values of items that start open, separated by commas.
+    /// </summary>
+    /// <value>
+    ///     A comma-separated list of item values, or <see langword="null" /> to start with no items
+    ///     selected at the root. The default is <see langword="null" />.
+    /// </value>
+    [HtmlAttributeName("value")]
+    public string? Value { get; set; }
+
+    /// <summary>
     ///     Gets or sets the visual style of the accordion.
     /// </summary>
     /// <value>
@@ -132,7 +132,7 @@ public sealed class AccordionTagHelper : StellarAdminTagHelperBase
         var keepMounted = KeepMounted == true;
         var hiddenUntilFound = HiddenUntilFound == true;
 
-        var accordionContext = new AccordionContext(DefaultValue, isMultiple)
+        var accordionContext = new AccordionContext(Value, isMultiple)
         {
             Collapsible = isCollapsible,
             Disabled = isDisabled,

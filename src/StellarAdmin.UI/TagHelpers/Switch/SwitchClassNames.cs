@@ -3,7 +3,7 @@ namespace StellarAdmin.UI;
 /// <summary>
 ///     Holds additional CSS classes for the parts of a switch.
 /// </summary>
-public class SwitchClassNames : FieldClassNames
+public sealed class SwitchClassNames : FieldClassNames
 {
     /// <summary>
     ///     Gets or sets additional CSS classes for the element that wraps the switch's track and

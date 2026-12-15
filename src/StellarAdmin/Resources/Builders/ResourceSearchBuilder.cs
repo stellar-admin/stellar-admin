@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Resources.Options;
 
 namespace StellarAdmin.Resources.Builders;
@@ -6,10 +5,9 @@ namespace StellarAdmin.Resources.Builders;
 /// <summary>
 ///     Configures searching on a resource's index page.
 /// </summary>
-/// <typeparam name="TResource">The type of the resource the index lists.</typeparam>
-public sealed class ResourceSearchBuilder<TResource>
+public sealed class ResourceSearchBuilder
 {
-    private readonly IServiceCollection _services;
+    private readonly Action<Action<ResourceSearchOptions>> _configure;
 
     /// <summary>
     ///     Sets the placeholder of the search box.
@@ -21,11 +19,9 @@ public sealed class ResourceSearchBuilder<TResource>
     /// </value>
     public string? Placeholder
     {
-        set =>
-            _services.Configure<ResourceOptions<TResource>>(options =>
-                options.Index.Search!.Placeholder = value
-            );
+        set => _configure(search => search.Placeholder = value);
     }
 
-    internal ResourceSearchBuilder(IServiceCollection services) => _services = services;
+    internal ResourceSearchBuilder(Action<Action<ResourceSearchOptions>> configure) =>
+        _configure = configure;
 }

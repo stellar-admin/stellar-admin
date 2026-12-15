@@ -17,5 +17,8 @@ public interface IResourceCreateHandler<TModel>
     /// <param name="model">The submitted model.</param>
     /// <param name="cancellationToken">A token that cancels the operation.</param>
     /// <returns>A task that returns the outcome of the operation.</returns>
-    Task<ResourceOperationResult> CreateAsync(TModel model, CancellationToken cancellationToken);
+    Task<ResourceOperationResult> CreateAsync(
+        TModel model,
+        CancellationToken cancellationToken = default
+    );
 }

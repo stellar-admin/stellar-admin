@@ -19,6 +19,6 @@ public interface IResourceDataSource<TResource>
     /// </remarks>
     Task<ResourceListResult<TResource>> ListAsync(
         ResourceListRequest request,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken = default
     );
 }

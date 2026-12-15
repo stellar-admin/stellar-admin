@@ -14,7 +14,10 @@ public interface IWidgetHandler<TModel>
     /// <returns>
     ///     A task that returns the model, or <see langword="null" /> to hide the widget.
     /// </returns>
-    Task<TModel?> LoadAsync(WidgetLoadContext context, CancellationToken cancellationToken);
+    Task<TModel?> LoadAsync(
+        WidgetLoadContext context,
+        CancellationToken cancellationToken = default
+    );
 }
 
 /// <summary>
@@ -39,6 +42,6 @@ public interface IWidgetHandler<TParameters, TModel>
     Task<TModel?> LoadAsync(
         TParameters parameters,
         WidgetLoadContext context,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken = default
     );
 }

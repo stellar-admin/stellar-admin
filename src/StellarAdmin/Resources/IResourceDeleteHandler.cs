@@ -19,5 +19,8 @@ public interface IResourceDeleteHandler<TResource>
     /// <remarks>
     ///     Return <see cref="ResourceOperationResult.NotFound" /> when the record doesn't exist.
     /// </remarks>
-    Task<ResourceOperationResult> DeleteAsync(string id, CancellationToken cancellationToken);
+    Task<ResourceOperationResult> DeleteAsync(
+        string id,
+        CancellationToken cancellationToken = default
+    );
 }

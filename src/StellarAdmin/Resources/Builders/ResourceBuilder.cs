@@ -18,6 +18,133 @@ public sealed class ResourceBuilder<TResource>
         : base(services) { }
 
     /// <summary>
+    ///     Enables the create page.
+    /// </summary>
+    /// <returns>A builder that configures the create page.</returns>
+    /// <remarks>
+    ///     The resource's data source must implement
+    ///     <see cref="IResourceCreateHandler{TResource}" />.
+    /// </remarks>
+    public ResourceCreateBuilder<TResource> AllowCreate()
+    {
+        var source = ConfigurationSource.Capture();
+        Services.Configure<ResourceOptions<TResource>>(options =>
+        {
+            options.Create = new ResourceCreateOptions<TResource> { Source = source };
+            options.CreateHandler = null;
+        });
+
+        return CreateBuilder<TResource>(source);
+    }
+
+    /// <summary>
+    ///     Enables and configures the create page.
+    /// </summary>
+    /// <param name="configure">A delegate that configures the create page.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    /// <remarks>
+    ///     The resource's data source must implement
+    ///     <see cref="IResourceCreateHandler{TResource}" />.
+    /// </remarks>
+    public ResourceBuilder<TResource> AllowCreate(
+        Action<ResourceCreateBuilder<TResource>> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        configure(AllowCreate());
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Enables deleting records.
+    /// </summary>
+    /// <returns>A builder that configures deletion.</returns>
+    /// <remarks>
+    ///     The resource's data source must implement
+    ///     <see cref="IResourceDeleteHandler{TResource}" />.
+    /// </remarks>
+    public ResourceDeleteBuilder<TResource> AllowDelete()
+    {
+        var source = ConfigurationSource.Capture();
+        Services.Configure<ResourceOptions<TResource>>(options =>
+        {
+            options.Delete = new() { Source = source };
+            options.DeleteHandler = null;
+        });
+
+        return new(Services);
+    }
+
+    /// <summary>
+    ///     Enables and configures deleting records.
+    /// </summary>
+    /// <param name="configure">A delegate that configures deletion.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    /// <remarks>
+    ///     The resource's data source must implement
+    ///     <see cref="IResourceDeleteHandler{TResource}" />.
+    /// </remarks>
+    public ResourceBuilder<TResource> AllowDelete(
+        Action<ResourceDeleteBuilder<TResource>> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        configure(AllowDelete());
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Enables the edit page.
+    /// </summary>
+    /// <returns>A builder that configures the edit page.</returns>
+    /// <remarks>
+    ///     The resource's data source must implement
+    ///     <see cref="IResourceEditHandler{TResource}" />.
+    /// </remarks>
+    public ResourceEditBuilder<TResource> AllowEdit()
+    {
+        var source = ConfigurationSource.Capture();
+        Services.Configure<ResourceOptions<TResource>>(options =>
+        {
+            options.Edit = new ResourceEditOptions<TResource> { Source = source };
+            options.EditLoader = null;
+            options.EditHandler = null;
+        });
+
+        return EditBuilder<TResource>(source);
+    }
+
+    /// <summary>
+    ///     Enables and configures the edit page.
+    /// </summary>
+    /// <param name="configure">A delegate that configures the edit page.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    /// <remarks>
+    ///     The resource's data source must implement
+    ///     <see cref="IResourceEditHandler{TResource}" />.
+    /// </remarks>
+    public ResourceBuilder<TResource> AllowEdit(Action<ResourceEditBuilder<TResource>> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        configure(AllowEdit());
+
+        return this;
+    }
+
+    /// <summary>
     ///     Configures the index page and adds its data layouts.
     /// </summary>
     /// <param name="configure">

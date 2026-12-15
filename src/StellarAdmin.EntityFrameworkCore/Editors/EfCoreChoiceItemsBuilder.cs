@@ -41,6 +41,29 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
     }
 
     /// <summary>
+    ///     Orders the choices by an entity property in descending order.
+    /// </summary>
+    /// <typeparam name="TSort">The type of the property to order by.</typeparam>
+    /// <param name="selector">An expression that selects the property to order by.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="selector" /> is <see langword="null" />.
+    /// </exception>
+    /// <remarks>
+    ///     Grouped choices keep this order within their group.
+    /// </remarks>
+    public EfCoreChoiceItemsBuilder<TEntity> OrderByDescending<TSort>(
+        Expression<Func<TEntity, TSort>> selector
+    )
+    {
+        ArgumentNullException.ThrowIfNull(selector);
+
+        _options.OrderQuery = query => query.OrderByDescending(selector);
+
+        return this;
+    }
+
+    /// <summary>
     ///     Shows an avatar beside each choice's title.
     /// </summary>
     /// <param name="imageUrl">
@@ -54,9 +77,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
     /// <remarks>
     ///     Replaces any other media. Editors that can't display media ignore it.
     /// </remarks>
-    public EfCoreChoiceItemsBuilder<TEntity> UseAvatar(
-        Expression<Func<TEntity, string?>> imageUrl
-    )
+    public EfCoreChoiceItemsBuilder<TEntity> UseAvatar(Expression<Func<TEntity, string?>> imageUrl)
     {
         ArgumentNullException.ThrowIfNull(imageUrl);
 
@@ -79,9 +100,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
     /// <remarks>
     ///     Replaces any other media. Editors that can't display media ignore it.
     /// </remarks>
-    public EfCoreChoiceItemsBuilder<TEntity> UseCode(
-        Expression<Func<TEntity, string?>> code
-    )
+    public EfCoreChoiceItemsBuilder<TEntity> UseCode(Expression<Func<TEntity, string?>> code)
     {
         ArgumentNullException.ThrowIfNull(code);
 
@@ -145,9 +164,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
     /// <remarks>
     ///     Editors that can't display groups ignore them.
     /// </remarks>
-    public EfCoreChoiceItemsBuilder<TEntity> UseGroup(
-        Expression<Func<TEntity, string?>> group
-    )
+    public EfCoreChoiceItemsBuilder<TEntity> UseGroup(Expression<Func<TEntity, string?>> group)
     {
         ArgumentNullException.ThrowIfNull(group);
 
@@ -170,9 +187,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
     /// <remarks>
     ///     Replaces any other media. Editors that can't display media ignore it.
     /// </remarks>
-    public EfCoreChoiceItemsBuilder<TEntity> UseIcon(
-        Expression<Func<TEntity, string?>> iconName
-    )
+    public EfCoreChoiceItemsBuilder<TEntity> UseIcon(Expression<Func<TEntity, string?>> iconName)
     {
         ArgumentNullException.ThrowIfNull(iconName);
 
@@ -195,13 +210,31 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
     /// <remarks>
     ///     Replaces any other media. Editors that can't display media ignore it.
     /// </remarks>
-    public EfCoreChoiceItemsBuilder<TEntity> UseImage(
-        Expression<Func<TEntity, string?>> imageUrl
-    )
+    public EfCoreChoiceItemsBuilder<TEntity> UseImage(Expression<Func<TEntity, string?>> imageUrl)
     {
         ArgumentNullException.ThrowIfNull(imageUrl);
 
         _options.Media = EfCoreItemMedia<TEntity>.Image(imageUrl);
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Limits the entities that appear as choices.
+    /// </summary>
+    /// <param name="predicate">An expression that returns whether an entity is a choice.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="predicate" /> is <see langword="null" />.
+    /// </exception>
+    /// <remarks>
+    ///     Calling this more than once keeps the choices that match every filter.
+    /// </remarks>
+    public EfCoreChoiceItemsBuilder<TEntity> Where(Expression<Func<TEntity, bool>> predicate)
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+
+        _options.FormFilters.Add(_ => predicate);
 
         return this;
     }

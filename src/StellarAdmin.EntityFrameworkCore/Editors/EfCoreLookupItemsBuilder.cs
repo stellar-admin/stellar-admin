@@ -41,6 +41,29 @@ public sealed class EfCoreLookupItemsBuilder<TEntity>
     }
 
     /// <summary>
+    ///     Orders the items by an entity property in descending order.
+    /// </summary>
+    /// <typeparam name="TSort">The type of the property to order by.</typeparam>
+    /// <param name="selector">An expression that selects the property to order by.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="selector" /> is <see langword="null" />.
+    /// </exception>
+    /// <remarks>
+    ///     By default, the items are ordered by their title.
+    /// </remarks>
+    public EfCoreLookupItemsBuilder<TEntity> OrderByDescending<TSort>(
+        Expression<Func<TEntity, TSort>> selector
+    )
+    {
+        ArgumentNullException.ThrowIfNull(selector);
+
+        _options.OrderQuery = query => query.OrderByDescending(selector);
+
+        return this;
+    }
+
+    /// <summary>
     ///     Sets the navigation of the form's entity that loads the selected item.
     /// </summary>
     /// <typeparam name="TModel">The type of the form's entity.</typeparam>
@@ -129,9 +152,7 @@ public sealed class EfCoreLookupItemsBuilder<TEntity>
     /// <remarks>
     ///     Replaces any other media.
     /// </remarks>
-    public EfCoreLookupItemsBuilder<TEntity> UseAvatar(
-        Expression<Func<TEntity, string?>> imageUrl
-    )
+    public EfCoreLookupItemsBuilder<TEntity> UseAvatar(Expression<Func<TEntity, string?>> imageUrl)
     {
         ArgumentNullException.ThrowIfNull(imageUrl);
 
@@ -154,9 +175,7 @@ public sealed class EfCoreLookupItemsBuilder<TEntity>
     /// <remarks>
     ///     Replaces any other media.
     /// </remarks>
-    public EfCoreLookupItemsBuilder<TEntity> UseCode(
-        Expression<Func<TEntity, string?>> code
-    )
+    public EfCoreLookupItemsBuilder<TEntity> UseCode(Expression<Func<TEntity, string?>> code)
     {
         ArgumentNullException.ThrowIfNull(code);
 
@@ -217,9 +236,7 @@ public sealed class EfCoreLookupItemsBuilder<TEntity>
     /// <remarks>
     ///     Replaces any other media.
     /// </remarks>
-    public EfCoreLookupItemsBuilder<TEntity> UseIcon(
-        Expression<Func<TEntity, string?>> iconName
-    )
+    public EfCoreLookupItemsBuilder<TEntity> UseIcon(Expression<Func<TEntity, string?>> iconName)
     {
         ArgumentNullException.ThrowIfNull(iconName);
 
@@ -242,13 +259,32 @@ public sealed class EfCoreLookupItemsBuilder<TEntity>
     /// <remarks>
     ///     Replaces any other media.
     /// </remarks>
-    public EfCoreLookupItemsBuilder<TEntity> UseImage(
-        Expression<Func<TEntity, string?>> imageUrl
-    )
+    public EfCoreLookupItemsBuilder<TEntity> UseImage(Expression<Func<TEntity, string?>> imageUrl)
     {
         ArgumentNullException.ThrowIfNull(imageUrl);
 
         _options.Media = EfCoreItemMedia<TEntity>.Image(imageUrl);
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Limits the entities that may be picked.
+    /// </summary>
+    /// <param name="predicate">An expression that returns whether an entity is an item.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="predicate" /> is <see langword="null" />.
+    /// </exception>
+    /// <remarks>
+    ///     The filter applies to searches, not to the selected items. Calling this more than once
+    ///     keeps the items that match every filter.
+    /// </remarks>
+    public EfCoreLookupItemsBuilder<TEntity> Where(Expression<Func<TEntity, bool>> predicate)
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+
+        _options.FormFilters.Add(_ => predicate);
 
         return this;
     }

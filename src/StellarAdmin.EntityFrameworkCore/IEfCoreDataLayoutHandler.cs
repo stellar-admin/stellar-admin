@@ -25,6 +25,6 @@ public interface IEfCoreDataLayoutHandler<TEntity, TItem>
     Task<ResourceListResult<TItem>> ListAsync(
         IQueryable<TEntity> entities,
         ResourceListRequest request,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken = default
     );
 }

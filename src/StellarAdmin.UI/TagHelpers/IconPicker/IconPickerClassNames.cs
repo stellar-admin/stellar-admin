@@ -3,7 +3,7 @@ namespace StellarAdmin.UI;
 /// <summary>
 ///     Holds the CSS classes added to the parts of an icon picker.
 /// </summary>
-public class IconPickerClassNames : FieldClassNames
+public sealed class IconPickerClassNames : FieldClassNames
 {
     /// <summary>
     ///     Gets or sets the CSS classes added to the icon picker's container.

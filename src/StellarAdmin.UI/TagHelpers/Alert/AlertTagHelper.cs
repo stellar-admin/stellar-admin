@@ -68,7 +68,7 @@ public sealed class AlertTagHelper : StellarAdminTagHelperBase
     public AlertVariant? Variant { get; set; }
 
     /// <inheritdoc />
-    /// <exception cref="Exception">
+    /// <exception cref="InvalidOperationException">
     ///     The alert has child content and <see cref="Title" />, <see cref="Description" /> or
     ///     <see cref="Icon" /> is set.
     /// </exception>
@@ -97,7 +97,7 @@ public sealed class AlertTagHelper : StellarAdminTagHelperBase
         {
             if (!childContent.IsEmptyOrWhiteSpace)
             {
-                throw new Exception(
+                throw new InvalidOperationException(
                     $"Cannot add child content to <sa-alert> when specifying '{TitleAttributeName}', '{DescriptionAttributeName}', or '{IconAttributeName}' attribute."
                 );
             }

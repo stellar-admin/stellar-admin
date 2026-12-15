@@ -30,7 +30,7 @@ public class AccordionItemTagHelperTests
     public async Task ProcessAsync_WhenMatchedByAccordionDefaultValue_RendersOpenState()
     {
         // Arrange
-        var accordion = new AccordionTagHelper { DefaultValue = "shipping" };
+        var accordion = new AccordionTagHelper { Value = "shipping" };
         var sut = new AccordionItemTagHelper { Value = "shipping" };
 
         // Act

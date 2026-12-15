@@ -7,7 +7,7 @@ namespace StellarAdmin.Widgets;
 ///     Describes the page that a widget renders on.
 /// </summary>
 /// <remarks>
-///     A widget's <c>Parameters</c> and <c>ShowWhen</c> delegates receive the context when the
+///     A widget's <c>Parameters</c> and <c>VisibleWhen</c> delegates receive the context when the
 ///     page renders. A widget without a handler receives it as its partial view's model.
 /// </remarks>
 public class WidgetContext

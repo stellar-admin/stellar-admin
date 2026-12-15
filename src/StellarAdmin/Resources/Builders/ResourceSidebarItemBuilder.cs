@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Resources.Options;
 
 namespace StellarAdmin.Resources.Builders;
@@ -6,10 +5,9 @@ namespace StellarAdmin.Resources.Builders;
 /// <summary>
 ///     Configures a resource's sidebar item.
 /// </summary>
-/// <typeparam name="TResource">The type of the resource the item links to.</typeparam>
-public sealed class ResourceSidebarItemBuilder<TResource>
+public sealed class ResourceSidebarItemBuilder
 {
-    private readonly IServiceCollection _services;
+    private readonly Action<Action<ResourceSidebarItemOptions>> _configure;
 
     /// <summary>
     ///     Sets the label of the sidebar group the item appears in.
@@ -22,10 +20,7 @@ public sealed class ResourceSidebarItemBuilder<TResource>
     /// </remarks>
     public string Group
     {
-        set =>
-            _services.Configure<ResourceOptions<TResource>>(options =>
-                options.SidebarItem.Group = value
-            );
+        set => _configure(item => item.Group = value);
     }
 
     /// <summary>
@@ -40,10 +35,7 @@ public sealed class ResourceSidebarItemBuilder<TResource>
     /// </remarks>
     public string? Icon
     {
-        set =>
-            _services.Configure<ResourceOptions<TResource>>(options =>
-                options.SidebarItem.Icon = value
-            );
+        set => _configure(item => item.Icon = value);
     }
 
     /// <summary>
@@ -58,10 +50,7 @@ public sealed class ResourceSidebarItemBuilder<TResource>
     /// </remarks>
     public string? Label
     {
-        set =>
-            _services.Configure<ResourceOptions<TResource>>(options =>
-                options.SidebarItem.Label = value
-            );
+        set => _configure(item => item.Label = value);
     }
 
     /// <summary>
@@ -74,10 +63,7 @@ public sealed class ResourceSidebarItemBuilder<TResource>
     /// </value>
     public int? Order
     {
-        set =>
-            _services.Configure<ResourceOptions<TResource>>(options =>
-                options.SidebarItem.Order = value
-            );
+        set => _configure(item => item.Order = value);
     }
 
     /// <summary>
@@ -92,11 +78,9 @@ public sealed class ResourceSidebarItemBuilder<TResource>
     /// </remarks>
     public bool Visible
     {
-        set =>
-            _services.Configure<ResourceOptions<TResource>>(options =>
-                options.SidebarItem.Visible = value
-            );
+        set => _configure(item => item.Visible = value);
     }
 
-    internal ResourceSidebarItemBuilder(IServiceCollection services) => _services = services;
+    internal ResourceSidebarItemBuilder(Action<Action<ResourceSidebarItemOptions>> configure) =>
+        _configure = configure;
 }

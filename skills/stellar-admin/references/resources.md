@@ -91,7 +91,7 @@ resource.Reference(reference => reference.UseDescription(customer => customer.Em
 ```
 
 - Without `UseTitle`, the title is the `string` property the class's `[DisplayColumn]` names, then a `string` property called `Name` or `Title`, then the key.
-- `Reference(...)` sets how records look when a field picks them: `UseDescription`, and one of `UseIcon`, `UseAvatar`, `UseImage` or `UseCode`. EF Core resources add `SearchOn`, `OrderBy` and `Where` ([relationships](relationships.md#the-related-resource)).
+- `Reference(...)` sets how records look when a field picks them: `UseDescription`, and one of `UseIcon`, `UseAvatar`, `UseImage` or `UseCode`. EF Core resources add `SearchOn`, `OrderBy`, `OrderByDescending` and `Where` ([relationships](relationships.md#the-related-resource)).
 - A field that refers to the resource is labelled with its singular label.
 
 ## Enabling pages

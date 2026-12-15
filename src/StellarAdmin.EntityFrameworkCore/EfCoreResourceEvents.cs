@@ -22,8 +22,15 @@ public class EfCoreResourceEvents<TEntity>
     ///     or otherwise shape the query for index pages, single-record loads, row details, and
     ///     resource references.
     /// </remarks>
-    public Func<EfCoreQueryContext<TEntity>, CancellationToken, Task> OnQuerying { get; set; } =
-        (_, _) => Task.CompletedTask;
+    public Func<EfCoreQueryContext<TEntity>, CancellationToken, Task> OnQuerying
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
 
     /// <summary>
     ///     Runs before a query executes.

@@ -16,19 +16,11 @@ public abstract class ResourceTableRowDetailPanelsBuilder<TResource>
 {
     private readonly List<ResourceRowDetailPanelOptions> _panels = [];
 
-    /// <summary>
-    ///     Gets the service collection that the panels' handlers are registered in.
-    /// </summary>
-    protected IServiceCollection Services { get; }
+    internal IServiceCollection Services { get; }
 
     internal IReadOnlyList<ResourceRowDetailPanelOptions> Panels => _panels;
 
-    /// <summary>
-    ///     Initializes a new instance of the
-    ///     <see cref="ResourceTableRowDetailPanelsBuilder{TResource}" /> class.
-    /// </summary>
-    /// <param name="services">The service collection to register the panels' handlers in.</param>
-    protected ResourceTableRowDetailPanelsBuilder(IServiceCollection services) =>
+    internal ResourceTableRowDetailPanelsBuilder(IServiceCollection services) =>
         Services = services;
 
     /// <summary>
@@ -156,25 +148,7 @@ public abstract class ResourceTableRowDetailPanelsBuilder<TResource>
         return name.ToString().TrimEnd('-');
     }
 
-    /// <summary>
-    ///     Adds a panel that shows a partial view.
-    /// </summary>
-    /// <param name="title">The title of the panel's tab.</param>
-    /// <param name="partialName">The partial view to render.</param>
-    /// <param name="loader">
-    ///     A delegate that loads the partial's model from the request's services and the row's key
-    ///     when the panel is first shown, and returns <see langword="null" /> when the record no
-    ///     longer exists; or <see langword="null" /> to use the record itself as the model.
-    /// </param>
-    /// <returns>A builder that configures the panel.</returns>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="title" /> or <paramref name="partialName" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     An empty or white space title or partial name is a configuration problem, and the panel
-    ///     is left out.
-    /// </remarks>
-    protected ResourceTableRowDetailPanelBuilder AddPanel(
+    internal ResourceTableRowDetailPanelBuilder AddPanel(
         string title,
         string partialName,
         Func<IServiceProvider, string, CancellationToken, Task<object?>>? loader

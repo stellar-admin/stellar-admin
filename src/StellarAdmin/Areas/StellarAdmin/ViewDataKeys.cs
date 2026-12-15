@@ -1,20 +1,10 @@
 namespace StellarAdmin.Areas.StellarAdmin;
 
-/// <summary>
-///     Provides the <c>ViewData</c> keys that the admin panel's views use.
-/// </summary>
-public static class ViewDataKeys
+internal static class ViewDataKeys
 {
-    /// <summary>
-    ///     Represents the key for the <see cref="Resources.Displays.FieldDisplay" /> of the field
-    ///     being rendered.
-    /// </summary>
-    public const string FieldDisplay = "StellarAdminFieldDisplay";
+    internal const string FieldDisplay = "StellarAdminFieldDisplay";
 
-    /// <summary>
-    ///     Represents the key for the data prepared for the display of the field being rendered.
-    /// </summary>
-    public const string FieldDisplayData = "StellarAdminFieldDisplayData";
+    internal const string FieldDisplayData = "StellarAdminFieldDisplayData";
 
     // The fields a refresh renders again when a field they depend on changes, and whether they render in a grid row
     internal const string DependentFields = "StellarAdminDependentFields";

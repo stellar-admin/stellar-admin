@@ -14,4 +14,6 @@ public class ResourceSearchOptions
     ///     <see langword="null" />.
     /// </value>
     public string? Placeholder { get; internal set; }
+
+    internal ResourceSearchOptions() { }
 }

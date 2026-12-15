@@ -200,7 +200,7 @@ public class FieldStateTests
     {
         // Arrange
         await using var sut = await CreateInputFieldsHost(fields =>
-            AddInputField(fields, editor).ReadOnly()
+            AddInputField(fields, editor, readOnly: true)
         );
         using var client = sut.CreateClient();
 
@@ -224,7 +224,7 @@ public class FieldStateTests
     {
         // Arrange
         await using var sut = await CreateInputFieldsHost(fields =>
-            AddInputField(fields, editor).Disabled()
+            AddInputField(fields, editor, disabled: true)
         );
         using var client = sut.CreateClient();
 
@@ -252,7 +252,7 @@ public class FieldStateTests
     {
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
-            AddChoiceField(fields, editor).ReadOnly()
+            AddChoiceField(fields, editor, readOnly: true)
         );
         using var client = sut.CreateClient();
 
@@ -279,7 +279,7 @@ public class FieldStateTests
     {
         // Arrange
         await using var sut = await CreateChoiceFieldsHost(fields =>
-            AddChoiceField(fields, editor).Disabled()
+            AddChoiceField(fields, editor, disabled: true)
         );
         using var client = sut.CreateClient();
 
@@ -479,35 +479,118 @@ public class FieldStateTests
         await Assert.That(select.QuerySelector("ui-select-clear")).IsNull();
     }
 
-    private static ResourceFieldBuilder<ChoiceFieldsModel> AddChoiceField(
+    private static void AddChoiceField(
         ResourceFieldsBuilder<ChoiceFieldsModel> fields,
-        string editor
-    ) =>
-        editor switch
+        string editor,
+        bool readOnly = false,
+        bool disabled = false
+    )
+    {
+        switch (editor)
         {
-            "select" => fields.Add(model => model.Cabin).UseNativeSelectEditor(),
-            "custom-select" => fields.Add(model => model.Cabin).UseSelectEditor(),
-            "radio-group" => fields.Add(model => model.Cabin).UseRadioGroupEditor(),
-            "segmented-control" => fields.Add(model => model.Cabin).UseSegmentedControlEditor(),
-            "toggle-group" => fields.Add(model => model.Cabin).UseToggleGroupEditor(),
-            "checkbox-group" => fields.Add(model => model.Cabins).UseCheckboxGroupEditor(),
-            _ => throw new ArgumentOutOfRangeException(nameof(editor)),
-        };
+            case "select":
+                ApplyState(
+                    fields.Add(model => model.Cabin).UseNativeSelectEditor(),
+                    readOnly,
+                    disabled
+                );
+                break;
+            case "custom-select":
+                ApplyState(fields.Add(model => model.Cabin).UseSelectEditor(), readOnly, disabled);
+                break;
+            case "radio-group":
+                ApplyState(
+                    fields.Add(model => model.Cabin).UseRadioGroupEditor(),
+                    readOnly,
+                    disabled
+                );
+                break;
+            case "segmented-control":
+                ApplyState(
+                    fields.Add(model => model.Cabin).UseSegmentedControlEditor(),
+                    readOnly,
+                    disabled
+                );
+                break;
+            case "toggle-group":
+                ApplyState(
+                    fields.Add(model => model.Cabin).UseToggleGroupEditor(),
+                    readOnly,
+                    disabled
+                );
+                break;
+            case "checkbox-group":
+                ApplyState(
+                    fields.Add(model => model.Cabins).UseCheckboxGroupEditor(),
+                    readOnly,
+                    disabled
+                );
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(editor));
+        }
+    }
 
-    private static ResourceFieldBuilder<InputFieldsModel> AddInputField(
+    private static void AddInputField(
         ResourceFieldsBuilder<InputFieldsModel> fields,
-        string editor
-    ) =>
-        editor switch
+        string editor,
+        bool readOnly = false,
+        bool disabled = false
+    )
+    {
+        switch (editor)
         {
-            "checkbox" => fields.Add(model => model.Insured).UseCheckboxEditor(),
-            "toggle" => fields.Add(model => model.Insured).UseToggleEditor(),
-            "text" => fields.Add(model => model.PromoCode),
-            "textarea" => fields.Add(model => model.Notes),
-            "date" => fields.Add(model => model.Departure),
-            "one-time-code" => fields.Add(model => model.BookingCode).UseOneTimeCodeEditor(),
-            _ => throw new ArgumentOutOfRangeException(nameof(editor)),
-        };
+            case "checkbox":
+                ApplyState(
+                    fields.Add(model => model.Insured).UseCheckboxEditor(),
+                    readOnly,
+                    disabled
+                );
+                break;
+            case "toggle":
+                ApplyState(
+                    fields.Add(model => model.Insured).UseToggleEditor(),
+                    readOnly,
+                    disabled
+                );
+                break;
+            case "text":
+                ApplyState(fields.Add(model => model.PromoCode), readOnly, disabled);
+                break;
+            case "textarea":
+                ApplyState(fields.Add(model => model.Notes), readOnly, disabled);
+                break;
+            case "date":
+                ApplyState(fields.Add(model => model.Departure), readOnly, disabled);
+                break;
+            case "one-time-code":
+                ApplyState(
+                    fields.Add(model => model.BookingCode).UseOneTimeCodeEditor(),
+                    readOnly,
+                    disabled
+                );
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(editor));
+        }
+    }
+
+    private static void ApplyState<TResource, TValue>(
+        ResourceFieldBuilder<TResource, TValue> field,
+        bool readOnly,
+        bool disabled
+    )
+    {
+        if (readOnly)
+        {
+            field.ReadOnly();
+        }
+
+        if (disabled)
+        {
+            field.Disabled();
+        }
+    }
 
     private static Task<WebApplication> CreateChoiceFieldsHost(
         Action<ResourceFieldsBuilder<ChoiceFieldsModel>> configureFields

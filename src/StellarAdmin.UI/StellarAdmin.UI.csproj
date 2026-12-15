@@ -39,6 +39,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="StellarAdmin" />
+    <InternalsVisibleTo Include="StellarAdmin.Tests" />
+    <InternalsVisibleTo Include="StellarAdmin.UI.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="wwwroot\" />
   </ItemGroup>
 

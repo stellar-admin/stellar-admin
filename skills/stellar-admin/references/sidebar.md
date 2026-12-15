@@ -43,25 +43,28 @@ Items for resources the user isn't authorized for are hidden automatically ([aut
 
 ## Custom links
 
-Link to the app's own pages, MVC actions or any URL with `AddSidebarLink` (target types in `StellarAdmin.Sidebar`):
+Link to the app's own pages, MVC actions or any URL with `ConfigureSidebar` and `AddLink` (target types in `StellarAdmin.Sidebar`):
 
 ```csharp
 using StellarAdmin.Sidebar;
 
-admin.AddSidebarLink("Departures this week", SidebarLinkTarget.Page("/Admin/Departures"), link =>
+admin.ConfigureSidebar(sidebar =>
 {
-    link.Group = "Sales";
-    link.Icon = "calendar";
-    link.Order = 3;
-    link.RequireAuthorization(policy => policy.RequireRole("Sales"));
-});
+    sidebar.AddLink("Departures this week", SidebarLinkTarget.Page("/Admin/Departures"), link =>
+    {
+        link.Group = "Sales";
+        link.Icon = "calendar";
+        link.Order = 3;
+        link.RequireAuthorization(policy => policy.RequireRole("Sales"));
+    });
 
-admin.AddSidebarLink("Invoices", SidebarLinkTarget.Action("Index", "Invoices"));
+    sidebar.AddLink("Invoices", SidebarLinkTarget.Action("Index", "Invoices"));
 
-admin.AddSidebarLink("Help centre", SidebarLinkTarget.Url("https://help.voyager.travel"), link =>
-{
-    link.Group = "Help";
-    link.OpenInNewTab = true;
+    sidebar.AddLink("Help centre", SidebarLinkTarget.Url("https://help.voyager.travel"), link =>
+    {
+        link.Group = "Help";
+        link.OpenInNewTab = true;
+    });
 });
 ```
 
@@ -78,15 +81,18 @@ admin.AddSidebarLink("Help centre", SidebarLinkTarget.Url("https://help.voyager.
 - Within a group, items with an `Order` come first, ascending. Items without one follow in the order their resources and links are added, so writing the calls in the order you want is usually enough.
 - At the top level, groups and ungrouped links sort the same way: by the group's or link's `Order`, then in the order the link or the group's first item is added.
 
-Set a group's order, or sort its items by label, with `ConfigureSidebarGroup`. Configuring a group doesn't add it. It appears when a resource or link is in it:
+Set a group's order, or sort its items by label, with `ConfigureGroup` inside `ConfigureSidebar`. Configuring a group doesn't add it. It appears when a resource or link is in it:
 
 ```csharp
-admin.ConfigureSidebarGroup("Catalogue", group => group.Order = 1);
-admin.ConfigureSidebarGroup("Sales", group => group.Order = 2);
-admin.ConfigureSidebarGroup("Settings", group => group.SortItemsByLabel = true);
+admin.ConfigureSidebar(sidebar =>
+{
+    sidebar.ConfigureGroup("Catalogue", group => group.Order = 1);
+    sidebar.ConfigureGroup("Sales", group => group.Order = 2);
+    sidebar.ConfigureGroup("Settings", group => group.SortItemsByLabel = true);
+});
 ```
 
-Sort every group and item by label with `ConfigureSidebar`. Anything with an `Order` still comes first, and a group's `SortItemsByLabel` overrides the panel's:
+Sort every group and item by label on `ConfigureSidebar`. Anything with an `Order` still comes first, and a group's `SortItemsByLabel` overrides the panel's:
 
 ```csharp
 admin.ConfigureSidebar(sidebar =>
@@ -96,7 +102,7 @@ admin.ConfigureSidebar(sidebar =>
 });
 ```
 
-Labels sort ignoring case, in the current culture. Items and groups from an `ISidebarItemsProvider` follow those added with `AddEfCoreResource`, `AddResource` or `AddSidebarLink` when nothing else orders them.
+Labels sort ignoring case, in the current culture. Items and groups from an `ISidebarItemsProvider` follow those added with `AddEfCoreResource`, `AddResource` or `AddLink` when nothing else orders them.
 
 ## Items from code
 

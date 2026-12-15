@@ -67,13 +67,17 @@ public sealed class ResourceCardsDataLayoutBuilder<TResource>
     ///     Enables paging on the cards.
     /// </summary>
     /// <returns>A builder that configures paging.</returns>
-    public ResourceCardsPagingBuilder<TResource> EnablePaging()
+    public ResourceCardsPagingBuilder EnablePaging()
     {
         Services.Configure<ResourceOptions<TResource>>(options =>
             options.Index.GetCards(LayoutKey).Paging = new()
         );
 
-        return new(Services, LayoutKey);
+        return new(action =>
+            Services.Configure<ResourceOptions<TResource>>(options =>
+                action(options.Index.GetCards(LayoutKey).Paging!)
+            )
+        );
     }
 
     /// <summary>
@@ -85,7 +89,7 @@ public sealed class ResourceCardsDataLayoutBuilder<TResource>
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
     public ResourceCardsDataLayoutBuilder<TResource> EnablePaging(
-        Action<ResourceCardsPagingBuilder<TResource>> configure
+        Action<ResourceCardsPagingBuilder> configure
     )
     {
         ArgumentNullException.ThrowIfNull(configure);
@@ -106,11 +110,17 @@ public sealed class ResourceCardsDataLayoutBuilder<TResource>
     ///     <paramref name="configure" /> is <see langword="null" />.
     /// </exception>
     public ResourceCardsDataLayoutBuilder<TResource> RowActions(
-        Action<ResourceRowActionsBuilder<TResource>> configure
+        Action<ResourceRowActionsBuilder> configure
     )
     {
         ArgumentNullException.ThrowIfNull(configure);
-        configure(new(Services, index => index.GetCards(LayoutKey).RowActions));
+        configure(
+            new(action =>
+                Services.Configure<ResourceOptions<TResource>>(options =>
+                    action(options.Index.GetCards(LayoutKey).RowActions)
+                )
+            )
+        );
 
         return this;
     }

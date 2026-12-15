@@ -3,7 +3,7 @@ namespace StellarAdmin.UI;
 /// <summary>
 ///     Holds additional CSS classes for the parts of a rich text editor.
 /// </summary>
-public class RichTextEditorClassNames : FieldClassNames
+public sealed class RichTextEditorClassNames : FieldClassNames
 {
     /// <summary>
     ///     Gets or sets additional CSS classes for the editor's container.

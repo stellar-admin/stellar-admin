@@ -29,7 +29,7 @@ public sealed class EfCoreResourceTableDataLayoutBuilder<TEntity>
     /// <remarks>
     ///     Two or more panels are shown in an accordion unless <c>PanelLayout</c> sets another layout.
     /// </remarks>
-    public ResourceTableRowDetailsBuilder<TEntity> EnableRowDetails(
+    public ResourceTableRowDetailsBuilder EnableRowDetails(
         Action<EfCoreResourceTableRowDetailPanelsBuilder<TEntity>> panels
     )
     {
@@ -57,7 +57,7 @@ public sealed class EfCoreResourceTableDataLayoutBuilder<TEntity>
     /// <exception cref="ArgumentException">
     ///     <paramref name="partialName" /> is empty or whitespace.
     /// </exception>
-    public ResourceTableRowDetailsBuilder<TEntity> EnableRowDetails<TModel>(
+    public ResourceTableRowDetailsBuilder EnableRowDetails<TModel>(
         string partialName,
         Expression<Func<TEntity, TModel>> select
     )
@@ -88,7 +88,7 @@ public sealed class EfCoreResourceTableDataLayoutBuilder<TEntity>
     public EfCoreResourceTableDataLayoutBuilder<TEntity> EnableRowDetails<TModel>(
         string partialName,
         Expression<Func<TEntity, TModel>> select,
-        Action<ResourceTableRowDetailsBuilder<TEntity>> configure
+        Action<ResourceTableRowDetailsBuilder> configure
     )
     {
         ArgumentNullException.ThrowIfNull(configure);
@@ -114,7 +114,7 @@ public sealed class EfCoreResourceTableDataLayoutBuilder<TEntity>
     /// </remarks>
     public EfCoreResourceTableDataLayoutBuilder<TEntity> EnableRowDetails(
         Action<EfCoreResourceTableRowDetailPanelsBuilder<TEntity>> panels,
-        Action<ResourceTableRowDetailsBuilder<TEntity>> configure
+        Action<ResourceTableRowDetailsBuilder> configure
     )
     {
         ArgumentNullException.ThrowIfNull(configure);

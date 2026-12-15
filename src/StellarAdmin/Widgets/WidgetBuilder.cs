@@ -210,11 +210,11 @@ public sealed class WidgetBuilder<TContext>
     /// <exception cref="ArgumentNullException">
     ///     <paramref name="predicate" /> is <see langword="null" />.
     /// </exception>
-    public WidgetBuilder<TContext> ShowWhen(Func<TContext, bool> predicate)
+    public WidgetBuilder<TContext> VisibleWhen(Func<TContext, bool> predicate)
     {
         ArgumentNullException.ThrowIfNull(predicate);
 
-        _options.ShowWhen = context => predicate((TContext)context);
+        _options.VisibleWhen = context => predicate((TContext)context);
 
         return this;
     }

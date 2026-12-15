@@ -91,20 +91,7 @@ public sealed class FormFieldOptions : FormItemOptions
         PropertyPath = Array.AsReadOnly((PropertyInfo[])propertyPath.Clone());
     }
 
-    /// <summary>
-    ///     Takes the items of the field's editor from a resource, when the editor is a choice or
-    ///     lookup editor without items, or the field has no editor.
-    /// </summary>
-    /// <param name="resourceType">The type of the resource.</param>
-    /// <exception cref="ArgumentNullException">
-    ///     <paramref name="resourceType" /> is <see langword="null" />.
-    /// </exception>
-    /// <remarks>
-    ///     Integrations call it from a post-configuration callback for a field whose related records
-    ///     they know, such as from a foreign key. An editor with items keeps them. A field with no
-    ///     editor gets a lookup select editor when the resource is registered.
-    /// </remarks>
-    public void InferResource(Type resourceType)
+    internal void InferResource(Type resourceType)
     {
         ArgumentNullException.ThrowIfNull(resourceType);
 

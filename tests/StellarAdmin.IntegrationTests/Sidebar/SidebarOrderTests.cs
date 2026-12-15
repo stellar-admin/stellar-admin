@@ -19,20 +19,22 @@ public class SidebarOrderTests
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
-        {
-            admin.AddSidebarLink(
-                "Revenue",
-                SidebarLinkTarget.Url("/revenue"),
-                link => link.Group = "Analytics"
-            );
-            admin.AddSidebarLink(
-                "Deals",
-                SidebarLinkTarget.Url("/deals"),
-                link => link.Group = "Sales"
-            );
-            admin.ConfigureSidebarGroup("Sales", group => group.Order = 2);
-            admin.ConfigureSidebarGroup("Analytics", group => group.Order = 1);
-        });
+            admin.ConfigureSidebar(sidebar =>
+            {
+                sidebar.AddLink(
+                    "Revenue",
+                    SidebarLinkTarget.Url("/revenue"),
+                    link => link.Group = "Analytics"
+                );
+                sidebar.AddLink(
+                    "Deals",
+                    SidebarLinkTarget.Url("/deals"),
+                    link => link.Group = "Sales"
+                );
+                sidebar.ConfigureGroup("Sales", group => group.Order = 2);
+                sidebar.ConfigureGroup("Analytics", group => group.Order = 1);
+            })
+        );
         using var client = sut.GetTestClient();
 
         // Act
@@ -49,14 +51,16 @@ public class SidebarOrderTests
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
-        {
-            admin.AddSidebarLink("Help", SidebarLinkTarget.Url("/help"));
-            admin.AddSidebarLink(
-                "Dashboard",
-                SidebarLinkTarget.Url("/dashboard"),
-                link => link.Order = 1
-            );
-        });
+            admin.ConfigureSidebar(sidebar =>
+            {
+                sidebar.AddLink("Help", SidebarLinkTarget.Url("/help"));
+                sidebar.AddLink(
+                    "Dashboard",
+                    SidebarLinkTarget.Url("/dashboard"),
+                    link => link.Order = 1
+                );
+            })
+        );
         using var client = sut.GetTestClient();
 
         // Act
@@ -74,10 +78,12 @@ public class SidebarOrderTests
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
         {
-            admin.AddSidebarLink(
-                "Reports",
-                SidebarLinkTarget.Url("/reports"),
-                link => link.Group = "Resources"
+            admin.ConfigureSidebar(sidebar =>
+                sidebar.AddLink(
+                    "Reports",
+                    SidebarLinkTarget.Url("/reports"),
+                    link => link.Group = "Resources"
+                )
             );
             admin.AddResource<CustomProduct>(
                 "catalog",
@@ -104,25 +110,27 @@ public class SidebarOrderTests
     {
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
-        {
-            admin.AddSidebarLink(
-                "Deals",
-                SidebarLinkTarget.Url("/deals"),
-                link => link.Group = "Sales"
-            );
-            admin.AddSidebarLink("Help", SidebarLinkTarget.Url("/help"));
-            admin.AddSidebarLink(
-                "Revenue",
-                SidebarLinkTarget.Url("/revenue"),
-                link => link.Group = "Analytics"
-            );
-            admin.AddSidebarLink(
-                "Dashboard",
-                SidebarLinkTarget.Url("/dashboard"),
-                link => link.Order = 1
-            );
-            admin.ConfigureSidebar(sidebar => sidebar.SortGroupsByLabel = true);
-        });
+            admin.ConfigureSidebar(sidebar =>
+            {
+                sidebar.AddLink(
+                    "Deals",
+                    SidebarLinkTarget.Url("/deals"),
+                    link => link.Group = "Sales"
+                );
+                sidebar.AddLink("Help", SidebarLinkTarget.Url("/help"));
+                sidebar.AddLink(
+                    "Revenue",
+                    SidebarLinkTarget.Url("/revenue"),
+                    link => link.Group = "Analytics"
+                );
+                sidebar.AddLink(
+                    "Dashboard",
+                    SidebarLinkTarget.Url("/dashboard"),
+                    link => link.Order = 1
+                );
+                sidebar.SortGroupsByLabel = true;
+            })
+        );
         using var client = sut.GetTestClient();
 
         // Act
@@ -164,8 +172,11 @@ public class SidebarOrderTests
         await using var sut = await StellarAdminTestHost.CreateAsync(configureAdmin: admin =>
         {
             AddResourceLinks(admin);
-            admin.ConfigureSidebar(sidebar => sidebar.SortItemsByLabel = true);
-            admin.ConfigureSidebarGroup("Resources", group => group.SortItemsByLabel = false);
+            admin.ConfigureSidebar(sidebar =>
+            {
+                sidebar.SortItemsByLabel = true;
+                sidebar.ConfigureGroup("Resources", group => group.SortItemsByLabel = false);
+            });
         });
         using var client = sut.GetTestClient();
 
@@ -180,24 +191,27 @@ public class SidebarOrderTests
 
     private static void AddResourceLinks(StellarAdminBuilder admin)
     {
-        admin.AddSidebarLink(
-            "Zones",
-            SidebarLinkTarget.Url("/zones"),
-            link => link.Group = "Resources"
-        );
-        admin.AddSidebarLink(
-            "alerts",
-            SidebarLinkTarget.Url("/alerts"),
-            link => link.Group = "Resources"
-        );
-        admin.AddSidebarLink(
-            "Status",
-            SidebarLinkTarget.Url("/status"),
-            link =>
-            {
-                link.Group = "Resources";
-                link.Order = 1;
-            }
-        );
+        admin.ConfigureSidebar(sidebar =>
+        {
+            sidebar.AddLink(
+                "Zones",
+                SidebarLinkTarget.Url("/zones"),
+                link => link.Group = "Resources"
+            );
+            sidebar.AddLink(
+                "alerts",
+                SidebarLinkTarget.Url("/alerts"),
+                link => link.Group = "Resources"
+            );
+            sidebar.AddLink(
+                "Status",
+                SidebarLinkTarget.Url("/status"),
+                link =>
+                {
+                    link.Group = "Resources";
+                    link.Order = 1;
+                }
+            );
+        });
     }
 }

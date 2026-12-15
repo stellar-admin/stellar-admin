@@ -14,7 +14,9 @@ public class HostPageLayoutTests
         // Arrange
         await using var sut = await StellarAdminTestHost.CreateAsync(
             configureAdmin: admin =>
-                admin.AddSidebarLink("Sales report", SidebarLinkTarget.Page("/SalesReport")),
+                admin.ConfigureSidebar(sidebar =>
+                    sidebar.AddLink("Sales report", SidebarLinkTarget.Page("/SalesReport"))
+                ),
             configureApp: app => app.MapRazorPages()
         );
         using var client = sut.GetTestClient();

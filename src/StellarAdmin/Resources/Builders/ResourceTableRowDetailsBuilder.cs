@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Diagnostics;
 using StellarAdmin.Resources.Options;
 using StellarAdmin.UI;
@@ -8,11 +7,9 @@ namespace StellarAdmin.Resources.Builders;
 /// <summary>
 ///     Configures how index rows expand to show their details.
 /// </summary>
-/// <typeparam name="TResource">The type of the resource the index lists.</typeparam>
-public sealed class ResourceTableRowDetailsBuilder<TResource>
+public sealed class ResourceTableRowDetailsBuilder
 {
-    private readonly IServiceCollection _services;
-    private readonly string _tableKey;
+    private readonly Action<Action<ResourceRowDetailsOptions>> _configure;
 
     /// <summary>
     ///     Sets a value that indicates whether details animate open and closed.
@@ -133,14 +130,8 @@ public sealed class ResourceTableRowDetailsBuilder<TResource>
         set => Configure(options => options.Toggle = value);
     }
 
-    internal ResourceTableRowDetailsBuilder(IServiceCollection services, string tableKey)
-    {
-        _services = services;
-        _tableKey = tableKey;
-    }
+    internal ResourceTableRowDetailsBuilder(Action<Action<ResourceRowDetailsOptions>> configure) =>
+        _configure = configure;
 
-    private void Configure(Action<ResourceRowDetailsOptions> configure) =>
-        _services.Configure<ResourceOptions<TResource>>(options =>
-            configure(options.Index.GetOrAddTable(_tableKey).RowDetails!)
-        );
+    private void Configure(Action<ResourceRowDetailsOptions> configure) => _configure(configure);
 }

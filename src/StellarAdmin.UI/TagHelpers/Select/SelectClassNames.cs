@@ -3,7 +3,7 @@ namespace StellarAdmin.UI;
 /// <summary>
 ///     Specifies additional CSS classes for the parts of a select.
 /// </summary>
-public class SelectClassNames : FieldClassNames
+public sealed class SelectClassNames : FieldClassNames
 {
     /// <summary>
     ///     Gets or sets additional CSS classes for the select root element.

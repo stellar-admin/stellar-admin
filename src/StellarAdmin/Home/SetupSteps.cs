@@ -235,7 +235,10 @@ internal static class SetupSteps
             });
 
             // In AddStellarAdmin
-            admin.AddSidebarLink("Reports", SidebarLinkTarget.Page("/Reports"));
+            admin.ConfigureSidebar(sidebar =>
+            {
+                sidebar.AddLink("Reports", SidebarLinkTarget.Page("/Reports"));
+            });
             """,
             "Organise the StellarAdmin sidebar: put related resources in groups, give each an icon, and add links to our own admin pages if we have any.",
             new("Sidebar docs", ReferencesUrl + "sidebar.md#groups-and-order")

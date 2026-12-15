@@ -28,7 +28,7 @@ public sealed class PageHeaderTagHelper : StellarAdminTagHelperBase
     ///     edges. On a narrow screen it hides its breadcrumb and description.
     /// </remarks>
     [HtmlAttributeName("sticky")]
-    public bool Sticky { get; set; }
+    public bool? Sticky { get; set; }
 
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
@@ -38,7 +38,7 @@ public sealed class PageHeaderTagHelper : StellarAdminTagHelperBase
 
         output.Attributes.SetAttribute("data-slot", "page-header");
 
-        if (Sticky)
+        if (Sticky == true)
         {
             output.Attributes.SetAttribute("data-sticky", "");
         }
