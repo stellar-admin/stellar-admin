@@ -192,6 +192,93 @@ internal static class ProductResourceRegistration
                             || (product.Details.Sku != null && product.Details.Sku.Contains(term)),
                     search => search.Description = "Matches product name or SKU."
                 );
+                // UI != MCP: explicit MCP create and edit allowlists (delete stays disabled for MCP)
+                mcp.AllowCreate(create =>
+                {
+                    create.Fields(fields =>
+                    {
+                        fields.Add(
+                            product => product.Name,
+                            f => f.Description = "Product display name (up to 100 characters)."
+                        );
+                        fields.Add(
+                            product => product.Price,
+                            f =>
+                            {
+                                f.Description = "Unit price in USD (between 0.01 and 1,000,000).";
+                                f.Required = true;
+                            }
+                        );
+                        fields.Add(
+                            product => product.CategoryId,
+                            f => f.Description = "Category ID (nullable)."
+                        );
+                        fields.Add(
+                            product => product.Details.Sku,
+                            f => f.Description = "Warehouse SKU identifier."
+                        );
+                        fields.Add(
+                            product => product.Tags,
+                            f => f.Description = "List of tag IDs to associate with the product."
+                        );
+                    });
+                });
+                mcp.AllowEdit(edit =>
+                {
+                    edit.Fields(fields =>
+                    {
+                        fields.Add(
+                            product => product.Name,
+                            f => f.Description = "Updated product display name."
+                        );
+                        fields.Add(
+                            product => product.Price,
+                            f =>
+                                f.Description =
+                                    "Unit price in USD. Must be positive and cannot drop by more than 50% in one change."
+                        );
+                        fields.Add(
+                            product => product.CategoryId,
+                            f => f.Description = "Category ID (nullable)."
+                        );
+                        fields.Add(
+                            product => product.Details.Sku,
+                            f => f.Description = "Warehouse SKU identifier."
+                        );
+                        fields.Add(
+                            product => product.Tags,
+                            f => f.Description = "Replacement list of tag IDs."
+                        );
+                    });
+                    edit.Events(events =>
+                    {
+                        events.OnUpdating = (context, _) =>
+                        {
+                            if (context.Entity.Price <= 0)
+                            {
+                                context.Fail(
+                                    product => product.Price,
+                                    "Price must be greater than zero."
+                                );
+                            }
+                            else
+                            {
+                                var originalPrice = context.Entry.OriginalValues.GetValue<decimal>(
+                                    nameof(Product.Price)
+                                );
+                                if (originalPrice > 0 && context.Entity.Price < originalPrice / 2m)
+                                {
+                                    context.Fail(
+                                        product => product.Price,
+                                        "Price cannot drop by more than 50% in a single change."
+                                    );
+                                }
+                            }
+
+                            return Task.CompletedTask;
+                        };
+                    });
+                });
             });
             // Two tables the switcher at the end of the controls row moves between: the catalog, and prices from the
             // most expensive. The scopes, search and widgets are shared, so they carry over when switching

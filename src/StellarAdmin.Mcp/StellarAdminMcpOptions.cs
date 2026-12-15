@@ -11,4 +11,6 @@ internal sealed class StellarAdminMcpOptions
     internal int DefaultPageSize { get; set; } = 25;
 
     internal int MaxPageSize { get; set; } = 100;
+
+    internal bool ReadOnly { get; set; }
 }

@@ -21,7 +21,13 @@ internal interface IMcpResourceAdapter
         CancellationToken cancellationToken
     );
 
-    McpResourceDescription Describe();
+    Task<McpCapabilities> GetCapabilitiesAsync(
+        ClaimsPrincipal user,
+        IAuthorizationService? authorizationService,
+        CancellationToken cancellationToken
+    );
+
+    McpResourceDescription Describe(McpCapabilities capabilities);
 
     Task<McpToolOutcome<McpListResult>> ListAsync(
         McpListRequest request,
@@ -29,6 +35,22 @@ internal interface IMcpResourceAdapter
     );
 
     Task<McpToolOutcome<McpRecordResult>> GetAsync(
+        string key,
+        CancellationToken cancellationToken
+    );
+
+    Task<McpToolOutcome<McpMutationResult>> CreateAsync(
+        JsonElement values,
+        CancellationToken cancellationToken
+    );
+
+    Task<McpToolOutcome<McpMutationResult>> UpdateAsync(
+        string key,
+        JsonElement values,
+        CancellationToken cancellationToken
+    );
+
+    Task<McpToolOutcome<McpMutationResult>> DeleteAsync(
         string key,
         CancellationToken cancellationToken
     );
@@ -40,11 +62,22 @@ internal sealed record McpToolOutcome<T>(T? Value, McpError? Error)
 
     internal static McpToolOutcome<T> Ok(T value) => new(value, null);
 
-    internal static McpToolOutcome<T> Fail(string code, string message, string? hint = null) =>
-        new(default, new(code, message, hint));
+    internal static McpToolOutcome<T> Fail(
+        string code,
+        string message,
+        string? hint = null,
+        IReadOnlyList<McpValidationError>? validationErrors = null
+    ) => new(default, new(code, message, hint, validationErrors));
 }
 
-internal sealed record McpError(string Error, string Message, string? Hint = null);
+internal sealed record McpError(
+    string Error,
+    string Message,
+    string? Hint = null,
+    IReadOnlyList<McpValidationError>? ValidationErrors = null
+);
+
+internal sealed record McpValidationError(string? Field, string Message);
 
 internal sealed record McpResourceSummary(
     string Resource,
@@ -67,7 +100,9 @@ internal sealed record McpResourceDescription(
     McpSortDescription? DefaultSort,
     int DefaultPageSize,
     int MaxPageSize,
-    IReadOnlyList<McpFieldDescription> Fields
+    IReadOnlyList<McpFieldDescription> Fields,
+    McpWriteOperationDescription? Create = null,
+    McpWriteOperationDescription? Update = null
 );
 
 internal sealed record McpScopeDescription(
@@ -91,6 +126,20 @@ internal sealed record McpFieldDescription(
     bool Filterable,
     IReadOnlyList<string> FilterOperators,
     bool Sortable
+);
+
+internal sealed record McpWriteOperationDescription(
+    IReadOnlyList<McpWriteFieldDescription> Fields
+);
+
+internal sealed record McpWriteFieldDescription(
+    string Name,
+    string Type,
+    bool Nullable,
+    bool Required,
+    string? Description,
+    IReadOnlyList<string>? EnumValues,
+    string? ReferenceResource
 );
 
 internal sealed record McpListRequest(
@@ -122,4 +171,12 @@ internal sealed record McpRecordResult(
     string Key,
     string? Title,
     JsonObject Record
+);
+
+internal sealed record McpMutationResult(
+    string Resource,
+    string Status,
+    string Key,
+    string? Title,
+    JsonObject? Record
 );

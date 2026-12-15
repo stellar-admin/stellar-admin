@@ -50,6 +50,18 @@ public sealed class StellarAdminMcpBuilder
     }
 
     /// <summary>
+    ///     Sets whether the MCP server runs in global read-only mode.
+    /// </summary>
+    /// <value>
+    ///     When <see langword="true" />, write and delete tools are never advertised or executable regardless of
+    ///     per-resource configuration. The default is <see langword="false" />.
+    /// </value>
+    public bool ReadOnly
+    {
+        set => _services.Configure<StellarAdminMcpOptions>(options => options.ReadOnly = value);
+    }
+
+    /// <summary>
     ///     Sets the server name advertised to MCP clients.
     /// </summary>
     /// <value>

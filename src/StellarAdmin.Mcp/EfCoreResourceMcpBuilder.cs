@@ -56,6 +56,53 @@ public sealed class EfCoreResourceMcpBuilder<TEntity>
     }
 
     /// <summary>
+    ///     Enables MCP record creation (<c>create_record</c>) for this resource.
+    /// </summary>
+    /// <param name="configure">A delegate that configures writable fields, events, and authorization.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public EfCoreResourceMcpBuilder<TEntity> AllowCreate(
+        Action<EfCoreMcpCreateBuilder<TEntity>> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options => options.Create ??= new());
+        configure(new(_services));
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Enables MCP record deletion (<c>delete_record</c>) for this resource.
+    /// </summary>
+    /// <param name="configure">An optional delegate that configures delete events and authorization.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public EfCoreResourceMcpBuilder<TEntity> AllowDelete(
+        Action<EfCoreMcpDeleteBuilder<TEntity>>? configure = null
+    )
+    {
+        _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options => options.Delete ??= new());
+        configure?.Invoke(new(_services));
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Enables MCP record updates (<c>update_record</c>) for this resource with patch semantics.
+    /// </summary>
+    /// <param name="configure">A delegate that configures patchable fields, events, and authorization.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public EfCoreResourceMcpBuilder<TEntity> AllowEdit(
+        Action<EfCoreMcpEditBuilder<TEntity>> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options => options.Edit ??= new());
+        configure(new(_services));
+
+        return this;
+    }
+
+    /// <summary>
     ///     Sets the default sort order used by <c>list_records</c> when the caller does not specify a sort.
     /// </summary>
     /// <typeparam name="TKey">The type of the sort key.</typeparam>

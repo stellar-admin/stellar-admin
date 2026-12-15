@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Resources;
 
 namespace StellarAdmin.Mcp;
@@ -8,13 +9,19 @@ internal sealed class EfCoreResourceMcpOptions<TEntity>
 {
     internal List<object> AuthorizationMetadata { get; } = [];
 
+    internal EfCoreMcpCreateOptions<TEntity>? Create { get; set; }
+
     internal int? DefaultPageSize { get; set; }
 
     internal string? DefaultScope { get; set; }
 
     internal EfCoreMcpSort? DefaultSort { get; set; }
 
+    internal EfCoreMcpDeleteOptions<TEntity>? Delete { get; set; }
+
     internal string? Description { get; set; }
+
+    internal EfCoreMcpEditOptions<TEntity>? Edit { get; set; }
 
     internal HashSet<string> ExcludedPaths { get; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -30,6 +37,52 @@ internal sealed class EfCoreResourceMcpOptions<TEntity>
     internal List<EfCoreMcpScope<TEntity>> Scopes { get; } = [];
 
     internal EfCoreMcpSearch<TEntity>? Search { get; set; }
+}
+
+internal sealed class EfCoreMcpWriteFieldSet
+{
+    internal HashSet<string> ExcludedPaths { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    internal List<EfCoreMcpExplicitWriteField> ExplicitFields { get; } = [];
+
+    internal Dictionary<string, List<Action<McpWriteFieldOptions>>> FieldConfigurations { get; } =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    internal bool IncludeAllScalarFields { get; set; }
+}
+
+internal sealed record EfCoreMcpExplicitWriteField(
+    string PropertyPath,
+    LambdaExpression Selector,
+    Action<McpWriteFieldOptions>? Configure
+);
+
+internal sealed class EfCoreMcpCreateOptions<TEntity>
+    where TEntity : class
+{
+    internal List<object> AuthorizationMetadata { get; } = [];
+
+    internal EfCoreCreateEvents<TEntity, TEntity>? Events { get; set; }
+
+    internal EfCoreMcpWriteFieldSet Fields { get; } = new();
+}
+
+internal sealed class EfCoreMcpEditOptions<TEntity>
+    where TEntity : class
+{
+    internal List<object> AuthorizationMetadata { get; } = [];
+
+    internal EfCoreEditEvents<TEntity, TEntity>? Events { get; set; }
+
+    internal EfCoreMcpWriteFieldSet Fields { get; } = new();
+}
+
+internal sealed class EfCoreMcpDeleteOptions<TEntity>
+    where TEntity : class
+{
+    internal List<object> AuthorizationMetadata { get; } = [];
+
+    internal EfCoreDeleteEvents<TEntity>? Events { get; set; }
 }
 
 internal sealed record EfCoreMcpSort(

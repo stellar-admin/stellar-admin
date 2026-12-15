@@ -1,6 +1,19 @@
 #nullable enable
 StellarAdmin.Mcp.EfCoreMcpAllFieldsBuilder<TEntity>
 StellarAdmin.Mcp.EfCoreMcpAllFieldsBuilder<TEntity>.Exclude<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! property) -> StellarAdmin.Mcp.EfCoreMcpAllFieldsBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpAllWriteFieldsBuilder<TEntity>
+StellarAdmin.Mcp.EfCoreMcpAllWriteFieldsBuilder<TEntity>.Exclude<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! selector) -> StellarAdmin.Mcp.EfCoreMcpAllWriteFieldsBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity>
+StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity>.Events(System.Action<StellarAdmin.EntityFrameworkCore.EfCoreCreateEvents<TEntity!, TEntity!>!>! configure) -> StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity>.Fields(System.Action<StellarAdmin.Mcp.EfCoreMcpWriteFieldsBuilder<TEntity!>!>! configure) -> StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity>.RequireAuthorization(params string![]! policyNames) -> StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity>
+StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity>.Events(System.Action<StellarAdmin.EntityFrameworkCore.EfCoreDeleteEvents<TEntity!>!>! configure) -> StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity>.RequireAuthorization(params string![]! policyNames) -> StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity>
+StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity>.Events(System.Action<StellarAdmin.EntityFrameworkCore.EfCoreEditEvents<TEntity!, TEntity!>!>! configure) -> StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity>.Fields(System.Action<StellarAdmin.Mcp.EfCoreMcpWriteFieldsBuilder<TEntity!>!>! configure) -> StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity>.RequireAuthorization(params string![]! policyNames) -> StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity!>!
 StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity>
 StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! property, System.Action<StellarAdmin.Mcp.McpFieldOptions!>? configure = null) -> StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity!>!
 StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity>.AddAll() -> StellarAdmin.Mcp.EfCoreMcpAllFieldsBuilder<TEntity!>!
@@ -8,7 +21,14 @@ StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity>.Configure<TProperty>(System.Lin
 StellarAdmin.Mcp.EfCoreMcpScopesBuilder<TEntity>
 StellarAdmin.Mcp.EfCoreMcpScopesBuilder<TEntity>.Add(string! key, string! label, System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>? filter = null, System.Action<StellarAdmin.Mcp.McpScopeOptions!>? configure = null) -> StellarAdmin.Mcp.EfCoreMcpScopesBuilder<TEntity!>!
 StellarAdmin.Mcp.EfCoreMcpScopesBuilder<TEntity>.DefaultScope.set -> void
+StellarAdmin.Mcp.EfCoreMcpWriteFieldsBuilder<TEntity>
+StellarAdmin.Mcp.EfCoreMcpWriteFieldsBuilder<TEntity>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! selector, System.Action<StellarAdmin.Mcp.McpWriteFieldOptions!>? configure = null) -> StellarAdmin.Mcp.EfCoreMcpWriteFieldsBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpWriteFieldsBuilder<TEntity>.AddAll() -> StellarAdmin.Mcp.EfCoreMcpAllWriteFieldsBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpWriteFieldsBuilder<TEntity>.Configure<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! selector, System.Action<StellarAdmin.Mcp.McpWriteFieldOptions!>! configure) -> StellarAdmin.Mcp.EfCoreMcpWriteFieldsBuilder<TEntity!>!
 StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.AllowCreate(System.Action<StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity!>!>! configure) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.AllowDelete(System.Action<StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity!>!>? configure = null) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.AllowEdit(System.Action<StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity!>!>! configure) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
 StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.DefaultPageSize.set -> void
 StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.DefaultSortBy<TKey>(System.Linq.Expressions.Expression<System.Func<TEntity!, TKey>!>! selector, StellarAdmin.Resources.ResourceSortDirection direction = StellarAdmin.Resources.ResourceSortDirection.Ascending) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
 StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.Description.set -> void
@@ -36,10 +56,17 @@ StellarAdmin.Mcp.McpSearchOptions
 StellarAdmin.Mcp.McpSearchOptions.Description.get -> string?
 StellarAdmin.Mcp.McpSearchOptions.Description.set -> void
 StellarAdmin.Mcp.McpSearchOptions.McpSearchOptions() -> void
+StellarAdmin.Mcp.McpWriteFieldOptions
+StellarAdmin.Mcp.McpWriteFieldOptions.Description.get -> string?
+StellarAdmin.Mcp.McpWriteFieldOptions.Description.set -> void
+StellarAdmin.Mcp.McpWriteFieldOptions.McpWriteFieldOptions() -> void
+StellarAdmin.Mcp.McpWriteFieldOptions.Required.get -> bool?
+StellarAdmin.Mcp.McpWriteFieldOptions.Required.set -> void
 StellarAdmin.Mcp.StellarAdminMcpBuilder
 StellarAdmin.Mcp.StellarAdminMcpBuilder.DefaultPageSize.set -> void
 StellarAdmin.Mcp.StellarAdminMcpBuilder.Instructions.set -> void
 StellarAdmin.Mcp.StellarAdminMcpBuilder.MaxPageSize.set -> void
+StellarAdmin.Mcp.StellarAdminMcpBuilder.ReadOnly.set -> void
 StellarAdmin.Mcp.StellarAdminMcpBuilder.ServerName.set -> void
 StellarAdmin.Mcp.StellarAdminMcpBuilder.ServerVersion.set -> void
 StellarAdmin.Mcp.StellarAdminMcpBuilderExtensions

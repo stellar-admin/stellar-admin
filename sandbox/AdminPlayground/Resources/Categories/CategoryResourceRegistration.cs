@@ -71,6 +71,23 @@ internal static class CategoryResourceRegistration
                     term => category => category.Name.Contains(term),
                     search => search.Description = "Matches category name."
                 );
+                mcp.AllowCreate(create =>
+                    create.Fields(fields =>
+                        fields.Add(
+                            category => category.Name,
+                            f => f.Description = "Display name of the category."
+                        )
+                    )
+                );
+                mcp.AllowEdit(edit =>
+                    edit.Fields(fields =>
+                        fields.Add(
+                            category => category.Name,
+                            f => f.Description = "Updated display name of the category."
+                        )
+                    )
+                );
+                mcp.AllowDelete();
             });
         });
     }

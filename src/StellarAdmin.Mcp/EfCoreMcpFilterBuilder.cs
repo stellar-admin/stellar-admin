@@ -214,7 +214,7 @@ internal static class EfCoreMcpFilterBuilder
             Expression.Call(member, method, argument)
         );
 
-    private static bool TryConvertValue(
+    internal static bool TryConvertValue(
         JsonElement element,
         Type targetType,
         out object? result,

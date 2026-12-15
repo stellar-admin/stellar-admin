@@ -13,7 +13,7 @@ namespace StellarAdmin.Mcp;
 public static class StellarAdminMcpBuilderExtensions
 {
     private const string DefaultInstructions =
-        "This server exposes registered StellarAdmin resources (read-only). Start with list_resources to see available resource slugs, call describe_resource to inspect fields, scopes, search support, and allowed filter operators, then query with list_records or fetch individual records with get_record.";
+        "This server exposes registered StellarAdmin resources. Start with list_resources to see available resource slugs and capabilities, call describe_resource to inspect fields, scopes, search support, allowed filter operators, and writable fields before querying or mutating a resource, then use list_records, get_record, and any enabled write tools (create_record, update_record, delete_record).";
 
     extension(StellarAdminBuilder admin)
     {
