@@ -10,7 +10,7 @@
    truncates, with its text in the tooltip. *@
 @foreach (var text in shown)
 {
-    <sa-badge variant="@Display.Variant" class="max-w-48" title="@(text.Length > 24 ? text : null)"><span class="truncate">@text</span></sa-badge>
+    <sa-badge variant="@Display.Variant" class="sa-badge-display" title="@(text.Length > 24 ? text : null)"><span>@text</span></sa-badge>
 }
 @if (shown.Count < texts.Count)
 {

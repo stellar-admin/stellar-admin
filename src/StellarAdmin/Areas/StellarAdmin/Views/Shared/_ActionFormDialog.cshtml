@@ -4,25 +4,25 @@
 }
 
 @* Reusable modal dialog for form-input custom actions; opened and populated via htmx by admin-action-dialog *@
-<admin-action-dialog class="contents">
+<admin-action-dialog>
     <sa-dialog id="--action-form-dialog">
         <sa-dialog-content>
-            <div data-action-form="content" class="contents"></div>
+            <div data-action-form="content"></div>
             <template data-action-form="loading">
                 <sa-dialog-header>
                     <sa-dialog-title>
-                        <sa-skeleton class="h-5 w-2/5" />
+                        <sa-skeleton class="sa-action-form-loading-title" />
                     </sa-dialog-title>
                 </sa-dialog-header>
-                <div class="flex flex-col gap-3 py-2" aria-hidden="true">
-                    <sa-skeleton class="h-4 w-1/4" />
-                    <sa-skeleton class="h-9 w-full" />
-                    <sa-skeleton class="h-4 w-1/3" />
-                    <sa-skeleton class="h-20 w-full" />
+                <div class="sa-action-form-loading" aria-hidden="true">
+                    <sa-skeleton />
+                    <sa-skeleton />
+                    <sa-skeleton />
+                    <sa-skeleton />
                 </div>
             </template>
             <template data-action-form="error">
-                <sa-empty class="border-0">
+                <sa-empty>
                     <sa-empty-header>
                         <sa-empty-media variant="EmptyMediaVariant.Icon">
                             <sa-icon name="circle-alert" />

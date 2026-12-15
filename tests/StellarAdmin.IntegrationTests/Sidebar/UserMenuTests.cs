@@ -48,7 +48,7 @@ public class UserMenuTests
         await Assert
             .That(
                 footer
-                    .RequiredElement("[data-slot='sidebar-menu-button'] .font-semibold")
+                    .RequiredElement("[data-slot='sidebar-menu-button'] .sa-user-menu-name")
                     .TextContent
             )
             .IsEqualTo("Ada Lovelace");
@@ -107,7 +107,7 @@ public class UserMenuTests
         // Assert
         var button = document.RequiredElement($"{Footer} [data-slot='sidebar-menu-button']");
         await Assert
-            .That(button.TextContents(".grid > span"))
+            .That(button.TextContents(".sa-user-menu-identity > span"))
             .IsEquivalentTo(["Countess", "Analytics"], CollectionOrdering.Matching);
         await Assert
             .That(button.RequiredElement("[data-slot='avatar-image']").GetAttribute("src"))
@@ -138,7 +138,11 @@ public class UserMenuTests
 
         // Assert
         await Assert
-            .That(document.TextContents($"{Footer} [data-slot='sidebar-menu-button'] .grid > span"))
+            .That(
+                document.TextContents(
+                    $"{Footer} [data-slot='sidebar-menu-button'] .sa-user-menu-identity > span"
+                )
+            )
             .IsEquivalentTo(["Ada Lovelace", "Sales, Finance"], CollectionOrdering.Matching);
     }
 
@@ -161,7 +165,11 @@ public class UserMenuTests
 
         // Assert
         await Assert
-            .That(document.TextContents($"{Footer} [data-slot='sidebar-menu-button'] .grid > span"))
+            .That(
+                document.TextContents(
+                    $"{Footer} [data-slot='sidebar-menu-button'] .sa-user-menu-identity > span"
+                )
+            )
             .IsEquivalentTo(["Ada Lovelace", "ada@voyager.travel"], CollectionOrdering.Matching);
     }
 
@@ -260,7 +268,7 @@ public class UserMenuTests
         await Assert
             .That(
                 document.TextContents(
-                    "#sa-user-menu ui-menu-separator, #sa-user-menu [data-link-problem] .truncate, #sa-user-menu button[type='submit']"
+                    "#sa-user-menu ui-menu-separator, #sa-user-menu [data-link-problem] .sa-sidebar-problem-text > span, #sa-user-menu button[type='submit']"
                 )
             )
             .IsEquivalentTo(expectedEntries, CollectionOrdering.Matching);

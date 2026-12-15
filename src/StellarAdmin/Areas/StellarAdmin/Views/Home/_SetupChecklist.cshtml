@@ -11,7 +11,7 @@
         <sa-page-header-description>Your admin panel is running. Finish setting it up:</sa-page-header-description>
     </sa-page-header>
 
-    <div class="grid gap-8">
+    <div class="sa-setup-sections">
         <sa-card>
             <sa-card-header>
                 <sa-card-title>Set up your panel</sa-card-title>
@@ -30,11 +30,11 @@
                     }
                 </sa-checklist>
             </sa-card-content>
-            <sa-card-footer class="flex-col items-stretch gap-3">
-                <sa-collapsible id="--setup-step-off" class="flex flex-col gap-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-                        <span class="flex items-center gap-1.5">
-                            <sa-icon name="eye-off" class="size-4"/>
+            <sa-card-footer class="sa-setup-footer">
+                <sa-collapsible id="--setup-step-off" class="sa-setup-collapsible">
+                    <div class="sa-setup-footer-bar">
+                        <span class="sa-setup-footer-note">
+                            <sa-icon name="eye-off"/>
                             Only shown in Development.
                         </span>
                         <sa-collapsible-trigger>
@@ -44,19 +44,19 @@
                             </sa-button>
                         </sa-collapsible-trigger>
                     </div>
-                    <sa-collapsible-panel class="grid grid-cols-[minmax(0,1fr)] gap-3">
+                    <sa-collapsible-panel class="sa-setup-panel">
                         <partial name="_SetupTabs" model="SetupSteps.TurnOff" />
-                        <p class="text-sm text-muted-foreground">
-                            To replace the page entirely, add <code class="font-mono">Areas/StellarAdmin/Views/Home/Index.cshtml</code>.
+                        <p class="sa-setup-detail">
+                            To replace the page entirely, add <code class="sa-setup-mono">Areas/StellarAdmin/Views/Home/Index.cshtml</code>.
                         </p>
                     </sa-collapsible-panel>
                 </sa-collapsible>
             </sa-card-footer>
         </sa-card>
 
-        <div class="grid gap-3">
-            <div class="text-sm font-medium">Help</div>
-            <div class="grid gap-3 sm:grid-cols-2">
+        <div class="sa-setup-help">
+            <div class="sa-setup-help-title">Help</div>
+            <div class="sa-setup-help-grid">
                 <sa-item-link variant="ItemVariant.Outline" size="ItemSize.Small" href="https://www.stellaradmin.com/docs" target="_blank" rel="noopener">
                     <sa-item-media variant="ItemMediaVariant.Icon">
                         <sa-icon name="book-open"/>
@@ -66,7 +66,7 @@
                         <sa-item-description>Guides and the full API.</sa-item-description>
                     </sa-item-content>
                     <sa-item-actions>
-                        <sa-icon name="external-link" class="size-4"/>
+                        <sa-icon name="external-link"/>
                     </sa-item-actions>
                 </sa-item-link>
                 <sa-item variant="ItemVariant.Outline" size="ItemSize.Small">
@@ -76,7 +76,7 @@
                     <sa-item-content>
                         <sa-item-title>Skills for your coding agent</sa-item-title>
                         <sa-item-description>
-                            <code class="font-mono">npx skills add <span class="whitespace-nowrap">stellar-admin/skills</span></code>
+                            <code class="sa-setup-mono">npx skills add <span class="sa-setup-nowrap">stellar-admin/skills</span></code>
                         </sa-item-description>
                     </sa-item-content>
                     <sa-item-actions>

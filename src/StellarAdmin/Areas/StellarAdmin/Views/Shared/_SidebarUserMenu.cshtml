@@ -9,12 +9,12 @@
             <ui-menu-trigger>
                 <sa-sidebar-menu-button size="SidebarMenuButtonSize.Large">
                     @{ await RenderUser(); }
-                    <sa-icon name="chevrons-up-down" class="ml-auto"/>
+                    <sa-icon name="chevrons-up-down" class="sa-user-menu-chevron"/>
                 </sa-sidebar-menu-button>
             </ui-menu-trigger>
-            <sa-menu-content class="w-56" side="MenuSide.Right" align="MenuAlign.End">
-                <sa-menu-label class="p-0 font-normal">
-                    <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+            <sa-menu-content class="sa-user-menu-content" side="MenuSide.Right" align="MenuAlign.End">
+                <sa-menu-label class="sa-user-menu-label">
+                    <div class="sa-user-menu-header">
                         @{ await RenderUser(); }
                     </div>
                 </sa-menu-label>
@@ -88,11 +88,11 @@
     async Task RenderUser()
     {
         <sa-avatar name="@Model.Name" src="@Model.AvatarUrl"/>
-        <div class="grid flex-1 text-left text-sm leading-tight">
-            <span class="truncate font-semibold">@Model.Name</span>
+        <div class="sa-user-menu-identity">
+            <span class="sa-user-menu-name">@Model.Name</span>
             @if (Model.Description is not null)
             {
-                <span class="truncate text-xs text-muted-foreground">@Model.Description</span>
+                <span class="sa-user-menu-description">@Model.Description</span>
             }
         </div>
     }
@@ -118,9 +118,9 @@
         <sa-menu-item variant="MenuItemVariant.Destructive" disabled="true" title="@problem"
                       data-link-problem="">
             <sa-icon name="circle-alert"/>
-            <span class="grid flex-1 leading-tight">
-                <span class="truncate">@text</span>
-                <span class="truncate text-xs">@problem</span>
+            <span class="sa-sidebar-problem-text">
+                <span>@text</span>
+                <span>@problem</span>
             </span>
         </sa-menu-item>
     }

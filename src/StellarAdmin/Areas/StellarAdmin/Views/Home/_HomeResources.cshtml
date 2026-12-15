@@ -18,7 +18,7 @@
         <sa-page-header>
             <sa-page-header-title>@Model.Title</sa-page-header-title>
         </sa-page-header>
-        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="sa-home-resources-grid">
             @foreach (var resource in Model.Resources)
             {
                 <sa-item-link variant="ItemVariant.Outline" asp-area="StellarAdmin" asp-controller="@resource.Controller" asp-action="Index">
@@ -32,7 +32,7 @@
                         <sa-item-title>@resource.Label</sa-item-title>
                     </sa-item-content>
                     <sa-item-actions>
-                        <sa-icon name="chevron-right" class="size-4"/>
+                        <sa-icon name="chevron-right"/>
                     </sa-item-actions>
                 </sa-item-link>
             }

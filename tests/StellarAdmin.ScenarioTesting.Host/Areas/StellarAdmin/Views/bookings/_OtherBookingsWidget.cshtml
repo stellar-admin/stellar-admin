@@ -8,16 +8,16 @@
     <sa-card-content>
         @if (Model.Count == 0)
         {
-            <p class="text-sm text-muted-foreground">This is the traveller's only booking.</p>
+            <p style="font-size: var(--sa-text-sm); line-height: calc(1.25 / 0.875); color: var(--sa-color-ink-muted)">This is the traveller's only booking.</p>
         }
         else
         {
-            <ol class="flex flex-col gap-2 text-sm">
+            <ol style="display: flex; flex-direction: column; gap: calc(2 * var(--sa-unit)); font-size: var(--sa-text-sm); line-height: calc(1.25 / 0.875)">
                 @foreach (var booking in Model)
                 {
-                    <li class="flex items-center justify-between gap-2">
+                    <li style="display: flex; align-items: center; justify-content: space-between; gap: calc(2 * var(--sa-unit))">
                         <span>@booking.Trip</span>
-                        <span class="tabular-nums text-muted-foreground">@booking.Reference</span>
+                        <span style="font-variant-numeric: tabular-nums; color: var(--sa-color-ink-muted)">@booking.Reference</span>
                     </li>
                 }
             </ol>

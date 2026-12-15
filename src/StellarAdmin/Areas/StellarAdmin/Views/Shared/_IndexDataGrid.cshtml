@@ -50,7 +50,7 @@
     @if (Model.CanView || Model.CanEdit || Model.Delete is not null || Model.HasRecordActions || inline is not null)
     {
         @* With inline rows, the column keeps room for Save and Cancel, since its width stays while a row is edited *@
-        <sa-data-grid-column sortable="false" class="@(inline is null ? "w-px whitespace-nowrap" : "w-px whitespace-nowrap sa-inline-row-actions")">
+        <sa-data-grid-column sortable="false" class="@(inline is null ? "sa-row-actions-col" : "sa-row-actions-col sa-inline-row-actions")">
             <sa-data-grid-item-template>
                 @{
                     // A row a table's handler loads may not be a record, and then has no actions
@@ -103,7 +103,7 @@
                 }
                 @if (Model.Delete is not null && resourceId is not null)
                 {
-                    <form method="post" asp-action="Delete" asp-route-id="@resourceId" asp-route-layout="@Model.Query.Layout" asp-route-page="@(Model.Query.Page is null ? null : Model.Paging?.Page)" asp-route-pageSize="@Model.Query.PageSize" asp-route-search="@Model.Query.Search" asp-route-scope="@Model.Query.Scope" asp-route-sortBy="@Model.Query.SortBy" asp-route-sortDirection="@Model.Query.SortDirection" class="inline-block" data-resource-delete
+                    <form method="post" asp-action="Delete" asp-route-id="@resourceId" asp-route-layout="@Model.Query.Layout" asp-route-page="@(Model.Query.Page is null ? null : Model.Paging?.Page)" asp-route-pageSize="@Model.Query.PageSize" asp-route-search="@Model.Query.Search" asp-route-scope="@Model.Query.Scope" asp-route-sortBy="@Model.Query.SortBy" asp-route-sortDirection="@Model.Query.SortDirection" class="sa-inline-action-form" data-resource-delete
                           hx-confirm="@Model.Delete!.Message" hx-push-url="false">
                         <sa-tooltip>
                             <sa-tooltip-trigger>

@@ -23,9 +23,9 @@
             <sa-card class="sa-widget-placeholder">
                 <sa-card-content>
                     <div class="sa-widget-skeleton" aria-hidden="true">
-                        <sa-skeleton class="h-4 w-1/3" />
-                        <sa-skeleton class="h-8 w-1/2" />
-                        <sa-skeleton class="h-4 w-2/3" />
+                        <sa-skeleton />
+                        <sa-skeleton />
+                        <sa-skeleton />
                     </div>
                 </sa-card-content>
             </sa-card>
@@ -33,7 +33,7 @@
         case WidgetState.Failed:
             <sa-card class="sa-widget-error">
                 <sa-card-content>
-                    <sa-empty class="border-0">
+                    <sa-empty>
                         <sa-empty-header>
                             <sa-empty-media variant="EmptyMediaVariant.Icon">
                                 <sa-icon name="circle-alert" />

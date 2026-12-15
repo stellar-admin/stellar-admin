@@ -10,8 +10,8 @@
         @* Opens the palette from this button and with ⌘K on macOS, Ctrl+K elsewhere *@
         <sa-dialog-trigger for="--command-palette" shortcut="mod+k">
             <sa-button variant="ButtonVariant.Outline"
-                       class="w-full justify-between text-muted-foreground">
-                <span class="flex items-center gap-2">
+                       class="sa-sidebar-search">
+                <span class="sa-sidebar-search-label">
                     <sa-icon name="search" aria-hidden="true"/>
                     Search...
                 </span>
@@ -147,11 +147,11 @@
     {
         <sa-sidebar-menu-item>
             <sa-sidebar-menu-button size="SidebarMenuButtonSize.Large" aria-disabled="true" title="@problem"
-                                     class="text-destructive" data-link-problem="">
+                                     class="sa-sidebar-problem" data-link-problem="">
                 <sa-icon name="circle-alert"/>
-                <span class="grid flex-1 text-left leading-tight">
-                    <span class="truncate">@linkItem.Label</span>
-                    <span class="truncate text-xs">@problem</span>
+                <span class="sa-sidebar-problem-text">
+                    <span>@linkItem.Label</span>
+                    <span>@problem</span>
                 </span>
             </sa-sidebar-menu-button>
         </sa-sidebar-menu-item>

@@ -9,7 +9,7 @@
     @if (!Model.Done && Model.Warn)
     {
         <sa-checklist-item-status label="Needs attention">
-            <sa-icon name="triangle-alert" class="text-[var(--sa-color-warning)]"/>
+            <sa-icon name="triangle-alert" class="sa-setup-warn"/>
         </sa-checklist-item-status>
     }
     else if (!Model.Done && Model.Optional)
@@ -34,13 +34,13 @@
                 </sa-button>
             </sa-collapsible-trigger>
         </sa-checklist-item-actions>
-        <sa-collapsible-panel class="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <sa-collapsible-panel class="sa-setup-panel">
             @if (Model.Detail is { } detail)
             {
-                <p class="text-sm text-muted-foreground">@detail</p>
+                <p class="sa-setup-detail">@detail</p>
             }
             <partial name="_SetupTabs" model="@(new SetupTabsViewModel(Model.Id, Model.Install, Model.Code, Model.AgentPrompt))" />
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div class="sa-setup-links">
                 <partial name="_SetupLink" model="Model.Docs" />
                 @if (Model.ExtraLink is { } extra)
                 {

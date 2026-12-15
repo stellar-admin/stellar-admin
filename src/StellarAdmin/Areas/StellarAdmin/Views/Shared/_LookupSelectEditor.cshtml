@@ -105,13 +105,13 @@
     var skeletonMediaClass = !compact && Editor.ShowMedia
         ? (data?.MediaType, hasDescription) switch
         {
-            ({ } type, true) when type == typeof(ItemMedia.Code) => "size-6 rounded-sm",
-            ({ } type, false) when type == typeof(ItemMedia.Code) => "h-4 w-7 rounded-sm",
-            ({ } type, true) when type == typeof(ItemMedia.Avatar) => "size-6 rounded-full",
-            ({ } type, false) when type == typeof(ItemMedia.Avatar) => "size-5 rounded-full",
-            ({ } type, true) when type == typeof(ItemMedia.Image) => "size-6 rounded-sm",
-            ({ } type, false) when type == typeof(ItemMedia.Image) => "size-5 rounded-sm",
-            ({ } type, _) when type == typeof(ItemMedia.Icon) => "size-4 rounded-sm",
+            ({ } type, true) when type == typeof(ItemMedia.Code) => "sa-lookup-select-skeleton-media--code",
+            ({ } type, false) when type == typeof(ItemMedia.Code) => "sa-lookup-select-skeleton-media--code-compact",
+            ({ } type, true) when type == typeof(ItemMedia.Avatar) => "sa-lookup-select-skeleton-media--avatar",
+            ({ } type, false) when type == typeof(ItemMedia.Avatar) => "sa-lookup-select-skeleton-media--avatar-compact",
+            ({ } type, true) when type == typeof(ItemMedia.Image) => "sa-lookup-select-skeleton-media--image",
+            ({ } type, false) when type == typeof(ItemMedia.Image) => "sa-lookup-select-skeleton-media--image-compact",
+            ({ } type, _) when type == typeof(ItemMedia.Icon) => "sa-lookup-select-skeleton-media--icon",
             _ => null,
         }
         : null;
@@ -192,14 +192,14 @@
     }
 }
 
-<admin-lookup-select id="@lookupId" class="contents"
+<admin-lookup-select id="@lookupId"
                      results-url="@resultsUrl"
                      selection-url="@selectionUrl"
                      min-search-length="@Editor.MinimumSearchLength"
                      multiple="@(multiple ? "true" : null)">
     @if (compact)
     {
-        <div class="@(showTriggerCreate ? "sa-lookup-select-row sa-cell-editor" : "contents")">
+        <div class="@(showTriggerCreate ? "sa-lookup-select-row sa-cell-editor" : "sa-lookup-select-cell-passthrough")">
             @{ await RenderSelect(wrapInField: false); }
             @if (showTriggerCreate)
             {
@@ -241,13 +241,13 @@
                     <div class="sa-lookup-select-skeleton-row">
                         @if (skeletonMediaClass is not null)
                         {
-                            <sa-skeleton class="@($"shrink-0 {skeletonMediaClass}")" />
+                            <sa-skeleton class="@($"sa-lookup-select-skeleton-media {skeletonMediaClass}")" />
                         }
-                        <div class="@(compact ? "flex flex-1 flex-col gap-1" : "flex flex-1 flex-col gap-1.5")">
-                            <sa-skeleton class="h-3.5 w-2/5" />
+                        <div class="@(compact ? "sa-lookup-select-skeleton-lines sa-lookup-select-skeleton-lines--compact" : "sa-lookup-select-skeleton-lines")">
+                            <sa-skeleton />
                             @if (hasDescription)
                             {
-                                <sa-skeleton class="h-3 w-3/5" />
+                                <sa-skeleton />
                             }
                         </div>
                     </div>
@@ -260,7 +260,7 @@
                 <p class="sa-lookup-select-empty-title">@labels.Lookup.ErrorTitle(labelContext)</p>
                 <p class="sa-lookup-select-empty-description">@labels.Lookup.ErrorDescription(labelContext)</p>
                 <sa-button type="button" variant="ButtonVariant.Outline" size="ButtonSize.Small"
-                           class="mt-2" data-lookup-select="retry">
+                           data-lookup-select="retry">
                     @labels.Lookup.RetryLabel(labelContext)
                 </sa-button>
             </div>
@@ -270,7 +270,7 @@
         {
             <template data-lookup-select="too-short">
                 <div class="sa-lookup-select-message" data-lookup-select="message">
-                    <sa-icon name="search" class="size-4 shrink-0" />
+                    <sa-icon name="search" />
                     <span>@labels.Lookup.MinimumSearchLengthMessage(labelContext)</span>
                 </div>
             </template>
@@ -287,7 +287,7 @@
         <template data-lookup-select="loading-more">
             <div class="sa-lookup-select-more" data-lookup-select="more" aria-hidden="true">
                 <div class="sa-lookup-select-more-loading">
-                    <sa-spinner class="size-3.5" />
+                    <sa-spinner />
                     <span>Loading more...</span>
                 </div>
             </div>

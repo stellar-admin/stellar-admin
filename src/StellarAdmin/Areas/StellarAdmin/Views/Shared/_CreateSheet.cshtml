@@ -22,7 +22,7 @@
 }
 
 @* A resource's create form loaded into a sheet; for names the lookup editor that selects the new item *@
-<admin-create-sheet class="contents" for="@Model.For">
+<admin-create-sheet for="@Model.For">
     <sa-sheet-header>
         <sa-sheet-title>@form.Title</sa-sheet-title>
     </sa-sheet-header>
@@ -30,8 +30,8 @@
     @* Without settling, htmx doesn't copy the old fields' attributes onto the new ones, which would reset the value of
        the invalid field that the component focuses *@
     <form method="post" action="@Model.PostUrl" asp-antiforgery="true" novalidate hx-post="@Model.PostUrl" hx-target="closest [data-sheet='content']"
-          hx-swap="innerHTML settle:0" class="flex min-h-0 flex-1 flex-col">
-        <div class="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+          hx-swap="innerHTML settle:0" class="sa-create-sheet-form">
+        <div class="sa-create-sheet-body">
             <sa-field-group>
                 <partial name="_ValidationSummary" />
 

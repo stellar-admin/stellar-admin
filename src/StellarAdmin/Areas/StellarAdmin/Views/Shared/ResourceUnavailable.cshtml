@@ -9,7 +9,7 @@
     ViewData["Title"] = "Resource not available";
 }
 
-<div class="p-6">
+<div class="sa-resource-unavailable">
     <sa-empty>
         <sa-empty-header>
             <sa-empty-media variant="EmptyMediaVariant.Icon">
@@ -19,17 +19,17 @@
             <sa-empty-description>
                 @foreach (var problem in Model.Where(problem => problem.MakesResourceUnavailable))
                 {
-                    <span class="block">@ConfigurationProblemsSheet.FormatMessage(problem.Message)</span>
-                    <span class="block">Fix: @ConfigurationProblemsSheet.FormatMessage(problem.Fix)</span>
+                    <span class="sa-resource-unavailable-line">@ConfigurationProblemsSheet.FormatMessage(problem.Message)</span>
+                    <span class="sa-resource-unavailable-line">Fix: @ConfigurationProblemsSheet.FormatMessage(problem.Fix)</span>
                     @if (problem.Source is { } source)
                     {
-                        <span class="block">Configured at <code title="@source.FilePath">@source.Describe(HostEnvironment.ContentRootPath)</code></span>
+                        <span class="sa-resource-unavailable-line">Configured at <code title="@source.FilePath">@source.Describe(HostEnvironment.ContentRootPath)</code></span>
                     }
                 }
             </sa-empty-description>
         </sa-empty-header>
         <sa-empty-content>
-            <p class="text-muted-foreground text-sm">Only Development shows this page. Other environments return 404.</p>
+            <p class="sa-resource-unavailable-note">Only Development shows this page. Other environments return 404.</p>
         </sa-empty-content>
     </sa-empty>
 </div>

@@ -215,7 +215,7 @@ public class SidebarLinkTests
 
         // Assert
         await Assert
-            .That(document.TextContents("[data-link-problem] .truncate"))
+            .That(document.TextContents("[data-link-problem] .sa-sidebar-problem-text > span"))
             .IsEquivalentTo(expectedText, CollectionOrdering.Matching);
         await Assert
             .That(document.TextContents(CommandItems))

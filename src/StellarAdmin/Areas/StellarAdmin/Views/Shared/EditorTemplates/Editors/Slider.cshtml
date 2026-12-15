@@ -24,7 +24,7 @@
         @* The value is part of the slider, so the label beside it is too *@
         @if (Editor.ShowValue)
         {
-            <div class="flex items-center justify-between gap-2">
+            <div class="sa-slider-header">
                 <sa-field-label class="@classes.Label" id="@labelId" asp-for="@Model">@Title</sa-field-label>
                 <sa-slider-value class="@classes.Value" />
             </div>

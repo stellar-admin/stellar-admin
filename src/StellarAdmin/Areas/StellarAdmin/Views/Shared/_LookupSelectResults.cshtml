@@ -8,7 +8,7 @@
 @if (Model.IsTermTooShort)
 {
     <div class="sa-lookup-select-message" data-lookup-select="message">
-        <sa-icon name="search" class="size-4 shrink-0" />
+        <sa-icon name="search" />
         <span>@labels.Lookup.MinimumSearchLengthMessage(Model.Labels)</span>
     </div>
 }
@@ -23,7 +23,7 @@ else if (Model.IsEmpty)
         @if (Model.CreateUrl is not null)
         {
             <sa-button type="button" variant="ButtonVariant.Outline" size="ButtonSize.Small"
-                       class="mt-2" data-sheet-open="@Model.CreateUrl" data-lookup-select="create">
+                       data-sheet-open="@Model.CreateUrl" data-lookup-select="create">
                 <sa-icon name="plus" />
                 @labels.Lookup.CreateLabel(Model.Labels)
             </sa-button>

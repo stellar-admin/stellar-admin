@@ -51,7 +51,7 @@
 else
 {
     <form method="post" action="@action.Url" asp-antiforgery="true" hx-boost="false"
-          class="@(mode == ActionTriggerMode.MenuItem ? null : "inline-block")"
+          class="@(mode == ActionTriggerMode.MenuItem ? null : "sa-inline-action-form")"
           data-resource-action="@(confirm is not null ? "confirm" : "immediate")"
           data-action-name="@action.Name"
           data-action-title="@confirm?.Title"

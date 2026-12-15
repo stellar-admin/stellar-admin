@@ -681,10 +681,22 @@ public class LookupSelectEditorTests
             .That(loading.Content.QuerySelectorAll(".sa-lookup-select-skeleton-row").Length)
             .IsEqualTo(4);
         await Assert
-            .That(loading.Content.QuerySelectorAll("[data-slot='skeleton'].size-6.rounded-sm").Length)
+            .That(
+                loading
+                    .Content.QuerySelectorAll(
+                        "[data-slot='skeleton'].sa-lookup-select-skeleton-media--code"
+                    )
+                    .Length
+            )
             .IsEqualTo(4);
         await Assert
-            .That(loading.Content.QuerySelectorAll("[data-slot='skeleton'].h-3").Length)
+            .That(
+                loading
+                    .Content.QuerySelectorAll(
+                        ".sa-lookup-select-skeleton-lines > [data-slot='skeleton']:nth-child(2)"
+                    )
+                    .Length
+            )
             .IsEqualTo(4);
     }
 
@@ -709,7 +721,11 @@ public class LookupSelectEditorTests
             document.RequiredElement("template[data-lookup-select='loading']");
         await Assert
             .That(
-                loading.Content.QuerySelectorAll("[data-slot='skeleton'].size-5.rounded-sm").Length
+                loading
+                    .Content.QuerySelectorAll(
+                        "[data-slot='skeleton'].sa-lookup-select-skeleton-media--image-compact"
+                    )
+                    .Length
             )
             .IsEqualTo(4);
     }

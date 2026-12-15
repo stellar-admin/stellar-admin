@@ -13,7 +13,7 @@
 <span class="sa-boolean-display" data-value="@(value ? "true" : "false")">
     @if (Display.Appearance != BooleanDisplayAppearance.Text)
     {
-        <sa-icon name="@icon" class="size-4" aria-hidden="true" />
+        <sa-icon name="@icon" aria-hidden="true" />
     }
     <span class="@(Display.Appearance == BooleanDisplayAppearance.Icon ? "sr-only" : null)">@text</span>
 </span>

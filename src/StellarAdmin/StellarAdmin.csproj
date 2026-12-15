@@ -32,7 +32,6 @@
 
   <ItemGroup>
     <ClientInput Include="Client/css/**/*.css" />
-    <ClientInput Include="../StellarAdmin.UI/Client/css/tailwind-adapter.css" />
     <ClientInput Include="Client/js/**/*.js" />
     <ClientInput Include="Client/package.json" />
     <ClientInput Include="Client/scripts/**/*.mjs" />
@@ -43,14 +42,11 @@
     <PackageReference Include="Humanizer.Core" />
   </ItemGroup>
 
-  <!-- These items are declared at execution time rather than evaluation time on purpose:
-       .cshtml files in a second, custom item type break Rider's Razor analysis for the views,
-       and Rider silently strips an evaluation-time ClientOutput item from this file when the
+  <!-- This item is declared at execution time rather than evaluation time on purpose:
+       Rider silently strips an evaluation-time ClientOutput item from this file when the
        output file it references is deleted in the IDE. -->
   <Target Name="ClientItems">
     <ItemGroup>
-      <ClientInput Include="Areas/**/*.cshtml" />
-
       <ClientOutput Include="wwwroot/htmx.min.js" />
       <ClientOutput Include="wwwroot/stellar-admin-panel.css" />
       <ClientOutput Include="wwwroot/stellar-admin-panel.js" />

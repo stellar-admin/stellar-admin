@@ -3,13 +3,13 @@
 <sa-card>
     <sa-card-content>
         <sa-grid columns="2">
-            <div class="flex flex-col gap-1">
-                <span class="text-sm text-muted-foreground">Bookings listed</span>
-                <span class="tabular-nums" style="font-size: 1.5rem; font-weight: 600">@Model.Count</span>
+            <div style="display: flex; flex-direction: column; gap: var(--sa-unit)">
+                <span style="font-size: var(--sa-text-sm); line-height: calc(1.25 / 0.875); color: var(--sa-color-ink-muted)">Bookings listed</span>
+                <span style="font-variant-numeric: tabular-nums; font-size: 1.5rem; font-weight: 600">@Model.Count</span>
             </div>
-            <div class="flex flex-col gap-1">
-                <span class="text-sm text-muted-foreground">Total value</span>
-                <span class="tabular-nums" style="font-size: 1.5rem; font-weight: 600">@Model.Amount.ToString("C0")</span>
+            <div style="display: flex; flex-direction: column; gap: var(--sa-unit)">
+                <span style="font-size: var(--sa-text-sm); line-height: calc(1.25 / 0.875); color: var(--sa-color-ink-muted)">Total value</span>
+                <span style="font-variant-numeric: tabular-nums; font-size: 1.5rem; font-weight: 600">@Model.Amount.ToString("C0")</span>
             </div>
         </sa-grid>
     </sa-card-content>

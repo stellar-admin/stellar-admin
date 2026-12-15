@@ -1,8 +1,8 @@
 @model BookingHistory
 
-<ul class="space-y-1 text-sm">
+<ul style="display: flex; flex-direction: column; gap: var(--sa-unit); font-size: var(--sa-text-sm); line-height: calc(1.25 / 0.875)">
     @foreach (var change in Model.Changes)
     {
-        <li><span class="text-muted-foreground">@change.At.ToString("d MMM yyyy")</span> @change.Description</li>
+        <li><span style="color: var(--sa-color-ink-muted)">@change.At.ToString("d MMM yyyy")</span> @change.Description</li>
     }
 </ul>
