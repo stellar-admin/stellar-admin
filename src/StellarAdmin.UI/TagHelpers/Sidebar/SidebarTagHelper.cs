@@ -80,12 +80,11 @@ public sealed class SidebarTagHelper : StellarAdminTagHelperBase
                 JoinCssClasses("sa-sidebar-inner", userSuppliedClass)
             );
 
-            output.Content.AppendHtml(await output.GetChildContentAsync());
             return;
         }
 
         // Initial state — the `ui-sa-sidebar` primitive keeps these in sync at runtime.
-        var initialOpen = GetParentTagHelper<SidebarWrapperTagHelper>()?.InitialOpen ?? true;
+        var initialOpen = GetContext<SidebarContext>(context)?.InitialOpen ?? true;
         var collapsibleMode = effectiveCollapsible.GetDataAttributeText();
 
         output.Attributes.SetAttribute("data-state", initialOpen ? "expanded" : "collapsed");

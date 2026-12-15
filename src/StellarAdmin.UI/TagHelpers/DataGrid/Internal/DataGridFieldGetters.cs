@@ -5,15 +5,6 @@ using System.Reflection;
 
 namespace StellarAdmin.UI;
 
-/// <summary>
-///     Compiled property getters used to read field values off data grid row items, cached
-///     for the application lifetime and keyed by (type, dotted property path). String
-///     fields key on the item's runtime type; expression fields key on the declared type
-///     the caller passes. The key spaces can overlap, but an overlapping entry compiles to
-///     an identical getter, so sharing one cache is safe. A getter walks the property path
-///     with a null check on every intermediate value that can be null, so a null anywhere
-///     in the path reads as a null field value.
-/// </summary>
 internal static class DataGridFieldGetters
 {
     private static readonly ConcurrentDictionary<
@@ -21,13 +12,6 @@ internal static class DataGridFieldGetters
         Func<object, object?>
     > FieldGetters = new ConcurrentDictionary<(Type, string), Func<object, object?>>();
 
-    /// <summary>
-    ///     Reads a field named by string — a property name or a dotted path
-    ///     (<c>Customer.Name</c>). The getter resolves each segment by reflection, the
-    ///     first on the item's runtime type, so each concrete type in a polymorphic list
-    ///     gets its own getter and a segment with no matching public property fails with a
-    ///     clear message.
-    /// </summary>
     public static object? GetValue(object item, string field)
     {
         return FieldGetters.GetOrAdd(
@@ -36,10 +20,6 @@ internal static class DataGridFieldGetters
         )(item);
     }
 
-    /// <summary>
-    ///     Reads a row key: the field's value as an invariant string, or an empty string when
-    ///     the item or the value is null.
-    /// </summary>
     public static string GetKey(object? item, string field)
     {
         return item is null
@@ -47,15 +27,6 @@ internal static class DataGridFieldGetters
             : Convert.ToString(GetValue(item, field), CultureInfo.InvariantCulture) ?? "";
     }
 
-    /// <summary>
-    ///     Reads a field selected by a <c>field-for</c> expression. The getter casts the
-    ///     item to <paramref name="declaredType" /> (the lambda's parameter type) and reads
-    ///     the already-extracted property chain, preserving the C# semantics of the
-    ///     expression (explicit interface implementations, shadowed properties). An item
-    ///     not assignable to the declared type fails the cast, which is a genuine usage
-    ///     error. <paramref name="field" /> is the chain's dotted path, passed in because
-    ///     the caller already has it.
-    /// </summary>
     public static object? GetValue(
         object item,
         Type declaredType,
@@ -70,12 +41,6 @@ internal static class DataGridFieldGetters
         )(item);
     }
 
-    /// <summary>
-    ///     Emits an <c>object</c>-typed expression reading the rest of the property chain
-    ///     off <paramref name="instance" />, yielding <c>null</c> when an intermediate
-    ///     value is null. Intermediates that cannot be null (non-nullable value types) are
-    ///     read straight through without a check.
-    /// </summary>
     private static Expression BuildChainAccess(
         Expression instance,
         IReadOnlyList<PropertyInfo> propertyChain,

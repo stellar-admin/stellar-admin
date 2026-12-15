@@ -379,7 +379,7 @@ public sealed class SelectTagHelper : FieldInputBaseTagHelper<SelectClassNames>
 
         if (Modal.HasValue)
         {
-            output.Attributes.SetAttribute("modal", Modal.Value.GetAttributeText());
+            output.Attributes.SetAttribute("modal", Modal.Value.GetDataAttributeText());
         }
 
         if (Presentation.HasValue)
@@ -691,23 +691,6 @@ public sealed class SelectTagHelper : FieldInputBaseTagHelper<SelectClassNames>
         option.InnerHtml.AppendHtml(indicator);
 
         return option;
-    }
-
-    private string? ResolveName()
-    {
-        if (!string.IsNullOrEmpty(Name))
-        {
-            return Name;
-        }
-
-        if (For != null)
-        {
-            var fullName = ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
-
-            return string.IsNullOrEmpty(fullName) ? null : fullName;
-        }
-
-        return null;
     }
 
     private (

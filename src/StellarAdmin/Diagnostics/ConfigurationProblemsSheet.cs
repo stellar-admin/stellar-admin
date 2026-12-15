@@ -115,8 +115,9 @@ internal sealed class ConfigurationProblemsSheet
             .GroupBy(problem => problem.Source!.Line)
             .ToDictionary(
                 group => group.Key,
-                group => (IReadOnlyList<ConfigurationProblem>)
-                    [.. group.OrderBy(problem => problem.Level)]
+                group =>
+                    (IReadOnlyList<ConfigurationProblem>)
+                        [.. group.OrderBy(problem => problem.Level)]
             );
         var hits = byLine.Keys.Order().ToList();
 

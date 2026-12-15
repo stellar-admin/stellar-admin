@@ -135,9 +135,7 @@ public sealed class ResourceActionResult
     ///     <paramref name="errors" /> is empty or contains an error whose message is empty or
     ///     white space.
     /// </exception>
-    public static ResourceActionResult ValidationFailed(
-        IEnumerable<ResourceValidationError> errors
-    )
+    public static ResourceActionResult ValidationFailed(IEnumerable<ResourceValidationError> errors)
     {
         ArgumentNullException.ThrowIfNull(errors);
         var snapshot = errors.ToArray();

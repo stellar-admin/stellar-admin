@@ -1,14 +1,10 @@
 namespace StellarAdmin.UI;
 
-/// <summary>The row details declaration registered during the collect pass.</summary>
 internal sealed class DataGridRowDetail
 {
-    /// <summary>Where the grid places the toggle buttons.</summary>
     public required DataGridRowDetailToggle Toggle { get; init; }
 
-    /// <summary>The settings rendered on the <c>ui-sa-table</c> element.</summary>
     public required TableRowDetailSettings Settings { get; init; }
 
-    /// <summary>The keys of the rows rendered expanded, as strings.</summary>
     public required IReadOnlySet<string> ExpandedKeys { get; init; }
 }

@@ -25,9 +25,7 @@ public sealed class EfCoreResourceCreateBuilder<TEntity, TModel> : ResourceCreat
         services.Configure<EfCoreFormOptions<EfCoreCreateEvents<TEntity, TModel>>>(options =>
         {
             options.Entity = entity;
-            options.Events = new();
-            options.EventsType = null;
-            options.HasEvents = false;
+            options.Events.Reset();
         });
         services.Configure<EfCoreResourceOptions<TEntity>>(options =>
             options.CreateEntity = entity
@@ -66,10 +64,8 @@ public sealed class EfCoreResourceCreateBuilder<TEntity, TModel> : ResourceCreat
         ArgumentNullException.ThrowIfNull(configure);
 
         _services.Configure<EfCoreFormOptions<EfCoreCreateEvents<TEntity, TModel>>>(options =>
-        {
-            options.HasEvents = true;
-            configure(options.Events);
-        });
+            options.Events.Configure(configure)
+        );
 
         return this;
     }
@@ -88,10 +84,8 @@ public sealed class EfCoreResourceCreateBuilder<TEntity, TModel> : ResourceCreat
     {
         _services.TryAddScoped<TEvents>();
         _services.Configure<EfCoreFormOptions<EfCoreCreateEvents<TEntity, TModel>>>(options =>
-        {
-            options.EventsType = typeof(TEvents);
-            options.HasEvents = true;
-        });
+            options.Events.UseType<TEvents>()
+        );
 
         return this;
     }

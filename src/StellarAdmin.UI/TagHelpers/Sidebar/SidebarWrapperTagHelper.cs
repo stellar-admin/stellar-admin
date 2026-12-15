@@ -45,34 +45,25 @@ public sealed class SidebarWrapperTagHelper : StellarAdminTagHelperBase
     [ViewContext]
     public ViewContext? ViewContext { get; set; }
 
-    internal string? SidebarId { get; private set; }
-
-    internal bool InitialOpen { get; private set; } = true;
-
     /// <inheritdoc />
     public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         output.TagName = "ui-sa-sidebar";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        // Resolve the id before child content is processed. Honor a user-supplied id;
-        // otherwise generate a stable one.
-        SidebarId = output.Attributes.TryGetAttribute("id", out var idAttribute)
-            ? idAttribute.Value.ToString()
-            : null;
-        if (SidebarId == null)
+        if (!output.Attributes.ContainsName("id"))
         {
-            SidebarId = $"--sa-sidebar-{GetUniqueId(context)}";
-            output.Attributes.SetAttribute("id", SidebarId);
+            output.Attributes.SetAttribute("id", $"--sa-sidebar-{GetUniqueId(context)}");
         }
 
-        InitialOpen = ResolveInitialOpen();
+        var initialOpen = ResolveInitialOpen();
+        SetContext(context, new SidebarContext { InitialOpen = initialOpen });
 
         output.Attributes.SetAttribute("data-slot", "sidebar");
-        output.Attributes.SetAttribute("data-state", InitialOpen ? "expanded" : "collapsed");
+        output.Attributes.SetAttribute("data-state", initialOpen ? "expanded" : "collapsed");
         output.Attributes.SetAttribute("data-mobile", "closed");
 
-        if (!InitialOpen)
+        if (!initialOpen)
         {
             output.Attributes.SetAttribute("default-open", "false");
         }

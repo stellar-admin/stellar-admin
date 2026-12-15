@@ -33,9 +33,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
         Expression<Func<TEntity, TSort>> selector
     )
     {
-        ArgumentNullException.ThrowIfNull(selector);
-
-        _options.OrderQuery = query => query.OrderBy(selector);
+        _options.OrderBy(selector);
 
         return this;
     }
@@ -56,9 +54,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
         Expression<Func<TEntity, TSort>> selector
     )
     {
-        ArgumentNullException.ThrowIfNull(selector);
-
-        _options.OrderQuery = query => query.OrderByDescending(selector);
+        _options.OrderByDescending(selector);
 
         return this;
     }
@@ -79,9 +75,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
     /// </remarks>
     public EfCoreChoiceItemsBuilder<TEntity> UseAvatar(Expression<Func<TEntity, string?>> imageUrl)
     {
-        ArgumentNullException.ThrowIfNull(imageUrl);
-
-        _options.Media = EfCoreItemMedia<TEntity>.Avatar(imageUrl);
+        _options.UseAvatar(imageUrl);
 
         return this;
     }
@@ -102,9 +96,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
     /// </remarks>
     public EfCoreChoiceItemsBuilder<TEntity> UseCode(Expression<Func<TEntity, string?>> code)
     {
-        ArgumentNullException.ThrowIfNull(code);
-
-        _options.Media = EfCoreItemMedia<TEntity>.Code(code);
+        _options.UseCode(code);
 
         return this;
     }
@@ -143,9 +135,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
         Expression<Func<TEntity, string?>> description
     )
     {
-        ArgumentNullException.ThrowIfNull(description);
-
-        _options.DescriptionExpression = description;
+        _options.UseDescription(description);
 
         return this;
     }
@@ -189,9 +179,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
     /// </remarks>
     public EfCoreChoiceItemsBuilder<TEntity> UseIcon(Expression<Func<TEntity, string?>> iconName)
     {
-        ArgumentNullException.ThrowIfNull(iconName);
-
-        _options.Media = EfCoreItemMedia<TEntity>.Icon(iconName);
+        _options.UseIcon(iconName);
 
         return this;
     }
@@ -212,9 +200,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
     /// </remarks>
     public EfCoreChoiceItemsBuilder<TEntity> UseImage(Expression<Func<TEntity, string?>> imageUrl)
     {
-        ArgumentNullException.ThrowIfNull(imageUrl);
-
-        _options.Media = EfCoreItemMedia<TEntity>.Image(imageUrl);
+        _options.UseImage(imageUrl);
 
         return this;
     }
@@ -232,9 +218,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
     /// </remarks>
     public EfCoreChoiceItemsBuilder<TEntity> Where(Expression<Func<TEntity, bool>> predicate)
     {
-        ArgumentNullException.ThrowIfNull(predicate);
-
-        _options.FormFilters.Add(_ => predicate);
+        _options.Where(predicate);
 
         return this;
     }
@@ -260,9 +244,7 @@ public sealed class EfCoreChoiceItemsBuilder<TEntity>
         Expression<Func<TEntity, TModel, bool>> filter
     )
     {
-        ArgumentNullException.ThrowIfNull(filter);
-
-        _options.FormFilters.Add(EfCoreFormFilter.Create(filter));
+        _options.Where(filter);
 
         return this;
     }

@@ -75,20 +75,7 @@ internal sealed partial class ResourceController<TResource>
             return await IndexView(query, request, cancellationToken, redirectOutOfRange: false);
         }
 
-        return RedirectToAction(
-            nameof(Index),
-            new
-            {
-                id = (string?)null,
-                layout = query.Layout,
-                page = query.Page,
-                pageSize = query.PageSize,
-                search = query.Search,
-                scope = query.Scope,
-                sortBy = query.SortBy,
-                sortDirection = query.SortDirection,
-            }
-        );
+        return RedirectToAction(nameof(Index), query.ToRouteValues());
     }
 
     // A rejected delete from the edit or view page returns there with its errors

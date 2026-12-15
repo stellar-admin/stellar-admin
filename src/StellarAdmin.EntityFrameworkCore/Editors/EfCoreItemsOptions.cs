@@ -27,6 +27,60 @@ internal abstract class EfCoreItemsOptions<TEntity, TItems>
 
     internal abstract TItems CreateItems();
 
+    internal void OrderBy<TSort>(Expression<Func<TEntity, TSort>> selector)
+    {
+        ArgumentNullException.ThrowIfNull(selector);
+        OrderQuery = query => query.OrderBy(selector);
+    }
+
+    internal void OrderByDescending<TSort>(Expression<Func<TEntity, TSort>> selector)
+    {
+        ArgumentNullException.ThrowIfNull(selector);
+        OrderQuery = query => query.OrderByDescending(selector);
+    }
+
+    internal void UseAvatar(Expression<Func<TEntity, string?>> imageUrl)
+    {
+        ArgumentNullException.ThrowIfNull(imageUrl);
+        Media = EfCoreItemMedia<TEntity>.Avatar(imageUrl);
+    }
+
+    internal void UseCode(Expression<Func<TEntity, string?>> code)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        Media = EfCoreItemMedia<TEntity>.Code(code);
+    }
+
+    internal void UseDescription(Expression<Func<TEntity, string?>> description)
+    {
+        ArgumentNullException.ThrowIfNull(description);
+        DescriptionExpression = description;
+    }
+
+    internal void UseIcon(Expression<Func<TEntity, string?>> iconName)
+    {
+        ArgumentNullException.ThrowIfNull(iconName);
+        Media = EfCoreItemMedia<TEntity>.Icon(iconName);
+    }
+
+    internal void UseImage(Expression<Func<TEntity, string?>> imageUrl)
+    {
+        ArgumentNullException.ThrowIfNull(imageUrl);
+        Media = EfCoreItemMedia<TEntity>.Image(imageUrl);
+    }
+
+    internal void Where(Expression<Func<TEntity, bool>> predicate)
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+        FormFilters.Add(_ => predicate);
+    }
+
+    internal void Where<TModel>(Expression<Func<TEntity, TModel, bool>> filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        FormFilters.Add(EfCoreFormFilter.Create(filter));
+    }
+
     // Creates the typed options of a definition, such as EfCoreLookupItemsOptions<,>, for the type the value
     // expression boxes
     private protected static TOptions CreateTyped<TOptions>(

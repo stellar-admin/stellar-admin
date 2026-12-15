@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Routing;
+
 namespace StellarAdmin.Areas.StellarAdmin.ViewModels;
 
 /// <summary>
@@ -46,4 +48,55 @@ public sealed class ResourceIndexQuery
     ///     order.
     /// </value>
     public string? SortDirection { get; set; }
+
+    internal RouteValueDictionary ToRouteValues(
+        string? id = null,
+        string? key = null,
+        string? origin = null,
+        int? page = null,
+        bool overridePage = false,
+        bool includeSearch = true,
+        bool? another = null,
+        int? added = null
+    )
+    {
+        var values = new RouteValueDictionary
+        {
+            ["id"] = id,
+            ["layout"] = Layout,
+            ["page"] = overridePage ? page : Page,
+        };
+
+        if (includeSearch)
+        {
+            values["search"] = Search;
+        }
+
+        values["scope"] = Scope;
+        values["sortBy"] = SortBy;
+        values["sortDirection"] = SortDirection;
+        values["pageSize"] = PageSize;
+
+        if (key is not null)
+        {
+            values["key"] = key;
+        }
+
+        if (origin is not null)
+        {
+            values["origin"] = origin;
+        }
+
+        if (another is not null)
+        {
+            values["another"] = another;
+        }
+
+        if (added is not null)
+        {
+            values["added"] = added;
+        }
+
+        return values;
+    }
 }

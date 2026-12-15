@@ -35,7 +35,7 @@ public sealed class TabNavTagHelper : StellarAdminTagHelperBase
     public TabNavVariant? Variant { get; set; }
 
     /// <inheritdoc />
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var effectiveOrientation = Orientation ?? TabNavOrientation.Horizontal;
         var effectiveVariant = Variant ?? TabNavVariant.Default;
@@ -60,6 +60,6 @@ public sealed class TabNavTagHelper : StellarAdminTagHelperBase
             )
         );
 
-        output.Content.SetHtmlContent(await output.GetChildContentAsync());
+        return Task.CompletedTask;
     }
 }

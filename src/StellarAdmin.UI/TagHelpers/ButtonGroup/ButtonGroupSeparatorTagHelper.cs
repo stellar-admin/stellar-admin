@@ -19,7 +19,7 @@ public sealed class ButtonGroupSeparatorTagHelper : StellarAdminTagHelperBase
     public ButtonGroupSeparatorOrientation? Orientation { get; set; }
 
     /// <inheritdoc />
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var effectiveOrientation = Orientation switch
         {
@@ -33,8 +33,8 @@ public sealed class ButtonGroupSeparatorTagHelper : StellarAdminTagHelperBase
             JoinCssClasses("sa-button-group-separator", output.GetUserSuppliedClass())
         );
 
-        var separatorTagHelper = new SeparatorTagHelper() { Orientation = effectiveOrientation };
+        SeparatorRenderingHelper.Render(output, effectiveOrientation);
 
-        await separatorTagHelper.ProcessAsync(context, output);
+        return Task.CompletedTask;
     }
 }

@@ -229,12 +229,6 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         }
     }
 
-    /// <summary>
-    ///     Renders the header: a row per level of column groups and a row of column heads. A
-    ///     group spans its columns, a column spans the group rows below its level, and the
-    ///     selection and toggle heads span every row. The heads at the table's edges are marked,
-    ///     since in a header of several rows a row's first or last head can sit inside the table.
-    /// </summary>
     private async Task<IHtmlContent> RenderHeader(
         TagHelperContext context,
         DataGridContext gridContext
@@ -414,7 +408,6 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         return headerBuilder;
     }
 
-    /// <summary>The groups a column sits in, outermost first.</summary>
     private static List<DataGridColumnGroup> GetGroupPath(DataGridColumnGroup? group)
     {
         var path = new List<DataGridColumnGroup>();
@@ -426,9 +419,6 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         return path;
     }
 
-    /// <summary>
-    ///     Sets a head's row span and marks it when it starts or ends at the table's edge.
-    /// </summary>
     private static void SetHeadSpan(
         TagBuilder headBuilder,
         int rowSpan,
@@ -536,10 +526,6 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         return rowBuilder;
     }
 
-    /// <summary>
-    ///     Renders a row per item, after the new item's row, with each display row's details
-    ///     row.
-    /// </summary>
     private async Task<IHtmlContent> RenderRows(
         TagHelperContext context,
         TagHelperOutput output,
@@ -743,10 +729,6 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         return cellBuilder;
     }
 
-    /// <summary>
-    ///     The number of table columns: the data columns plus any generated selection and
-    ///     row details toggle columns.
-    /// </summary>
     private static int GetColumnCount(DataGridContext gridContext) =>
         gridContext.Columns.Count
         + (gridContext.Selection is null ? 0 : 1)
@@ -756,11 +738,6 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
     private static string ToIdPart(string key) =>
         string.Concat(key.Select(c => char.IsWhiteSpace(c) ? '_' : c));
 
-    /// <summary>
-    ///     Renders a cell of the row details toggle column, holding a toggle rendered by the
-    ///     library toggle tag helper so it matches a hand-written
-    ///     <c>&lt;sa-table-row-detail-toggle&gt;</c>.
-    /// </summary>
     private async Task<TagBuilder> RenderToggleCell(
         TagHelperContext context,
         string tagName,
@@ -802,13 +779,6 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         return cellBuilder;
     }
 
-    /// <summary>
-    ///     Renders a selection checkbox by delegating to the library input tag helper, so the
-    ///     markup (wrapper, input, indicator) matches a hand-written
-    ///     <c>&lt;sa-input type="checkbox"&gt;</c>. The type/name/value are passed as element
-    ///     attributes rather than bound properties — the helper copies bound properties from
-    ///     the host element's attribute list, which this synthetic output does not have.
-    /// </summary>
     private async Task<IHtmlContent> RenderCheckbox(
         TagHelperContext context,
         List<TagHelperAttribute> attributes

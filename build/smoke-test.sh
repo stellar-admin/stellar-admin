@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke-tests the packed StellarAdmin.UI and StellarAdmin packages as a consumer:
+# Smoke-tests the packed StellarAdmin.UI, StellarAdmin, and StellarAdmin.EntityFrameworkCore packages as a consumer:
 # scaffolds a throwaway Razor Pages app, installs the packages from a folder feed, renders
 # a page with tag helpers, and asserts the page and the RCL static web assets are served.
 #
@@ -13,7 +13,7 @@ set -euo pipefail
 VERSION="${1:?usage: smoke-test.sh <version> <artifacts-dir> [port]}"
 ARTIFACTS="$(cd "${2:?usage: smoke-test.sh <version> <artifacts-dir> [port]}" && pwd)"
 PORT="${3:-5299}"
-PACKAGES=(StellarAdmin.UI StellarAdmin)
+PACKAGES=(StellarAdmin.UI StellarAdmin StellarAdmin.EntityFrameworkCore)
 
 WORK="$(mktemp -d)"
 APP="$WORK/SmokeApp"
@@ -89,6 +89,8 @@ if (typeof(IconOptions).Assembly.GetName().Name != "StellarAdmin.UI"
     || !icons.TryGetIcon("check", out var checkIcon)
     || checkIcon!.Shapes.Count == 0)
     throw new InvalidOperationException("Icon definitions were not packaged correctly.");
+if (typeof(StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<>).Assembly.GetName().Name != "StellarAdmin.EntityFrameworkCore")
+    throw new InvalidOperationException("StellarAdmin.EntityFrameworkCore assembly did not load.");
 app.UseStaticFiles();
 app.UseRouting();
 app.MapRazorPages();
@@ -199,4 +201,4 @@ assert_asset /_content/StellarAdmin/stellar-admin-panel.css "sa-resource-view"
 assert_asset /_content/StellarAdmin/htmx.min.js "htmx"
 
 echo
-echo "SMOKE OK: both packages at $VERSION restore; tag helpers and data grid render with static assets"
+echo "SMOKE OK: all three packages at $VERSION restore; tag helpers and data grid render with static assets"

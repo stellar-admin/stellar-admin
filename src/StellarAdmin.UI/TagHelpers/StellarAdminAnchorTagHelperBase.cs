@@ -246,10 +246,6 @@ public abstract class StellarAdminAnchorTagHelperBase : StellarAdminTagHelperBas
         return false;
     }
 
-    /// <summary>
-    ///     Compares the link's <c>asp-area</c> with the current request. An omitted or empty
-    ///     <c>asp-area</c> matches a request that has no area.
-    /// </summary>
     private bool MatchesArea()
     {
         var currentArea = ViewContext.RouteData.Values["area"]?.ToString();
@@ -259,11 +255,6 @@ public abstract class StellarAdminAnchorTagHelperBase : StellarAdminTagHelperBas
             : string.Equals(currentArea, Area, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>
-    ///     Compares the link's <c>asp-route-*</c> values with the current request, so links to the
-    ///     same page or action that differ only by a route value (a category, an id) don't all
-    ///     count as active. A value the framework put in the query string is matched there.
-    /// </summary>
     private bool MatchesRouteValues()
     {
         foreach (var (key, value) in RouteValues)

@@ -96,20 +96,28 @@ public sealed class ResourceActionsBuilder<TResource>
 
         _services.TryAddScoped<THandler>();
         var source = ConfigurationSource.Capture();
-        Func<IServiceProvider, object, ResourceActionContext, CancellationToken, Task>? initializer =
-            typeof(IResourceActionFormInitializer<TInput>).IsAssignableFrom(typeof(THandler))
-                ? (services, model, context, cancellationToken) =>
-                    ((IResourceActionFormInitializer<TInput>)services.GetRequiredService<THandler>())
-                        .InitializeAsync(
-                            new ResourceActionContext<TInput>
-                            {
-                                Input = (TInput)model,
-                                User = context.User,
-                                Services = context.Services,
-                            },
-                            cancellationToken
-                        )
-                : null;
+        Func<
+            IServiceProvider,
+            object,
+            ResourceActionContext,
+            CancellationToken,
+            Task
+        >? initializer = typeof(IResourceActionFormInitializer<TInput>).IsAssignableFrom(
+            typeof(THandler)
+        )
+            ? (services, model, context, cancellationToken) =>
+                (
+                    (IResourceActionFormInitializer<TInput>)services.GetRequiredService<THandler>()
+                ).InitializeAsync(
+                    new ResourceActionContext<TInput>
+                    {
+                        Input = (TInput)model,
+                        User = context.User,
+                        Services = context.Services,
+                    },
+                    cancellationToken
+                )
+            : null;
         var builder = new ResourceActionBuilder<TInput>(
             _services,
             name,

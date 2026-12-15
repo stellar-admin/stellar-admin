@@ -32,7 +32,7 @@
     // A row's requests carry the page's query, so a save can reload the page as it shows
     var query = Model.Query;
     var queryPage = query.Page is null ? null : Model.Paging?.Page ?? query.Page;
-    string? RowUrl(string action, string? id, bool? another = null, int? added = null) => Url.Action(action, new { id, layout = query.Layout, page = queryPage, pageSize = query.PageSize, search = query.Search, scope = query.Scope, sortBy = query.SortBy, sortDirection = query.SortDirection, another, added });
+    string? RowUrl(string action, string? id, bool? another = null, int? added = null) => Url.Action(action, query.ToRouteValues(id: id, page: queryPage, overridePage: true, another: another, added: added));
 }
 
 <sa-data-grid id="index-page-grid" items="Model.Items" class="sa-resource-index-grid" key-field="@inline?.KeyField"

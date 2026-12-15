@@ -152,21 +152,6 @@ internal static class EfCoreResourceReference
             return null;
         }
 
-        var method =
-            sort.Direction == ResourceSortDirection.Descending
-                ? nameof(Queryable.OrderByDescending)
-                : nameof(Queryable.OrderBy);
-
-        return query =>
-            (IOrderedQueryable<TEntity>)
-                query.Provider.CreateQuery<TEntity>(
-                    Expression.Call(
-                        typeof(Queryable),
-                        method,
-                        [typeof(TEntity), selector.ReturnType],
-                        query.Expression,
-                        Expression.Quote(selector)
-                    )
-                );
+        return query => EfCoreOrdering.Order(query, selector, sort.Direction);
     }
 }

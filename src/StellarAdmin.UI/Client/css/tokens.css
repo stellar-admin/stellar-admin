@@ -248,6 +248,11 @@
     --sa-shadow-raised: 0 1px 3px 0 var(--_shadow), 0 1px 2px -1px var(--_shadow);
     --sa-shadow-overlay: 0 10px 24px -6px var(--_shadow), 0 2px 6px -2px var(--_shadow-soft);
     --sa-shadow-dialog: 0 24px 56px -12px oklch(0.2 calc(var(--_c) * 3) var(--_h) / calc(0.22 * var(--_shadow-a)));
+    /* Recessed field shadow when tactile (--sa-relief 2); dark mode weights the inset more. */
+    --_field-relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
+    --_field-relief-k: 1;
+    --_sa-shadow-field: var(--sa-shadow-control),
+      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_field-relief-press) * var(--_field-relief-k)));
   }
 
   /* Dark mode: the hover fill moves away from the text on it (black under light text, white under
@@ -256,6 +261,7 @@
     :scope,
     [data-sa-scope] {
       --sa-color-accent-hover: color-mix(in oklab, var(--sa-color-accent-fill) 88%, oklch(from var(--sa-color-on-accent) clamp(0, (0.62 - l) * 1000, 1) 0 0));
+      --_field-relief-k: 4;
     }
   }
 }

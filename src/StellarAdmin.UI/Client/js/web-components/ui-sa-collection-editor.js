@@ -9,6 +9,13 @@ import {
   prepareAnnouncements,
 } from "@ui-sdk/core";
 import { createParts, wrappedButton } from "@ui-sdk/web";
+import {
+  parseTexts,
+  prefersReducedMotion,
+  SCROLL_EDGE,
+  SCROLL_SPEED,
+  SLIDE,
+} from "../lib/list-helpers.js";
 
 /** @typedef {HTMLInputElement | HTMLSelectElement} Control */
 /** @typedef {{ key: string; value: string }} DictionaryEntry */
@@ -69,30 +76,7 @@ import { createParts, wrappedButton } from "@ui-sdk/web";
  * }} CollectionEditorAddOptions
  */
 
-const SLIDE = { duration: 150, easing: "cubic-bezier(0.2, 0, 0, 1)" };
-const SCROLL_EDGE = 48;
-const SCROLL_SPEED = 12;
 let nextErrorId = 0;
-
-/** @returns {boolean} */
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/**
- * @param {string | null} raw
- * @returns {Record<string, string> | undefined}
- */
-function parseTexts(raw) {
-  if (!raw) return undefined;
-  try {
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 /** @param {HTMLInputElement} input */
 function applyCasing(input) {

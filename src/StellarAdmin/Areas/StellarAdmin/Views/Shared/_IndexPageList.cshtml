@@ -84,15 +84,7 @@ else
                                                   autofocus=""
                                                   value="@search.Term"
                                                   name="search"
-                                                  hx-get="@Url.Action("Index", new
-                                                          {
-                                                              id = (string?)null,
-                                                              layout = Model.Query.Layout,
-                                                              scope = Model.Query.Scope,
-                                                              sortBy = Model.Query.SortBy,
-                                                              sortDirection = Model.Query.SortDirection,
-                                                              pageSize = Model.Query.PageSize
-                                                          })"
+                                                  hx-get="@Url.Action("Index", Model.Query.ToRouteValues(page: null, overridePage: true, includeSearch: false))"
                                                   hx-trigger="input changed delay:400ms"
                                                   hx-swap="outerHTML"
                                                   hx-target="#index-page-data-grid"

@@ -373,7 +373,7 @@ internal sealed class CollectionEditorRenderer(
     {
         var cell = Element("div", "sa-collection-editor-cell");
         cell.Attributes["data-col"] = part.Name;
-        if (part.Align != null)
+        if (!string.IsNullOrEmpty(part.Align))
         {
             cell.Attributes["data-align"] = part.Align;
         }
@@ -427,7 +427,7 @@ internal sealed class CollectionEditorRenderer(
         foreach (var part in model.Parts)
         {
             var label = new TagBuilder("span");
-            if (part.Align != null)
+            if (!string.IsNullOrEmpty(part.Align))
             {
                 label.Attributes["data-align"] = part.Align;
             }

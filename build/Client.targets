@@ -8,6 +8,7 @@
   -->
   <ItemGroup>
     <Content Update="Client/**/*.*" Pack="false" CopyToPublishDirectory="Never" />
+    <Content Update="wwwroot/**/*.map" Pack="false" />
   </ItemGroup>
 
   <Target
@@ -33,6 +34,7 @@
     <ItemGroup>
       <Content Remove="wwwroot/js/**/*" />
       <Content Include="wwwroot/**/*" Exclude="@(Content)" />
+      <Content Update="wwwroot/**/*.map" Pack="false" />
     </ItemGroup>
   </Target>
 </Project>

@@ -457,29 +457,6 @@ public sealed class SliderTagHelper : FieldInputBaseTagHelper<SliderClassNames>
         return [min];
     }
 
-    /// <summary>
-    ///     Resolves the <c>name</c> applied to the posted hidden input(s): the explicit
-    ///     <see cref="FieldInputBaseTagHelper.Name" /> when supplied, otherwise the fully
-    ///     qualified field name from the bound expression (respecting any <c>HtmlFieldPrefix</c>).
-    /// </summary>
-    private string? ResolveName()
-    {
-        if (!string.IsNullOrEmpty(Name))
-        {
-            return Name;
-        }
-
-        // An editor template binds asp-for="@Model", whose name is empty and lives in the prefix
-        if (For != null)
-        {
-            var fullName = ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
-
-            return string.IsNullOrEmpty(fullName) ? null : fullName;
-        }
-
-        return null;
-    }
-
     private static double Percent(double value, double min, double max) =>
         (value - min) / (max - min) * 100d;
 

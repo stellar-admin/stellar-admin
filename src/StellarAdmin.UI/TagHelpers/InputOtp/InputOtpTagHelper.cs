@@ -401,28 +401,6 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
         return [maxLength];
     }
 
-    /// <summary>
-    ///     Resolves the <c>name</c> applied to the posted input: the explicit
-    ///     <see cref="FieldInputBaseTagHelper.Name" /> when supplied, otherwise the fully qualified
-    ///     field name from the bound expression (respecting any <c>HtmlFieldPrefix</c>).
-    /// </summary>
-    private string? ResolveName()
-    {
-        if (!string.IsNullOrEmpty(Name))
-        {
-            return Name;
-        }
-
-        if (For is not null)
-        {
-            var fullName = ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
-
-            return string.IsNullOrEmpty(fullName) ? null : fullName;
-        }
-
-        return null;
-    }
-
     private bool HasModelError(string? fieldName)
     {
         var modelState = ViewContext.ViewData.ModelState;

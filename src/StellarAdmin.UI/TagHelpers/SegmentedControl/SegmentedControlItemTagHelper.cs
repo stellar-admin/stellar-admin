@@ -68,7 +68,7 @@ public sealed class SegmentedControlItemTagHelper : StellarAdminTagHelperBase
     /// <exception cref="InvalidOperationException">
     ///     The option isn't inside an <c>sa-segmented-control</c> element, or has no <c>value</c>.
     /// </exception>
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var group =
             GetContext<SegmentedControlContext>(context)
@@ -123,7 +123,7 @@ public sealed class SegmentedControlItemTagHelper : StellarAdminTagHelperBase
             )
         );
 
-        output.Content.SetHtmlContent(await output.GetChildContentAsync());
+        return Task.CompletedTask;
     }
 
     private bool ResolveChecked(SegmentedControlContext group)

@@ -9,7 +9,7 @@ namespace StellarAdmin.UI;
 public sealed class ItemSeparatorTagHelper : StellarAdminTagHelperBase
 {
     /// <inheritdoc />
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         output.Attributes.SetAttribute("data-slot", "item-separator");
         output.Attributes.SetAttribute(
@@ -17,10 +17,8 @@ public sealed class ItemSeparatorTagHelper : StellarAdminTagHelperBase
             JoinCssClasses("sa-item-separator", output.GetUserSuppliedClass())
         );
 
-        var separatorTagHelper = new SeparatorTagHelper()
-        {
-            Orientation = SeparatorOrientation.Horizontal,
-        };
-        await separatorTagHelper.ProcessAsync(context, output);
+        SeparatorRenderingHelper.Render(output, SeparatorOrientation.Horizontal);
+
+        return Task.CompletedTask;
     }
 }

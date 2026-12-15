@@ -87,7 +87,10 @@ internal static class ResourceHandlerCheck
     private static string DataSource<TResource>(ResourceOptions<TResource> options) =>
         options.DataSourceType is { } type ? $"`{type.Name}`" : "the resource's data source";
 
-    private static string ImplementFix<TResource>(ResourceOptions<TResource> options, string handler) =>
+    private static string ImplementFix<TResource>(
+        ResourceOptions<TResource> options,
+        string handler
+    ) =>
         options.DataSourceType is { } type
             ? $"Implement `{handler}` on `{type.Name}`."
             : $"Use a data source that implements `{handler}`.";

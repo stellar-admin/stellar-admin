@@ -12,6 +12,34 @@
   // out, so a late response never fills it. A failed load shows the sheet's error, and Retry repeats the opener's
   // request. Covered levels recede behind the top one, and a click on a covered level's visible edge closes the levels
   // above it.
+  function abortHtmxRequests(opener, content) {
+    for (const element of [opener, ...content.querySelectorAll("[data-htmx-powered]")]) {
+      if (element) {
+        htmx.trigger(element, "htmx:abort");
+      }
+    }
+  }
+
+  // The opener can sit where it inherits htmx attributes, such as a row of the index grid, so the load sets its own
+  // swap and drops any inherited selection and history
+  function loadHtmxContent(url, opener, content) {
+    htmx.ajax("GET", url, {
+      source: opener,
+      target: content,
+      swap: "innerHTML",
+      select: undefined,
+      selectOOB: undefined,
+      push: undefined,
+      replace: undefined,
+    });
+  }
+
+  function showRemoteTemplate(host, content, attr, name) {
+    content.replaceChildren(
+      host.querySelector(`template[${attr}='${name}']`).content.cloneNode(true),
+    );
+  }
+
   class AdminRemoteSheet extends HTMLElement {
     static #count = 0;
     static #hoverTracking = false;
@@ -115,14 +143,7 @@
             levelContent(dialog).removeAttribute("data-hover");
           }
 
-          for (const element of [
-            this.#opener,
-            ...this.#content.querySelectorAll("[data-htmx-powered]"),
-          ]) {
-            if (element) {
-              htmx.trigger(element, "htmx:abort");
-            }
-          }
+          abortHtmxRequests(this.#opener, this.#content);
         },
         { capture: true },
       );
@@ -181,24 +202,12 @@
       return this.querySelector("[data-sheet='content']");
     }
 
-    // The opener can sit where it inherits htmx attributes, such as a row of the index grid, so the load sets its own
-    // swap and drops any inherited selection and history
     #load() {
-      htmx.ajax("GET", this.#url, {
-        source: this.#opener,
-        target: this.#content,
-        swap: "innerHTML",
-        select: undefined,
-        selectOOB: undefined,
-        push: undefined,
-        replace: undefined,
-      });
+      loadHtmxContent(this.#url, this.#opener, this.#content);
     }
 
     #show(name) {
-      this.#content.replaceChildren(
-        this.querySelector(`template[data-sheet='${name}']`).content.cloneNode(true),
-      );
+      showRemoteTemplate(this, this.#content, "data-sheet", name);
     }
   }
 
@@ -918,14 +927,7 @@
             return;
           }
 
-          for (const element of [
-            this.#opener,
-            ...this.#content.querySelectorAll("[data-htmx-powered]"),
-          ]) {
-            if (element) {
-              htmx.trigger(element, "htmx:abort");
-            }
-          }
+          abortHtmxRequests(this.#opener, this.#content);
         },
         { capture: true },
       );
@@ -1019,21 +1021,11 @@
     }
 
     #load() {
-      htmx.ajax("GET", this.#url, {
-        source: this.#opener,
-        target: this.#content,
-        swap: "innerHTML",
-        select: undefined,
-        selectOOB: undefined,
-        push: undefined,
-        replace: undefined,
-      });
+      loadHtmxContent(this.#url, this.#opener, this.#content);
     }
 
     #show(name) {
-      this.#content.replaceChildren(
-        this.querySelector(`template[data-action-form='${name}']`).content.cloneNode(true),
-      );
+      showRemoteTemplate(this, this.#content, "data-action-form", name);
     }
   }
 

@@ -649,24 +649,6 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
         return missing;
     }
 
-    private string? ResolveName()
-    {
-        if (!string.IsNullOrEmpty(Name))
-        {
-            return Name;
-        }
-
-        // An editor template binds asp-for="@Model", whose name is empty and lives in the prefix
-        if (For != null)
-        {
-            var fullName = ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
-
-            return string.IsNullOrEmpty(fullName) ? null : fullName;
-        }
-
-        return null;
-    }
-
     private sealed record Picker(
         List<(string Name, TagHelperOutput Svg)> Icons,
         string? Value,

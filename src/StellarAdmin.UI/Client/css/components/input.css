@@ -13,16 +13,7 @@
     --_input-border-hover: var(--sa-color-line-control-hover);
     --_input-fg: var(--sa-color-ink);
     --_input-placeholder-fg: var(--sa-color-ink-placeholder);
-    /* Recessed when tactile (--sa-relief 2); dark mode weights the inset more. */
-    --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    --_relief-k: 1;
-    --_input-shadow: var(--sa-shadow-control),
-      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_relief-press) * var(--_relief-k)));
-  }
-  @scope (.dark) to (.light) {
-    :scope :is(.sa-input, .sa-input-group) {
-      --_relief-k: 4;
-    }
+    --_input-shadow: var(--_sa-shadow-field);
   }
 }
 

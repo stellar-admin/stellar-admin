@@ -9,7 +9,7 @@ namespace StellarAdmin.UI;
 public sealed class SidebarSeparatorTagHelper : StellarAdminTagHelperBase
 {
     /// <inheritdoc />
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         output.Attributes.SetAttribute("data-slot", "sidebar-separator");
         output.Attributes.SetAttribute("data-sidebar", "separator");
@@ -18,11 +18,8 @@ public sealed class SidebarSeparatorTagHelper : StellarAdminTagHelperBase
             JoinCssClasses("sa-sidebar-separator", output.GetUserSuppliedClass())
         );
 
-        var separatorTagHelper = new SeparatorTagHelper()
-        {
-            Orientation = SeparatorOrientation.Horizontal,
-        };
+        SeparatorRenderingHelper.Render(output, SeparatorOrientation.Horizontal);
 
-        await separatorTagHelper.ProcessAsync(context, output);
+        return Task.CompletedTask;
     }
 }

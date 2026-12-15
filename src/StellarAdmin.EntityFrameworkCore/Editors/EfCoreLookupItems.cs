@@ -179,22 +179,14 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
         return Expression.Lambda<Func<TEntity, LookupProjection>>(
             Expression.New(
                 constructor,
-                Rebind(options.ValueExpression, entity),
-                Rebind(options.TitleExpression, entity),
-                RebindOrNull(options.DescriptionExpression, entity),
-                RebindOrNull(options.Media?.Selector, entity)
+                ReplaceParameterVisitor.Rebind(options.ValueExpression, entity),
+                ReplaceParameterVisitor.Rebind(options.TitleExpression, entity),
+                ReplaceParameterVisitor.RebindOrNull(options.DescriptionExpression, entity),
+                ReplaceParameterVisitor.RebindOrNull(options.Media?.Selector, entity)
             ),
             entity
         );
     }
-
-    private static Expression Rebind(LambdaExpression selector, ParameterExpression entity) =>
-        new ReplaceParameterVisitor(selector.Parameters[0], entity).Visit(selector.Body)!;
-
-    private static Expression RebindOrNull(
-        LambdaExpression? selector,
-        ParameterExpression entity
-    ) => selector is null ? Expression.Constant(null, typeof(string)) : Rebind(selector, entity);
 
     // The property paths the selected item is created from, or null when a selector uses the entity
     // other than through its properties
@@ -321,7 +313,7 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
         var body = selectors
             .Select(selector =>
             {
-                var value = Rebind(selector, entity);
+                var value = ReplaceParameterVisitor.Rebind(selector, entity);
                 return (Expression)
                     Expression.AndAlso(
                         Expression.NotEqual(value, Expression.Constant(null, typeof(string))),
@@ -384,7 +376,7 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
             Expression.Call(
                 ValueContainsMethod,
                 parameter.Body,
-                Rebind(_options.ValueExpression, entity)
+                ReplaceParameterVisitor.Rebind(_options.ValueExpression, entity)
             ),
             entity
         );

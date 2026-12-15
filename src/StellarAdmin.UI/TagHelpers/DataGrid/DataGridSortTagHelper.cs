@@ -235,7 +235,7 @@ public sealed class DataGridSortTagHelper : StellarAdminAnchorTagHelperBase
             value =>
                 value
                     .Value?.Replace(SortFieldPlaceholder, sortField)
-                    .Replace(SortDirectionPlaceholder, direction.GetQueryValueText()),
+                    .Replace(SortDirectionPlaceholder, direction.GetDataAttributeText()),
             StringComparer.OrdinalIgnoreCase
         );
     }

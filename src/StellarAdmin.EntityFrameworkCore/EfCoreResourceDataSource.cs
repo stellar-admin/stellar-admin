@@ -144,58 +144,32 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                 return ResourceOperationResult.Success();
             }
 
-            var attempt = 0;
-            var (entityToDelete, failed) = await Db
-                .Database.CreateExecutionStrategy()
-                .ExecuteAsync<(TEntity? Entity, ResourceOperationResult? Failed)>(
-                    async cancellationToken =>
+            var (entityToDelete, failed) = await ExecuteInTransactionAsync<TEntity>(
+                async ct =>
+                {
+                    var entity = await FindEntityByKeyAsync(id, ct);
+                    if (entity is null)
                     {
-                        if (attempt++ > 0)
-                        {
-                            Db.ChangeTracker.Clear();
-                        }
+                        return (null, ResourceOperationResult.NotFound());
+                    }
 
-                        var entity = await FindEntityByKeyAsync(id, cancellationToken);
-                        if (entity is null)
-                        {
-                            return (null, ResourceOperationResult.NotFound());
-                        }
+                    var context = new EfCoreDeletingContext<TEntity>(Db, entity, services);
+                    await events.DeletingAsync(context, ct);
+                    if (context.Errors.Count > 0)
+                    {
+                        return (entity, ResourceOperationResult.ValidationFailed(context.Errors));
+                    }
 
-                        var context = new EfCoreDeletingContext<TEntity>(Db, entity, services);
+                    if (!context.IsHandled)
+                    {
+                        Db.Set<TEntity>().Remove(entity);
+                        await Db.SaveChangesAsync(ct);
+                    }
 
-                        // The in-memory provider has no transactions, and a transaction the app started includes the delete
-                        await using var transaction =
-                            Db.Database.CurrentTransaction is null
-                            && Db.Database.ProviderName != InMemoryProviderName
-                                ? await Db.Database.BeginTransactionAsync(cancellationToken)
-                                : null;
-
-                        await events.DeletingAsync(context, cancellationToken);
-                        if (context.Errors.Count > 0)
-                        {
-                            Db.ChangeTracker.Clear();
-
-                            return (
-                                entity,
-                                ResourceOperationResult.ValidationFailed(context.Errors)
-                            );
-                        }
-
-                        if (!context.IsHandled)
-                        {
-                            Db.Set<TEntity>().Remove(entity);
-                            await Db.SaveChangesAsync(cancellationToken);
-                        }
-
-                        if (transaction is not null)
-                        {
-                            await transaction.CommitAsync(cancellationToken);
-                        }
-
-                        return (entity, null);
-                    },
-                    cancellationToken
-                );
+                    return (entity, null);
+                },
+                cancellationToken
+            );
 
             if (failed is not null)
             {
@@ -692,74 +666,38 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
 
         try
         {
-            var attempt = 0;
-            return await Db
-                .Database.CreateExecutionStrategy()
-                .ExecuteAsync<(
-                    EfCoreSaveContext<TEntity, TModel>? Context,
-                    ResourceOperationResult? Failed
-                )>(
-                    async cancellationToken =>
+            return await ExecuteInTransactionAsync<EfCoreSaveContext<TEntity, TModel>>(
+                async ct =>
+                {
+                    var context = await prepare(ct);
+                    if (context is null)
                     {
-                        if (attempt++ > 0)
+                        return (null, ResourceOperationResult.NotFound());
+                    }
+
+                    await saving(context, ct);
+                    if (context.Errors.Count > 0)
+                    {
+                        return (context, ResourceOperationResult.ValidationFailed(context.Errors));
+                    }
+
+                    if (!context.IsHandled)
+                    {
+                        if (
+                            await ValidateAsync(context, form, operation, formValidatorTypes, ct) is
+                            { Count: > 0 } errors
+                        )
                         {
-                            Db.ChangeTracker.Clear();
+                            return (context, ResourceOperationResult.ValidationFailed(errors));
                         }
 
-                        var context = await prepare(cancellationToken);
-                        if (context is null)
-                        {
-                            return (null, ResourceOperationResult.NotFound());
-                        }
+                        await Db.SaveChangesAsync(ct);
+                    }
 
-                        // The in-memory provider has no transactions, and a transaction the app started includes the save
-                        await using var transaction =
-                            Db.Database.CurrentTransaction is null
-                            && Db.Database.ProviderName != InMemoryProviderName
-                                ? await Db.Database.BeginTransactionAsync(cancellationToken)
-                                : null;
-
-                        await saving(context, cancellationToken);
-                        if (context.Errors.Count > 0)
-                        {
-                            Db.ChangeTracker.Clear();
-
-                            return (
-                                context,
-                                ResourceOperationResult.ValidationFailed(context.Errors)
-                            );
-                        }
-
-                        if (!context.IsHandled)
-                        {
-                            if (
-                                await ValidateAsync(
-                                    context,
-                                    form,
-                                    operation,
-                                    formValidatorTypes,
-                                    cancellationToken
-                                ) is
-                                { Count: > 0 } errors
-                            )
-                            {
-                                Db.ChangeTracker.Clear();
-
-                                return (context, ResourceOperationResult.ValidationFailed(errors));
-                            }
-
-                            await Db.SaveChangesAsync(cancellationToken);
-                        }
-
-                        if (transaction is not null)
-                        {
-                            await transaction.CommitAsync(cancellationToken);
-                        }
-
-                        return (context, null);
-                    },
-                    cancellationToken
-                );
+                    return (context, null);
+                },
+                cancellationToken
+            );
         }
         catch
         {
@@ -887,18 +825,54 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         return query;
     }
 
+    private async Task<(
+        TState? State,
+        ResourceOperationResult? Failed
+    )> ExecuteInTransactionAsync<TState>(
+        Func<CancellationToken, Task<(TState? State, ResourceOperationResult? Failed)>> operation,
+        CancellationToken cancellationToken
+    )
+    {
+        var attempt = 0;
+        return await Db
+            .Database.CreateExecutionStrategy()
+            .ExecuteAsync<(TState? State, ResourceOperationResult? Failed)>(
+                async ct =>
+                {
+                    if (attempt++ > 0)
+                    {
+                        Db.ChangeTracker.Clear();
+                    }
+
+                    // The in-memory provider has no transactions, and a transaction the app started includes the operation
+                    await using var transaction =
+                        Db.Database.CurrentTransaction is null
+                        && Db.Database.ProviderName != InMemoryProviderName
+                            ? await Db.Database.BeginTransactionAsync(ct)
+                            : null;
+
+                    var (state, failed) = await operation(ct);
+                    if (failed is not null)
+                    {
+                        Db.ChangeTracker.Clear();
+
+                        return (state, failed);
+                    }
+
+                    if (transaction is not null)
+                    {
+                        await transaction.CommitAsync(ct);
+                    }
+
+                    return (state, null);
+                },
+                cancellationToken
+            );
+    }
+
     private static IQueryable<TEntity> Order(
         IQueryable<TEntity> query,
         LambdaExpression selector,
         string method
-    ) =>
-        query.Provider.CreateQuery<TEntity>(
-            Expression.Call(
-                typeof(Queryable),
-                method,
-                [typeof(TEntity), selector.ReturnType],
-                query.Expression,
-                Expression.Quote(selector)
-            )
-        );
+    ) => EfCoreOrdering.Order(query, selector, method);
 }

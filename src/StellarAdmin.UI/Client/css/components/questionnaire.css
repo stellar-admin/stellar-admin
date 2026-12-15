@@ -13,16 +13,7 @@
 
 @layer sa.tokens {
   .sa-questionnaire {
-    /* The free-text answer, recessed like an input when tactile. */
-    --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    --_relief-k: 1;
-    --_questionnaire-input-shadow: var(--sa-shadow-control),
-      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_relief-press) * var(--_relief-k)));
-  }
-  @scope (.dark) to (.light) {
-    :scope .sa-questionnaire {
-      --_relief-k: 4;
-    }
+    --_questionnaire-input-shadow: var(--_sa-shadow-field);
   }
 }
 

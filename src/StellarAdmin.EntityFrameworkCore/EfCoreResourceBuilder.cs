@@ -248,11 +248,8 @@ public sealed class EfCoreResourceBuilder<TEntity>
         ArgumentNullException.ThrowIfNull(configure);
 
         Services.Configure<EfCoreResourceOptions<TEntity>>(options =>
-        {
-            options.EventsType = null;
-            options.HasEvents = true;
-            configure(options.Events);
-        });
+            options.Events.Configure(configure)
+        );
 
         return this;
     }
@@ -338,10 +335,8 @@ public sealed class EfCoreResourceBuilder<TEntity>
     {
         Services.TryAddScoped<TEvents>();
         Services.Configure<EfCoreResourceOptions<TEntity>>(options =>
-        {
-            options.EventsType = typeof(TEvents);
-            options.HasEvents = true;
-        });
+            options.Events.UseType<TEvents>()
+        );
 
         return this;
     }

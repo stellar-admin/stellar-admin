@@ -17,7 +17,7 @@ public sealed class TabPanelTagHelper : StellarAdminTagHelperBase
     /// <exception cref="InvalidOperationException">
     ///     The panel isn't inside a <c>&lt;sa-tabs&gt;</c>, or it has no <c>id</c>.
     /// </exception>
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var tabs =
             GetContext<TabsContext>(context)
@@ -52,6 +52,7 @@ public sealed class TabPanelTagHelper : StellarAdminTagHelperBase
 
         // The panel's content is outside these tabs: a tab list in it needs tabs of its own
         context.Items.Remove(typeof(TabsContext));
-        output.Content.SetHtmlContent(await output.GetChildContentAsync());
+
+        return Task.CompletedTask;
     }
 }

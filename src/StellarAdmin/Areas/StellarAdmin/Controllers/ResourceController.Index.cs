@@ -529,17 +529,7 @@ internal sealed partial class ResourceController<TResource>
                 {
                     return RedirectToAction(
                         nameof(Index),
-                        new
-                        {
-                            id = (string?)null,
-                            layout = query.Layout,
-                            page = totalPages,
-                            pageSize = query.PageSize,
-                            search = query.Search,
-                            scope = query.Scope,
-                            sortBy = query.SortBy,
-                            sortDirection = query.SortDirection,
-                        }
+                        query.ToRouteValues(page: (int)totalPages, overridePage: true)
                     );
                 }
 

@@ -209,21 +209,4 @@ public sealed class SegmentedControlTagHelper : FieldInputBaseTagHelper<Segmente
 
         return FieldLayout.Stacked;
     }
-
-    private string? ResolveName()
-    {
-        if (!string.IsNullOrEmpty(Name))
-        {
-            return Name;
-        }
-
-        if (For != null)
-        {
-            var fullName = ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
-
-            return string.IsNullOrEmpty(fullName) ? null : fullName;
-        }
-
-        return null;
-    }
 }

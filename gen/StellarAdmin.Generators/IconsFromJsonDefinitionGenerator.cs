@@ -1,139 +1,166 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace StellarAdmin.Generators;
 
 [Generator]
 public class IconsFromJsonDefinitionGenerator : IIncrementalGenerator
 {
+    private static readonly DiagnosticDescriptor InvalidJsonDiagnostic = new(
+        "JSONGEN001",
+        "Invalid JSON format",
+        "The '{0}' file is not in a valid JSON format: {1}",
+        "JsonGenerator",
+        DiagnosticSeverity.Error,
+        true
+    );
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        var jsonFileProvider = context.AdditionalTextsProvider.Where(file =>
-            IsInFolder(file, Path.Combine("Icons", "Definitions"))
-        );
+        var jsonFiles = context
+            .AdditionalTextsProvider.Where(static file =>
+                IsInFolder(file, Path.Combine("Icons", "Definitions"))
+            )
+            .Select(
+                static (file, cancellationToken) =>
+                    new JsonFile(
+                        Path.GetFileName(file.Path),
+                        Path.GetFileNameWithoutExtension(file.Path),
+                        file.GetText(cancellationToken)?.ToString()
+                    )
+            );
 
         // Keywords/{pack}.json beside the pack's file holds each icon's keywords
-        var keywordFilesProvider = context
-            .AdditionalTextsProvider.Where(file =>
+        var keywordFiles = context
+            .AdditionalTextsProvider.Where(static file =>
                 IsInFolder(file, Path.Combine("Icons", "Definitions", "Keywords"))
+            )
+            .Select(
+                static (file, cancellationToken) =>
+                    new JsonFile(
+                        Path.GetFileName(file.Path),
+                        Path.GetFileNameWithoutExtension(file.Path),
+                        file.GetText(cancellationToken)?.ToString()
+                    )
             )
             .Collect();
 
+        var generatedPacks = jsonFiles
+            .Combine(keywordFiles)
+            .Select(static (pair, _) => GeneratePack(pair.Left, pair.Right));
+
         context.RegisterSourceOutput(
-            jsonFileProvider.Combine(keywordFilesProvider),
-            (sourceContext, files) =>
+            generatedPacks,
+            static (sourceContext, result) =>
             {
-                var (provider, keywordFiles) = files;
-                var sourceText = provider.GetText();
-                if (sourceText == null || sourceText.Lines.Count == 0)
+                if (result.Error is { } error)
                 {
+                    sourceContext.ReportDiagnostic(
+                        Diagnostic.Create(
+                            InvalidJsonDiagnostic,
+                            Location.None,
+                            error.FileName,
+                            error.Message
+                        )
+                    );
                     return;
                 }
 
-                var iconPackName = Path.GetFileNameWithoutExtension(provider.Path);
-                try
+                foreach (var source in result.Sources)
                 {
-                    // Deserialize the JSON content
-                    var data = JsonSerializer.Deserialize<Dictionary<string, List<SvgShape>>>(
-                        sourceText.ToString()
-                    )!;
-
-                    var keywordsText = keywordFiles
-                        .FirstOrDefault(file =>
-                            Path.GetFileNameWithoutExtension(file.Path) == iconPackName
-                        )
-                        ?.GetText()
-                        ?.ToString();
-                    var keywords = string.IsNullOrWhiteSpace(keywordsText)
-                        ? new Dictionary<string, List<string>>()
-                        : JsonSerializer.Deserialize<Dictionary<string, List<string>>>(
-                            keywordsText!
-                        )!;
-
-                    var groupedByAlphabet = data.GroupBy(kvp => kvp.Key.Substring(0, 1));
-                    foreach (var grouping in groupedByAlphabet)
-                    {
-                        var iconShapesSource = WriteIconShapes(
-                            iconPackName,
-                            grouping.Key.ToUpper(),
-                            grouping.ToList()
-                        );
-                        sourceContext.AddSource(
-                            $"{iconPackName}Icons.{grouping.Key}.g.cs",
-                            iconShapesSource.ToString()
-                        );
-                    }
-
-                    var iconDefinitionsSource = WriteIconDefinitions(iconPackName, data, keywords);
-                    sourceContext.AddSource(
-                        $"{iconPackName}Icons.g.cs",
-                        iconDefinitionsSource.ToString()
-                    );
-                }
-                catch (Exception ex)
-                {
-                    // Handle JSON parsing errors by reporting a diagnostic
-                    sourceContext.ReportDiagnostic(
-                        Diagnostic.Create(
-                            new DiagnosticDescriptor(
-                                "JSONGEN001",
-                                "Invalid JSON format",
-                                "The 'icon-nodes.json' file is not in a valid JSON format: {0}",
-                                "JsonGenerator",
-                                DiagnosticSeverity.Error,
-                                true
-                            ),
-                            Location.None, // You can't link to a file, so just use Location.None
-                            ex
-                        )
-                    );
+                    sourceContext.AddSource(source.HintName, source.Text);
                 }
             }
         );
     }
 
+    private static PackResult GeneratePack(JsonFile file, ImmutableArray<JsonFile> keywordFiles)
+    {
+        if (string.IsNullOrWhiteSpace(file.Text))
+        {
+            return new([], null);
+        }
+
+        try
+        {
+            var data = JsonSerializer.Deserialize<Dictionary<string, List<SvgShape>>>(file.Text!)!;
+            var keywordsText = keywordFiles
+                .FirstOrDefault(candidate => candidate.PackName == file.PackName)
+                .Text;
+            var keywords = string.IsNullOrWhiteSpace(keywordsText)
+                ? new Dictionary<string, List<string>>()
+                : JsonSerializer.Deserialize<Dictionary<string, List<string>>>(keywordsText!)!;
+
+            var sources = ImmutableArray.CreateBuilder<GeneratedFile>();
+            foreach (var grouping in data.GroupBy(kvp => kvp.Key.Substring(0, 1)))
+            {
+                var iconShapesSource = WriteIconShapes(
+                    file.PackName,
+                    grouping.Key.ToUpperInvariant(),
+                    grouping.ToList()
+                );
+                sources.Add(
+                    new($"{file.PackName}Icons.{grouping.Key}.g.cs", iconShapesSource.ToString())
+                );
+            }
+
+            var iconDefinitionsSource = WriteIconDefinitions(file.PackName, data, keywords);
+            sources.Add(new($"{file.PackName}Icons.g.cs", iconDefinitionsSource.ToString()));
+
+            return new(sources.ToImmutable(), null);
+        }
+        catch (Exception ex)
+        {
+            return new([], new(file.FileName, ex.Message));
+        }
+    }
+
     private static bool IsInFolder(AdditionalText file, string folder) =>
         Path.GetDirectoryName(file.Path) is { } directoryName
-        && directoryName.EndsWith(folder)
+        && directoryName.EndsWith(folder, StringComparison.Ordinal)
         && Path.GetExtension(file.Path) == ".json";
 
-    private static string ToLiteral(string value) =>
-        "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+    private static string ToLiteral(string value) => SymbolDisplay.FormatLiteral(value, true);
 
-    private string IconNameToPascalCase(string name)
+    private static string IconNameToPascalCase(string name)
     {
-        var pascalCaseName = "Icon";
+        var pascalCaseName = new StringBuilder("Icon", name.Length + 4);
         var parts = name.Split('-');
         foreach (var part in parts)
         {
             if (!string.IsNullOrEmpty(part))
             {
-                pascalCaseName += char.ToUpper(part[0]) + part.Substring(1);
+                pascalCaseName.Append(char.ToUpperInvariant(part[0]));
+                pascalCaseName.Append(part, 1, part.Length - 1);
             }
         }
 
-        return pascalCaseName;
+        return pascalCaseName.ToString();
     }
 
-    private StringBuilder WriteIconShapes(
+    private static StringBuilder WriteIconShapes(
         string iconPackName,
         string letter,
         List<KeyValuePair<string, List<SvgShape>>> icons
     )
     {
         var generatedSource = new StringBuilder();
+        generatedSource.AppendLine("// <auto-generated/>");
+        generatedSource.AppendLine("#nullable enable");
+        generatedSource.AppendLine();
         generatedSource.AppendLine("namespace StellarAdmin.UI.Icons;");
         generatedSource.AppendLine();
         generatedSource.AppendLine($"internal static class {iconPackName}_{letter}_Icons");
         generatedSource.AppendLine("{");
 
-        // Generate the static classes for the individual icons
         foreach (var iconKvp in icons)
         {
             generatedSource.AppendLine(
@@ -143,13 +170,13 @@ public class IconsFromJsonDefinitionGenerator : IIncrementalGenerator
             foreach (var iconShapeKvp in iconKvp.Value)
             {
                 generatedSource.AppendLine("        new SvgShape(");
-                generatedSource.AppendLine($"            \"{iconShapeKvp.Name}\",");
+                generatedSource.AppendLine($"            {ToLiteral(iconShapeKvp.Name)},");
                 generatedSource.AppendLine("            new Dictionary<string, string>");
                 generatedSource.AppendLine("            {");
                 foreach (var attribute in iconShapeKvp.Attributes)
                 {
                     generatedSource.AppendLine(
-                        $"                [\"{attribute.Key}\"] = \"{attribute.Value}\","
+                        $"                [{ToLiteral(attribute.Key)}] = {ToLiteral(attribute.Value)},"
                     );
                 }
 
@@ -166,13 +193,16 @@ public class IconsFromJsonDefinitionGenerator : IIncrementalGenerator
         return generatedSource;
     }
 
-    private StringBuilder WriteIconDefinitions(
+    private static StringBuilder WriteIconDefinitions(
         string iconPackName,
         Dictionary<string, List<SvgShape>> icons,
         Dictionary<string, List<string>> keywords
     )
     {
         var generatedSource = new StringBuilder();
+        generatedSource.AppendLine("// <auto-generated/>");
+        generatedSource.AppendLine("#nullable enable");
+        generatedSource.AppendLine();
         generatedSource.AppendLine("using System.Collections.Frozen;");
         generatedSource.AppendLine();
         generatedSource.AppendLine("namespace StellarAdmin.UI.Icons;");
@@ -189,14 +219,14 @@ public class IconsFromJsonDefinitionGenerator : IIncrementalGenerator
         foreach (var iconKvp in icons)
         {
             var declarationClassName =
-                $"{iconPackName}_{iconKvp.Key.Substring(0, 1).ToUpper()}_Icons";
+                $"{iconPackName}_{iconKvp.Key.Substring(0, 1).ToUpperInvariant()}_Icons";
 
             var iconKeywords = keywords.TryGetValue(iconKvp.Key, out var words)
                 ? $", [{string.Join(", ", words.Select(ToLiteral))}]"
                 : string.Empty;
 
             generatedSource.AppendLine(
-                $"        [\"{iconKvp.Key}\"] = new IconDefinition(SvgAttributes, {declarationClassName}.{IconNameToPascalCase(iconKvp.Key)}{iconKeywords}),"
+                $"        [{ToLiteral(iconKvp.Key)}] = new IconDefinition(SvgAttributes, {declarationClassName}.{IconNameToPascalCase(iconKvp.Key)}{iconKeywords}),"
             );
         }
 
@@ -204,6 +234,65 @@ public class IconsFromJsonDefinitionGenerator : IIncrementalGenerator
         generatedSource.AppendLine("}");
 
         return generatedSource;
+    }
+
+    private readonly struct JsonFile(string fileName, string packName, string? text)
+        : IEquatable<JsonFile>
+    {
+        public string FileName { get; } = fileName;
+
+        public string PackName { get; } = packName;
+
+        public string? Text { get; } = text;
+
+        public bool Equals(JsonFile other) =>
+            FileName == other.FileName && PackName == other.PackName && Text == other.Text;
+
+        public override bool Equals(object? obj) => obj is JsonFile other && Equals(other);
+
+        public override int GetHashCode() => (FileName, PackName, Text).GetHashCode();
+    }
+
+    private readonly struct GeneratedFile(string hintName, string text) : IEquatable<GeneratedFile>
+    {
+        public string HintName { get; } = hintName;
+
+        public string Text { get; } = text;
+
+        public bool Equals(GeneratedFile other) => HintName == other.HintName && Text == other.Text;
+
+        public override bool Equals(object? obj) => obj is GeneratedFile other && Equals(other);
+
+        public override int GetHashCode() => (HintName, Text).GetHashCode();
+    }
+
+    private readonly struct PackError(string fileName, string message) : IEquatable<PackError>
+    {
+        public string FileName { get; } = fileName;
+
+        public string Message { get; } = message;
+
+        public bool Equals(PackError other) =>
+            FileName == other.FileName && Message == other.Message;
+
+        public override bool Equals(object? obj) => obj is PackError other && Equals(other);
+
+        public override int GetHashCode() => (FileName, Message).GetHashCode();
+    }
+
+    private readonly struct PackResult(ImmutableArray<GeneratedFile> sources, PackError? error)
+        : IEquatable<PackResult>
+    {
+        public PackError? Error { get; } = error;
+
+        public ImmutableArray<GeneratedFile> Sources { get; } = sources;
+
+        public bool Equals(PackResult other) =>
+            Nullable.Equals(Error, other.Error) && Sources.SequenceEqual(other.Sources);
+
+        public override bool Equals(object? obj) => obj is PackResult other && Equals(other);
+
+        public override int GetHashCode() => (Sources.Length, Error).GetHashCode();
     }
 
     [JsonConverter(typeof(SvgShapeJsonConverter))]

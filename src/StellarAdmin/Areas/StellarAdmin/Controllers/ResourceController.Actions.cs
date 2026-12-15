@@ -151,19 +151,7 @@ internal sealed partial class ResourceController<TResource>
         var displayData = await PrepareDisplaysAsync(form.DisplayFields, model, cancellationToken);
         var postUrl = Url.Action(
             nameof(Action),
-            new
-            {
-                id = action.Name,
-                key,
-                origin,
-                layout = query.Layout,
-                page = query.Page,
-                pageSize = query.PageSize,
-                search = query.Search,
-                scope = query.Scope,
-                sortBy = query.SortBy,
-                sortDirection = query.SortDirection,
-            }
+            query.ToRouteValues(id: action.Name, key: key, origin: origin)
         )!;
 
         return PartialView(
@@ -464,20 +452,7 @@ internal sealed partial class ResourceController<TResource>
             "view" when !string.IsNullOrEmpty(key) => Url.Action(ViewActionName, new { id = key })!,
             "edit" when !string.IsNullOrEmpty(key) => Url.Action(nameof(Edit), new { id = key })!,
             "create" => Url.Action(nameof(Create), new { id = (string?)null })!,
-            _ => Url.Action(
-                nameof(Index),
-                new
-                {
-                    id = (string?)null,
-                    layout = query.Layout,
-                    page = query.Page,
-                    pageSize = query.PageSize,
-                    search = query.Search,
-                    scope = query.Scope,
-                    sortBy = query.SortBy,
-                    sortDirection = query.SortDirection,
-                }
-            )!,
+            _ => Url.Action(nameof(Index), query.ToRouteValues())!,
         };
 
     private string ResolveSuccessUrl(
@@ -494,20 +469,7 @@ internal sealed partial class ResourceController<TResource>
 
         if (result.IsRedirectToIndex)
         {
-            return Url.Action(
-                nameof(Index),
-                new
-                {
-                    id = (string?)null,
-                    layout = query.Layout,
-                    page = query.Page,
-                    pageSize = query.PageSize,
-                    search = query.Search,
-                    scope = query.Scope,
-                    sortBy = query.SortBy,
-                    sortDirection = query.SortDirection,
-                }
-            )!;
+            return Url.Action(nameof(Index), query.ToRouteValues())!;
         }
 
         return ResolveOriginUrl(origin, key, query);
@@ -548,19 +510,11 @@ internal sealed partial class ResourceController<TResource>
     {
         var url = Url.Action(
             nameof(Action),
-            new
-            {
-                id = action.Name,
-                key,
-                origin,
-                layout = query?.Layout,
-                page = query?.Page,
-                pageSize = query?.PageSize,
-                search = query?.Search,
-                scope = query?.Scope,
-                sortBy = query?.SortBy,
-                sortDirection = query?.SortDirection,
-            }
+            (query ?? new ResourceIndexQuery()).ToRouteValues(
+                id: action.Name,
+                key: key,
+                origin: origin
+            )
         )!;
         var confirmation = action.Confirmation is { } confirm
             ? new ResourceActionConfirmationViewModel(

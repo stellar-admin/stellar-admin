@@ -26,5 +26,7 @@ public abstract class FieldEditor
 
     // The editor's name in configuration problems, without the form type of the built-in editors that take items
     internal string TypeName =>
-        GetType() is { IsGenericType: true } type ? type.Name[..type.Name.IndexOf('`')] : GetType().Name;
+        GetType() is { IsGenericType: true } type
+            ? type.Name[..type.Name.IndexOf('`')]
+            : GetType().Name;
 }

@@ -2,6 +2,7 @@ import { createChange, definePrimitive } from "@ui-sdk/core";
 import { createParts, wrappedButton } from "@ui-sdk/web";
 import "@ui-sdk/web/file-input";
 import { openLightbox } from "../image.js";
+import { antiforgeryToken } from "../lib/antiforgery.js";
 
 /** @typedef {"dropzone" | "compact" | "attachment" | "cell"} ImageUploadLayout */
 /** @typedef {"empty" | "filled" | "uploading" | "removed"} ImageUploadStatus */
@@ -206,16 +207,7 @@ export const imageUpload = definePrimitive({
     };
 
     /** @returns {string | undefined} */
-    const antiforgeryToken = () => {
-      const selector = 'input[name="__RequestVerificationToken"]';
-      const form = hiddenEl?.form;
-      if (form) return /** @type {HTMLInputElement | null} */ (form.querySelector(selector))?.value;
-      for (let element = rootEl?.parentElement; element; element = element.parentElement) {
-        const token = /** @type {HTMLInputElement | null} */ (element.querySelector(selector));
-        if (token) return token.value;
-      }
-      return undefined;
-    };
+    const getAntiforgeryToken = () => antiforgeryToken(hiddenEl?.form, rootEl);
 
     const syncProgressDom = () => {
       if (!rootEl) return;
@@ -428,7 +420,7 @@ export const imageUpload = definePrimitive({
 
       const body = new FormData();
       body.append("file", file);
-      const token = antiforgeryToken();
+      const token = getAntiforgeryToken();
       if (token) body.append("__RequestVerificationToken", token);
 
       const xhr = new XMLHttpRequest();

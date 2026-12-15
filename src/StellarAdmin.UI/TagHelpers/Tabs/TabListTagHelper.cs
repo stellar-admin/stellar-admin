@@ -37,7 +37,7 @@ public sealed class TabListTagHelper : StellarAdminTagHelperBase
     /// <exception cref="InvalidOperationException">
     ///     The list isn't inside a <c>&lt;sa-tabs&gt;</c>.
     /// </exception>
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var effectiveOrientation = Orientation ?? TabListOrientation.Horizontal;
         var effectiveVariant = Variant ?? TabListVariant.Default;
@@ -71,6 +71,6 @@ public sealed class TabListTagHelper : StellarAdminTagHelperBase
             )
         );
 
-        output.Content.SetHtmlContent(await output.GetChildContentAsync());
+        return Task.CompletedTask;
     }
 }

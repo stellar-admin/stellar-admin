@@ -80,23 +80,15 @@ internal sealed class EfCoreChoiceItems<TEntity, TValue>(
         return Expression.Lambda<Func<TEntity, ChoiceItemProjection>>(
             Expression.New(
                 constructor,
-                Rebind(options.ValueExpression, entity),
-                Rebind(options.TitleExpression, entity),
-                RebindOrNull(options.DescriptionExpression, entity),
-                RebindOrNull(options.GroupExpression, entity),
-                RebindOrNull(options.Media?.Selector, entity)
+                ReplaceParameterVisitor.Rebind(options.ValueExpression, entity),
+                ReplaceParameterVisitor.Rebind(options.TitleExpression, entity),
+                ReplaceParameterVisitor.RebindOrNull(options.DescriptionExpression, entity),
+                ReplaceParameterVisitor.RebindOrNull(options.GroupExpression, entity),
+                ReplaceParameterVisitor.RebindOrNull(options.Media?.Selector, entity)
             ),
             entity
         );
     }
-
-    private static Expression Rebind(LambdaExpression selector, ParameterExpression entity) =>
-        new ReplaceParameterVisitor(selector.Parameters[0], entity).Visit(selector.Body)!;
-
-    private static Expression RebindOrNull(
-        LambdaExpression? selector,
-        ParameterExpression entity
-    ) => selector is null ? Expression.Constant(null, typeof(string)) : Rebind(selector, entity);
 
     private sealed record ChoiceItemProjection(
         TValue Value,

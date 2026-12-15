@@ -35,7 +35,7 @@ public sealed class TabTagHelper : StellarAdminTagHelperBase
     /// <exception cref="InvalidOperationException">
     ///     The tab isn't inside a <c>&lt;sa-tabs&gt;</c>, or <see cref="For" /> isn't set.
     /// </exception>
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var tabs =
             GetContext<TabsContext>(context)
@@ -79,6 +79,6 @@ public sealed class TabTagHelper : StellarAdminTagHelperBase
             JoinCssClasses("sa-tabs-trigger", output.GetUserSuppliedClass())
         );
 
-        output.Content.SetHtmlContent(await output.GetChildContentAsync());
+        return Task.CompletedTask;
     }
 }

@@ -20,12 +20,7 @@ public sealed class EfCoreResourceDeleteBuilder<TEntity> : ResourceDeleteBuilder
         : base(builder)
     {
         _services = services;
-        services.Configure<EfCoreDeleteOptions<TEntity>>(options =>
-        {
-            options.Events = new();
-            options.EventsType = null;
-            options.HasEvents = false;
-        });
+        services.Configure<EfCoreDeleteOptions<TEntity>>(options => options.Events.Reset());
     }
 
     /// <summary>
@@ -46,10 +41,8 @@ public sealed class EfCoreResourceDeleteBuilder<TEntity> : ResourceDeleteBuilder
         ArgumentNullException.ThrowIfNull(configure);
 
         _services.Configure<EfCoreDeleteOptions<TEntity>>(options =>
-        {
-            options.HasEvents = true;
-            configure(options.Events);
-        });
+            options.Events.Configure(configure)
+        );
 
         return this;
     }
@@ -68,10 +61,8 @@ public sealed class EfCoreResourceDeleteBuilder<TEntity> : ResourceDeleteBuilder
     {
         _services.TryAddScoped<TEvents>();
         _services.Configure<EfCoreDeleteOptions<TEntity>>(options =>
-        {
-            options.EventsType = typeof(TEvents);
-            options.HasEvents = true;
-        });
+            options.Events.UseType<TEvents>()
+        );
 
         return this;
     }

@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Resources.Options;
 
 namespace StellarAdmin.EntityFrameworkCore;
@@ -16,17 +15,7 @@ internal sealed class EfCoreResourceOptions<TEntity>
 
     internal EfCoreFormEntity? EditEntity { get; set; }
 
-    internal EfCoreResourceEvents<TEntity> Events { get; set; } = new();
-
-    // The events class UseEvents registers, which replaces Events
-    internal Type? EventsType { get; set; }
-
-    internal bool HasEvents { get; set; }
-
-    internal EfCoreResourceEvents<TEntity>? GetEvents(IServiceProvider services) =>
-        !HasEvents ? null
-        : EventsType is { } type ? (EfCoreResourceEvents<TEntity>)services.GetRequiredService(type)
-        : Events;
+    internal EfCoreEventsRegistration<EfCoreResourceEvents<TEntity>> Events { get; } = new();
 
     internal async Task<IQueryable<TEntity>> QueryAsync(
         DbContext db,
@@ -36,7 +25,7 @@ internal sealed class EfCoreResourceOptions<TEntity>
         CancellationToken cancellationToken
     )
     {
-        if (GetEvents(services) is not { } events)
+        if (Events.GetEvents(services) is not { } events)
         {
             return query;
         }
@@ -53,17 +42,8 @@ internal sealed class EfCoreResourceOptions<TEntity>
         ResourceFormOptions? form,
         EfCoreFormEntity? configured
     ) =>
-        form switch
-        {
-            null => null,
-            ResourceCreateOptions { ModelType: var type } when configured?.ModelType == type =>
-                configured,
-            ResourceEditOptions { ModelType: var type } when configured?.ModelType == type =>
-                configured,
-            ResourceCreateOptions { ModelType: var type } when type == typeof(TEntity) =>
-                EfCoreFormEntity.Self(typeof(TEntity)),
-            ResourceEditOptions { ModelType: var type } when type == typeof(TEntity) =>
-                EfCoreFormEntity.Self(typeof(TEntity)),
-            _ => null,
-        };
+        form is null ? null
+        : configured?.ModelType == form.ModelType ? configured
+        : form.ModelType == typeof(TEntity) ? EfCoreFormEntity.Self(typeof(TEntity))
+        : null;
 }

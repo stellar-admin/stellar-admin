@@ -6,16 +6,7 @@
 
 @layer sa.tokens {
   .sa-input-control-wrapper {
-    /* Recessed when tactile (--sa-relief 2), as the input; dark mode weights the inset more. */
-    --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    --_relief-k: 1;
-    --_checkbox-shadow: var(--sa-shadow-control),
-      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_relief-press) * var(--_relief-k)));
-  }
-  @scope (.dark) to (.light) {
-    :scope .sa-input-control-wrapper {
-      --_relief-k: 4;
-    }
+    --_checkbox-shadow: var(--_sa-shadow-field);
   }
 }
 

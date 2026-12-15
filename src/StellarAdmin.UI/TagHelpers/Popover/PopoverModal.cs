@@ -1,13 +1,17 @@
+using StellarAdmin.Generators;
+
 namespace StellarAdmin.UI;
 
 /// <summary>
 ///     Specifies how an open popover treats the rest of the page.
 /// </summary>
+[GenerateDataAttributeText]
 public enum PopoverModal
 {
     /// <summary>
     ///     Leaves the rest of the page usable; moving focus out of the popover closes it.
     /// </summary>
+    [DataAttributeText("false")]
     NonModal,
 
     /// <summary>
@@ -20,19 +24,6 @@ public enum PopoverModal
     ///     Keeps Tab focus inside the popover, locks scrolling, makes the rest of the page inert,
     ///     and lets an outside press only close the popover.
     /// </summary>
+    [DataAttributeText("true")]
     Modal,
-}
-
-internal static class PopoverModalExtensions
-{
-    extension(PopoverModal modal)
-    {
-        public string GetAttributeText() =>
-            modal switch
-            {
-                PopoverModal.TrapFocus => "trap-focus",
-                PopoverModal.Modal => "true",
-                _ => "false",
-            };
-    }
 }

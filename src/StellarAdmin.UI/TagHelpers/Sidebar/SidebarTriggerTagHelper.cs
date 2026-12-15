@@ -65,7 +65,7 @@ public sealed class SidebarTriggerTagHelper : StellarAdminTagHelperBase
             output.Attributes.SetAttribute("for", For);
         }
 
-        var initialOpen = GetParentTagHelper<SidebarWrapperTagHelper>()?.InitialOpen ?? true;
+        var initialOpen = GetContext<SidebarContext>(context)?.InitialOpen ?? true;
 
         button.Attributes["type"] = "button";
         button.Attributes["data-slot"] = "sidebar-trigger";

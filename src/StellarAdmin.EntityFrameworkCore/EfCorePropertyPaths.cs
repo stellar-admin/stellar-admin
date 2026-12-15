@@ -75,41 +75,7 @@ internal static class EfCorePropertyPaths
     public static string? FindDisplayIncludePath(
         IEntityType entityType,
         IReadOnlyList<PropertyInfo> propertyPath
-    )
-    {
-        var segments = new List<string>();
-        string? path = null;
-        IEntityType current = entityType;
-        foreach (var property in propertyPath)
-        {
-            if (current.FindNavigation(property.Name) is { } navigation)
-            {
-                segments.Add(navigation.Name);
-                if (navigation.IsCollection)
-                {
-                    return string.Join('.', segments);
-                }
-
-                current = navigation.TargetEntityType;
-                if (!current.IsOwned())
-                {
-                    path = string.Join('.', segments);
-                }
-
-                continue;
-            }
-
-            if (current.FindSkipNavigation(property.Name) is not null)
-            {
-                segments.Add(property.Name);
-                return string.Join('.', segments);
-            }
-
-            break;
-        }
-
-        return path;
-    }
+    ) => FindIncludePath(entityType, propertyPath, includeCollections: true);
 
     // The include path of the reference navigations a property path reads through, such as
     // Supplier.Country for Supplier.Country.Name. Owned types load with their owner, so they extend
@@ -169,6 +135,12 @@ internal static class EfCorePropertyPaths
     public static string? FindReferencePath(
         IEntityType entityType,
         IReadOnlyList<PropertyInfo> propertyPath
+    ) => FindIncludePath(entityType, propertyPath, includeCollections: false);
+
+    private static string? FindIncludePath(
+        IEntityType entityType,
+        IReadOnlyList<PropertyInfo> propertyPath,
+        bool includeCollections
     )
     {
         var segments = new List<string>();
@@ -176,17 +148,36 @@ internal static class EfCorePropertyPaths
         IEntityType current = entityType;
         foreach (var property in propertyPath)
         {
-            if (current.FindNavigation(property.Name) is not { IsCollection: false } navigation)
+            if (current.FindNavigation(property.Name) is { } navigation)
             {
-                break;
+                if (navigation.IsCollection)
+                {
+                    if (!includeCollections)
+                    {
+                        break;
+                    }
+
+                    segments.Add(navigation.Name);
+                    return string.Join('.', segments);
+                }
+
+                segments.Add(navigation.Name);
+                current = navigation.TargetEntityType;
+                if (!current.IsOwned())
+                {
+                    path = string.Join('.', segments);
+                }
+
+                continue;
             }
 
-            segments.Add(navigation.Name);
-            current = navigation.TargetEntityType;
-            if (!current.IsOwned())
+            if (includeCollections && current.FindSkipNavigation(property.Name) is not null)
             {
-                path = string.Join('.', segments);
+                segments.Add(property.Name);
+                return string.Join('.', segments);
             }
+
+            break;
         }
 
         return path;

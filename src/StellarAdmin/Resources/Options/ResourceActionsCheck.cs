@@ -63,10 +63,7 @@ internal static partial class ResourceActionsCheck
                     continue;
                 }
 
-                if (
-                    recordAction.VisibilityPredicate is not null
-                    && !ImplementsViewHandler(options)
-                )
+                if (recordAction.VisibilityPredicate is not null && !ImplementsViewHandler(options))
                 {
                     options.MutableActions.Remove(action);
                     options.Report(

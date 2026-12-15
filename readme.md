@@ -6,8 +6,6 @@
 
 StellarAdmin.UI is a collection of beautifully designed components based on [shadcn/ui](https://ui.shadcn.com/) which you can use to create CRUD screens in [ASP.NET Core](https://dotnet.microsoft.com/en-us/apps/aspnet) MVC and Razor Pages applications.
 
-> **Note:** StellarAdmin is in 0.x, so any release may contain breaking changes. Pin the version you use and read the release notes before you upgrade.
-
 <div align="center">
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![NuGet](https://img.shields.io/nuget/v/StellarAdmin.UI)](https://www.nuget.org/packages/StellarAdmin.UI/)
@@ -43,9 +41,9 @@ Update your `_ViewImports.cshtml` to register the StellarAdmin Tag Helpers and i
 @addTagHelper *, StellarAdmin.UI
 ```
 
-### 4. Link the stylesheet and JavaScript file
+### 4. Link the stylesheet
 
-Add the StellarAdmin stylesheet and the [StellarAdmin JavaScript file](https://www.stellaradmin.com/docs/ui/javascript) to your Razor page or layout.
+Add the StellarAdmin stylesheet to your Razor page or layout. Interactive components load their own scripts on demand — no separate JavaScript include is required.
 
 ```razor
 <!DOCTYPE html>
@@ -53,7 +51,6 @@ Add the StellarAdmin stylesheet and the [StellarAdmin JavaScript file](https://w
 <head>
     ...
     <link rel="stylesheet" href="/_content/StellarAdmin.UI/stellar-admin.css" asp-append-version="true"/>
-    <script type="module" src="/_content/StellarAdmin.UI/stellar-admin.js" asp-append-version="true"></script>
 </head>
 <body>
     ...
@@ -94,11 +91,11 @@ npx skills add stellar-admin/skills
 
 Published skills live in `stellar-admin/skills` and track released NuGet packages (`master` for the latest stable release, plus `v<version>` tags for every release including prereleases). Source skills in this repository are marked `metadata.internal: true` so `npx skills add stellar-admin/stellar-admin` does not install unreleased work. See [installation and compatibility](skills/README.md#install-the-skills) for prerequisites, version pinning, agent selection, installing a single skill, and local-checkout installation.
 
-`StellarAdmin.UI` also supplies the icon services in `StellarAdmin.UI.Icons`; configure icons, menus, and forms through `AddStellarAdminUI(ui => ...)`.
+`StellarAdmin.UI` also supplies the icon services in `StellarAdmin.UI.Icons`; configure icons and forms through `AddStellarAdminUI(ui => ...)`.
 
 ## Resource and admin packages
 
-This repository also contains `StellarAdmin` (the admin panel: admin shell and resource screens) and `StellarAdmin.EntityFrameworkCore` (EF Core resources). Both are MIT licensed. Register the admin panel with `AddStellarAdmin(admin => ...)` and map it with `MapStellarAdmin()`; it registers StellarAdmin.UI itself, and `admin.ConfigureUI(...)` configures it. The AdminPlayground demonstrates Identity user and role management through ordinary resources. There is no paid tier. The packages are available from source; their NuGet publication is a separate release step.
+This repository also contains `StellarAdmin` (the admin panel: admin shell and resource screens) and `StellarAdmin.EntityFrameworkCore` (EF Core resources). Both are MIT licensed. Register the admin panel with `AddStellarAdmin(admin => ...)` and map it with `MapStellarAdmin()`; it registers StellarAdmin.UI itself, and `admin.ConfigureUI(...)` configures it. The AdminPlayground demonstrates Identity user and role management through ordinary resources. There is no paid tier.
 
 The full solution includes a unified `docs/DocsSamples` app, the website demo exporter, AdminPlayground, and the admin panel and EF Core resource integration tests.
 

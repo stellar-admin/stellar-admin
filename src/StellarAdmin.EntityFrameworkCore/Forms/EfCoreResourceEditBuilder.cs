@@ -25,9 +25,7 @@ public sealed class EfCoreResourceEditBuilder<TEntity, TModel> : ResourceEditBui
         services.Configure<EfCoreFormOptions<EfCoreEditEvents<TEntity, TModel>>>(options =>
         {
             options.Entity = entity;
-            options.Events = new();
-            options.EventsType = null;
-            options.HasEvents = false;
+            options.Events.Reset();
         });
         services.Configure<EfCoreResourceOptions<TEntity>>(options => options.EditEntity = entity);
 
@@ -57,10 +55,8 @@ public sealed class EfCoreResourceEditBuilder<TEntity, TModel> : ResourceEditBui
         ArgumentNullException.ThrowIfNull(configure);
 
         _services.Configure<EfCoreFormOptions<EfCoreEditEvents<TEntity, TModel>>>(options =>
-        {
-            options.HasEvents = true;
-            configure(options.Events);
-        });
+            options.Events.Configure(configure)
+        );
 
         return this;
     }
@@ -79,10 +75,8 @@ public sealed class EfCoreResourceEditBuilder<TEntity, TModel> : ResourceEditBui
     {
         _services.TryAddScoped<TEvents>();
         _services.Configure<EfCoreFormOptions<EfCoreEditEvents<TEntity, TModel>>>(options =>
-        {
-            options.EventsType = typeof(TEvents);
-            options.HasEvents = true;
-        });
+            options.Events.UseType<TEvents>()
+        );
 
         return this;
     }

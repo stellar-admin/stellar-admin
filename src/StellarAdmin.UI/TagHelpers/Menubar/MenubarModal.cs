@@ -1,8 +1,11 @@
+using StellarAdmin.Generators;
+
 namespace StellarAdmin.UI;
 
 /// <summary>
 ///     Specifies how an open menu in a menubar treats the rest of the page.
 /// </summary>
+[GenerateDataAttributeText]
 public enum MenubarModal
 {
     /// <summary>
@@ -14,24 +17,12 @@ public enum MenubarModal
     ///     The page behind the menu can't be scrolled or used, except the menubar, which can still
     ///     switch menus.
     /// </summary>
+    [DataAttributeText("true")]
     Modal,
 
     /// <summary>
     ///     A press outside the menu closes it and reaches what it hit.
     /// </summary>
+    [DataAttributeText("false")]
     NonModal,
-}
-
-internal static class MenubarModalExtensions
-{
-    extension(MenubarModal modal)
-    {
-        public string GetAttributeText() =>
-            modal switch
-            {
-                MenubarModal.Modal => "true",
-                MenubarModal.NonModal => "false",
-                _ => "pointer",
-            };
-    }
 }

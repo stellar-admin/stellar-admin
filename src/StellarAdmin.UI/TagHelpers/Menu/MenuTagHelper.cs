@@ -96,7 +96,7 @@ public sealed class MenuTagHelper : StellarAdminTagHelperBase
 
         if (Modal.HasValue)
         {
-            output.Attributes.SetAttribute("modal", Modal.Value.GetAttributeText());
+            output.Attributes.SetAttribute("modal", Modal.Value.GetDataAttributeText());
         }
 
         if (Dismissible.HasValue)

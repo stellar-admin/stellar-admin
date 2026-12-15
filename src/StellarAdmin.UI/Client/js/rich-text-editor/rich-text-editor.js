@@ -1,5 +1,6 @@
 import { ariaKeyshortcuts, createChange, definePrimitive, formatShortcut } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/web";
+import { antiforgeryToken } from "../lib/antiforgery.js";
 import { defineBasicExtension } from "prosekit/basic";
 import { createEditor, defineUpdateHandler, union } from "prosekit/core";
 import { defineImageUploadHandler } from "prosekit/extensions/image";
@@ -132,16 +133,7 @@ export const richTextEditor = definePrimitive({
       note.hidden = !message;
     };
 
-    const antiforgeryToken = () => {
-      const selector = 'input[name="__RequestVerificationToken"]';
-      const form = textarea?.form;
-      if (form) return /** @type {HTMLInputElement | null} */ (form.querySelector(selector))?.value;
-      for (let element = mountedEl?.parentElement; element; element = element.parentElement) {
-        const token = /** @type {HTMLInputElement | null} */ (element.querySelector(selector));
-        if (token) return token.value;
-      }
-      return undefined;
-    };
+    const getAntiforgeryToken = () => antiforgeryToken(textarea?.form, mountedEl);
 
     /** @param {File} file */
     const canUpload = (file) => {
@@ -626,7 +618,7 @@ export const richTextEditor = definePrimitive({
             .split(",")
             .map((type) => type.trim().toLowerCase()),
           maxFileSize: Number(el.dataset.maxFileSize) || 5 * 1024 * 1024,
-          token: () => antiforgeryToken(),
+          token: () => getAntiforgeryToken(),
         };
       }
 

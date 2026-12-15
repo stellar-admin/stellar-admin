@@ -1069,9 +1069,7 @@
     border-radius: 999px;
     background: var(--sa-color-ink);
     color: var(--sa-color-surface);
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.12),
-      0 8px 24px rgb(0 0 0 / 0.18);
+    box-shadow: var(--sa-shadow-dialog);
     font-family: var(--sa-font-sans);
     font-size: var(--sa-text-sm);
     font-weight: 500;

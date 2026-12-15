@@ -36,11 +36,7 @@ public sealed class FieldSeparatorTagHelper : StellarAdminTagHelperBase
             [new TagHelperAttribute("class", "sa-field-separator-line")],
             (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
         );
-        var separatorTagHelper = new SeparatorTagHelper()
-        {
-            Orientation = SeparatorOrientation.Horizontal,
-        };
-        await separatorTagHelper.ProcessAsync(context, separatorOutput);
+        SeparatorRenderingHelper.Render(separatorOutput, SeparatorOrientation.Horizontal);
         output.Content.AppendHtml(separatorOutput);
 
         /* Add the child content, if any */

@@ -1,8 +1,11 @@
+using StellarAdmin.Generators;
+
 namespace StellarAdmin.UI;
 
 /// <summary>
 ///     Specifies how an open select treats the rest of the page.
 /// </summary>
+[GenerateDataAttributeText]
 public enum SelectModal
 {
     /// <summary>
@@ -13,24 +16,12 @@ public enum SelectModal
     /// <summary>
     ///     The page behind the select can't be scrolled or used, and focus stays in the select.
     /// </summary>
+    [DataAttributeText("true")]
     Modal,
 
     /// <summary>
     ///     A press outside the select closes it and reaches what it hit.
     /// </summary>
+    [DataAttributeText("false")]
     NonModal,
-}
-
-internal static class SelectModalExtensions
-{
-    extension(SelectModal modal)
-    {
-        public string GetAttributeText() =>
-            modal switch
-            {
-                SelectModal.Modal => "true",
-                SelectModal.NonModal => "false",
-                _ => "pointer",
-            };
-    }
 }

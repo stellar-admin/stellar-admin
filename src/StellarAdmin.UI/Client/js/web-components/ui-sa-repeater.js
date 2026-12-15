@@ -9,6 +9,13 @@ import {
   prepareAnnouncements,
 } from "@ui-sdk/core";
 import { createParts, wrappedButton } from "@ui-sdk/web";
+import {
+  parseTexts,
+  prefersReducedMotion,
+  SCROLL_EDGE,
+  SCROLL_SPEED,
+  SLIDE,
+} from "../lib/list-helpers.js";
 
 /** @typedef {"table" | "cards" | "stacked"} RepeaterLayout */
 /** @typedef {"add" | "duplicate" | "remove" | "reorder" | "imperative"} RepeaterChangeReason */
@@ -57,9 +64,6 @@ import { createParts, wrappedButton } from "@ui-sdk/web";
  * }} RepeaterChangeOptions
  */
 
-const SLIDE = { duration: 150, easing: "cubic-bezier(0.2, 0, 0, 1)" };
-const SCROLL_EDGE = 48;
-const SCROLL_SPEED = 12;
 const ID_REF_ATTRS = [
   "id",
   "for",
@@ -73,12 +77,6 @@ const REPEATER_PART_SELECTOR =
   "ui-sa-repeater-handle, ui-sa-repeater-duplicate, ui-sa-repeater-remove";
 const FOCUSABLE_CONTROL_SELECTOR =
   'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)';
-
-/** @returns {boolean} */
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * @param {string} value
@@ -94,20 +92,6 @@ function escapeRegExp(value) {
  */
 function sanitizeIdPrefix(name) {
   return name.replace(/[^A-Za-z0-9\-_]/g, "_");
-}
-
-/**
- * @param {string | null} raw
- * @returns {Record<string, string> | undefined}
- */
-function parseTexts(raw) {
-  if (!raw) return undefined;
-  try {
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 /**

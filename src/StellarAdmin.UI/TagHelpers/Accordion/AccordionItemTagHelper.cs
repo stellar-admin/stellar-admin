@@ -45,7 +45,7 @@ public sealed class AccordionItemTagHelper : StellarAdminTagHelperBase
     public string? Value { get; set; }
 
     /// <inheritdoc />
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var accordionContext = GetContext<AccordionContext>(context);
         var itemValue = !string.IsNullOrWhiteSpace(Value)
@@ -89,6 +89,6 @@ public sealed class AccordionItemTagHelper : StellarAdminTagHelperBase
             JoinCssClasses("sa-accordion-item", output.GetUserSuppliedClass())
         );
 
-        output.Content.SetHtmlContent(await output.GetChildContentAsync());
+        return Task.CompletedTask;
     }
 }

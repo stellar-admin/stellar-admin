@@ -1,13 +1,17 @@
+using StellarAdmin.Generators;
+
 namespace StellarAdmin.UI;
 
 /// <summary>
 ///     Specifies how a <c>&lt;sa-dictionary-editor&gt;</c> changes the case of a key or value as it is entered.
 /// </summary>
+[GenerateDataAttributeText]
 public enum DictionaryEditorCasing
 {
     /// <summary>
     ///     The text keeps the case it is entered in.
     /// </summary>
+    [DataAttributeText("")]
     None,
 
     /// <summary>
@@ -19,18 +23,4 @@ public enum DictionaryEditorCasing
     ///     The text is changed to lowercase.
     /// </summary>
     Lower,
-}
-
-internal static class DictionaryEditorCasingExtensions
-{
-    extension(DictionaryEditorCasing casing)
-    {
-        public string? GetDataAttributeText() =>
-            casing switch
-            {
-                DictionaryEditorCasing.Upper => "upper",
-                DictionaryEditorCasing.Lower => "lower",
-                _ => null,
-            };
-    }
 }

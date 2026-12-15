@@ -251,6 +251,24 @@ public abstract class FieldInputBaseTagHelper : StellarAdminTagHelperBase, IGrid
         IDictionary<string, object?>? htmlAttributes
     );
 
+    private protected string? ResolveName()
+    {
+        if (!string.IsNullOrEmpty(Name))
+        {
+            return Name;
+        }
+
+        // An editor template binds asp-for="@Model", whose name is empty and lives in the prefix
+        if (For is not null)
+        {
+            var fullName = ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
+
+            return string.IsNullOrEmpty(fullName) ? null : fullName;
+        }
+
+        return null;
+    }
+
     private async Task<FieldLayout> InternalRenderInput(
         TagHelperContext context,
         TagHelperOutput output

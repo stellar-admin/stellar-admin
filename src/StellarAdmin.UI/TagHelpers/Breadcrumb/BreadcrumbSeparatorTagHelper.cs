@@ -43,7 +43,7 @@ public sealed class BreadcrumbSeparatorTagHelper : StellarAdminTagHelperBase
         var childContent = await output.GetChildContentAsync();
         if (!childContent.IsEmptyOrWhiteSpace)
         {
-            output.Content.AppendHtml(await output.GetChildContentAsync());
+            output.Content.AppendHtml(childContent);
         }
         else
         {
