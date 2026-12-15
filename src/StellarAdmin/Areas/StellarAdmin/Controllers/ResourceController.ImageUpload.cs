@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using StellarAdmin.Resources.Editors;
 
 namespace StellarAdmin.Areas.StellarAdmin.Controllers;
@@ -25,7 +26,7 @@ internal sealed partial class ResourceController<TResource>
     {
         var cancellationToken = HttpContext.RequestAborted;
         string? fieldName = Request.Query["field"];
-        if (FindImageField(Request.Query["form"], fieldName) is not { } editor)
+        if (await FindImageFieldAsync(Request.Query["form"], fieldName) is not { } editor)
         {
             return NotFound();
         }
@@ -112,11 +113,33 @@ internal sealed partial class ResourceController<TResource>
             );
         }
 
-        var (value, url) = await editor.StoreAsync(
-            file,
-            HttpContext.RequestServices,
-            cancellationToken
-        );
+        string value;
+        string? url;
+        try
+        {
+            (value, url) = await editor.StoreAsync(
+                file,
+                HttpContext.RequestServices,
+                cancellationToken
+            );
+        }
+        catch (Exception exception)
+            when (exception is not OperationCanceledException
+                || !cancellationToken.IsCancellationRequested
+            )
+        {
+            logger.LogError(
+                exception,
+                "StoreImage for the field {Field} on {Resource} failed.",
+                fieldName,
+                typeof(TResource).Name
+            );
+
+            return ImageUploadError(
+                StatusCodes.Status500InternalServerError,
+                $"Couldn't upload {fileName}. Try again."
+            );
+        }
         if (string.IsNullOrWhiteSpace(value))
         {
             throw new InvalidOperationException(
@@ -133,18 +156,13 @@ internal sealed partial class ResourceController<TResource>
             ? $"{Math.Round(bytes / (1024d * 1024), 1).ToString(CultureInfo.InvariantCulture)} MB"
             : $"{Math.Max(1, (long)Math.Round(bytes / 1024d)).ToString(CultureInfo.InvariantCulture)} KB";
 
-    // The editable image field of the create or edit form, which must store uploads
-    private IImageUploadEditor? FindImageField(string? form, string? fieldName)
+    // The editable image field of the create, edit, or action form, which must store uploads
+    private async Task<IImageUploadEditor?> FindImageFieldAsync(string? form, string? fieldName)
     {
-        var fields = form?.ToLowerInvariant() switch
-        {
-            "create" => _resourceOptions.Create?.Fields,
-            "edit" when _resourceOptions.KeySelector is not null => _resourceOptions.Edit?.Fields,
-            _ => null,
-        };
+        var formOptions = await FindAuthorizedFormAsync(form);
 
         return
-            fields?.FirstOrDefault(options => options.FieldName == fieldName)
+            formOptions?.Fields.FirstOrDefault(options => options.FieldName == fieldName)
                 is { IsNeverEditable: false, Editor: IImageUploadEditor { HasStore: true } editor }
             ? editor
             : null;

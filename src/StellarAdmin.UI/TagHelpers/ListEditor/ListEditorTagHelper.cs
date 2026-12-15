@@ -27,6 +27,7 @@ public sealed class ListEditorTagHelper : FieldInputBaseTagHelper<ListEditorClas
     public ListEditorTagHelper(IHtmlGenerator generator, IOptions<IconOptions> icons)
         : base(generator)
     {
+        ArgumentNullException.ThrowIfNull(icons);
         _generator = generator ?? throw new ArgumentNullException(nameof(generator));
         _icons = icons;
     }

@@ -96,6 +96,7 @@ public abstract class ChoiceGroupTagHelper : FieldInputBaseTagHelper<ChoiceGroup
     private protected ChoiceGroupTagHelper(IHtmlGenerator generator, IOptions<IconOptions> icons)
         : base(generator)
     {
+        ArgumentNullException.ThrowIfNull(icons);
         _generator = generator;
         _icons = icons;
     }

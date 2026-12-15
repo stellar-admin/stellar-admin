@@ -14,7 +14,14 @@ public sealed class BreadcrumbTagHelper : StellarAdminTagHelperBase
         output.TagName = "nav";
         output.TagMode = TagMode.StartTagAndEndTag;
 
-        output.Attributes.SetAttribute("aria-label", "breadcrumb");
+        if (
+            !output.Attributes.ContainsName("aria-label")
+            && !output.Attributes.ContainsName("aria-labelledby")
+        )
+        {
+            output.Attributes.SetAttribute("aria-label", "breadcrumb");
+        }
+
         output.Attributes.SetAttribute("data-slot", "breadcrumb");
         output.Attributes.SetAttribute(
             "class",

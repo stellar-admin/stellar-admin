@@ -15,7 +15,14 @@ public sealed class PaginationTagHelper : StellarAdminTagHelperBase
         output.TagMode = TagMode.StartTagAndEndTag;
 
         output.Attributes.SetAttribute("role", "navigation");
-        output.Attributes.SetAttribute("aria-label", "pagination");
+        if (
+            !output.Attributes.ContainsName("aria-label")
+            && !output.Attributes.ContainsName("aria-labelledby")
+        )
+        {
+            output.Attributes.SetAttribute("aria-label", "pagination");
+        }
+
         output.Attributes.SetAttribute("data-slot", "pagination");
         output.Attributes.SetAttribute(
             "class",

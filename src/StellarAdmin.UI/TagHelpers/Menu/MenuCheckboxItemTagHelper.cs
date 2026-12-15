@@ -68,6 +68,7 @@ public sealed class MenuCheckboxItemTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the check mark.</param>
     public MenuCheckboxItemTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

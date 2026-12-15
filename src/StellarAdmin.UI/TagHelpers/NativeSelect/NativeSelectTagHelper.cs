@@ -28,6 +28,7 @@ public sealed class NativeSelectTagHelper : FieldInputBaseTagHelper<NativeSelect
     public NativeSelectTagHelper(IHtmlGenerator htmlGenerator, IOptions<IconOptions> iconOptions)
         : base(htmlGenerator)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _htmlGenerator = htmlGenerator ?? throw new ArgumentNullException(nameof(htmlGenerator));
         _iconOptions = iconOptions.Value;
     }

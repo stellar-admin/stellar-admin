@@ -275,7 +275,7 @@ internal sealed partial class ResourceController<TResource>
     )
     {
         if (
-            FindForm(form) is not { } formOptions
+            await FindAuthorizedFormAsync(form) is not { } formOptions
             || prefix is null
             || string.IsNullOrEmpty(changed)
             || FieldDependencies.FindDependents(formOptions.Fields, changed)
@@ -285,7 +285,7 @@ internal sealed partial class ResourceController<TResource>
             return NotFound();
         }
 
-        var model = CreateFormModel(form!, id);
+        var model = CreateFormModel(formOptions, id);
         await BindParentsAsync(model, formOptions, dependents);
         var editors = await PrepareEditorsAsync(dependents, model, cancellationToken);
 
@@ -370,8 +370,7 @@ internal sealed partial class ResourceController<TResource>
         var fields = GetEditFieldNames(resource);
         var valid = await TryBindConfiguredFieldsAsync(
             resource,
-            _resourceOptions.Edit.ModelType,
-            _resourceOptions.Edit.Fields,
+            _resourceOptions.Edit,
             fields,
             ResourceFormPageViewModel.BindingPrefix
         );
@@ -453,15 +452,7 @@ internal sealed partial class ResourceController<TResource>
 
         var fields = GetEditFieldNames(resource);
         var prefix = ModelNames.CreateIndexModelName(InlineRowsPrefix, id);
-        if (
-            !await TryBindConfiguredFieldsAsync(
-                resource,
-                edit.ModelType,
-                edit.Fields,
-                fields,
-                prefix
-            )
-        )
+        if (!await TryBindConfiguredFieldsAsync(resource, edit, fields, prefix))
         {
             return await EditRowView(id, resource, query, cancellationToken);
         }
@@ -872,15 +863,7 @@ internal sealed partial class ResourceController<TResource>
         var resource = create.CreateModel();
         var fields = GetEditableFieldNames(create.Fields, resource);
 
-        if (
-            !await TryBindConfiguredFieldsAsync(
-                resource,
-                create.ModelType,
-                create.Fields,
-                fields,
-                prefix
-            )
-        )
+        if (!await TryBindConfiguredFieldsAsync(resource, create, fields, prefix))
         {
             return (resource, null);
         }

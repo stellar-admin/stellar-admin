@@ -200,6 +200,7 @@ internal sealed partial class ResourceController<TResource>
                 Items = [],
                 Query = query,
                 Title = title,
+                Width = _resourceOptions.Index.Width,
             };
         }
 

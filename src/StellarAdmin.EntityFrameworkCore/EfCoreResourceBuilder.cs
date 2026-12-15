@@ -186,6 +186,13 @@ public sealed class EfCoreResourceBuilder<TEntity>
     )
     {
         ArgumentNullException.ThrowIfNull(entity);
+        if (!typeof(TModel).IsValueType && typeof(TModel).GetConstructor(Type.EmptyTypes) is null)
+        {
+            throw new InvalidOperationException(
+                $"The edit model {typeof(TModel).Name} must have a public parameterless constructor."
+            );
+        }
+
         var form = EfCoreFormEntity.Wrapped(entity);
 
         return new(Services, AllowEdit<TModel, EfCoreEditHandler<TEntity, TModel>>(), form);

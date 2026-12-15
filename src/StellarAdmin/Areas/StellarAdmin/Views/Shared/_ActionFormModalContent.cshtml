@@ -10,6 +10,7 @@
         [ViewDataKeys.DisplayData] = Model.DisplayData,
         [ViewDataKeys.EditorData] = Model.EditorData,
         [ViewDataKeys.EditorTemplates] = Model.EditorTemplates,
+        [ViewDataKeys.LookupForm] = $"action:{Model.ActionName}",
     };
     fieldsViewData.TemplateInfo.HtmlFieldPrefix = ResourceFormPageViewModel.BindingPrefix;
 }

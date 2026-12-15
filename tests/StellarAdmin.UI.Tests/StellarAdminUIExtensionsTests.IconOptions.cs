@@ -96,4 +96,20 @@ public partial class StellarAdminUIExtensionsTests
         await Assert.That(icons.TryGetIcon("check", out var icon)).IsTrue();
         await Assert.That(icon!.Shapes.Count).IsGreaterThan(0);
     }
+
+    [Test]
+    public async Task AddStellarAdminUI_WhenCalledTwice_RegistersIconPostConfigureOnce()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddStellarAdminUI();
+        services.AddStellarAdminUI();
+        using var provider = services.BuildServiceProvider();
+        var postConfigures = provider.GetServices<IPostConfigureOptions<IconOptions>>().ToArray();
+
+        // Assert
+        await Assert.That(postConfigures.Length).IsEqualTo(1);
+    }
 }

@@ -41,6 +41,38 @@ const fromServerDuration = (duration) => (duration === 0 ? Infinity : duration);
 const showServerToast = (toaster, toast) =>
   toaster({ ...toast, duration: fromServerDuration(toast.duration) });
 
+/** @type {ToastRegion | null} */
+let activeRegion = null;
+
+/**
+ * Attaches the toaster to the current `<sa-toaster>` region if it was replaced (for example, by a
+ * full-body htmx swap) and shows any server-rendered seed toasts.
+ * @param {NonNullable<ToastRegion["toaster"]>} toaster
+ */
+function attachRegion(toaster) {
+  if (!activeRegion?.isConnected) {
+    activeRegion = /** @type {ToastRegion | null} */ (
+      document.querySelector("ui-toast-region.sa-toast-viewport")
+    );
+    if (activeRegion) {
+      activeRegion.toaster = toaster;
+      activeRegion.renderToast = (item, el) => {
+        const link = el.querySelector("ui-toast-action > a");
+        if (item.action?.href) link?.setAttribute("href", item.action.href);
+        else link?.removeAttribute("href");
+      };
+    }
+  }
+
+  for (const seed of document.querySelectorAll(
+    'ui-toast-region.sa-toast-viewport > script[type="application/json"]',
+  )) {
+    for (const toast of /** @type {ServerToast[]} */ (JSON.parse(seed.textContent ?? "[]")))
+      showServerToast(toaster, toast);
+    seed.remove();
+  }
+}
+
 /**
  * Creates the page's toaster, shown in its first `<sa-toaster>`, with that toaster's duration, and
  * shows the toasts the server rendered into the page.
@@ -54,22 +86,8 @@ function createPageToaster() {
     duration: Number.isFinite(duration) ? fromServerDuration(duration) : undefined,
   });
 
-  if (region) {
-    region.toaster = toaster;
-    region.renderToast = (item, el) => {
-      const link = el.querySelector("ui-toast-action > a");
-      if (item.action?.href) link?.setAttribute("href", item.action.href);
-      else link?.removeAttribute("href");
-    };
-  }
-
-  for (const seed of document.querySelectorAll(
-    'ui-toast-region.sa-toast-viewport > script[type="application/json"]',
-  )) {
-    for (const toast of /** @type {ServerToast[]} */ (JSON.parse(seed.textContent ?? "[]")))
-      showServerToast(toaster, toast);
-    seed.remove();
-  }
+  attachRegion(toaster);
+  document.addEventListener("htmx:afterSettle", () => attachRegion(toaster));
 
   return toaster;
 }
@@ -107,6 +125,7 @@ export const toast = Object.assign(createPageToaster(), {
       return [];
     }
 
+    attachRegion(toast);
     return Array.isArray(toasts) ? toasts.map((item) => showServerToast(toast, item)) : [];
   },
 });

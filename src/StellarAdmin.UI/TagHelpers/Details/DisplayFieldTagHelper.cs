@@ -231,6 +231,7 @@ public sealed class DisplayFieldTagHelper : StellarAdminTagHelperBase, IGridPlac
     /// </exception>
     public DisplayFieldTagHelper(ICompositeViewEngine viewEngine, IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _viewEngine = viewEngine ?? throw new ArgumentNullException(nameof(viewEngine));
         _iconOptions = iconOptions ?? throw new ArgumentNullException(nameof(iconOptions));
     }

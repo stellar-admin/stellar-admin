@@ -140,22 +140,28 @@ internal sealed partial class ResourceController<TResource>(
     private ResourceLabelContext CreateLabelContext() =>
         new(_resourceOptions.SingularLabel, _resourceOptions.PluralLabel);
 
-    // A form's model for loading a field's items without the whole form: a new create model, or an edit model with
-    // only its key, from the route. A model that has never been bound stands in for an edit model it can't create.
-    private object CreateFormModel(string form, string? id)
+    // A form's model for loading a field's items without the whole form: a new create or action model, or an edit model
+    // with only its key, from the route. A model that has never been bound stands in for an edit model it can't create.
+    private object CreateFormModel(ResourceFormOptions form, string? id)
     {
-        if (form.Equals("create", StringComparison.OrdinalIgnoreCase))
+        if (form is ResourceCreateOptions create)
         {
-            return _resourceOptions.Create!.CreateModel();
+            return create.CreateModel();
         }
 
-        var modelType = _resourceOptions.Edit!.ModelType;
+        if (form is ActionFormOptions actionForm)
+        {
+            return actionForm.CreateModel();
+        }
+
+        var edit = (ResourceEditOptions)form;
+        var modelType = edit.ModelType;
         var model = CreateUnboundModel(modelType);
 
         // A model that wraps the resource holds a resource with the key
         var resource = model;
         if (
-            _resourceOptions.Edit.ResourcePropertyName is { } resourceName
+            edit.ResourcePropertyName is { } resourceName
             && modelType.GetProperty(resourceName) is { CanWrite: true } wrapped
             && wrapped.PropertyType == typeof(TResource)
         )
@@ -183,14 +189,37 @@ internal sealed partial class ResourceController<TResource>(
                 : RuntimeHelpers.GetUninitializedObject(type);
     }
 
-    // The create or edit form a request names; the edit form needs the key that loads it
-    private ResourceFormOptions? FindForm(string? form) =>
-        form?.ToLowerInvariant() switch
+    // The create, edit, or authorized action form a request names; the edit form needs the key that loads it
+    private async Task<ResourceFormOptions?> FindAuthorizedFormAsync(string? form)
+    {
+        if (form is null)
         {
-            "create" => _resourceOptions.Create,
-            "edit" when _resourceOptions.KeySelector is not null => _resourceOptions.Edit,
-            _ => null,
-        };
+            return null;
+        }
+
+        if (form.Equals("create", StringComparison.OrdinalIgnoreCase))
+        {
+            return _resourceOptions.Create;
+        }
+
+        if (form.Equals("edit", StringComparison.OrdinalIgnoreCase))
+        {
+            return _resourceOptions.KeySelector is not null ? _resourceOptions.Edit : null;
+        }
+
+        if (form.StartsWith("action:", StringComparison.OrdinalIgnoreCase))
+        {
+            var action = FindAction(form["action:".Length..]);
+            if (action?.Form is not { } actionForm || !await IsActionAuthorizedAsync(action))
+            {
+                return null;
+            }
+
+            return actionForm;
+        }
+
+        return null;
+    }
 
     // Queues an error toast for model-level errors so failures are noticed alongside the alert at the top of the page
     private void NotifySummaryErrors(string fallbackTitle)

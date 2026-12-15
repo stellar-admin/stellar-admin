@@ -1,10 +1,12 @@
 using System.Collections;
 using System.ComponentModel.DataAnnotations;
+using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Areas.StellarAdmin;
+using StellarAdmin.Resources.Options;
 
 namespace StellarAdmin.Tests.Areas.StellarAdmin;
 
@@ -102,6 +104,40 @@ public class FormMetadataTests
                     .DisplayName
             )
             .IsNull();
+    }
+
+    [Test]
+    public async Task ForForm_CalledTwiceForSameForm_ReturnsCachedMetadata()
+    {
+        // Arrange
+        var services = new ServiceCollection()
+            .AddLogging()
+            .AddMvcCore()
+            .AddDataAnnotations()
+            .Services.BuildServiceProvider();
+        var provider = services.GetRequiredService<IModelMetadataProvider>();
+        var form = new ResourceCreateOptions<Trip>();
+        Expression<Func<Trip, DateTime>> selector = trip => trip.DepartureDate;
+        form.MutableItems.Add(
+            new FormFieldOptions(
+                selector,
+                nameof(Trip.DepartureDate),
+                [typeof(Trip).GetProperty(nameof(Trip.DepartureDate))!]
+            )
+            {
+                Title = "Leaves on",
+            }
+        );
+
+        // Act
+        var first = FormMetadata.ForForm(form, provider, services);
+        var second = FormMetadata.ForForm(form, provider, services);
+
+        // Assert
+        await Assert.That(second).IsSameReferenceAs(first);
+        await Assert
+            .That(first.Properties[nameof(Trip.DepartureDate)]!.GetDisplayName())
+            .IsEqualTo("Leaves on");
     }
 
     // A collection, such as the validator metadata, is a new wrapper of the same items

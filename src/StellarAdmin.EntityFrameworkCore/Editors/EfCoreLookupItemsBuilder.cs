@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 
 namespace StellarAdmin.EntityFrameworkCore;
@@ -86,7 +87,8 @@ public sealed class EfCoreLookupItemsBuilder<TEntity>
         ArgumentNullException.ThrowIfNull(navigation);
 
         if (
-            navigation.Body is not MemberExpression { Member: var member, Expression: var target }
+            navigation.Body
+                is not MemberExpression { Member: PropertyInfo member, Expression: var target }
             || target != navigation.Parameters[0]
         )
         {

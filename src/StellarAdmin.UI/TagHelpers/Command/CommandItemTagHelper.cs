@@ -102,6 +102,7 @@ public sealed class CommandItemTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the check mark.</param>
     public CommandItemTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

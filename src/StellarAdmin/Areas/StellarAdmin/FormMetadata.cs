@@ -18,10 +18,7 @@ namespace StellarAdmin.Areas.StellarAdmin;
 internal sealed class FormMetadata : DefaultModelMetadata
 {
     // A form's metadata, built once, so the binder factory caches one binder for it
-    private static readonly ConditionalWeakTable<
-        IReadOnlyList<FormFieldOptions>,
-        ModelMetadata
-    > Forms = new();
+    private static readonly ConditionalWeakTable<ResourceFormOptions, ModelMetadata> Forms = new();
 
     private static readonly Func<ModelMetadata, ModelMetadataIdentity> GetIdentity =
         typeof(ModelMetadata)
@@ -90,20 +87,18 @@ internal sealed class FormMetadata : DefaultModelMetadata
     }
 
     public static ModelMetadata ForForm(
-        IReadOnlyList<FormFieldOptions> fields,
-        Type modelType,
+        ResourceFormOptions form,
         IModelMetadataProvider provider,
         IServiceProvider services
     ) =>
         Forms.GetValue(
-            fields,
-            _ =>
+            form,
+            key =>
                 Create(
                     provider,
                     services.GetRequiredService<ICompositeMetadataDetailsProvider>(),
-                    modelType,
-                    fields
-                        .DistinctBy(field => field.FieldName, StringComparer.Ordinal)
+                    key.ModelType,
+                    key.Fields.DistinctBy(field => field.FieldName, StringComparer.Ordinal)
                         .ToDictionary(
                             field => field.FieldName,
                             field => FieldLabels.Get(field, services, provider),

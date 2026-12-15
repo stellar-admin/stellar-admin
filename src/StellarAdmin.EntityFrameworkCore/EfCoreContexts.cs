@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -16,6 +17,9 @@ internal sealed class EfCoreContexts(
     IServiceProviderIsService isService
 )
 {
+    private static readonly ConditionalWeakTable<IServiceScopeFactory, EfCoreContexts> Fallbacks =
+        new();
+
     private readonly ConcurrentDictionary<Type, IReadOnlyList<Type>> _matches = new();
     private readonly ConcurrentDictionary<Type, IModel> _models = new();
     private IReadOnlyList<Type>? _candidates;
@@ -28,13 +32,16 @@ internal sealed class EfCoreContexts(
         : Candidates.Count == 0 ? "no DbContext is registered"
         : $"no registered DbContext maps `{entityType.Name}`";
 
-    // The app's contexts. An app without EF Core resources hasn't registered them, so an item source finds its
-    // context without the cache.
+    // The app's contexts. An app without EF Core resources hasn't registered them, so an item source caches one per
+    // container.
     public static EfCoreContexts For(IServiceProvider services) =>
         services.GetService<EfCoreContexts>()
-        ?? new(
+        ?? Fallbacks.GetValue(
             services.GetRequiredService<IServiceScopeFactory>(),
-            services.GetRequiredService<IServiceProviderIsService>()
+            scopeFactory => new EfCoreContexts(
+                scopeFactory,
+                services.GetRequiredService<IServiceProviderIsService>()
+            )
         );
 
     // The candidates whose model maps the entity. A candidate that can't be created is passed over unless no other

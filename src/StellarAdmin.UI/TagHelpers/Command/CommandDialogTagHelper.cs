@@ -55,6 +55,7 @@ public sealed class CommandDialogTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the close icon.</param>
     public CommandDialogTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

@@ -28,7 +28,7 @@ internal static class EfCoreResourceKey
         predicate = Expression.Lambda<Func<TEntity, bool>>(
             Expression.Equal(
                 Expression.Property(parameter, property.Name),
-                Expression.Constant(key, property.ClrType)
+                Parameterize(key!, property.ClrType)
             ),
             parameter
         );
@@ -61,7 +61,7 @@ internal static class EfCoreResourceKey
                 typeof(Enumerable),
                 nameof(Enumerable.Contains),
                 [property.ClrType],
-                Expression.Constant(typedKeys),
+                Parameterize(typedKeys, property.ClrType.MakeArrayType()),
                 Expression.Property(parameter, property.Name)
             ),
             parameter
@@ -104,5 +104,22 @@ internal static class EfCoreResourceKey
 
         parsedId = null;
         return false;
+    }
+
+    // Wraps a value in a closure-like member access so EF Core emits a SQL parameter instead of an inline literal
+    private static MemberExpression Parameterize(object value, Type type)
+    {
+        var boxType = typeof(ValueBox<>).MakeGenericType(type);
+        var box = Activator.CreateInstance(boxType, value)!;
+
+        return Expression.Property(
+            Expression.Constant(box, boxType),
+            nameof(ValueBox<object>.Value)
+        );
+    }
+
+    private sealed class ValueBox<T>(T value)
+    {
+        public T Value { get; } = value;
     }
 }

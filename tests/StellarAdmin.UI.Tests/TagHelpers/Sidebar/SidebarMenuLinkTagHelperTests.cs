@@ -11,6 +11,7 @@ public class SidebarMenuLinkTagHelperTests
     [Arguments(null, null, true)]
     [Arguments(null, "StellarAdmin", false)]
     [Arguments("StellarAdmin", "StellarAdmin", true)]
+    [Arguments("stellaradmin", "StellarAdmin", true)]
     public async Task ProcessAsync_WithArea_MarksActiveWhenCurrentAreaMatches(
         string? area,
         string? currentArea,

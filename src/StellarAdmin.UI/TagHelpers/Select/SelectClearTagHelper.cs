@@ -25,6 +25,7 @@ public sealed class SelectClearTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the close icon.</param>
     public SelectClearTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

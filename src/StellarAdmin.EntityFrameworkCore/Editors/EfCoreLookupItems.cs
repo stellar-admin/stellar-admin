@@ -87,8 +87,13 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
             ];
         }
 
-        var rows = await db.Set<TEntity>()
-            .AsNoTracking()
+        IQueryable<TEntity> entities = db.Set<TEntity>().AsNoTracking();
+        if (_options.PrepareQuery is { } prepare)
+        {
+            entities = await prepare(db, services, entities, cancellationToken);
+        }
+
+        var rows = await entities
             .Where(ValueIn(values))
             .Select(_projection)
             .ToListAsync(cancellationToken);
@@ -102,11 +107,11 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
                 )
                     is { } row
                     ? CreateItem(row)
-                    : IsUnset(current) ? null
-                    : new ChoiceItem(
-                        FormatValue(current),
-                        Convert.ToString(current, CultureInfo.InvariantCulture) ?? ""
-                    )
+                : IsUnset(current) ? null
+                : new ChoiceItem(
+                    FormatValue(current),
+                    Convert.ToString(current, CultureInfo.InvariantCulture) ?? ""
+                )
             )
             .OfType<ChoiceItem>()
             .ToArray();
@@ -315,13 +320,18 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
                 : [_options.TitleExpression];
         var body = selectors
             .Select(selector =>
-                (Expression)
-                    Expression.Call(
-                        Expression.Call(Rebind(selector, entity), ToLowerMethod),
-                        ContainsMethod,
-                        parameter.Body
-                    )
-            )
+            {
+                var value = Rebind(selector, entity);
+                return (Expression)
+                    Expression.AndAlso(
+                        Expression.NotEqual(value, Expression.Constant(null, typeof(string))),
+                        Expression.Call(
+                            Expression.Call(value, ToLowerMethod),
+                            ContainsMethod,
+                            parameter.Body
+                        )
+                    );
+            })
             .Aggregate(Expression.OrElse);
 
         return Expression.Lambda<Func<TEntity, bool>>(body, entity);

@@ -205,16 +205,41 @@ public abstract class StellarAdminAnchorTagHelperBase : StellarAdminTagHelperBas
         if (isPageLink)
         {
             return MatchesArea()
-                && ViewContext.RouteData.Values["page"]?.ToString() == Page
-                && ViewContext.RouteData.Values["handler"]?.ToString() == PageHandler
+                && (
+                    Page is null
+                    || string.Equals(
+                        ViewContext.RouteData.Values["page"]?.ToString(),
+                        Page,
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                )
+                && string.Equals(
+                    ViewContext.RouteData.Values["handler"]?.ToString(),
+                    PageHandler,
+                    StringComparison.OrdinalIgnoreCase
+                )
                 && MatchesRouteValues();
         }
 
         if (isActionLink)
         {
             return MatchesArea()
-                && ViewContext.RouteData.Values["controller"]?.ToString() == Controller
-                && ViewContext.RouteData.Values["action"]?.ToString() == Action
+                && (
+                    Controller is null
+                    || string.Equals(
+                        ViewContext.RouteData.Values["controller"]?.ToString(),
+                        Controller,
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                )
+                && (
+                    Action is null
+                    || string.Equals(
+                        ViewContext.RouteData.Values["action"]?.ToString(),
+                        Action,
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                )
                 && MatchesRouteValues();
         }
 
@@ -222,14 +247,16 @@ public abstract class StellarAdminAnchorTagHelperBase : StellarAdminTagHelperBas
     }
 
     /// <summary>
-    ///     Compares the link's <c>asp-area</c> with the current request. An empty <c>asp-area</c>
-    ///     links outside any area, so it matches a request that has no area.
+    ///     Compares the link's <c>asp-area</c> with the current request. An omitted or empty
+    ///     <c>asp-area</c> matches a request that has no area.
     /// </summary>
     private bool MatchesArea()
     {
         var currentArea = ViewContext.RouteData.Values["area"]?.ToString();
 
-        return Area == "" ? string.IsNullOrEmpty(currentArea) : currentArea == Area;
+        return string.IsNullOrEmpty(Area)
+            ? string.IsNullOrEmpty(currentArea)
+            : string.Equals(currentArea, Area, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

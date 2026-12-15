@@ -57,6 +57,7 @@ public sealed class MenuRadioItemTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the selection mark.</param>
     public MenuRadioItemTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

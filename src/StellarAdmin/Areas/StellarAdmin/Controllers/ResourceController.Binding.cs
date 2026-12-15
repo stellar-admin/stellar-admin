@@ -137,12 +137,12 @@ internal sealed partial class ResourceController<TResource>
 
     private async Task<bool> TryBindConfiguredFieldsAsync(
         object model,
-        Type modelType,
-        IReadOnlyList<FormFieldOptions> formFields,
+        ResourceFormOptions form,
         HashSet<string> fields,
         string prefix
     )
     {
+        var formFields = form.Fields;
         // A field with a binder is bound by it, after MVC binds the others
         var boundFields = formFields
             .Where(field => field.Binder is not null && fields.Contains(field.FieldName))
@@ -167,8 +167,7 @@ internal sealed partial class ResourceController<TResource>
         if (
             !await TryUpdateFormModelAsync(
                 model,
-                modelType,
-                formFields,
+                form,
                 prefix,
                 new ConfiguredFieldValueProvider(source, fields, prefix),
                 metadata => propertyNames.Contains(metadata.PropertyName ?? "")
@@ -212,8 +211,7 @@ internal sealed partial class ResourceController<TResource>
     // and validation messages name a field by its label
     private async Task<bool> TryUpdateFormModelAsync(
         object model,
-        Type modelType,
-        IReadOnlyList<FormFieldOptions> formFields,
+        ResourceFormOptions form,
         string prefix,
         IValueProvider valueProvider,
         Func<ModelMetadata, bool> propertyFilter
@@ -221,12 +219,7 @@ internal sealed partial class ResourceController<TResource>
     {
         var metadataProvider = MetadataProvider;
         var objectValidator = ObjectValidator;
-        var root = FormMetadata.ForForm(
-            formFields,
-            modelType,
-            metadataProvider,
-            HttpContext.RequestServices
-        );
+        var root = FormMetadata.ForForm(form, metadataProvider, HttpContext.RequestServices);
         MetadataProvider = new FormMetadata.Provider(metadataProvider, root);
         if (objectValidator is ObjectModelValidator validator)
         {
@@ -237,7 +230,7 @@ internal sealed partial class ResourceController<TResource>
         {
             return await TryUpdateModelAsync(
                 model,
-                modelType,
+                form.ModelType,
                 prefix,
                 valueProvider,
                 propertyFilter

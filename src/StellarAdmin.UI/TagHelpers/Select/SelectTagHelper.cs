@@ -37,6 +37,7 @@ public sealed class SelectTagHelper : FieldInputBaseTagHelper<SelectClassNames>
     public SelectTagHelper(IHtmlGenerator htmlGenerator, IOptions<IconOptions> iconOptions)
         : base(htmlGenerator)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

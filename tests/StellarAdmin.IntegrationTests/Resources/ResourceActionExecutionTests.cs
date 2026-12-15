@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.IntegrationTests.Fixtures;
 using StellarAdmin.IntegrationTests.Infrastructure;
 using StellarAdmin.Resources;
+using StellarAdmin.Resources.Editors;
 using StellarAdmin.Testing;
 using static StellarAdmin.Testing.FormTestHelpers;
 
@@ -21,9 +22,7 @@ public class ResourceActionExecutionTests
         var tracker = new ActionTracker();
         await using var sut = await StellarAdminTestHost.CreateAsync(
             resource =>
-                resource.Actions(actions =>
-                    actions.AddAction<ClearCacheHandler>("clear-cache")
-                ),
+                resource.Actions(actions => actions.AddAction<ClearCacheHandler>("clear-cache")),
             configureServices: services => services.AddSingleton(tracker)
         );
         using var client = sut.CreateClient();
@@ -50,9 +49,7 @@ public class ResourceActionExecutionTests
         var tracker = new ActionTracker();
         await using var sut = await StellarAdminTestHost.CreateAsync(
             resource =>
-                resource.Actions(actions =>
-                    actions.AddAction<ClearCacheHandler>("clear-cache")
-                ),
+                resource.Actions(actions => actions.AddAction<ClearCacheHandler>("clear-cache")),
             configureServices: services => services.AddSingleton(tracker)
         );
         using var client = sut.CreateClient();
@@ -80,9 +77,7 @@ public class ResourceActionExecutionTests
         var tracker = new ActionTracker();
         await using var sut = await StellarAdminTestHost.CreateAsync(
             resource =>
-                resource.Actions(actions =>
-                    actions.AddAction<ClearCacheHandler>("clear-cache")
-                ),
+                resource.Actions(actions => actions.AddAction<ClearCacheHandler>("clear-cache")),
             configureServices: services => services.AddSingleton(tracker)
         );
         using var client = sut.CreateClient();
@@ -171,9 +166,7 @@ public class ResourceActionExecutionTests
         var tracker = new ActionTracker();
         await using var sut = await StellarAdminTestHost.CreateAsync(
             resource =>
-                resource.Actions(actions =>
-                    actions.AddAction<ClearCacheHandler>("clear-cache")
-                ),
+                resource.Actions(actions => actions.AddAction<ClearCacheHandler>("clear-cache")),
             configureServices: services => services.AddSingleton(tracker)
         );
         using var client = sut.CreateClient();
@@ -339,9 +332,7 @@ public class ResourceActionExecutionTests
         };
         await using var sut = await StellarAdminTestHost.CreateAsync(
             resource =>
-                resource.Actions(actions =>
-                    actions.AddAction<ClearCacheHandler>("clear-cache")
-                ),
+                resource.Actions(actions => actions.AddAction<ClearCacheHandler>("clear-cache")),
             configureServices: services => services.AddSingleton(tracker)
         );
         using var client = sut.CreateClient();
@@ -377,9 +368,7 @@ public class ResourceActionExecutionTests
         var tracker = new ActionTracker { ThrowException = true };
         await using var sut = await StellarAdminTestHost.CreateAsync(
             resource =>
-                resource.Actions(actions =>
-                    actions.AddAction<ClearCacheHandler>("clear-cache")
-                ),
+                resource.Actions(actions => actions.AddAction<ClearCacheHandler>("clear-cache")),
             configureServices: services => services.AddSingleton(tracker)
         );
         using var client = sut.CreateClient();
@@ -828,6 +817,95 @@ public class ResourceActionExecutionTests
         await Assert.That(response.StatusCode).IsEqualTo(expectedStatus);
     }
 
+    [Test]
+    public async Task FormAction_WithLookupField_SearchesItemsAndEnforcesActionAuthorization()
+    {
+        // Arrange
+        var tracker = new ActionTracker();
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            resource =>
+                resource.Actions(actions =>
+                    actions.AddAction<ArchiveInput, BulkArchiveHandler>(
+                        "bulk-archive",
+                        action =>
+                        {
+                            action.RequireAuthorization(policy => policy.RequireRole("Pricing"));
+                            action.Form(form =>
+                                form.Fields(fields =>
+                                    fields
+                                        .Add(input => input.Reason)
+                                        .UseLookupSelectEditor(lookup =>
+                                            lookup.UseSource<ReasonLookupSource>()
+                                        )
+                                )
+                            );
+                        }
+                    )
+                ),
+            configureServices: services =>
+            {
+                TestAuthenticationHandler.Register(services);
+                services.AddSingleton(tracker);
+            }
+        );
+        using var authorizedClient = sut.CreateClient();
+        TestAuthenticationHandler.SignIn(authorizedClient, "ada", "Pricing");
+        using var unauthorizedClient = sut.CreateClient();
+        TestAuthenticationHandler.SignIn(unauthorizedClient, "bob", "Staff");
+
+        // Act
+        using var modalResponse = await authorizedClient.GetAsync(
+            "/stellaradmin/products/action/bulk-archive"
+        );
+        var modalHtml = await modalResponse.Content.ReadAsStringAsync();
+        using var lookupResponse = await authorizedClient.GetAsync(
+            "/stellaradmin/products/lookupselect?form=action:bulk-archive&field=Reason&term=dup"
+        );
+        var lookupHtml = await lookupResponse.Content.ReadAsStringAsync();
+        using var unauthorizedLookup = await unauthorizedClient.GetAsync(
+            "/stellaradmin/products/lookupselect?form=action:bulk-archive&field=Reason&term=dup"
+        );
+
+        // Assert
+        await Assert.That(modalResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(modalHtml).Contains("action%3Abulk-archive");
+        await Assert.That(lookupResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(lookupHtml).Contains("Duplicate record");
+        await Assert.That(unauthorizedLookup.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+    }
+
+    private sealed class ReasonLookupSource : LookupSource<string, string>
+    {
+        private static readonly string[] Reasons = ["Duplicate record", "Out of stock"];
+
+        public override string GetTitle(string item) => item;
+
+        public override string GetValue(string item) => item;
+
+        public override Task<IReadOnlyCollection<string>> FindAsync(
+            IReadOnlyCollection<string> values,
+            CancellationToken cancellationToken
+        ) =>
+            Task.FromResult<IReadOnlyCollection<string>>(
+                Reasons.Where(reason => values.Contains(reason)).ToArray()
+            );
+
+        public override Task<LookupPage<string>> SearchAsync(
+            LookupQuery query,
+            CancellationToken cancellationToken
+        )
+        {
+            var matches = Reasons
+                .Where(reason =>
+                    string.IsNullOrEmpty(query.Term)
+                    || reason.Contains(query.Term, StringComparison.OrdinalIgnoreCase)
+                )
+                .ToArray();
+
+            return Task.FromResult(new LookupPage<string>(matches, HasMore: false));
+        }
+    }
+
     private sealed class ActionTracker
     {
         public int Calls { get; set; }
@@ -859,10 +937,7 @@ public class ResourceActionExecutionTests
             LastOperation = context.Operation;
             if (context.Resource.Reason.Contains("forbidden", StringComparison.OrdinalIgnoreCase))
             {
-                context.Fail(
-                    nameof(ArchiveInput.Reason),
-                    "Reason cannot contain forbidden words."
-                );
+                context.Fail(nameof(ArchiveInput.Reason), "Reason cannot contain forbidden words.");
             }
 
             return Task.CompletedTask;
@@ -932,8 +1007,7 @@ public class ResourceActionExecutionTests
         }
     }
 
-    private sealed class ToggleProductHandler(ActionTracker tracker)
-        : IRecordActionHandler<Product>
+    private sealed class ToggleProductHandler(ActionTracker tracker) : IRecordActionHandler<Product>
     {
         public Task<ResourceActionResult> ExecuteAsync(
             RecordActionContext context,

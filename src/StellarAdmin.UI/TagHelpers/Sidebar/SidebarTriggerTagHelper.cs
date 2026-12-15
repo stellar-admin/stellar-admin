@@ -35,6 +35,7 @@ public sealed class SidebarTriggerTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the toggle icon.</param>
     public SidebarTriggerTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

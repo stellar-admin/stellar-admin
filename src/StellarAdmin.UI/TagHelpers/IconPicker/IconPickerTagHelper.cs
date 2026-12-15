@@ -36,6 +36,7 @@ public sealed class IconPickerTagHelper : FieldInputBaseTagHelper<IconPickerClas
     public IconPickerTagHelper(IHtmlGenerator htmlGenerator, IOptions<IconOptions> iconOptions)
         : base(htmlGenerator)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _htmlGenerator = htmlGenerator;
         _iconOptions = iconOptions.Value;
     }

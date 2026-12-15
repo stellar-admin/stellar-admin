@@ -54,6 +54,7 @@ public sealed class CarouselPreviousTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the arrow icon.</param>
     public CarouselPreviousTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

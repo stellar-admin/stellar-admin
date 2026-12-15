@@ -20,6 +20,7 @@ public sealed class AlertTagHelper : StellarAdminTagHelperBase
     /// </param>
     public AlertTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

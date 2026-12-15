@@ -389,13 +389,18 @@ public sealed class StellarAdminBuilder
             );
         }
 
-        if (
-            indicator is FrameEnvironmentIndicator { TabSize: var frameTab }
-                && !Enum.IsDefined(frameTab)
-            || indicator is StripeEnvironmentIndicator { TabSize: var stripeTab }
-                && !Enum.IsDefined(stripeTab)
-        )
+        if (indicator is FrameEnvironmentIndicator frame && !Enum.IsDefined(frame.TabSize))
         {
+            frame.TabSize = EnvironmentIndicatorTabSize.Medium;
+            Report(
+                ConfigurationProblemKind.InvalidValue,
+                "The environment indicator uses the medium tab because its `TabSize` isn't an `EnvironmentIndicatorTabSize` value.",
+                "Set `TabSize` to an `EnvironmentIndicatorTabSize` value."
+            );
+        }
+        else if (indicator is StripeEnvironmentIndicator stripe && !Enum.IsDefined(stripe.TabSize))
+        {
+            stripe.TabSize = EnvironmentIndicatorTabSize.Medium;
             Report(
                 ConfigurationProblemKind.InvalidValue,
                 "The environment indicator uses the medium tab because its `TabSize` isn't an `EnvironmentIndicatorTabSize` value.",

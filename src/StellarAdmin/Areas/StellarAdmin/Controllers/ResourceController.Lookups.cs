@@ -23,7 +23,9 @@ internal sealed partial class ResourceController<TResource>
         if (
             !ModelState.IsValid
             || query.Skip < 0
-            || FindLookupSelectField(query) is not ({ } options, { } editor, { } items)
+            || await FindLookupSelectFieldAsync(query)
+                is not
+                ({ } formOptions, { } options, { } editor, { } items)
         )
         {
             return NotFound();
@@ -55,7 +57,7 @@ internal sealed partial class ResourceController<TResource>
             );
         }
 
-        var model = await CreateLookupModelAsync(options, query);
+        var model = await CreateLookupModelAsync(formOptions, options);
         if (
             FieldDependencies.GetWaitingText(
                 options,
@@ -69,7 +71,7 @@ internal sealed partial class ResourceController<TResource>
             return NotFound();
         }
 
-        var valueType = GetValueType(options, query);
+        var valueType = GetValueType(formOptions, options);
         var multiple = valueType is not null && GetElementType(valueType) is not null;
         var pinSelected = multiple && term is null && query.Selected.Length > 0;
         var selectedSet = pinSelected
@@ -170,13 +172,15 @@ internal sealed partial class ResourceController<TResource>
         if (
             !ModelState.IsValid
             || string.IsNullOrEmpty(value)
-            || FindLookupSelectField(query) is not ({ } options, { } editor, { } items)
+            || await FindLookupSelectFieldAsync(query)
+                is not
+                ({ } formOptions, { } options, { } editor, { } items)
         )
         {
             return NotFound();
         }
 
-        var valueType = GetValueType(options, query);
+        var valueType = GetValueType(formOptions, options);
         var keyType = valueType is null ? null : GetElementType(valueType) ?? valueType;
         if (!TryConvertKey(keyType, value, out var current))
         {
@@ -188,7 +192,7 @@ internal sealed partial class ResourceController<TResource>
                 HttpContext.RequestServices,
                 new FieldEditorContext(
                     options.FieldName,
-                    CreateFormModel(query.Form!, RouteData.Values["id"] as string),
+                    CreateFormModel(formOptions, RouteData.Values["id"] as string),
                     current
                 ),
                 cancellationToken
@@ -263,26 +267,31 @@ internal sealed partial class ResourceController<TResource>
 
     // A lookup's form model, with the values of the fields its items depend on, which the lookup's requests send
     private async Task<object> CreateLookupModelAsync(
-        FormFieldOptions options,
-        ResourceLookupQuery query
+        ResourceFormOptions formOptions,
+        FormFieldOptions options
     )
     {
-        var model = CreateFormModel(query.Form!, RouteData.Values["id"] as string);
-        await BindParentsAsync(model, FindForm(query.Form)!, [options]);
+        var model = CreateFormModel(formOptions, RouteData.Values["id"] as string);
+        await BindParentsAsync(model, formOptions, [options]);
 
         return model;
     }
 
     // The lookup field and its items; a field whose resource can't be referred to has none, and was reported
-    private (FormFieldOptions, LookupSelectEditor, LookupItems)? FindLookupSelectField(
-        ResourceLookupQuery query
-    )
+    private async Task<(
+        ResourceFormOptions,
+        FormFieldOptions,
+        LookupSelectEditor,
+        LookupItems
+    )?> FindLookupSelectFieldAsync(ResourceLookupQuery query)
     {
+        var formOptions = await FindAuthorizedFormAsync(query.Form);
+
         return
-            FindForm(query.Form)?.Fields.FirstOrDefault(options => options.FieldName == query.Field)
+            formOptions?.Fields.FirstOrDefault(options => options.FieldName == query.Field)
                 is { IsNeverEditable: false, Editor: LookupSelectEditor editor } options
             && editor.ResolveItems(HttpContext.RequestServices) is { } items
-            ? (options, editor, items)
+            ? (formOptions, options, editor, items)
             : null;
     }
 
@@ -329,13 +338,13 @@ internal sealed partial class ResourceController<TResource>
         FieldLabels.Get(options, HttpContext.RequestServices, MetadataProvider);
 
     // The type of the value a lookup field's editor edits: the binder's value, or else the property's
-    private Type? GetValueType(FormFieldOptions options, ResourceLookupQuery query) =>
+    private Type? GetValueType(ResourceFormOptions formOptions, FormFieldOptions options) =>
         options.Binder is null
             ? options.PropertyPath[^1].PropertyType
             : options.Binder.ValueType
                 ?? options
                     .GetValue(
-                        CreateFormModel(query.Form!, RouteData.Values["id"] as string),
+                        CreateFormModel(formOptions, RouteData.Values["id"] as string),
                         HttpContext.RequestServices
                     )
                     ?.GetType();

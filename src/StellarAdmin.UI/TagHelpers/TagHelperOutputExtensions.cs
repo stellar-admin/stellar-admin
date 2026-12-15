@@ -21,11 +21,7 @@ public static class TagHelperOutputExtensions
         /// <param name="declaration">The CSS declaration to add, such as <c>color: red</c>.</param>
         public void AppendStyle(string declaration)
         {
-            var existing =
-                output.Attributes.ContainsName("style")
-                && output.Attributes["style"].Value?.ToString() is { } value
-                    ? value.TrimEnd().TrimEnd(';')
-                    : null;
+            var existing = GetAttributeValue(output, "style").TrimEnd().TrimEnd(';');
 
             output.Attributes.SetAttribute(
                 "style",
@@ -40,18 +36,20 @@ public static class TagHelperOutputExtensions
         ///     The decoded class names, or an empty string if the element has no <c>class</c>
         ///     attribute.
         /// </returns>
-        public string GetUserSuppliedClass()
+        public string GetUserSuppliedClass() => GetAttributeValue(output, "class");
+    }
+
+    private static string GetAttributeValue(TagHelperOutput output, string name)
+    {
+        var value = output.Attributes[name]?.Value;
+        if (value is IHtmlContent content)
         {
-            var value = output.Attributes["class"]?.Value;
-            if (value is IHtmlContent content)
-            {
-                using var writer = new StringWriter();
-                content.WriteTo(writer, HtmlEncoder.Default);
+            using var writer = new StringWriter();
+            content.WriteTo(writer, HtmlEncoder.Default);
 
-                return WebUtility.HtmlDecode(writer.ToString());
-            }
-
-            return value?.ToString() ?? string.Empty;
+            return WebUtility.HtmlDecode(writer.ToString());
         }
+
+        return value?.ToString() ?? string.Empty;
     }
 }

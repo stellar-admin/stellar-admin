@@ -35,3 +35,13 @@ internal sealed class IconOptionsLogger(IOptions<IconOptions> options) : IHosted
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }
+
+internal sealed class IconOptionsPostConfigure(ILoggerFactory loggerFactory)
+    : IPostConfigureOptions<IconOptions>
+{
+    public void PostConfigure(string? name, IconOptions options)
+    {
+        options.Freeze();
+        IconOptionsLogger.Log(options, loggerFactory);
+    }
+}

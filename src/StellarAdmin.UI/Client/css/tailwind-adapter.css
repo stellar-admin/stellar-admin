@@ -3,7 +3,7 @@
    components sit above Tailwind's preflight and below its utilities (an author's classes win), and
    import the adapter after Tailwind, so its theme values replace Tailwind's defaults:
 
-     @layer theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;
+     @layer ui-sdk, theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;
      @import "tailwindcss";
      @import "<path>/stellar-admin.tailwind.css";
 

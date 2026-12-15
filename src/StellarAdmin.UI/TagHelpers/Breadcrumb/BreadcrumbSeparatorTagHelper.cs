@@ -22,6 +22,7 @@ public sealed class BreadcrumbSeparatorTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the default separator icon.</param>
     public BreadcrumbSeparatorTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

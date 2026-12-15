@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using StellarAdmin.UI.Icons;
 using StellarAdmin.UI.Toasts;
 
@@ -44,22 +44,22 @@ public static class StellarAdminUIExtensions
             // Freezing after every Configure call makes the registry fixed for every render. The
             // options are built when the app starts, so a mistake in an icon registration is
             // logged then, rather than on the first render.
-            services
-                .AddOptions<IconOptions>()
-                .PostConfigure<ILoggerFactory>(
-                    (options, loggerFactory) =>
-                    {
-                        options.Freeze();
-                        IconOptionsLogger.Log(options, loggerFactory);
-                    }
-                );
+            services.AddOptions<IconOptions>();
+            services.TryAddEnumerable(
+                ServiceDescriptor.Singleton<
+                    IPostConfigureOptions<IconOptions>,
+                    IconOptionsPostConfigure
+                >()
+            );
             services.AddLogging();
             services.AddHostedService<IconOptionsLogger>();
             services.AddHttpContextAccessor();
             services.TryAddScoped<IToastNotifier, TempDataToastNotifier>();
             services.Configure<Microsoft.AspNetCore.Mvc.MvcOptions>(options =>
             {
-                if (!options.ModelBinderProviders.OfType<EmptyCollectionModelBinderProvider>().Any())
+                if (
+                    !options.ModelBinderProviders.OfType<EmptyCollectionModelBinderProvider>().Any()
+                )
                 {
                     // Before the first of MVC's dictionary, array and collection binders
                     var index = options

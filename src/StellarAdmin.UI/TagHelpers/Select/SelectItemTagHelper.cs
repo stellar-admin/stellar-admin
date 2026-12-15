@@ -20,6 +20,7 @@ public sealed class SelectItemTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the selection check mark.</param>
     public SelectItemTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

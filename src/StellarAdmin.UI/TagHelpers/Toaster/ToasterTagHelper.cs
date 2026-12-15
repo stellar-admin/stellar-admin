@@ -37,6 +37,7 @@ public sealed class ToasterTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the toast icons.</param>
     public ToasterTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

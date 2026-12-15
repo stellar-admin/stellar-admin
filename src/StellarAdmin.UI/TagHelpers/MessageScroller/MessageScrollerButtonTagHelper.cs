@@ -54,6 +54,7 @@ public sealed class MessageScrollerButtonTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the default arrow icon.</param>
     public MessageScrollerButtonTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

@@ -63,14 +63,17 @@ let lightbox = null;
  * @param {string} src
  */
 export async function openLightbox(src, label = "Image") {
-  if (!lightbox) {
-    const template = /** @type {HTMLTemplateElement | null} */ (
-      document.querySelector('template[data-slot="image-lightbox-template"]')
-    );
-    if (!template) return;
-    document.body.append(template.content.cloneNode(true));
+  if (!lightbox?.isConnected) {
     lightbox = /** @type {any} */ (document.querySelector("#sa-image-lightbox"));
-    if (!lightbox) return;
+    if (!lightbox) {
+      const template = /** @type {HTMLTemplateElement | null} */ (
+        document.querySelector('template[data-slot="image-lightbox-template"]')
+      );
+      if (!template) return;
+      document.body.append(template.content.cloneNode(true));
+      lightbox = /** @type {any} */ (document.querySelector("#sa-image-lightbox"));
+      if (!lightbox) return;
+    }
   }
 
   const img = /** @type {HTMLImageElement} */ (
@@ -103,7 +106,7 @@ document.addEventListener("mouseover", (event) => {
   const img = image?.querySelector("img");
   if (!image || !img || image.dataset.state !== "loaded") return;
 
-  if (!preview) {
+  if (!preview?.isConnected) {
     preview = document.createElement("div");
     preview.className = "sa-image-preview";
     preview.setAttribute("popover", "manual");

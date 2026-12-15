@@ -19,6 +19,7 @@ public sealed class SheetContentTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the close button's icon.</param>
     public SheetContentTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

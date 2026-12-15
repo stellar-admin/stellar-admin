@@ -28,6 +28,7 @@ public sealed class MenuSubTriggerTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the submenu arrow.</param>
     public MenuSubTriggerTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

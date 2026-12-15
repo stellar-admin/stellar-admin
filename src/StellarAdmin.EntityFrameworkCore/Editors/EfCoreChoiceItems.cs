@@ -18,8 +18,9 @@ internal sealed class EfCoreChoiceItems<TEntity, TValue>(
     private readonly EfCoreItemMedia<TEntity>? _media = itemOptions.Media;
     private readonly Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? _orderQuery =
         itemOptions.OrderQuery;
-    private readonly Expression<Func<TEntity, ChoiceItemProjection>> _projection =
-        CreateProjection(itemOptions);
+    private readonly Expression<Func<TEntity, ChoiceItemProjection>> _projection = CreateProjection(
+        itemOptions
+    );
 
     public override Type ValueType => typeof(TValue);
 
@@ -51,7 +52,7 @@ internal sealed class EfCoreChoiceItems<TEntity, TValue>(
                 Convert.ToString(row.Value, CultureInfo.CurrentCulture)
                 ?? throw new InvalidOperationException("Choice item values cannot be null.");
             items.Add(
-                new ChoiceItem(itemValue, row.Title)
+                new ChoiceItem(itemValue, row.Title ?? "")
                 {
                     Description = row.Description,
                     Group = row.Group is null ? null : new ChoiceGroup(row.Group),

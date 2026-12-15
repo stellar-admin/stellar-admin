@@ -7,7 +7,7 @@
    - the StellarAdmin Tailwind adapter maps spacing, small text, fonts, radii and the shadcn colour
      names onto the tokens, inline, so those utilities follow density, dark mode and scoped sections. */
 
-@layer theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;
+@layer ui-sdk, theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;
 
 @import "tailwindcss/theme.css" layer(theme) theme(inline reference);
 @import "../../../StellarAdmin.UI/Client/css/tailwind-adapter.css" theme(reference);

@@ -45,23 +45,39 @@ internal sealed partial class ResourceController<TResource>
         }
 
         var model = form.CreateModel();
-        if (action is StandaloneActionOptions { FormInitializer: { } initializeResource })
+        try
         {
-            await initializeResource(
-                HttpContext.RequestServices,
-                model,
-                CreateResourceActionContext(),
-                cancellationToken
-            );
+            if (action is StandaloneActionOptions { FormInitializer: { } initializeResource })
+            {
+                await initializeResource(
+                    HttpContext.RequestServices,
+                    model,
+                    CreateResourceActionContext(),
+                    cancellationToken
+                );
+            }
+            else if (action is RecordActionOptions { FormInitializer: { } initializeRecord })
+            {
+                await initializeRecord(
+                    HttpContext.RequestServices,
+                    model,
+                    CreateRecordActionContext(key!),
+                    cancellationToken
+                );
+            }
         }
-        else if (action is RecordActionOptions { FormInitializer: { } initializeRecord })
+        catch (Exception exception)
+            when (exception is not OperationCanceledException
+                || !cancellationToken.IsCancellationRequested
+            )
         {
-            await initializeRecord(
-                HttpContext.RequestServices,
-                model,
-                CreateRecordActionContext(key!),
-                cancellationToken
+            logger.LogError(
+                exception,
+                "The form initializer for action {Action} on {Resource} failed.",
+                action.Name,
+                typeof(TResource).Name
             );
+            ModelState.AddModelError(string.Empty, ActionFailedMessage);
         }
 
         return await ActionFormModalViewAsync(
@@ -253,8 +269,7 @@ internal sealed partial class ResourceController<TResource>
         if (
             !await TryBindConfiguredFieldsAsync(
                 model,
-                form.ModelType,
-                form.Fields,
+                form,
                 fields,
                 ResourceFormPageViewModel.BindingPrefix
             )
@@ -350,7 +365,9 @@ internal sealed partial class ResourceController<TResource>
     {
         if (!string.IsNullOrWhiteSpace(result.Message))
         {
-            HttpContext.RequestServices.GetRequiredService<IToastNotifier>().Success(result.Message);
+            HttpContext
+                .RequestServices.GetRequiredService<IToastNotifier>()
+                .Success(result.Message);
         }
 
         var targetUrl = ResolveSuccessUrl(result, origin, key, query);
@@ -394,11 +411,10 @@ internal sealed partial class ResourceController<TResource>
         }
     }
 
-    private async Task<(ResourceActionOptions? Action, IActionResult? GuardResult)> ResolveActionAsync(
-        string? actionName,
-        string? key,
-        CancellationToken cancellationToken
-    )
+    private async Task<(
+        ResourceActionOptions? Action,
+        IActionResult? GuardResult
+    )> ResolveActionAsync(string? actionName, string? key, CancellationToken cancellationToken)
     {
         var action = FindAction(actionName);
         if (action is null)
@@ -437,11 +453,10 @@ internal sealed partial class ResourceController<TResource>
     }
 
     private string? ResolveOrigin(string? queryOrigin) =>
-        !string.IsNullOrEmpty(queryOrigin)
-            ? queryOrigin
-            : Request.HasFormContentType && Request.Form.TryGetValue("origin", out var formOrigin)
-                ? formOrigin.ToString()
-                : null;
+        !string.IsNullOrEmpty(queryOrigin) ? queryOrigin
+        : Request.HasFormContentType && Request.Form.TryGetValue("origin", out var formOrigin)
+            ? formOrigin.ToString()
+        : null;
 
     private string ResolveOriginUrl(string? origin, string? key, ResourceIndexQuery query) =>
         origin switch

@@ -1,5 +1,7 @@
 using System.Linq.Expressions;
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -21,6 +23,10 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     where TEntity : class
 {
     private const string InMemoryProviderName = "Microsoft.EntityFrameworkCore.InMemory";
+
+    private static readonly Func<IQueryable<TEntity>, IQueryable<TEntity>>? AsSplitQueryDelegate =
+        CreateAsSplitQuery();
+    private static readonly Func<DatabaseFacade, bool>? IsRelationalDatabase = CreateIsRelational();
 
     private readonly ResourceOptions<TEntity> _resourceOptions = options.Value;
     private DbContext? _db;
@@ -68,22 +74,25 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     )
     {
         var entity = (TEntity)form.GetEntity(model!);
-        Db.Set<TEntity>().Add(entity);
+        var (context, failed) = await SaveAsync(
+            _ =>
+            {
+                form.SetEntity(model!, entity);
+                Db.Set<TEntity>().Add(entity);
 
-        var context = new EfCoreSaveContext<TEntity, TModel>(Db, entity, model, services);
-        if (
-            await SaveAsync(
-                context,
-                form,
-                ResourceValidationOperation.Create,
-                _resourceOptions.Create?.ValidatorTypes ?? [],
-                events is null ? null : events.CreatingAsync,
-                cancellationToken
-            ) is
-            { } failed
-        )
+                return Task.FromResult<EfCoreSaveContext<TEntity, TModel>?>(
+                    new(Db, entity, model, services)
+                );
+            },
+            form,
+            ResourceValidationOperation.Create,
+            _resourceOptions.Create?.ValidatorTypes ?? [],
+            events is null ? null : events.CreatingAsync,
+            cancellationToken
+        );
+        if (failed is not null)
         {
-            if (context.Replacement is not null)
+            if (context?.Replacement is not null)
             {
                 form.SetEntity(model!, entity);
             }
@@ -91,13 +100,16 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             return failed;
         }
 
-        var savedEntity = context.SavedEntity;
+        var savedEntity = context!.SavedEntity;
         var savedModel = GetSavedModel(context, form);
         if (events is not null)
         {
             await RunSavedEventAsync(
                 () =>
-                    events.CreatedAsync(new(Db, savedEntity, savedModel, services), cancellationToken),
+                    events.CreatedAsync(
+                        new(Db, savedEntity, savedModel, services),
+                        cancellationToken
+                    ),
                 "created",
                 cancellationToken
             );
@@ -115,28 +127,42 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         CancellationToken cancellationToken
     )
     {
-        var entity = await FindEntityByKeyAsync(id, cancellationToken);
-        if (entity is null)
-        {
-            return ResourceOperationResult.NotFound();
-        }
-
+        TEntity? deletedEntity;
         try
         {
             if (events is null)
             {
+                var entity = await FindEntityByKeyAsync(id, cancellationToken);
+                if (entity is null)
+                {
+                    return ResourceOperationResult.NotFound();
+                }
+
                 Db.Set<TEntity>().Remove(entity);
                 await Db.SaveChangesAsync(cancellationToken);
 
                 return ResourceOperationResult.Success();
             }
 
-            var context = new EfCoreDeletingContext<TEntity>(Db, entity, services);
-            var failed = await Db
+            var attempt = 0;
+            var (entityToDelete, failed) = await Db
                 .Database.CreateExecutionStrategy()
-                .ExecuteAsync<ResourceOperationResult?>(
+                .ExecuteAsync<(TEntity? Entity, ResourceOperationResult? Failed)>(
                     async cancellationToken =>
                     {
+                        if (attempt++ > 0)
+                        {
+                            Db.ChangeTracker.Clear();
+                        }
+
+                        var entity = await FindEntityByKeyAsync(id, cancellationToken);
+                        if (entity is null)
+                        {
+                            return (null, ResourceOperationResult.NotFound());
+                        }
+
+                        var context = new EfCoreDeletingContext<TEntity>(Db, entity, services);
+
                         // The in-memory provider has no transactions, and a transaction the app started includes the delete
                         await using var transaction =
                             Db.Database.CurrentTransaction is null
@@ -149,7 +175,10 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                         {
                             Db.ChangeTracker.Clear();
 
-                            return ResourceOperationResult.ValidationFailed(context.Errors);
+                            return (
+                                entity,
+                                ResourceOperationResult.ValidationFailed(context.Errors)
+                            );
                         }
 
                         if (!context.IsHandled)
@@ -163,7 +192,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                             await transaction.CommitAsync(cancellationToken);
                         }
 
-                        return null;
+                        return (entity, null);
                     },
                     cancellationToken
                 );
@@ -172,6 +201,8 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             {
                 return failed;
             }
+
+            deletedEntity = entityToDelete!;
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -201,7 +232,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         }
 
         await RunSavedEventAsync(
-            () => events.DeletedAsync(new(Db, entity, services), cancellationToken),
+            () => events.DeletedAsync(new(Db, deletedEntity, services), cancellationToken),
             "deleted",
             cancellationToken
         );
@@ -300,22 +331,25 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             ?? throw new InvalidOperationException(
                 "Edit is not configured for the EF entity model."
             );
-        var entity = await FindEntityByKeyAsync(id, cancellationToken);
-        if (entity is null)
-        {
-            return ResourceOperationResult.NotFound();
-        }
-
         var submitted = (TEntity)form.GetEntity(model!);
-        await CopyFieldsAsync(edit, form, entity, submitted, cancellationToken);
-
-        form.SetEntity(model!, entity);
-        var context = new EfCoreSaveContext<TEntity, TModel>(Db, entity, model, services);
+        EfCoreSaveContext<TEntity, TModel>? context = null;
         ResourceOperationResult? failed;
         try
         {
-            failed = await SaveAsync(
-                context,
+            (context, failed) = await SaveAsync(
+                async ct =>
+                {
+                    var entity = await FindEntityByKeyAsync(id, ct);
+                    if (entity is null)
+                    {
+                        return null;
+                    }
+
+                    await CopyFieldsAsync(edit, form, entity, submitted, ct);
+                    form.SetEntity(model!, entity);
+
+                    return new EfCoreSaveContext<TEntity, TModel>(Db, entity, model, services);
+                },
                 form,
                 ResourceValidationOperation.Edit,
                 edit.ValidatorTypes,
@@ -335,13 +369,16 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             return failed;
         }
 
-        var savedEntity = context.SavedEntity;
+        var savedEntity = context!.SavedEntity;
         var savedModel = GetSavedModel(context, form);
         if (events is not null)
         {
             await RunSavedEventAsync(
                 () =>
-                    events.UpdatedAsync(new(Db, savedEntity, savedModel, services), cancellationToken),
+                    events.UpdatedAsync(
+                        new(Db, savedEntity, savedModel, services),
+                        cancellationToken
+                    ),
                 "updated",
                 cancellationToken
             );
@@ -361,6 +398,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         var entityType = Db.Model.FindEntityType(typeof(TEntity))!;
         query = Include(
             query,
+            entityType,
             request.Fields.SelectMany(field =>
                 FindDisplayIncludePaths(entityType, CheckParameter(field, nameof(request.Fields)))
             )
@@ -434,19 +472,35 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
 
             object targetValue = target;
             object sourceValue = source;
+            var sourceHasNullParent = false;
             for (var i = 0; i < properties.Count - 1; i++)
             {
                 var segment = properties[i];
-                targetValue =
-                    segment.GetValue(targetValue)
-                    ?? throw new InvalidOperationException(
-                        $"{field.FieldName} has a null parent value on the stored entity."
-                    );
-                sourceValue =
-                    segment.GetValue(sourceValue)
-                    ?? throw new InvalidOperationException(
-                        $"{field.FieldName} has a null parent value on the submitted model."
-                    );
+                var nextSource = segment.GetValue(sourceValue);
+                if (nextSource is null)
+                {
+                    sourceHasNullParent = true;
+                    break;
+                }
+
+                var nextTarget = segment.GetValue(targetValue);
+                if (nextTarget is null)
+                {
+                    nextTarget =
+                        Activator.CreateInstance(segment.PropertyType)
+                        ?? throw new InvalidOperationException(
+                            $"{field.FieldName} has a null parent value on the stored entity and `{segment.PropertyType.Name}` couldn't be created."
+                        );
+                    segment.SetValue(targetValue, nextTarget);
+                }
+
+                targetValue = nextTarget;
+                sourceValue = nextSource;
+            }
+
+            if (sourceHasNullParent)
+            {
+                continue;
             }
 
             var property = EfCoreFormFieldMetadata
@@ -545,6 +599,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             );
             query = Include(
                 query,
+                entityType,
                 lookupIncludes
                     .Concat(collections)
                     .Concat(
@@ -586,8 +641,11 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     // Runs the saving event and validators, then saves unless the event saved the record itself. With an event, both
     // run in one transaction, through the context's execution strategy, so a failed event or validator rolls back what
     // the event saved. A failed save forgets the tracked changes, so nothing in them is saved later in the request
-    private async Task<ResourceOperationResult?> SaveAsync<TModel>(
-        EfCoreSaveContext<TEntity, TModel> context,
+    private async Task<(
+        EfCoreSaveContext<TEntity, TModel>? Context,
+        ResourceOperationResult? Failed
+    )> SaveAsync<TModel>(
+        Func<CancellationToken, Task<EfCoreSaveContext<TEntity, TModel>?>> prepare,
         EfCoreFormEntity form,
         ResourceValidationOperation operation,
         IReadOnlyList<Type> formValidatorTypes,
@@ -599,6 +657,12 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         {
             try
             {
+                var context = await prepare(cancellationToken);
+                if (context is null)
+                {
+                    return (null, ResourceOperationResult.NotFound());
+                }
+
                 if (
                     await ValidateAsync(
                         context,
@@ -612,12 +676,12 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                 {
                     Db.ChangeTracker.Clear();
 
-                    return ResourceOperationResult.ValidationFailed(errors);
+                    return (context, ResourceOperationResult.ValidationFailed(errors));
                 }
 
                 await Db.SaveChangesAsync(cancellationToken);
 
-                return null;
+                return (context, null);
             }
             catch
             {
@@ -628,11 +692,26 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
 
         try
         {
+            var attempt = 0;
             return await Db
                 .Database.CreateExecutionStrategy()
-                .ExecuteAsync(
+                .ExecuteAsync<(
+                    EfCoreSaveContext<TEntity, TModel>? Context,
+                    ResourceOperationResult? Failed
+                )>(
                     async cancellationToken =>
                     {
+                        if (attempt++ > 0)
+                        {
+                            Db.ChangeTracker.Clear();
+                        }
+
+                        var context = await prepare(cancellationToken);
+                        if (context is null)
+                        {
+                            return (null, ResourceOperationResult.NotFound());
+                        }
+
                         // The in-memory provider has no transactions, and a transaction the app started includes the save
                         await using var transaction =
                             Db.Database.CurrentTransaction is null
@@ -645,7 +724,10 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                         {
                             Db.ChangeTracker.Clear();
 
-                            return ResourceOperationResult.ValidationFailed(context.Errors);
+                            return (
+                                context,
+                                ResourceOperationResult.ValidationFailed(context.Errors)
+                            );
                         }
 
                         if (!context.IsHandled)
@@ -663,7 +745,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                             {
                                 Db.ChangeTracker.Clear();
 
-                                return ResourceOperationResult.ValidationFailed(errors);
+                                return (context, ResourceOperationResult.ValidationFailed(errors));
                             }
 
                             await Db.SaveChangesAsync(cancellationToken);
@@ -674,7 +756,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                             await transaction.CommitAsync(cancellationToken);
                         }
 
-                        return null;
+                        return (context, null);
                     },
                     cancellationToken
                 );
@@ -738,14 +820,68 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                 )
             );
 
-    private static IQueryable<TEntity> Include(
+    private static bool ContainsCollectionNavigation(IEntityType entityType, string path)
+    {
+        var current = entityType;
+        foreach (var segment in path.Split('.'))
+        {
+            var navigation =
+                (INavigationBase?)current.FindNavigation(segment)
+                ?? current.FindSkipNavigation(segment);
+            if (navigation is null)
+            {
+                return false;
+            }
+
+            if (navigation.IsCollection)
+            {
+                return true;
+            }
+
+            current = navigation.TargetEntityType;
+        }
+
+        return false;
+    }
+
+    private static Func<IQueryable<TEntity>, IQueryable<TEntity>>? CreateAsSplitQuery() =>
+        Type.GetType(
+                "Microsoft.EntityFrameworkCore.RelationalQueryableExtensions, Microsoft.EntityFrameworkCore.Relational"
+            )
+            ?.GetMethod("AsSplitQuery", BindingFlags.Public | BindingFlags.Static)
+            ?.MakeGenericMethod(typeof(TEntity))
+            .CreateDelegate<Func<IQueryable<TEntity>, IQueryable<TEntity>>>();
+
+    private static Func<DatabaseFacade, bool>? CreateIsRelational() =>
+        Type.GetType(
+                "Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions, Microsoft.EntityFrameworkCore.Relational"
+            )
+            ?.GetMethod("IsRelational", BindingFlags.Public | BindingFlags.Static)
+            ?.CreateDelegate<Func<DatabaseFacade, bool>>();
+
+    private IQueryable<TEntity> Include(
         IQueryable<TEntity> query,
+        IEntityType entityType,
         IEnumerable<string?> navigations
     )
     {
+        var collectionIncludes = 0;
         foreach (var path in navigations.OfType<string>().Distinct(StringComparer.Ordinal))
         {
             query = query.Include(path);
+            if (ContainsCollectionNavigation(entityType, path))
+            {
+                collectionIncludes++;
+            }
+        }
+
+        if (
+            collectionIncludes > 1
+            && AsSplitQueryDelegate is not null
+            && IsRelationalDatabase?.Invoke(Db.Database) == true
+        )
+        {
+            query = AsSplitQueryDelegate(query);
         }
 
         return query;

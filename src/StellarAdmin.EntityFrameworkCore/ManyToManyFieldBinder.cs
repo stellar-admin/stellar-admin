@@ -18,7 +18,10 @@ internal sealed class ManyToManyFieldBinder<TRelated, TKey>(
     where TRelated : class
     where TKey : notnull
 {
-    private readonly Func<TRelated, TKey> _key = related => (TKey)key.GetValue(related)!;
+    private readonly Func<TRelated, TKey> _key =
+        key.GetMethod is { } getter && getter.ReturnType == typeof(TKey)
+            ? getter.CreateDelegate<Func<TRelated, TKey>>()
+            : related => (TKey)key.GetValue(related)!;
 
     public string NavigationName => navigation.Name;
 
@@ -108,14 +111,27 @@ internal sealed class ManyToManyFieldBinder<TRelated, TKey>(
         }
 
         var current = collection.Select(_key).ToHashSet();
-        foreach (var value in selected.Where(value => !current.Contains(value)))
+        var added = selected.Where(value => !current.Contains(value)).ToList();
+        if (added.Count == 0)
         {
-            collection.Add(
-                await db.Set<TRelated>().FindAsync([value], cancellationToken)
-                    ?? throw new InvalidOperationException(
-                        $"{typeof(TRelated).Name} '{value}' was not found."
-                    )
+            return;
+        }
+
+        var loaded = await db.Set<TRelated>()
+            .Where(related => added.Contains(EF.Property<TKey>(related, key.Name)))
+            .ToListAsync(cancellationToken);
+        if (loaded.Count < added.Count)
+        {
+            var found = loaded.Select(_key).ToHashSet();
+            var missing = added.First(value => !found.Contains(value));
+            throw new InvalidOperationException(
+                $"{typeof(TRelated).Name} '{missing}' was not found."
             );
+        }
+
+        foreach (var related in loaded)
+        {
+            collection.Add(related);
         }
     }
 

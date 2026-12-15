@@ -37,6 +37,7 @@ public sealed class PaginationFirstTagHelper : StellarAdminAnchorTagHelperBase
     /// </exception>
     public PaginationFirstTagHelper(IHtmlGenerator htmlGenerator, IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _htmlGenerator = htmlGenerator ?? throw new ArgumentNullException(nameof(htmlGenerator));
         _iconOptions = iconOptions.Value;
     }

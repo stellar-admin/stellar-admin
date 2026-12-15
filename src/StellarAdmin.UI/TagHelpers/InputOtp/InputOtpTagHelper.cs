@@ -35,6 +35,7 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
     public InputOtpTagHelper(IHtmlGenerator htmlGenerator, IOptions<IconOptions> iconOptions)
         : base(htmlGenerator)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _htmlGenerator = htmlGenerator ?? throw new ArgumentNullException(nameof(htmlGenerator));
         _iconOptions = iconOptions.Value;
     }
@@ -412,9 +413,11 @@ public sealed class InputOtpTagHelper : FieldInputBaseTagHelper<InputOtpClassNam
             return Name;
         }
 
-        if (!string.IsNullOrEmpty(For?.Name))
+        if (For is not null)
         {
-            return ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
+            var fullName = ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
+
+            return string.IsNullOrEmpty(fullName) ? null : fullName;
         }
 
         return null;

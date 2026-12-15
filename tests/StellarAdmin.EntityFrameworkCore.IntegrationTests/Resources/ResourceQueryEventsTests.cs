@@ -90,8 +90,9 @@ public class ResourceQueryEventsTests
         using var visibleView = await client.GetAsync("/stellaradmin/products/view/1");
 
         using var scope = sut.Services.CreateScope();
-        var dataSource = (IResourceCrudDataSource<Product>)
-            scope.ServiceProvider.GetRequiredService<IResourceDataSource<Product>>();
+        var dataSource =
+            (IResourceCrudDataSource<Product>)
+                scope.ServiceProvider.GetRequiredService<IResourceDataSource<Product>>();
         var deleteHidden = await dataSource.DeleteAsync("5", CancellationToken.None);
 
         // Assert
@@ -124,8 +125,9 @@ public class ResourceQueryEventsTests
 
         // Act
         using var scope = sut.Services.CreateScope();
-        var dataSource = (IResourceCrudDataSource<Product>)
-            scope.ServiceProvider.GetRequiredService<IResourceDataSource<Product>>();
+        var dataSource =
+            (IResourceCrudDataSource<Product>)
+                scope.ServiceProvider.GetRequiredService<IResourceDataSource<Product>>();
         var found = await dataSource.FindAsync("1", CancellationToken.None);
 
         // Assert
@@ -181,6 +183,67 @@ public class ResourceQueryEventsTests
     }
 
     [Test]
+    public async Task OnQuerying_FilteredLookupSelection_DoesNotResolveRestrictedRecord()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(
+            configure: resource =>
+                resource.AllowCreate(create =>
+                    create.Fields(fields =>
+                    {
+                        fields.Add(product => product.Name);
+                        fields.Add(product => product.CategoryId).UseLookupSelectEditor();
+                    })
+                ),
+            configureAdmin: admin =>
+                admin.AddEfCoreResource<Category>(categories =>
+                {
+                    categories.UseTitle(category => category.Name);
+                    categories.Events(events =>
+                        events.OnQuerying = (context, _) =>
+                        {
+                            context.Query = context.Query.Where(category =>
+                                category.Name != "Beverage"
+                            );
+
+                            return Task.CompletedTask;
+                        }
+                    );
+                })
+        );
+        int beverageId;
+        await using (var scope = sut.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+            beverageId = db.Set<Category>().Single(category => category.Name == "Beverage").Id;
+        }
+
+        using var client = sut.CreateClient();
+        using var getResponse = await client.GetAsync("/stellaradmin/products/create");
+        var form = await getResponse.ReadDocumentAsync();
+        var token = form.QuerySelector("input[name='__RequestVerificationToken']")!
+            .GetAttribute("value")!;
+
+        // Act: post with empty Name (triggers validation re-render) and a filtered-out CategoryId
+        using var postResponse = await client.PostAsync(
+            "/stellaradmin/products/create",
+            new FormUrlEncodedContent(
+                new Dictionary<string, string>
+                {
+                    ["__RequestVerificationToken"] = token,
+                    ["Entity.Name"] = "",
+                    ["Entity.CategoryId"] = beverageId.ToString(),
+                }
+            )
+        );
+        var html = await postResponse.Content.ReadAsStringAsync();
+
+        // Assert
+        await Assert.That(postResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(html).DoesNotContain("Beverage");
+    }
+
+    [Test]
     public async Task UseEvents_ResolvesScopedEventsClassWithServices()
     {
         // Arrange
@@ -215,8 +278,9 @@ public class ResourceQueryEventsTests
             )
         );
         using var scope = sut.Services.CreateScope();
-        var dataSource = (IResourceCrudDataSource<Product>)
-            scope.ServiceProvider.GetRequiredService<IResourceDataSource<Product>>();
+        var dataSource =
+            (IResourceCrudDataSource<Product>)
+                scope.ServiceProvider.GetRequiredService<IResourceDataSource<Product>>();
 
         // Act / Assert
         await Assert
@@ -226,8 +290,7 @@ public class ResourceQueryEventsTests
 
     private sealed record MinPriceFilter(int MinimumPrice);
 
-    private sealed class MinPriceQueryEvents(MinPriceFilter filter)
-        : EfCoreResourceEvents<Product>
+    private sealed class MinPriceQueryEvents(MinPriceFilter filter) : EfCoreResourceEvents<Product>
     {
         public override Task QueryingAsync(
             EfCoreQueryContext<Product> context,

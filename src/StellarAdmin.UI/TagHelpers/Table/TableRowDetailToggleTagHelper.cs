@@ -24,6 +24,7 @@ public sealed class TableRowDetailToggleTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the chevron icon.</param>
     public TableRowDetailToggleTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

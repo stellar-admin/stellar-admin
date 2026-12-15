@@ -23,6 +23,7 @@ public sealed class SelectInputTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the search icon.</param>
     public SelectInputTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

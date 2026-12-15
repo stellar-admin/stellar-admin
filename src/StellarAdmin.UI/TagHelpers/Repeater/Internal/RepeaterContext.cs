@@ -18,6 +18,6 @@ internal sealed class RepeaterContext
 {
     public List<RepeaterColumnDefinition> Columns { get; } = [];
     public List<(RepeaterColumnDefinition Column, IHtmlContent Content)> CurrentRowCells { get; } =
-        [];
+    [];
     public bool Collecting { get; set; }
 }

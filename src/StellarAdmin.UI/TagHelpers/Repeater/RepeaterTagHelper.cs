@@ -168,6 +168,7 @@ public sealed partial class RepeaterTagHelper : FieldInputBaseTagHelper<Repeater
     )
         : base(generator)
     {
+        ArgumentNullException.ThrowIfNull(icons);
         _icons = icons ?? throw new ArgumentNullException(nameof(icons));
         _viewEngine = viewEngine ?? throw new ArgumentNullException(nameof(viewEngine));
     }
@@ -216,10 +217,9 @@ public sealed partial class RepeaterTagHelper : FieldInputBaseTagHelper<Repeater
             maxItems = null;
         }
 
-        var items =
-            For.Model is IEnumerable enumerable and not string
-                ? enumerable.Cast<object?>().ToList()
-                : [];
+        var items = For.Model is IEnumerable enumerable and not string
+            ? enumerable.Cast<object?>().ToList()
+            : [];
         var templateItem = NewItem ?? CreateDefaultItem(elementType);
         var texts = BuildTexts(minItems, maxItems, Texts);
 
@@ -562,8 +562,7 @@ public sealed partial class RepeaterTagHelper : FieldInputBaseTagHelper<Repeater
         {
             texts["count"] = custom?.Count ?? $"{{count}} / {Number(max)}";
             texts["full"] =
-                custom?.Full
-                ?? $"You can add up to {Number(max)} {(max == 1 ? "item" : "items")}.";
+                custom?.Full ?? $"You can add up to {Number(max)} {(max == 1 ? "item" : "items")}.";
         }
 
         return texts;
@@ -592,8 +591,7 @@ public sealed partial class RepeaterTagHelper : FieldInputBaseTagHelper<Repeater
 
     private static string Number(int number) => number.ToString(CultureInfo.InvariantCulture);
 
-    private static string SanitizeIdPrefix(string name) =>
-        InvalidIdCharsRegex().Replace(name, "_");
+    private static string SanitizeIdPrefix(string name) => InvalidIdCharsRegex().Replace(name, "_");
 
     private static void SetFlag(TagHelperOutput output, string name, bool value)
     {
@@ -752,8 +750,7 @@ public sealed partial class RepeaterTagHelper : FieldInputBaseTagHelper<Repeater
         itemEl.Attributes["role"] = "listitem";
         itemEl.Attributes["data-slot"] = "repeater-item";
 
-        var showHeader =
-            sortable || numbered || !string.IsNullOrWhiteSpace(ItemLabel) || !readOnly;
+        var showHeader = sortable || numbered || !string.IsNullOrWhiteSpace(ItemLabel) || !readOnly;
         if (showHeader)
         {
             var header = new TagBuilder("div");
@@ -849,7 +846,10 @@ public sealed partial class RepeaterTagHelper : FieldInputBaseTagHelper<Repeater
         }
 
         button.InnerHtml.AppendHtml(
-            _icons.Value.RenderIcon(SemanticIconRole.CollectionEditorHandle, ("aria-hidden", "true"))
+            _icons.Value.RenderIcon(
+                SemanticIconRole.CollectionEditorHandle,
+                ("aria-hidden", "true")
+            )
         );
 
         var wrapper = new TagBuilder("ui-sa-repeater-handle");
@@ -863,10 +863,7 @@ public sealed partial class RepeaterTagHelper : FieldInputBaseTagHelper<Repeater
         string rowPrefix
     )
     {
-        var viewData = new ViewDataDictionary<object?>(ViewContext.ViewData, item)
-        {
-            Model = item,
-        };
+        var viewData = new ViewDataDictionary<object?>(ViewContext.ViewData, item) { Model = item };
         viewData.TemplateInfo.HtmlFieldPrefix = rowPrefix;
 
         using var writer = new StringWriter();

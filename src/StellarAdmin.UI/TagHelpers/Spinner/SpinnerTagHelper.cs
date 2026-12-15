@@ -21,6 +21,7 @@ public sealed class SpinnerTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the loading icon.</param>
     public SpinnerTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 
@@ -30,7 +31,13 @@ public sealed class SpinnerTagHelper : StellarAdminTagHelperBase
         _iconOptions.RenderIcon(output, _iconOptions.GetSemanticIconName(SemanticIconRole.Loading));
 
         output.Attributes.SetAttribute("role", "status");
-        output.Attributes.SetAttribute("aria-label", "Loading");
+        if (
+            !output.Attributes.ContainsName("aria-label")
+            && !output.Attributes.ContainsName("aria-labelledby")
+        )
+        {
+            output.Attributes.SetAttribute("aria-label", "Loading");
+        }
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-spinner", output.GetUserSuppliedClass())

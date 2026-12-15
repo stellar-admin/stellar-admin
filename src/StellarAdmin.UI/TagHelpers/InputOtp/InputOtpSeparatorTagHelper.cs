@@ -21,6 +21,7 @@ public sealed class InputOtpSeparatorTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the separator icon.</param>
     public InputOtpSeparatorTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 

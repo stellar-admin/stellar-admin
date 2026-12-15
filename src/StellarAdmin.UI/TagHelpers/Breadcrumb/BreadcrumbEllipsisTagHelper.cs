@@ -19,6 +19,7 @@ public sealed class BreadcrumbEllipsisTagHelper : StellarAdminTagHelperBase
     /// <param name="iconOptions">The icon options that supply the ellipsis icon.</param>
     public BreadcrumbEllipsisTagHelper(IOptions<IconOptions> iconOptions)
     {
+        ArgumentNullException.ThrowIfNull(iconOptions);
         _iconOptions = iconOptions.Value;
     }
 
@@ -29,8 +30,6 @@ public sealed class BreadcrumbEllipsisTagHelper : StellarAdminTagHelperBase
         output.TagMode = TagMode.StartTagAndEndTag;
 
         output.Attributes.SetAttribute("data-slot", "breadcrumb-ellipsis");
-        output.Attributes.SetAttribute("role", "presentation");
-        output.Attributes.SetAttribute("aria-hidden", "true");
         output.Attributes.SetAttribute(
             "class",
             JoinCssClasses("sa-breadcrumb-ellipsis", output.GetUserSuppliedClass())
@@ -39,7 +38,8 @@ public sealed class BreadcrumbEllipsisTagHelper : StellarAdminTagHelperBase
         /* Render the ellipsis icon */
         var iconOutput = _iconOptions.RenderIcon(
             SemanticIconRole.BreadcrumbEllipsis,
-            ("class", "size-4")
+            ("class", "size-4"),
+            ("aria-hidden", "true")
         );
         output.Content.AppendHtml(iconOutput);
 
