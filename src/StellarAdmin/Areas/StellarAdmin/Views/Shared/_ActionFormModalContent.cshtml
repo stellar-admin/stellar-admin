@@ -26,7 +26,7 @@
 <form method="post" action="@Model.PostUrl" asp-antiforgery="true" novalidate
       hx-post="@Model.PostUrl" hx-target="closest [data-action-form='content']" hx-swap="innerHTML settle:0"
       class="flex min-h-0 flex-1 flex-col gap-4">
-    <div class="min-h-0 flex-1 overflow-y-auto">
+    <div class="-mx-4 -my-1 min-h-0 flex-1 overflow-y-auto px-4 py-1">
         <sa-field-group>
             <partial name="_ValidationSummary" />
 
