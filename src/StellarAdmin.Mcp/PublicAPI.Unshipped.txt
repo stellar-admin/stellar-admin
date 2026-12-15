@@ -1,0 +1,52 @@
+#nullable enable
+StellarAdmin.Mcp.EfCoreMcpAllFieldsBuilder<TEntity>
+StellarAdmin.Mcp.EfCoreMcpAllFieldsBuilder<TEntity>.Exclude<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! property) -> StellarAdmin.Mcp.EfCoreMcpAllFieldsBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity>
+StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! property, System.Action<StellarAdmin.Mcp.McpFieldOptions!>? configure = null) -> StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity>.AddAll() -> StellarAdmin.Mcp.EfCoreMcpAllFieldsBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity>.Configure<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! property, System.Action<StellarAdmin.Mcp.McpFieldOptions!>! configure) -> StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpScopesBuilder<TEntity>
+StellarAdmin.Mcp.EfCoreMcpScopesBuilder<TEntity>.Add(string! key, string! label, System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>? filter = null, System.Action<StellarAdmin.Mcp.McpScopeOptions!>? configure = null) -> StellarAdmin.Mcp.EfCoreMcpScopesBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpScopesBuilder<TEntity>.DefaultScope.set -> void
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.DefaultPageSize.set -> void
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.DefaultSortBy<TKey>(System.Linq.Expressions.Expression<System.Func<TEntity!, TKey>!>! selector, StellarAdmin.Resources.ResourceSortDirection direction = StellarAdmin.Resources.ResourceSortDirection.Ascending) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.Description.set -> void
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.EnableScopes(System.Action<StellarAdmin.Mcp.EfCoreMcpScopesBuilder<TEntity!>!>! configure) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.EnableSearch(System.Func<string!, System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>!>! predicate, System.Action<StellarAdmin.Mcp.McpSearchOptions!>? configure = null) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.Fields(System.Action<StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity!>!>! configure) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.MaxPageSize.set -> void
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.RequireAuthorization(params string![]! policyNames) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreResourceMcpBuilderExtensions
+StellarAdmin.Mcp.EfCoreResourceMcpBuilderExtensions.extension<TEntity>(StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>!)
+StellarAdmin.Mcp.EfCoreResourceMcpBuilderExtensions.extension<TEntity>(StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>!).EnableMcp(System.Action<StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!>? configure = null) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>!
+StellarAdmin.Mcp.McpFieldOptions
+StellarAdmin.Mcp.McpFieldOptions.Description.get -> string?
+StellarAdmin.Mcp.McpFieldOptions.Description.set -> void
+StellarAdmin.Mcp.McpFieldOptions.Filterable.get -> bool?
+StellarAdmin.Mcp.McpFieldOptions.Filterable.set -> void
+StellarAdmin.Mcp.McpFieldOptions.McpFieldOptions() -> void
+StellarAdmin.Mcp.McpFieldOptions.Sortable.get -> bool?
+StellarAdmin.Mcp.McpFieldOptions.Sortable.set -> void
+StellarAdmin.Mcp.McpScopeOptions
+StellarAdmin.Mcp.McpScopeOptions.Description.get -> string?
+StellarAdmin.Mcp.McpScopeOptions.Description.set -> void
+StellarAdmin.Mcp.McpScopeOptions.McpScopeOptions() -> void
+StellarAdmin.Mcp.McpSearchOptions
+StellarAdmin.Mcp.McpSearchOptions.Description.get -> string?
+StellarAdmin.Mcp.McpSearchOptions.Description.set -> void
+StellarAdmin.Mcp.McpSearchOptions.McpSearchOptions() -> void
+StellarAdmin.Mcp.StellarAdminMcpBuilder
+StellarAdmin.Mcp.StellarAdminMcpBuilder.DefaultPageSize.set -> void
+StellarAdmin.Mcp.StellarAdminMcpBuilder.Instructions.set -> void
+StellarAdmin.Mcp.StellarAdminMcpBuilder.MaxPageSize.set -> void
+StellarAdmin.Mcp.StellarAdminMcpBuilder.ServerName.set -> void
+StellarAdmin.Mcp.StellarAdminMcpBuilder.ServerVersion.set -> void
+StellarAdmin.Mcp.StellarAdminMcpBuilderExtensions
+StellarAdmin.Mcp.StellarAdminMcpBuilderExtensions.extension(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!)
+StellarAdmin.Mcp.StellarAdminMcpBuilderExtensions.extension(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!).MapStellarAdminMcp(string! pattern = "/admin/mcp") -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
+StellarAdmin.Mcp.StellarAdminMcpBuilderExtensions.extension(StellarAdmin.StellarAdminBuilder!)
+StellarAdmin.Mcp.StellarAdminMcpBuilderExtensions.extension(StellarAdmin.StellarAdminBuilder!).AddMcp(System.Action<StellarAdmin.Mcp.StellarAdminMcpBuilder!>? configure = null) -> StellarAdmin.StellarAdminBuilder!
+static StellarAdmin.Mcp.EfCoreResourceMcpBuilderExtensions.EnableMcp<TEntity>(this StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>! resource, System.Action<StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!>? configure = null) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>!
+static StellarAdmin.Mcp.StellarAdminMcpBuilderExtensions.AddMcp(this StellarAdmin.StellarAdminBuilder! admin, System.Action<StellarAdmin.Mcp.StellarAdminMcpBuilder!>? configure = null) -> StellarAdmin.StellarAdminBuilder!
+static StellarAdmin.Mcp.StellarAdminMcpBuilderExtensions.MapStellarAdminMcp(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern = "/admin/mcp") -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!

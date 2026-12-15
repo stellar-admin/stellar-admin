@@ -2,6 +2,7 @@ using AdminPlayground.Dashboard;
 using AdminPlayground.Data;
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
+using StellarAdmin.Mcp;
 using StellarAdmin.Resources;
 using StellarAdmin.Resources.Displays;
 using StellarAdmin.Resources.Editors;
@@ -153,6 +154,45 @@ internal static class ProductResourceRegistration
                     .Widgets(widgets => AddCategoryPricesWidget(widgets, product => product.Id))
             );
             resource.AllowDelete();
+            resource.EnableMcp(mcp =>
+            {
+                mcp.Description = "Storefront catalog products, SKUs, categories, tags, and prices.";
+                mcp.DefaultSortBy(product => product.Name);
+                mcp.Fields(fields =>
+                {
+                    fields.AddAll();
+                    fields.Add(product => product.Category);
+                    fields.Add(product => product.Tags);
+                    fields.Configure(
+                        product => product.Details.Sku,
+                        f => f.Description = "Warehouse SKU identifier."
+                    );
+                });
+                mcp.EnableScopes(scopes =>
+                {
+                    scopes.Add("all", "All products", configure: s => s.Description = "Every catalog product.");
+                    scopes.Add(
+                        "under-50",
+                        "Under 50",
+                        product => product.Price < 50,
+                        s => s.Description = "Products priced below 50.00."
+                    );
+                    scopes.Add(
+                        "50-and-over",
+                        "50 and over",
+                        product => product.Price >= 50,
+                        s => s.Description = "Products priced at 50.00 or higher."
+                    );
+                    scopes.DefaultScope = "all";
+                });
+                mcp.EnableSearch(
+                    term =>
+                        product =>
+                            product.Name.Contains(term)
+                            || (product.Details.Sku != null && product.Details.Sku.Contains(term)),
+                    search => search.Description = "Matches product name or SKU."
+                );
+            });
             // Two tables the switcher at the end of the controls row moves between: the catalog, and prices from the
             // most expensive. The scopes, search and widgets are shared, so they carry over when switching
             resource.Index(index =>

@@ -18,6 +18,7 @@ using AdminPlayground.Resources.Trips;
 using AdminPlayground.Resources.Users;
 using Microsoft.EntityFrameworkCore;
 using StellarAdmin;
+using StellarAdmin.Mcp;
 using StellarAdmin.Resources;
 using StellarAdmin.Sidebar;
 
@@ -92,6 +93,12 @@ builder.Services.AddStellarAdmin(admin =>
         });
     });
 
+    admin.AddMcp(mcp =>
+    {
+        mcp.ServerName = "Voyager Travel Admin";
+        mcp.ServerVersion = "0.1.0";
+    });
+
     admin.AddHomeDashboard();
     admin.AddUserResource();
     admin.AddRoleResource();
@@ -152,6 +159,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapStellarAdmin();
+app.MapStellarAdminMcp("/admin/mcp");
 
 // Serves the images uploaded to the playground's image fields
 app.MapGet(

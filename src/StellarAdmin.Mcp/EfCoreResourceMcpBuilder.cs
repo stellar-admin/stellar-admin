@@ -1,0 +1,161 @@
+using System.Linq.Expressions;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.DependencyInjection;
+using StellarAdmin.Resources;
+
+namespace StellarAdmin.Mcp;
+
+/// <summary>
+///     Configures how an EF Core resource is exposed through MCP.
+/// </summary>
+/// <typeparam name="TEntity">The type of the entity.</typeparam>
+public sealed class EfCoreResourceMcpBuilder<TEntity>
+    where TEntity : class
+{
+    private readonly IServiceCollection _services;
+
+    internal EfCoreResourceMcpBuilder(IServiceCollection services) => _services = services;
+
+    /// <summary>
+    ///     Sets the default page size for <c>list_records</c> on this resource.
+    /// </summary>
+    public int DefaultPageSize
+    {
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+            _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options =>
+                options.DefaultPageSize = value
+            );
+        }
+    }
+
+    /// <summary>
+    ///     Sets a short description of the resource shown to MCP agents.
+    /// </summary>
+    public string? Description
+    {
+        set =>
+            _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options =>
+                options.Description = value
+            );
+    }
+
+    /// <summary>
+    ///     Sets the maximum page size for <c>list_records</c> on this resource.
+    /// </summary>
+    public int MaxPageSize
+    {
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+            _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options =>
+                options.MaxPageSize = value
+            );
+        }
+    }
+
+    /// <summary>
+    ///     Sets the default sort order used by <c>list_records</c> when the caller does not specify a sort.
+    /// </summary>
+    /// <typeparam name="TKey">The type of the sort key.</typeparam>
+    /// <param name="selector">An expression that selects the property to sort by.</param>
+    /// <param name="direction">The sort direction.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public EfCoreResourceMcpBuilder<TEntity> DefaultSortBy<TKey>(
+        Expression<Func<TEntity, TKey>> selector,
+        ResourceSortDirection direction = ResourceSortDirection.Ascending
+    )
+    {
+        ArgumentNullException.ThrowIfNull(selector);
+        var properties =
+            ResourcePropertyPath.GetProperties(selector)
+            ?? throw new ArgumentException(
+                "The sort selector must select a property path on the entity.",
+                nameof(selector)
+            );
+        var path = ResourcePropertyPath.GetName(properties);
+        _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options =>
+            options.DefaultSort = new(path, selector, direction)
+        );
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Configures named scopes available to MCP <c>list_records</c> calls on this resource.
+    /// </summary>
+    /// <param name="configure">A delegate that defines the scopes.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public EfCoreResourceMcpBuilder<TEntity> EnableScopes(
+        Action<EfCoreMcpScopesBuilder<TEntity>> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        configure(new(_services));
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Enables free-text search for MCP <c>list_records</c> calls on this resource.
+    /// </summary>
+    /// <param name="predicate">A factory that builds a filter expression for the caller's search term.</param>
+    /// <param name="configure">An optional delegate that configures search metadata.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public EfCoreResourceMcpBuilder<TEntity> EnableSearch(
+        Func<string, Expression<Func<TEntity, bool>>> predicate,
+        Action<McpSearchOptions>? configure = null
+    )
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+        var searchOptions = new McpSearchOptions();
+        configure?.Invoke(searchOptions);
+        _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options =>
+            options.Search = new(predicate, searchOptions.Description)
+        );
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Configures which fields are exposed through MCP for this resource.
+    /// </summary>
+    /// <param name="configure">A delegate that adds, excludes, or customizes fields.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public EfCoreResourceMcpBuilder<TEntity> Fields(
+        Action<EfCoreMcpFieldsBuilder<TEntity>> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        configure(new(_services));
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Requires the caller to satisfy the specified authorization policies to access this resource through MCP.
+    /// </summary>
+    /// <param name="policyNames">One or more ASP.NET Core authorization policy names.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public EfCoreResourceMcpBuilder<TEntity> RequireAuthorization(params string[] policyNames)
+    {
+        ArgumentNullException.ThrowIfNull(policyNames);
+        _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options =>
+        {
+            if (policyNames.Length == 0)
+            {
+                options.AuthorizationMetadata.Add(new AuthorizeAttribute());
+            }
+            else
+            {
+                foreach (var policy in policyNames)
+                {
+                    options.AuthorizationMetadata.Add(new AuthorizeAttribute(policy));
+                }
+            }
+        });
+
+        return this;
+    }
+}

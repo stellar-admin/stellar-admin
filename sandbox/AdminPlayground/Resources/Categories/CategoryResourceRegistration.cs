@@ -1,6 +1,7 @@
 using AdminPlayground.Data;
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
+using StellarAdmin.Mcp;
 using StellarAdmin.UI;
 
 namespace AdminPlayground.Resources.Categories;
@@ -61,6 +62,16 @@ internal static class CategoryResourceRegistration
             resource.AllowView(view =>
                 view.Fields(fields => fields.Add(category => category.Name))
             );
+            resource.EnableMcp(mcp =>
+            {
+                mcp.Description = "Product categories used to organize the storefront catalog.";
+                mcp.DefaultSortBy(category => category.Name);
+                mcp.Fields(fields => fields.AddAll());
+                mcp.EnableSearch(
+                    term => category => category.Name.Contains(term),
+                    search => search.Description = "Matches category name."
+                );
+            });
         });
     }
 }

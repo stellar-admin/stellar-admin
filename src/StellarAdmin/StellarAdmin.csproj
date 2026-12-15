@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="StellarAdmin.EntityFrameworkCore" />
+    <InternalsVisibleTo Include="StellarAdmin.Mcp" />
     <InternalsVisibleTo Include="StellarAdmin.IntegrationTests" />
     <InternalsVisibleTo Include="StellarAdmin.Tests" />
   </ItemGroup>

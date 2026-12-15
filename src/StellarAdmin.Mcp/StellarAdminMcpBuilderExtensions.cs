@@ -1,0 +1,82 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
+
+namespace StellarAdmin.Mcp;
+
+/// <summary>
+///     Extension methods for adding and mapping the StellarAdmin MCP server.
+/// </summary>
+public static class StellarAdminMcpBuilderExtensions
+{
+    private const string DefaultInstructions =
+        "This server exposes registered StellarAdmin resources (read-only). Start with list_resources to see available resource slugs, call describe_resource to inspect fields, scopes, search support, and allowed filter operators, then query with list_records or fetch individual records with get_record.";
+
+    extension(StellarAdminBuilder admin)
+    {
+        /// <summary>
+        ///     Adds the StellarAdmin Model Context Protocol (MCP) server to the application.
+        /// </summary>
+        /// <param name="configure">An optional delegate that configures server metadata and paging limits.</param>
+        /// <returns>The admin builder, so that calls can be chained.</returns>
+        public StellarAdminBuilder AddMcp(Action<StellarAdminMcpBuilder>? configure = null)
+        {
+            ArgumentNullException.ThrowIfNull(admin);
+            admin.Services.AddHttpContextAccessor();
+
+            if (configure is not null)
+            {
+                configure(new(admin.Services));
+            }
+
+            admin
+                .Services.AddMcpServer()
+                .WithHttpTransport(transport =>
+                {
+                    transport.Stateless = true;
+                })
+                .WithListToolsHandler(StellarAdminMcpToolHandler.ListToolsAsync)
+                .WithCallToolHandler(StellarAdminMcpToolHandler.CallToolAsync);
+
+            admin
+                .Services.AddOptions<McpServerOptions>()
+                .Configure<IOptions<StellarAdminMcpOptions>>(
+                    (serverOptions, mcpOptions) =>
+                    {
+                        var opts = mcpOptions.Value;
+                        serverOptions.ServerInfo = new Implementation
+                        {
+                            Name = opts.ServerName,
+                            Version = opts.ServerVersion,
+                        };
+                        serverOptions.ServerInstructions = string.IsNullOrWhiteSpace(
+                            opts.Instructions
+                        )
+                            ? DefaultInstructions
+                            : $"{DefaultInstructions}\n\n{opts.Instructions}";
+                    }
+                );
+
+            return admin;
+        }
+    }
+
+    extension(IEndpointRouteBuilder endpoints)
+    {
+        /// <summary>
+        ///     Maps the StellarAdmin MCP Streamable HTTP endpoint at the specified route pattern.
+        /// </summary>
+        /// <param name="pattern">The route pattern for the MCP endpoint. The default is <c>"/admin/mcp"</c>.</param>
+        /// <returns>An endpoint convention builder for configuring authorization or other endpoint metadata.</returns>
+        public IEndpointConventionBuilder MapStellarAdminMcp(string pattern = "/admin/mcp")
+        {
+            ArgumentNullException.ThrowIfNull(endpoints);
+            ArgumentException.ThrowIfNullOrWhiteSpace(pattern);
+
+            return endpoints.MapMcp(pattern);
+        }
+    }
+}

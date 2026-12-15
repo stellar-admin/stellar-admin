@@ -14,6 +14,7 @@
     <ProjectReference Include="../StellarAdmin/StellarAdmin.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="StellarAdmin.Mcp" />
     <InternalsVisibleTo Include="StellarAdmin.EntityFrameworkCore.IntegrationTests" />
   </ItemGroup>
 </Project>

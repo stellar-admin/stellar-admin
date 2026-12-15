@@ -3,6 +3,7 @@ using System.Reflection;
 using AdminPlayground.Data;
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
+using StellarAdmin.Mcp;
 using StellarAdmin.Resources;
 using StellarAdmin.Resources.Builders;
 using StellarAdmin.Resources.Displays;
@@ -55,6 +56,38 @@ internal static class PricingRuleResourceRegistration
                 item.Group = "Commerce";
                 item.Icon = "scale";
                 item.Order = 26;
+            });
+
+            resource.EnableMcp(mcp =>
+            {
+                mcp.Description = "Active and inactive travel pricing rules (archived and deleted versions are automatically excluded).";
+                mcp.DefaultSortBy(rule => rule.Name);
+                mcp.Fields(fields =>
+                {
+                    fields
+                        .AddAll()
+                        .Exclude(rule => rule.IsArchive)
+                        .Exclude(rule => rule.IsDeleted);
+                });
+                mcp.EnableScopes(scopes =>
+                {
+                    scopes.Add(
+                        "active",
+                        "Active",
+                        rule => rule.Active,
+                        s => s.Description = "Currently enabled pricing rules."
+                    );
+                    scopes.Add(
+                        "inactive",
+                        "Inactive",
+                        rule => !rule.Active,
+                        s => s.Description = "Disabled pricing rules."
+                    );
+                });
+                mcp.EnableSearch(
+                    term => rule => rule.Name.Contains(term),
+                    search => search.Description = "Matches pricing rule name."
+                );
             });
 
             resource.Index(index =>

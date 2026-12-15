@@ -11,6 +11,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/StellarAdmin.EntityFrameworkCore/StellarAdmin.EntityFrameworkCore.csproj" />
+    <Project Path="src/StellarAdmin.Mcp/StellarAdmin.Mcp.csproj" />
     <Project Path="src/StellarAdmin.UI/StellarAdmin.UI.csproj" />
     <Project Path="src/StellarAdmin/StellarAdmin.csproj" />
   </Folder>
@@ -19,6 +20,7 @@
     <Project Path="tests/StellarAdmin.EntityFrameworkCore.IntegrationTests/StellarAdmin.EntityFrameworkCore.IntegrationTests.csproj" />
     <Project Path="tests/StellarAdmin.Generators.Tests/StellarAdmin.Generators.Tests.csproj" />
     <Project Path="tests/StellarAdmin.IntegrationTests/StellarAdmin.IntegrationTests.csproj" />
+    <Project Path="tests/StellarAdmin.Mcp.IntegrationTests/StellarAdmin.Mcp.IntegrationTests.csproj" />
     <Project Path="tests/StellarAdmin.ScenarioTesting.Tests/StellarAdmin.ScenarioTesting.Tests.csproj" />
     <Project Path="tests/StellarAdmin.ScenarioTesting/StellarAdmin.ScenarioTesting.csproj" />
     <Project Path="tests/StellarAdmin.ScenarioTesting.Host/StellarAdmin.ScenarioTesting.Host.csproj" />

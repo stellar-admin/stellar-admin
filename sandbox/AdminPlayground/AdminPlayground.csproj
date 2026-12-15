@@ -32,6 +32,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\StellarAdmin\StellarAdmin.csproj" />
     <ProjectReference Include="..\..\src\StellarAdmin.EntityFrameworkCore\StellarAdmin.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\src\StellarAdmin.Mcp\StellarAdmin.Mcp.csproj" />
   </ItemGroup>
 
   <!-- Client -->

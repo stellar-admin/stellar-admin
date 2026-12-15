@@ -1,0 +1,57 @@
+using System.Linq.Expressions;
+using StellarAdmin.Resources;
+
+namespace StellarAdmin.Mcp;
+
+internal sealed class EfCoreResourceMcpOptions<TEntity>
+    where TEntity : class
+{
+    internal List<object> AuthorizationMetadata { get; } = [];
+
+    internal int? DefaultPageSize { get; set; }
+
+    internal string? DefaultScope { get; set; }
+
+    internal EfCoreMcpSort? DefaultSort { get; set; }
+
+    internal string? Description { get; set; }
+
+    internal HashSet<string> ExcludedPaths { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    internal List<EfCoreMcpExplicitField> ExplicitFields { get; } = [];
+
+    internal Dictionary<string, List<Action<McpFieldOptions>>> FieldConfigurations { get; } =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    internal bool IncludeAllScalarFields { get; set; }
+
+    internal int? MaxPageSize { get; set; }
+
+    internal List<EfCoreMcpScope<TEntity>> Scopes { get; } = [];
+
+    internal EfCoreMcpSearch<TEntity>? Search { get; set; }
+}
+
+internal sealed record EfCoreMcpSort(
+    string PropertyPath,
+    LambdaExpression Selector,
+    ResourceSortDirection Direction
+);
+
+internal sealed record EfCoreMcpExplicitField(
+    string PropertyPath,
+    LambdaExpression Selector,
+    Action<McpFieldOptions>? Configure
+);
+
+internal sealed record EfCoreMcpScope<TEntity>(
+    string Key,
+    string Label,
+    Expression<Func<TEntity, bool>>? Filter,
+    string? Description
+);
+
+internal sealed record EfCoreMcpSearch<TEntity>(
+    Func<string, Expression<Func<TEntity, bool>>> Predicate,
+    string? Description
+);
