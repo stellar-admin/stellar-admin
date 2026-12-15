@@ -192,7 +192,7 @@ internal static class ProductResourceRegistration
                             || (product.Details.Sku != null && product.Details.Sku.Contains(term)),
                     search => search.Description = "Matches product name or SKU."
                 );
-                // UI != MCP: explicit MCP create and edit allowlists (delete stays disabled for MCP)
+                // UI != MCP: explicit MCP create, conditional-approval edit, and always-staged delete
                 mcp.AllowCreate(create =>
                 {
                     create.Fields(fields =>
@@ -225,6 +225,15 @@ internal static class ProductResourceRegistration
                 });
                 mcp.AllowEdit(edit =>
                 {
+                    edit.RequireReason = true;
+                    edit.RequireApprovalWhen(ctx =>
+                        ctx.IsFieldModified(product => product.Price)
+                        && Math.Abs(ctx.Proposed.Price - ctx.Original.Price)
+                            / Math.Max(ctx.Original.Price, 0.01m)
+                            > 0.10m
+                    );
+                    edit.ApprovalSummary = ctx =>
+                        $"Update {ctx.Original.Name} (Price: {ctx.Original.Price:0.00} -> {ctx.Proposed.Price:0.00})";
                     edit.Fields(fields =>
                     {
                         fields.Add(
@@ -235,7 +244,7 @@ internal static class ProductResourceRegistration
                             product => product.Price,
                             f =>
                                 f.Description =
-                                    "Unit price in USD. Must be positive and cannot drop by more than 50% in one change."
+                                    "Unit price in USD. Changes larger than 10% require human approval; cannot drop by more than 50% in one change."
                         );
                         fields.Add(
                             product => product.CategoryId,
@@ -278,6 +287,13 @@ internal static class ProductResourceRegistration
                             return Task.CompletedTask;
                         };
                     });
+                });
+                mcp.AllowDelete(delete =>
+                {
+                    delete.RequireApproval = true;
+                    delete.RequireReason = true;
+                    delete.ApprovalSummary = ctx =>
+                        $"Delete {ctx.Entity.Name} ({ctx.Entity.Details.Sku ?? $"#{ctx.Entity.Id}"})";
                 });
             });
             // Two tables the switcher at the end of the controls row moves between: the catalog, and prices from the

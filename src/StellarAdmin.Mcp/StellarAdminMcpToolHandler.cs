@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -31,6 +32,14 @@ internal static class StellarAdminMcpToolHandler
         ReadOnlyHint = false,
         DestructiveHint = false,
         IdempotentHint = false,
+        OpenWorldHint = false,
+    };
+
+    private static readonly ToolAnnotations CancelAnnotations = new()
+    {
+        ReadOnlyHint = false,
+        DestructiveHint = false,
+        IdempotentHint = true,
         OpenWorldHint = false,
     };
 
@@ -139,7 +148,7 @@ internal static class StellarAdminMcpToolHandler
                     Name = "create_record",
                     Title = "Create a record",
                     Description =
-                        "Creates a new record on a resource that allows MCP creation. Call describe_resource first to inspect the allowed create fields, types, and required properties.",
+                        "Creates a new record on a resource that allows MCP creation. Call describe_resource first to inspect the allowed create fields, types, required properties, and whether approval or a reason is required. Operations requiring approval return status 'pending_approval' with a changeRequestId and reviewUrl.",
                     Annotations = WriteAnnotations,
                     InputSchema = BuildResourceSchema(
                         createSlugs,
@@ -149,6 +158,11 @@ internal static class StellarAdminMcpToolHandler
                             {
                                 ["type"] = "object",
                                 ["description"] = "Field name/value pairs to set on the new record (camelCase field names from describe_resource.create.fields).",
+                            },
+                            ["reason"] = new JsonObject
+                            {
+                                ["type"] = "string",
+                                ["description"] = "Optional explanation of why this record is being created. Required when describe_resource.create.requireReason is true.",
                             },
                         },
                         required: ["resource", "values"]
@@ -165,7 +179,7 @@ internal static class StellarAdminMcpToolHandler
                     Name = "update_record",
                     Title = "Update a record",
                     Description =
-                        "Updates an existing record using patch semantics (only supplied allowlisted fields are modified). Call describe_resource first to inspect the allowed update fields.",
+                        "Updates an existing record using patch semantics (only supplied allowlisted fields are modified). Call describe_resource first to inspect allowed update fields and whether approval or a reason is required. Operations requiring approval return status 'pending_approval' with a changeRequestId and reviewUrl.",
                     Annotations = WriteAnnotations,
                     InputSchema = BuildResourceSchema(
                         updateSlugs,
@@ -180,6 +194,11 @@ internal static class StellarAdminMcpToolHandler
                             {
                                 ["type"] = "object",
                                 ["description"] = "Field name/value pairs to patch on the record (camelCase field names from describe_resource.update.fields).",
+                            },
+                            ["reason"] = new JsonObject
+                            {
+                                ["type"] = "string",
+                                ["description"] = "Optional explanation of why this update is being proposed. Required when describe_resource.update.requireReason is true.",
                             },
                         },
                         required: ["resource", "key", "values"]
@@ -196,7 +215,7 @@ internal static class StellarAdminMcpToolHandler
                     Name = "delete_record",
                     Title = "Delete a record",
                     Description =
-                        "Deletes a single record by its resource slug and key on a resource that explicitly allows MCP deletion.",
+                        "Deletes a single record by its resource slug and key on a resource that explicitly allows MCP deletion. Operations requiring approval return status 'pending_approval' with a changeRequestId and reviewUrl.",
                     Annotations = DestructiveAnnotations,
                     InputSchema = BuildResourceSchema(
                         deleteSlugs,
@@ -207,8 +226,70 @@ internal static class StellarAdminMcpToolHandler
                                 ["type"] = "string",
                                 ["description"] = "The record's primary key as a string.",
                             },
+                            ["reason"] = new JsonObject
+                            {
+                                ["type"] = "string",
+                                ["description"] = "Optional explanation of why this record is being deleted. Required when describe_resource.delete.requireReason is true.",
+                            },
                         },
                         required: ["resource", "key"]
+                    ),
+                }
+            );
+        }
+
+        if (authorized.Any(a => a.Adapter.HasApprovals))
+        {
+            tools.Add(
+                new()
+                {
+                    Name = "get_change_request",
+                    Title = "Get a staged change request",
+                    Description =
+                        "Checks the current status and review outcome of a staged change request returned by create_record, update_record, or delete_record. Change requests can only be approved or declined by a human reviewer in the admin panel.",
+                    Annotations = ReadOnlyAnnotations,
+                    InputSchema = ToJsonElement(
+                        new JsonObject
+                        {
+                            ["type"] = "object",
+                            ["properties"] = new JsonObject
+                            {
+                                ["id"] = new JsonObject
+                                {
+                                    ["type"] = "string",
+                                    ["description"] = "The changeRequestId returned when the mutation was staged.",
+                                },
+                            },
+                            ["required"] = new JsonArray("id"),
+                            ["additionalProperties"] = false,
+                        }
+                    ),
+                }
+            );
+
+            tools.Add(
+                new()
+                {
+                    Name = "cancel_change_request",
+                    Title = "Cancel a pending change request",
+                    Description =
+                        "Cancels a pending staged change request before a human reviewer acts on it.",
+                    Annotations = CancelAnnotations,
+                    InputSchema = ToJsonElement(
+                        new JsonObject
+                        {
+                            ["type"] = "object",
+                            ["properties"] = new JsonObject
+                            {
+                                ["id"] = new JsonObject
+                                {
+                                    ["type"] = "string",
+                                    ["description"] = "The changeRequestId of the pending change request to cancel.",
+                                },
+                            },
+                            ["required"] = new JsonArray("id"),
+                            ["additionalProperties"] = false,
+                        }
                     ),
                 }
             );
@@ -235,16 +316,31 @@ internal static class StellarAdminMcpToolHandler
             "list_records" => await HandleListRecordsAsync(authorized, arguments, cancellationToken),
             "get_record" => await HandleGetRecordAsync(authorized, arguments, cancellationToken),
             "create_record" => await HandleCreateRecordAsync(
+                services,
                 authorized,
                 arguments,
                 cancellationToken
             ),
             "update_record" => await HandleUpdateRecordAsync(
+                services,
                 authorized,
                 arguments,
                 cancellationToken
             ),
             "delete_record" => await HandleDeleteRecordAsync(
+                services,
+                authorized,
+                arguments,
+                cancellationToken
+            ),
+            "get_change_request" => await HandleGetChangeRequestAsync(
+                services,
+                authorized,
+                arguments,
+                cancellationToken
+            ),
+            "cancel_change_request" => await HandleCancelChangeRequestAsync(
+                services,
                 authorized,
                 arguments,
                 cancellationToken
@@ -279,6 +375,12 @@ internal static class StellarAdminMcpToolHandler
         if (authorized.Any(a => a.Capabilities.Delete))
         {
             names.Add("delete_record");
+        }
+
+        if (authorized.Any(a => a.Adapter.HasApprovals))
+        {
+            names.Add("get_change_request");
+            names.Add("cancel_change_request");
         }
 
         return $"Available tools: {string.Join(", ", names)}.";
@@ -382,6 +484,7 @@ internal static class StellarAdminMcpToolHandler
     }
 
     private static async Task<CallToolResult> HandleCreateRecordAsync(
+        IServiceProvider? services,
         IReadOnlyList<AuthorizedAdapter> authorized,
         IDictionary<string, JsonElement>? arguments,
         CancellationToken cancellationToken
@@ -421,11 +524,22 @@ internal static class StellarAdminMcpToolHandler
             );
         }
 
-        var outcome = await entry.Adapter.CreateAsync(values, cancellationToken);
+        var reason = GetString(arguments, "reason");
+        var user = GetCurrentUser(services);
+        var reviewBaseUrl = ResolveReviewBaseUrl(services);
+
+        var outcome = await entry.Adapter.CreateAsync(
+            values,
+            reason,
+            user,
+            reviewBaseUrl,
+            cancellationToken
+        );
         return outcome.IsSuccess ? SuccessResult(outcome.Value!) : ErrorResult(outcome.Error!);
     }
 
     private static async Task<CallToolResult> HandleUpdateRecordAsync(
+        IServiceProvider? services,
         IReadOnlyList<AuthorizedAdapter> authorized,
         IDictionary<string, JsonElement>? arguments,
         CancellationToken cancellationToken
@@ -475,11 +589,23 @@ internal static class StellarAdminMcpToolHandler
             );
         }
 
-        var outcome = await entry.Adapter.UpdateAsync(key, values, cancellationToken);
+        var reason = GetString(arguments, "reason");
+        var user = GetCurrentUser(services);
+        var reviewBaseUrl = ResolveReviewBaseUrl(services);
+
+        var outcome = await entry.Adapter.UpdateAsync(
+            key,
+            values,
+            reason,
+            user,
+            reviewBaseUrl,
+            cancellationToken
+        );
         return outcome.IsSuccess ? SuccessResult(outcome.Value!) : ErrorResult(outcome.Error!);
     }
 
     private static async Task<CallToolResult> HandleDeleteRecordAsync(
+        IServiceProvider? services,
         IReadOnlyList<AuthorizedAdapter> authorized,
         IDictionary<string, JsonElement>? arguments,
         CancellationToken cancellationToken
@@ -520,8 +646,182 @@ internal static class StellarAdminMcpToolHandler
             );
         }
 
-        var outcome = await entry.Adapter.DeleteAsync(key, cancellationToken);
+        var reason = GetString(arguments, "reason");
+        var user = GetCurrentUser(services);
+        var reviewBaseUrl = ResolveReviewBaseUrl(services);
+
+        var outcome = await entry.Adapter.DeleteAsync(
+            key,
+            reason,
+            user,
+            reviewBaseUrl,
+            cancellationToken
+        );
         return outcome.IsSuccess ? SuccessResult(outcome.Value!) : ErrorResult(outcome.Error!);
+    }
+
+    private static async Task<CallToolResult> HandleGetChangeRequestAsync(
+        IServiceProvider? services,
+        IReadOnlyList<AuthorizedAdapter> authorized,
+        IDictionary<string, JsonElement>? arguments,
+        CancellationToken cancellationToken
+    )
+    {
+        var id = GetString(arguments, "id");
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return ErrorResult(
+                "missing_id",
+                "The 'id' argument is required for get_change_request."
+            );
+        }
+
+        var store = services?.GetService<IMcpApprovalStore>();
+        if (store is null)
+        {
+            return ErrorResult(
+                "approvals_unavailable",
+                "Staged approvals are not configured on this server."
+            );
+        }
+
+        var request = await store.GetAsync(id.Trim(), cancellationToken);
+        if (
+            request is null
+            || !authorized.Any(a =>
+                string.Equals(a.Adapter.Slug, request.Resource, StringComparison.OrdinalIgnoreCase)
+            )
+        )
+        {
+            return ErrorResult(
+                "not_found",
+                $"No change request was found with id '{id}'."
+            );
+        }
+
+        return SuccessResult(ToChangeRequestResult(request, ResolveReviewBaseUrl(services)));
+    }
+
+    private static async Task<CallToolResult> HandleCancelChangeRequestAsync(
+        IServiceProvider? services,
+        IReadOnlyList<AuthorizedAdapter> authorized,
+        IDictionary<string, JsonElement>? arguments,
+        CancellationToken cancellationToken
+    )
+    {
+        var id = GetString(arguments, "id");
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return ErrorResult(
+                "missing_id",
+                "The 'id' argument is required for cancel_change_request."
+            );
+        }
+
+        var store = services?.GetService<IMcpApprovalStore>();
+        if (store is null)
+        {
+            return ErrorResult(
+                "approvals_unavailable",
+                "Staged approvals are not configured on this server."
+            );
+        }
+
+        var request = await store.GetAsync(id.Trim(), cancellationToken);
+        if (
+            request is null
+            || !authorized.Any(a =>
+                string.Equals(a.Adapter.Slug, request.Resource, StringComparison.OrdinalIgnoreCase)
+            )
+        )
+        {
+            return ErrorResult(
+                "not_found",
+                $"No change request was found with id '{id}'."
+            );
+        }
+
+        var effectiveStatus = request.GetEffectiveStatus(DateTimeOffset.UtcNow);
+        if (effectiveStatus != McpApprovalStatus.Pending)
+        {
+            return ErrorResult(
+                "invalid_status",
+                $"Change request '{request.Id}' cannot be cancelled because its status is '{effectiveStatus.ToString().ToLowerInvariant()}'."
+            );
+        }
+
+        var updated = request with
+        {
+            Status = McpApprovalStatus.Cancelled,
+            ReviewedAt = DateTimeOffset.UtcNow,
+        };
+        await store.UpdateAsync(updated, cancellationToken);
+
+        return SuccessResult(ToChangeRequestResult(updated, ResolveReviewBaseUrl(services)));
+    }
+
+    private static McpChangeRequestResult ToChangeRequestResult(
+        McpChangeRequest request,
+        string? reviewBaseUrl
+    )
+    {
+        var effectiveStatus = request.GetEffectiveStatus(DateTimeOffset.UtcNow);
+        var reviewUrl = string.IsNullOrWhiteSpace(reviewBaseUrl)
+            ? null
+            : $"{reviewBaseUrl.TrimEnd('/')}/{request.Id}";
+
+        return new(
+            request.Id,
+            request.Resource,
+            request.Operation.ToString().ToLowerInvariant(),
+            effectiveStatus.ToString().ToLowerInvariant(),
+            request.Summary,
+            request.RecordKey,
+            request.RecordTitle,
+            request.Reason,
+            request.RequestedBy,
+            request.CreatedAt,
+            request.ExpiresAt,
+            request.ReviewedAt,
+            request.ReviewedBy,
+            request.ReviewComment,
+            request.AppliedRecordKey,
+            reviewUrl,
+            request.FieldDiffs
+        );
+    }
+
+    private static ClaimsPrincipal GetCurrentUser(IServiceProvider? services) =>
+        services?.GetService<IHttpContextAccessor>()?.HttpContext?.User ?? new ClaimsPrincipal();
+
+    private static string? ResolveReviewBaseUrl(IServiceProvider? services)
+    {
+        var httpContext = services?.GetService<IHttpContextAccessor>()?.HttpContext;
+        if (httpContext is null)
+        {
+            return null;
+        }
+
+        var linkGenerator = services?.GetService<LinkGenerator>();
+        var placeholderUrl = linkGenerator?.GetUriByAction(
+            httpContext,
+            action: "Review",
+            controller: "Approvals",
+            values: new { area = "StellarAdmin", id = "__ID__" }
+        );
+
+        if (!string.IsNullOrWhiteSpace(placeholderUrl))
+        {
+            return placeholderUrl.Replace("/__ID__", string.Empty, StringComparison.Ordinal);
+        }
+
+        var request = httpContext.Request;
+        if (request.Host.HasValue)
+        {
+            return $"{request.Scheme}://{request.Host}{request.PathBase}/admin/approvals/review";
+        }
+
+        return null;
     }
 
     private static McpToolOutcome<AuthorizedAdapter> ResolveAdapter(

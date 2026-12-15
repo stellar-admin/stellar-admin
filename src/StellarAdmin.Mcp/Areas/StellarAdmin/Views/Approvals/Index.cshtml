@@ -1,0 +1,152 @@
+@model ApprovalsIndexViewModel
+@{
+    ViewData["Title"] = "Approvals";
+
+    BadgeVariant OperationBadge(McpMutationOperation op) => op switch
+    {
+        McpMutationOperation.Create => BadgeVariant.Default,
+        McpMutationOperation.Update => BadgeVariant.Secondary,
+        McpMutationOperation.Delete => BadgeVariant.Destructive,
+        _ => BadgeVariant.Outline,
+    };
+
+    BadgeVariant StatusBadge(McpApprovalStatus status) => status switch
+    {
+        McpApprovalStatus.Pending => BadgeVariant.Default,
+        McpApprovalStatus.Approved => BadgeVariant.Secondary,
+        McpApprovalStatus.Declined => BadgeVariant.Destructive,
+        _ => BadgeVariant.Outline,
+    };
+
+    var scopes = new (string Key, string Label)[]
+    {
+        ("pending", $"Pending ({Model.PendingCount})"),
+        ("all", $"All ({Model.TotalCount})"),
+        ("approved", "Approved"),
+        ("declined", "Declined"),
+        ("cancelled", "Cancelled"),
+    };
+}
+
+<sa-page-container width="PageContainerWidth.Full">
+    <sa-page-header sticky="true">
+        <sa-page-header-title>Approvals</sa-page-header-title>
+    </sa-page-header>
+
+    <sa-card class="sa-resource-index-list">
+        <div class="sa-resource-index-controls">
+            <div class="sa-resource-index-scopes">
+                <sa-tab-nav id="index-page-scopes" variant="TabNavVariant.Line" aria-label="Status" hx-boost:inherited="true">
+                    @foreach (var scope in scopes)
+                    {
+                        var active = string.Equals(Model.ActiveFilter, scope.Key, StringComparison.OrdinalIgnoreCase);
+                        <sa-tab-nav-link active="active"
+                                         asp-action="Index"
+                                         asp-route-status="@scope.Key"
+                                         asp-route-search="@Model.Search">
+                            @scope.Label
+                        </sa-tab-nav-link>
+                    }
+                </sa-tab-nav>
+            </div>
+            <sa-input-group id="index-page-search" class="sa-resource-index-search">
+                <sa-input-group-input id="index-page-search-input"
+                                      placeholder="Search approvals..."
+                                      aria-label="Search approvals"
+                                      value="@Model.Search"
+                                      name="search"
+                                      hx-get="@Url.Action("Index", new { status = Model.ActiveFilter })"
+                                      hx-trigger="input changed delay:400ms"
+                                      hx-swap="outerHTML"
+                                      hx-target="#index-page-data-grid"
+                                      hx-select="#index-page-data-grid"
+                                      hx-select-oob="#index-page-scopes"
+                                      hx-push-url="true" />
+                <sa-input-group-addon>
+                    <sa-icon name="search" />
+                </sa-input-group-addon>
+            </sa-input-group>
+        </div>
+
+        <div id="index-page-data-grid"
+             hx-boost:inherited="true"
+             hx-target:inherited="#index-page-data-grid"
+             hx-select:inherited="#index-page-data-grid"
+             hx-swap:inherited="outerHTML"
+             hx-select-oob:inherited="#index-page-search, #index-page-scopes">
+            <sa-data-grid id="index-page-grid" items="Model.Items" class="sa-resource-index-grid">
+                <sa-data-grid-column header="Operation" sortable="false">
+                    <sa-data-grid-item-template>
+                        @{ var item = Html.GridItem<ApprovalListItemViewModel>(); }
+                        <sa-badge variant="@OperationBadge(item.Operation)">@item.Operation</sa-badge>
+                    </sa-data-grid-item-template>
+                </sa-data-grid-column>
+                <sa-data-grid-column header="Change" sortable="false">
+                    <sa-data-grid-item-template>
+                        @{ var item = Html.GridItem<ApprovalListItemViewModel>(); }
+                        <sa-item size="ItemSize.Small">
+                            <sa-item-content>
+                                <sa-item-title>@item.Summary</sa-item-title>
+                                <sa-item-description>
+                                    @if (!string.IsNullOrWhiteSpace(item.Reason))
+                                    {
+                                        @item.Reason
+                                        <text> · </text>
+                                    }
+                                    @item.Id · @item.ResourceSingularLabel · @item.DiffCount @(item.DiffCount == 1 ? "field" : "fields")
+                                </sa-item-description>
+                            </sa-item-content>
+                        </sa-item>
+                    </sa-data-grid-item-template>
+                </sa-data-grid-column>
+                <sa-data-grid-column header="Requested by" sortable="false">
+                    <sa-data-grid-item-template>
+                        @{ var item = Html.GridItem<ApprovalListItemViewModel>(); }
+                        @(item.RequestedBy ?? "MCP Agent")
+                    </sa-data-grid-item-template>
+                </sa-data-grid-column>
+                <sa-data-grid-column header="Status" sortable="false">
+                    <sa-data-grid-item-template>
+                        @{ var item = Html.GridItem<ApprovalListItemViewModel>(); }
+                        <sa-badge variant="@StatusBadge(item.EffectiveStatus)">@item.EffectiveStatus</sa-badge>
+                    </sa-data-grid-item-template>
+                </sa-data-grid-column>
+                <sa-data-grid-column header="Created" sortable="false">
+                    <sa-data-grid-item-template>
+                        @{ var item = Html.GridItem<ApprovalListItemViewModel>(); }
+                        @item.CreatedAt.ToLocalTime().ToString("g")
+                    </sa-data-grid-item-template>
+                </sa-data-grid-column>
+                <sa-data-grid-column sortable="false" class="sa-row-actions-col">
+                    <sa-data-grid-item-template>
+                        @{
+                            var item = Html.GridItem<ApprovalListItemViewModel>();
+                            var reviewLabel = item.EffectiveStatus == McpApprovalStatus.Pending ? "Review" : "View";
+                        }
+                        <sa-tooltip>
+                            <sa-tooltip-trigger>
+                                <sa-link-button variant="ButtonVariant.Outline" size="ButtonSize.IconSmall"
+                                                asp-action="Review" asp-route-id="@item.Id" hx-boost="false"
+                                                aria-label="@reviewLabel">
+                                    <sa-icon name="eye" />
+                                </sa-link-button>
+                            </sa-tooltip-trigger>
+                            <sa-tooltip-content>@reviewLabel</sa-tooltip-content>
+                        </sa-tooltip>
+                    </sa-data-grid-item-template>
+                </sa-data-grid-column>
+                <sa-data-grid-empty>
+                    <sa-empty>
+                        <sa-empty-header>
+                            <sa-empty-media variant="EmptyMediaVariant.Icon">
+                                <sa-icon name="shield-check" />
+                            </sa-empty-media>
+                            <sa-empty-title>No @(Model.ActiveFilter == "all" ? "" : $"{Model.ActiveFilter} ")change requests</sa-empty-title>
+                            <sa-empty-description>Staged MCP mutations requiring human approval will appear here for review.</sa-empty-description>
+                        </sa-empty-header>
+                    </sa-empty>
+                </sa-data-grid-empty>
+            </sa-data-grid>
+        </div>
+    </sa-card>
+</sa-page-container>

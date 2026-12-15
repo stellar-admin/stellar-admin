@@ -13,4 +13,10 @@ internal sealed class StellarAdminMcpOptions
     internal int MaxPageSize { get; set; } = 100;
 
     internal bool ReadOnly { get; set; }
+
+    internal bool EnableApprovalsUi { get; set; } = true;
+
+    internal string? ApprovalsSidebarGroup { get; set; }
+
+    internal TimeSpan DefaultApprovalExpiration { get; set; } = TimeSpan.FromHours(24);
 }

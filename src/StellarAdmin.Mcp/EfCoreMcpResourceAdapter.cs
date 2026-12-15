@@ -29,6 +29,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     ResourceReferences references,
     IEnumerable<ResourceRegistration> registrations,
     IAuthorizationPolicyProvider policyProvider,
+    IMcpApprovalStore approvalStore,
     ILogger<EfCoreMcpResourceAdapter<TEntity>> logger
 ) : IMcpResourceAdapter
     where TEntity : class
@@ -60,6 +61,14 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     public string PluralLabel => _resourceOptions.PluralLabel;
 
     public string? Description => _mcpOptions.Description;
+
+    public bool HasApprovals =>
+        !_mcpGlobalOptions.ReadOnly
+        && (
+            _mcpOptions.Create is { RequireApproval: true } or { ApprovalPredicate: not null }
+            || _mcpOptions.Edit is { RequireApproval: true } or { ApprovalPredicate: not null }
+            || _mcpOptions.Delete is { RequireApproval: true } or { ApprovalPredicate: not null }
+        );
 
     private DbContext Db => _db ??= contexts.Get<TEntity>(services);
 
@@ -155,7 +164,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             .ToArray();
 
         McpWriteOperationDescription? createDescription = null;
-        if (capabilities.Create)
+        if (capabilities.Create && _mcpOptions.Create is { } createOpts)
         {
             createDescription = new(
                 GetCreateFields()
@@ -168,12 +177,14 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                         f.EnumValues,
                         f.ReferenceResourceSlug
                     ))
-                    .ToArray()
+                    .ToArray(),
+                createOpts.ApprovalMode,
+                createOpts.RequireReason
             );
         }
 
         McpWriteOperationDescription? updateDescription = null;
-        if (capabilities.Update)
+        if (capabilities.Update && _mcpOptions.Edit is { } editOpts)
         {
             updateDescription = new(
                 GetEditFields()
@@ -186,8 +197,16 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                         f.EnumValues,
                         f.ReferenceResourceSlug
                     ))
-                    .ToArray()
+                    .ToArray(),
+                editOpts.ApprovalMode,
+                editOpts.RequireReason
             );
+        }
+
+        McpDeleteOperationDescription? deleteDescription = null;
+        if (capabilities.Delete && _mcpOptions.Delete is { } deleteOpts)
+        {
+            deleteDescription = new(deleteOpts.ApprovalMode, deleteOpts.RequireReason);
         }
 
         return new(
@@ -203,7 +222,8 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             MaxPageSize,
             fieldDescriptions,
             createDescription,
-            updateDescription
+            updateDescription,
+            deleteDescription
         );
     }
 
@@ -473,6 +493,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
     public async Task<McpToolOutcome<McpMutationResult>> CreateAsync(
         JsonElement values,
+        string? reason,
+        ClaimsPrincipal user,
+        string? reviewBaseUrl,
         CancellationToken cancellationToken
     )
     {
@@ -484,6 +507,163 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             );
         }
 
+        if (createOptions.RequireReason && string.IsNullOrWhiteSpace(reason))
+        {
+            return McpToolOutcome<McpMutationResult>.Fail(
+                "reason_required",
+                $"Creating '{Slug}' records requires a non-empty 'reason' explaining why this change is being proposed."
+            );
+        }
+
+        if (createOptions.RequireApproval || createOptions.ApprovalPredicate is not null)
+        {
+            var staged = await TryStageCreateAsync(
+                createOptions,
+                values,
+                reason,
+                user,
+                reviewBaseUrl,
+                cancellationToken
+            );
+            if (staged is not null)
+            {
+                return staged;
+            }
+        }
+
+        return await ExecuteCreateDirectAsync(createOptions, values, cancellationToken);
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>?> TryStageCreateAsync(
+        EfCoreMcpCreateOptions<TEntity> createOptions,
+        JsonElement values,
+        string? reason,
+        ClaimsPrincipal user,
+        string? reviewBaseUrl,
+        CancellationToken cancellationToken
+    )
+    {
+        var writeFields = GetCreateFields();
+        var events = createOptions.Events;
+        var appliedFields = new List<ResolvedWriteField>();
+
+        try
+        {
+            var entity = Activator.CreateInstance<TEntity>();
+            if (events is not null)
+            {
+                await events.InitializedAsync(new(Db, entity, entity, services), cancellationToken);
+            }
+
+            var bindError = await EfCoreMcpWriteBinder.ApplyValuesAsync(
+                Db,
+                entity,
+                Slug,
+                values,
+                writeFields,
+                cancellationToken,
+                appliedFields
+            );
+            if (bindError is not null)
+            {
+                return new(null, bindError);
+            }
+
+            var saveContext = new EfCoreSaveContext<TEntity, TEntity>(
+                Db,
+                entity,
+                entity,
+                services
+            );
+
+            if (events is not null)
+            {
+                await events.CreatingAsync(saveContext, cancellationToken);
+                if (saveContext.Errors.Count > 0)
+                {
+                    return new(null, BuildValidationError(saveContext.Errors));
+                }
+            }
+
+            if (!saveContext.IsHandled)
+            {
+                var validationError = await ValidateEntityAsync(
+                    saveContext.SavedEntity,
+                    ResourceValidationOperation.Create,
+                    cancellationToken
+                );
+                if (validationError is not null)
+                {
+                    return new(null, validationError);
+                }
+            }
+
+            var providedPaths = new HashSet<string>(
+                appliedFields.Select(f => f.PropertyPath),
+                StringComparer.OrdinalIgnoreCase
+            );
+            var approvalContext = new McpCreateApprovalContext<TEntity>(
+                user,
+                saveContext.SavedEntity,
+                providedPaths,
+                reason
+            );
+
+            var requiresApproval =
+                createOptions.RequireApproval
+                || (createOptions.ApprovalPredicate?.Invoke(approvalContext) ?? false);
+
+            if (!requiresApproval)
+            {
+                return null;
+            }
+
+            var diffs = appliedFields
+                .DistinctBy(f => f.JsonName, StringComparer.OrdinalIgnoreCase)
+                .Select(f => new McpFieldDiff(
+                    f.JsonName,
+                    null,
+                    FormatWriteFieldValue(saveContext.SavedEntity, f)
+                ))
+                .ToArray();
+
+            var proposedTitle = FormatTitle(saveContext.SavedEntity);
+            var summary =
+                createOptions.ApprovalSummary?.Invoke(approvalContext)
+                ?? (
+                    string.IsNullOrWhiteSpace(proposedTitle)
+                        ? $"Create {SingularLabel}"
+                        : $"Create {SingularLabel}: {proposedTitle}"
+                );
+
+            var changeRequest = CreatePendingChangeRequest(
+                McpMutationOperation.Create,
+                recordKey: null,
+                recordTitle: proposedTitle,
+                summary,
+                reason,
+                user,
+                values.GetRawText(),
+                diffs,
+                new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase),
+                createOptions.ApprovalExpiration
+            );
+
+            await approvalStore.AddAsync(changeRequest, cancellationToken);
+            return BuildPendingOutcome(changeRequest, reviewBaseUrl);
+        }
+        finally
+        {
+            Db.ChangeTracker.Clear();
+        }
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>> ExecuteCreateDirectAsync(
+        EfCoreMcpCreateOptions<TEntity> createOptions,
+        JsonElement values,
+        CancellationToken cancellationToken
+    )
+    {
         var writeFields = GetCreateFields();
         var events = createOptions.Events;
 
@@ -608,6 +788,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     public async Task<McpToolOutcome<McpMutationResult>> UpdateAsync(
         string key,
         JsonElement values,
+        string? reason,
+        ClaimsPrincipal user,
+        string? reviewBaseUrl,
         CancellationToken cancellationToken
     )
     {
@@ -616,6 +799,14 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             return McpToolOutcome<McpMutationResult>.Fail(
                 "operation_not_allowed",
                 $"Updating '{Slug}' records is not enabled through MCP."
+            );
+        }
+
+        if (editOptions.RequireReason && string.IsNullOrWhiteSpace(reason))
+        {
+            return McpToolOutcome<McpMutationResult>.Fail(
+                "reason_required",
+                $"Updating '{Slug}' records requires a non-empty 'reason' explaining why this change is being proposed."
             );
         }
 
@@ -635,6 +826,205 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             );
         }
 
+        if (editOptions.RequireApproval || editOptions.ApprovalPredicate is not null)
+        {
+            var staged = await TryStageUpdateAsync(
+                editOptions,
+                key,
+                keyPredicate,
+                values,
+                reason,
+                user,
+                reviewBaseUrl,
+                cancellationToken
+            );
+            if (staged is not null)
+            {
+                return staged;
+            }
+        }
+
+        return await ExecuteUpdateDirectAsync(
+            editOptions,
+            key,
+            keyPredicate,
+            values,
+            cancellationToken
+        );
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>?> TryStageUpdateAsync(
+        EfCoreMcpEditOptions<TEntity> editOptions,
+        string key,
+        Expression<Func<TEntity, bool>> keyPredicate,
+        JsonElement values,
+        string? reason,
+        ClaimsPrincipal user,
+        string? reviewBaseUrl,
+        CancellationToken cancellationToken
+    )
+    {
+        var writeFields = GetEditFields();
+        var events = editOptions.Events;
+        var appliedFields = new List<ResolvedWriteField>();
+
+        try
+        {
+            IQueryable<TEntity> baseQuery = Db.Set<TEntity>();
+            baseQuery = await _efCoreOptions.QueryAsync(
+                Db,
+                services,
+                baseQuery,
+                EfCoreQueryKind.Write,
+                cancellationToken
+            );
+
+            foreach (var collectionField in writeFields.Where(f => f.TargetEntityType is not null))
+            {
+                baseQuery = baseQuery.Include(collectionField.PropertyPath);
+            }
+
+            var original = await baseQuery.AsNoTracking().FirstOrDefaultAsync(keyPredicate, cancellationToken);
+            if (original is null)
+            {
+                return McpToolOutcome<McpMutationResult>.Fail(
+                    "not_found",
+                    $"No '{SingularLabel}' record was found with key '{key}'."
+                );
+            }
+
+            var entity = await baseQuery.FirstOrDefaultAsync(keyPredicate, cancellationToken);
+            if (entity is null)
+            {
+                return McpToolOutcome<McpMutationResult>.Fail(
+                    "not_found",
+                    $"No '{SingularLabel}' record was found with key '{key}'."
+                );
+            }
+
+            if (events is not null)
+            {
+                await events.LoadedAsync(new(Db, entity, entity, services), cancellationToken);
+            }
+
+            var bindError = await EfCoreMcpWriteBinder.ApplyValuesAsync(
+                Db,
+                entity,
+                Slug,
+                values,
+                writeFields,
+                cancellationToken,
+                appliedFields
+            );
+            if (bindError is not null)
+            {
+                return new(null, bindError);
+            }
+
+            var saveContext = new EfCoreSaveContext<TEntity, TEntity>(
+                Db,
+                entity,
+                entity,
+                services
+            );
+
+            if (events is not null)
+            {
+                await events.UpdatingAsync(saveContext, cancellationToken);
+                if (saveContext.Errors.Count > 0)
+                {
+                    return new(null, BuildValidationError(saveContext.Errors));
+                }
+            }
+
+            if (!saveContext.IsHandled)
+            {
+                var validationError = await ValidateEntityAsync(
+                    saveContext.SavedEntity,
+                    ResourceValidationOperation.Edit,
+                    cancellationToken
+                );
+                if (validationError is not null)
+                {
+                    return new(null, validationError);
+                }
+            }
+
+            var modifiedPaths = new HashSet<string>(
+                appliedFields.Select(f => f.PropertyPath),
+                StringComparer.OrdinalIgnoreCase
+            );
+            var approvalContext = new McpEditApprovalContext<TEntity>(
+                user,
+                original,
+                saveContext.SavedEntity,
+                modifiedPaths,
+                reason
+            );
+
+            var requiresApproval =
+                editOptions.RequireApproval
+                || (editOptions.ApprovalPredicate?.Invoke(approvalContext) ?? false);
+
+            if (!requiresApproval)
+            {
+                return null;
+            }
+
+            var distinctFields = appliedFields
+                .DistinctBy(f => f.JsonName, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            var diffs = new List<McpFieldDiff>(distinctFields.Length);
+            var snapshot = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var field in distinctFields)
+            {
+                var before = FormatWriteFieldValue(original, field);
+                var after = FormatWriteFieldValue(saveContext.SavedEntity, field);
+                diffs.Add(new(field.JsonName, before, after));
+                snapshot[field.JsonName] = before;
+            }
+
+            var recordKey = GetKey(original) ?? key;
+            var recordTitle = FormatTitle(original);
+            var summary =
+                editOptions.ApprovalSummary?.Invoke(approvalContext)
+                ?? (
+                    string.IsNullOrWhiteSpace(recordTitle)
+                        ? $"Update {SingularLabel} #{recordKey}"
+                        : $"Update {SingularLabel} #{recordKey} ({recordTitle})"
+                );
+
+            var changeRequest = CreatePendingChangeRequest(
+                McpMutationOperation.Update,
+                recordKey,
+                recordTitle,
+                summary,
+                reason,
+                user,
+                values.GetRawText(),
+                diffs,
+                snapshot,
+                editOptions.ApprovalExpiration
+            );
+
+            await approvalStore.AddAsync(changeRequest, cancellationToken);
+            return BuildPendingOutcome(changeRequest, reviewBaseUrl);
+        }
+        finally
+        {
+            Db.ChangeTracker.Clear();
+        }
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>> ExecuteUpdateDirectAsync(
+        EfCoreMcpEditOptions<TEntity> editOptions,
+        string key,
+        Expression<Func<TEntity, bool>> keyPredicate,
+        JsonElement values,
+        CancellationToken cancellationToken
+    )
+    {
         var writeFields = GetEditFields();
         var events = editOptions.Events;
 
@@ -801,6 +1191,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
     public async Task<McpToolOutcome<McpMutationResult>> DeleteAsync(
         string key,
+        string? reason,
+        ClaimsPrincipal user,
+        string? reviewBaseUrl,
         CancellationToken cancellationToken
     )
     {
@@ -809,6 +1202,14 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             return McpToolOutcome<McpMutationResult>.Fail(
                 "operation_not_allowed",
                 $"Deleting '{Slug}' records is not enabled through MCP."
+            );
+        }
+
+        if (deleteOptions.RequireReason && string.IsNullOrWhiteSpace(reason))
+        {
+            return McpToolOutcome<McpMutationResult>.Fail(
+                "reason_required",
+                $"Deleting '{Slug}' records requires a non-empty 'reason' explaining why this change is being proposed."
             );
         }
 
@@ -828,6 +1229,128 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             );
         }
 
+        if (deleteOptions.RequireApproval || deleteOptions.ApprovalPredicate is not null)
+        {
+            var staged = await TryStageDeleteAsync(
+                deleteOptions,
+                key,
+                keyPredicate,
+                reason,
+                user,
+                reviewBaseUrl,
+                cancellationToken
+            );
+            if (staged is not null)
+            {
+                return staged;
+            }
+        }
+
+        return await ExecuteDeleteDirectAsync(deleteOptions, key, keyPredicate, cancellationToken);
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>?> TryStageDeleteAsync(
+        EfCoreMcpDeleteOptions<TEntity> deleteOptions,
+        string key,
+        Expression<Func<TEntity, bool>> keyPredicate,
+        string? reason,
+        ClaimsPrincipal user,
+        string? reviewBaseUrl,
+        CancellationToken cancellationToken
+    )
+    {
+        var events = deleteOptions.Events;
+        var readFields = GetFields();
+
+        try
+        {
+            IQueryable<TEntity> query = Db.Set<TEntity>();
+            query = await _efCoreOptions.QueryAsync(
+                Db,
+                services,
+                query,
+                EfCoreQueryKind.Write,
+                cancellationToken
+            );
+            query = ApplyIncludes(query, readFields);
+
+            var entity = await query.FirstOrDefaultAsync(keyPredicate, cancellationToken);
+            if (entity is null)
+            {
+                return McpToolOutcome<McpMutationResult>.Fail(
+                    "not_found",
+                    $"No '{SingularLabel}' record was found with key '{key}'."
+                );
+            }
+
+            if (events is not null)
+            {
+                var deletingContext = new EfCoreDeletingContext<TEntity>(Db, entity, services);
+                await events.DeletingAsync(deletingContext, cancellationToken);
+                if (deletingContext.Errors.Count > 0)
+                {
+                    return new(null, BuildValidationError(deletingContext.Errors));
+                }
+            }
+
+            var approvalContext = new McpDeleteApprovalContext<TEntity>(user, entity, reason);
+            var requiresApproval =
+                deleteOptions.RequireApproval
+                || (deleteOptions.ApprovalPredicate?.Invoke(approvalContext) ?? false);
+
+            if (!requiresApproval)
+            {
+                return null;
+            }
+
+            var diffs = new List<McpFieldDiff>(readFields.Count);
+            var snapshot = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var field in readFields)
+            {
+                var before = FormatReadFieldValue(entity, field);
+                diffs.Add(new(field.JsonName, before, null));
+                snapshot[field.JsonName] = before;
+            }
+
+            var recordKey = GetKey(entity) ?? key;
+            var recordTitle = FormatTitle(entity);
+            var summary =
+                deleteOptions.ApprovalSummary?.Invoke(approvalContext)
+                ?? (
+                    string.IsNullOrWhiteSpace(recordTitle)
+                        ? $"Delete {SingularLabel} #{recordKey}"
+                        : $"Delete {SingularLabel} #{recordKey} ({recordTitle})"
+                );
+
+            var changeRequest = CreatePendingChangeRequest(
+                McpMutationOperation.Delete,
+                recordKey,
+                recordTitle,
+                summary,
+                reason,
+                user,
+                payloadJson: null,
+                diffs,
+                snapshot,
+                deleteOptions.ApprovalExpiration
+            );
+
+            await approvalStore.AddAsync(changeRequest, cancellationToken);
+            return BuildPendingOutcome(changeRequest, reviewBaseUrl);
+        }
+        finally
+        {
+            Db.ChangeTracker.Clear();
+        }
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>> ExecuteDeleteDirectAsync(
+        EfCoreMcpDeleteOptions<TEntity> deleteOptions,
+        string key,
+        Expression<Func<TEntity, bool>> keyPredicate,
+        CancellationToken cancellationToken
+    )
+    {
         var events = deleteOptions.Events;
         TEntity deletedEntity;
         string deletedKey;
@@ -946,6 +1469,394 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             new(Slug, "deleted", deletedKey, deletedTitle, null)
         );
     }
+
+    public async Task<McpToolOutcome<McpMutationResult>> ApplyApprovedAsync(
+        McpChangeRequest request,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        switch (request.Operation)
+        {
+            case McpMutationOperation.Create:
+            {
+                if (_mcpOptions.Create is not { } createOptions)
+                {
+                    return McpToolOutcome<McpMutationResult>.Fail(
+                        "operation_not_allowed",
+                        $"Creating '{Slug}' records is no longer enabled through MCP."
+                    );
+                }
+
+                if (string.IsNullOrWhiteSpace(request.PayloadJson))
+                {
+                    return McpToolOutcome<McpMutationResult>.Fail(
+                        "invalid_payload",
+                        "The staged create request has no payload."
+                    );
+                }
+
+                using var doc = JsonDocument.Parse(request.PayloadJson);
+                return await ExecuteCreateDirectAsync(
+                    createOptions,
+                    doc.RootElement.Clone(),
+                    cancellationToken
+                );
+            }
+
+            case McpMutationOperation.Update:
+            {
+                if (_mcpOptions.Edit is not { } editOptions)
+                {
+                    return McpToolOutcome<McpMutationResult>.Fail(
+                        "operation_not_allowed",
+                        $"Updating '{Slug}' records is no longer enabled through MCP."
+                    );
+                }
+
+                if (
+                    string.IsNullOrWhiteSpace(request.RecordKey)
+                    || !EfCoreResourceKey.TryCreatePredicate<TEntity>(
+                        Db,
+                        request.RecordKey,
+                        out var keyPredicate
+                    )
+                )
+                {
+                    return McpToolOutcome<McpMutationResult>.Fail(
+                        "not_found",
+                        $"No '{SingularLabel}' record was found with key '{request.RecordKey}'."
+                    );
+                }
+
+                if (string.IsNullOrWhiteSpace(request.PayloadJson))
+                {
+                    return McpToolOutcome<McpMutationResult>.Fail(
+                        "invalid_payload",
+                        "The staged update request has no payload."
+                    );
+                }
+
+                using var doc = JsonDocument.Parse(request.PayloadJson);
+                return await ExecuteUpdateDirectAsync(
+                    editOptions,
+                    request.RecordKey,
+                    keyPredicate,
+                    doc.RootElement.Clone(),
+                    cancellationToken
+                );
+            }
+
+            case McpMutationOperation.Delete:
+            {
+                if (_mcpOptions.Delete is not { } deleteOptions)
+                {
+                    return McpToolOutcome<McpMutationResult>.Fail(
+                        "operation_not_allowed",
+                        $"Deleting '{Slug}' records is no longer enabled through MCP."
+                    );
+                }
+
+                if (
+                    string.IsNullOrWhiteSpace(request.RecordKey)
+                    || !EfCoreResourceKey.TryCreatePredicate<TEntity>(
+                        Db,
+                        request.RecordKey,
+                        out var keyPredicate
+                    )
+                )
+                {
+                    return McpToolOutcome<McpMutationResult>.Fail(
+                        "not_found",
+                        $"No '{SingularLabel}' record was found with key '{request.RecordKey}'."
+                    );
+                }
+
+                return await ExecuteDeleteDirectAsync(
+                    deleteOptions,
+                    request.RecordKey,
+                    keyPredicate,
+                    cancellationToken
+                );
+            }
+
+            default:
+                return McpToolOutcome<McpMutationResult>.Fail(
+                    "invalid_operation",
+                    $"Unsupported mutation operation '{request.Operation}'."
+                );
+        }
+    }
+
+    public async Task<McpStaleCheckResult> CheckStaleAsync(
+        McpChangeRequest request,
+        CancellationToken cancellationToken
+    )
+    {
+        if (
+            request.Operation == McpMutationOperation.Create
+            || string.IsNullOrWhiteSpace(request.RecordKey)
+        )
+        {
+            return new(false, false, []);
+        }
+
+        if (!EfCoreResourceKey.TryCreatePredicate<TEntity>(Db, request.RecordKey, out var keyPredicate))
+        {
+            return new(true, true, []);
+        }
+
+        IQueryable<TEntity> query = Db.Set<TEntity>().AsNoTracking();
+        query = await _efCoreOptions.QueryAsync(
+            Db,
+            services,
+            query,
+            EfCoreQueryKind.Read,
+            cancellationToken
+        );
+
+        if (request.Operation == McpMutationOperation.Update)
+        {
+            var writeFields = GetEditFields();
+            foreach (var collectionField in writeFields.Where(f => f.TargetEntityType is not null))
+            {
+                query = query.Include(collectionField.PropertyPath);
+            }
+
+            var entity = await query.FirstOrDefaultAsync(keyPredicate, cancellationToken);
+            if (entity is null)
+            {
+                return new(true, true, []);
+            }
+
+            var fieldsByName = writeFields.ToDictionary(
+                f => f.JsonName,
+                StringComparer.OrdinalIgnoreCase
+            );
+            var changed = new List<string>();
+            foreach (var (fieldName, expected) in request.OriginalFieldSnapshot)
+            {
+                if (!fieldsByName.TryGetValue(fieldName, out var field))
+                {
+                    continue;
+                }
+
+                var current = FormatWriteFieldValue(entity, field);
+                if (!string.Equals(current, expected, StringComparison.Ordinal))
+                {
+                    changed.Add(fieldName);
+                }
+            }
+
+            return new(changed.Count > 0, false, changed);
+        }
+        else
+        {
+            var readFields = GetFields();
+            query = ApplyIncludes(query, readFields);
+            var entity = await query.FirstOrDefaultAsync(keyPredicate, cancellationToken);
+            if (entity is null)
+            {
+                return new(true, true, []);
+            }
+
+            var fieldsByName = readFields.ToDictionary(
+                f => f.JsonName,
+                StringComparer.OrdinalIgnoreCase
+            );
+            var changed = new List<string>();
+            foreach (var (fieldName, expected) in request.OriginalFieldSnapshot)
+            {
+                if (!fieldsByName.TryGetValue(fieldName, out var field))
+                {
+                    continue;
+                }
+
+                var current = FormatReadFieldValue(entity, field);
+                if (!string.Equals(current, expected, StringComparison.Ordinal))
+                {
+                    changed.Add(fieldName);
+                }
+            }
+
+            return new(changed.Count > 0, false, changed);
+        }
+    }
+
+    private McpChangeRequest CreatePendingChangeRequest(
+        McpMutationOperation operation,
+        string? recordKey,
+        string? recordTitle,
+        string summary,
+        string? reason,
+        ClaimsPrincipal user,
+        string? payloadJson,
+        IReadOnlyList<McpFieldDiff> diffs,
+        IReadOnlyDictionary<string, string?> originalSnapshot,
+        TimeSpan? operationExpiration
+    )
+    {
+        var now = DateTimeOffset.UtcNow;
+        var expiration = operationExpiration ?? _mcpGlobalOptions.DefaultApprovalExpiration;
+        var id = $"cr_{Guid.NewGuid():N}"[..15];
+        var requestedBy =
+            user.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(user.Identity.Name)
+                ? user.Identity.Name
+                : "MCP Agent";
+
+        return new()
+        {
+            Id = id,
+            Resource = Slug,
+            ResourceSingularLabel = SingularLabel,
+            Operation = operation,
+            RecordKey = recordKey,
+            RecordTitle = recordTitle,
+            Summary = summary,
+            Reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim(),
+            RequestedBy = requestedBy,
+            PayloadJson = payloadJson,
+            FieldDiffs = diffs,
+            OriginalFieldSnapshot = originalSnapshot,
+            Status = McpApprovalStatus.Pending,
+            CreatedAt = now,
+            ExpiresAt = now + expiration,
+        };
+    }
+
+    private McpToolOutcome<McpMutationResult> BuildPendingOutcome(
+        McpChangeRequest changeRequest,
+        string? reviewBaseUrl
+    )
+    {
+        var reviewUrl = string.IsNullOrWhiteSpace(reviewBaseUrl)
+            ? null
+            : $"{reviewBaseUrl.TrimEnd('/')}/{changeRequest.Id}";
+
+        return McpToolOutcome<McpMutationResult>.Ok(
+            new(
+                Slug,
+                "pending_approval",
+                Key: changeRequest.RecordKey,
+                Title: changeRequest.RecordTitle,
+                Record: null,
+                ChangeRequestId: changeRequest.Id,
+                ReviewUrl: reviewUrl,
+                Summary: changeRequest.Summary,
+                ExpiresAt: changeRequest.ExpiresAt
+            )
+        );
+    }
+
+    private string? FormatWriteFieldValue(TEntity entity, ResolvedWriteField field)
+    {
+        var value = ReadPropertyPath(entity, field.Properties);
+        if (value is null)
+        {
+            return null;
+        }
+
+        if (field.TargetEntityType is not null && value is IEnumerable collection and not string)
+        {
+            return FormatRelatedCollection(collection, field.TargetEntityType);
+        }
+
+        return FormatScalarForDisplay(value);
+    }
+
+    private string? FormatReadFieldValue(TEntity entity, ResolvedField field)
+    {
+        var value = ReadPropertyPath(entity, field.Properties);
+        if (value is null)
+        {
+            return null;
+        }
+
+        if (field.Kind == FieldKind.Reference)
+        {
+            var title = references.FormatTitle(value);
+            return string.IsNullOrWhiteSpace(title) ? value.ToString() : title;
+        }
+
+        if (field.Kind == FieldKind.CollectionReference && value is IEnumerable collection and not string)
+        {
+            var items = new List<string>();
+            foreach (var item in collection)
+            {
+                if (item is null)
+                {
+                    continue;
+                }
+
+                var title = references.FormatTitle(item);
+                items.Add(string.IsNullOrWhiteSpace(title) ? item.ToString() ?? string.Empty : title);
+            }
+
+            return items.Count == 0 ? "[]" : string.Join(", ", items);
+        }
+
+        return FormatScalarForDisplay(value);
+    }
+
+    private string FormatRelatedCollection(IEnumerable collection, IEntityType targetEntityType)
+    {
+        var keyProp = targetEntityType.FindPrimaryKey()?.Properties.FirstOrDefault()?.PropertyInfo;
+        var items = new List<string>();
+        foreach (var item in collection)
+        {
+            if (item is null)
+            {
+                continue;
+            }
+
+            var title = references.FormatTitle(item);
+            var key = keyProp?.GetValue(item)?.ToString();
+            if (!string.IsNullOrWhiteSpace(title) && !string.IsNullOrWhiteSpace(key))
+            {
+                items.Add($"{title} (#{key})");
+            }
+            else if (!string.IsNullOrWhiteSpace(title))
+            {
+                items.Add(title);
+            }
+            else if (!string.IsNullOrWhiteSpace(key))
+            {
+                items.Add($"#{key}");
+            }
+        }
+
+        return items.Count == 0 ? "[]" : string.Join(", ", items);
+    }
+
+    private static object? ReadPropertyPath(object instance, PropertyInfo[] properties)
+    {
+        object? current = instance;
+        foreach (var property in properties)
+        {
+            if (current is null)
+            {
+                return null;
+            }
+
+            current = property.GetValue(current);
+        }
+
+        return current;
+    }
+
+    private static string? FormatScalarForDisplay(object value) =>
+        value switch
+        {
+            string s => s,
+            bool b => b ? "true" : "false",
+            DateTime dt => dt.ToString("O", CultureInfo.InvariantCulture),
+            DateTimeOffset dto => dto.ToString("O", CultureInfo.InvariantCulture),
+            DateOnly d => d.ToString("O", CultureInfo.InvariantCulture),
+            TimeOnly t => t.ToString("O", CultureInfo.InvariantCulture),
+            IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
+            _ => value.ToString(),
+        };
 
     private async Task<bool> AuthorizeMetadataAsync(
         IReadOnlyList<object> metadata,

@@ -77,3 +77,123 @@ StellarAdmin.Mcp.StellarAdminMcpBuilderExtensions.extension(StellarAdmin.Stellar
 static StellarAdmin.Mcp.EfCoreResourceMcpBuilderExtensions.EnableMcp<TEntity>(this StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>! resource, System.Action<StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!>? configure = null) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>!
 static StellarAdmin.Mcp.StellarAdminMcpBuilderExtensions.AddMcp(this StellarAdmin.StellarAdminBuilder! admin, System.Action<StellarAdmin.Mcp.StellarAdminMcpBuilder!>? configure = null) -> StellarAdmin.StellarAdminBuilder!
 static StellarAdmin.Mcp.StellarAdminMcpBuilderExtensions.MapStellarAdminMcp(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern = "/admin/mcp") -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
+override StellarAdmin.Mcp.McpChangeRequest.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpChangeRequest.GetHashCode() -> int
+override StellarAdmin.Mcp.McpChangeRequest.ToString() -> string!
+override StellarAdmin.Mcp.McpFieldDiff.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpFieldDiff.GetHashCode() -> int
+override StellarAdmin.Mcp.McpFieldDiff.ToString() -> string!
+static StellarAdmin.Mcp.McpChangeRequest.operator !=(StellarAdmin.Mcp.McpChangeRequest? left, StellarAdmin.Mcp.McpChangeRequest? right) -> bool
+static StellarAdmin.Mcp.McpChangeRequest.operator ==(StellarAdmin.Mcp.McpChangeRequest? left, StellarAdmin.Mcp.McpChangeRequest? right) -> bool
+static StellarAdmin.Mcp.McpFieldDiff.operator !=(StellarAdmin.Mcp.McpFieldDiff? left, StellarAdmin.Mcp.McpFieldDiff? right) -> bool
+static StellarAdmin.Mcp.McpFieldDiff.operator ==(StellarAdmin.Mcp.McpFieldDiff? left, StellarAdmin.Mcp.McpFieldDiff? right) -> bool
+StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity>.ApprovalExpiration.set -> void
+StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity>.ApprovalSummary.set -> void
+StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity>.RequireApproval.set -> void
+StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity>.RequireApprovalWhen(System.Func<StellarAdmin.Mcp.McpCreateApprovalContext<TEntity!>!, bool>! predicate) -> StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpCreateBuilder<TEntity>.RequireReason.set -> void
+StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity>.ApprovalExpiration.set -> void
+StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity>.ApprovalSummary.set -> void
+StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity>.RequireApproval.set -> void
+StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity>.RequireApprovalWhen(System.Func<StellarAdmin.Mcp.McpDeleteApprovalContext<TEntity!>!, bool>! predicate) -> StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpDeleteBuilder<TEntity>.RequireReason.set -> void
+StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity>.ApprovalExpiration.set -> void
+StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity>.ApprovalSummary.set -> void
+StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity>.RequireApproval.set -> void
+StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity>.RequireApprovalWhen(System.Func<StellarAdmin.Mcp.McpEditApprovalContext<TEntity!>!, bool>! predicate) -> StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreMcpEditBuilder<TEntity>.RequireReason.set -> void
+StellarAdmin.Mcp.IMcpApprovalStore
+StellarAdmin.Mcp.IMcpApprovalStore.AddAsync(StellarAdmin.Mcp.McpChangeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+StellarAdmin.Mcp.IMcpApprovalStore.GetAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<StellarAdmin.Mcp.McpChangeRequest?>!
+StellarAdmin.Mcp.IMcpApprovalStore.ListAsync(StellarAdmin.Mcp.McpApprovalStatus? status = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpChangeRequest!>!>!
+StellarAdmin.Mcp.IMcpApprovalStore.UpdateAsync(StellarAdmin.Mcp.McpChangeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+StellarAdmin.Mcp.InMemoryMcpApprovalStore
+StellarAdmin.Mcp.InMemoryMcpApprovalStore.AddAsync(StellarAdmin.Mcp.McpChangeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+StellarAdmin.Mcp.InMemoryMcpApprovalStore.GetAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<StellarAdmin.Mcp.McpChangeRequest?>!
+StellarAdmin.Mcp.InMemoryMcpApprovalStore.InMemoryMcpApprovalStore() -> void
+StellarAdmin.Mcp.InMemoryMcpApprovalStore.ListAsync(StellarAdmin.Mcp.McpApprovalStatus? status = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpChangeRequest!>!>!
+StellarAdmin.Mcp.InMemoryMcpApprovalStore.UpdateAsync(StellarAdmin.Mcp.McpChangeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+StellarAdmin.Mcp.McpApprovalStatus
+StellarAdmin.Mcp.McpApprovalStatus.Approved = 1 -> StellarAdmin.Mcp.McpApprovalStatus
+StellarAdmin.Mcp.McpApprovalStatus.Cancelled = 3 -> StellarAdmin.Mcp.McpApprovalStatus
+StellarAdmin.Mcp.McpApprovalStatus.Declined = 2 -> StellarAdmin.Mcp.McpApprovalStatus
+StellarAdmin.Mcp.McpApprovalStatus.Expired = 4 -> StellarAdmin.Mcp.McpApprovalStatus
+StellarAdmin.Mcp.McpApprovalStatus.Pending = 0 -> StellarAdmin.Mcp.McpApprovalStatus
+StellarAdmin.Mcp.McpChangeRequest
+StellarAdmin.Mcp.McpChangeRequest.AppliedRecordKey.get -> string?
+StellarAdmin.Mcp.McpChangeRequest.AppliedRecordKey.init -> void
+StellarAdmin.Mcp.McpChangeRequest.<Clone>$() -> StellarAdmin.Mcp.McpChangeRequest!
+StellarAdmin.Mcp.McpChangeRequest.CreatedAt.get -> System.DateTimeOffset
+StellarAdmin.Mcp.McpChangeRequest.CreatedAt.init -> void
+StellarAdmin.Mcp.McpChangeRequest.Equals(StellarAdmin.Mcp.McpChangeRequest? other) -> bool
+StellarAdmin.Mcp.McpChangeRequest.ExpiresAt.get -> System.DateTimeOffset?
+StellarAdmin.Mcp.McpChangeRequest.ExpiresAt.init -> void
+StellarAdmin.Mcp.McpChangeRequest.FieldDiffs.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpFieldDiff!>!
+StellarAdmin.Mcp.McpChangeRequest.FieldDiffs.init -> void
+StellarAdmin.Mcp.McpChangeRequest.GetEffectiveStatus(System.DateTimeOffset now) -> StellarAdmin.Mcp.McpApprovalStatus
+StellarAdmin.Mcp.McpChangeRequest.Id.get -> string!
+StellarAdmin.Mcp.McpChangeRequest.Id.init -> void
+StellarAdmin.Mcp.McpChangeRequest.McpChangeRequest() -> void
+StellarAdmin.Mcp.McpChangeRequest.Operation.get -> StellarAdmin.Mcp.McpMutationOperation
+StellarAdmin.Mcp.McpChangeRequest.Operation.init -> void
+StellarAdmin.Mcp.McpChangeRequest.OriginalFieldSnapshot.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string?>!
+StellarAdmin.Mcp.McpChangeRequest.OriginalFieldSnapshot.init -> void
+StellarAdmin.Mcp.McpChangeRequest.PayloadJson.get -> string?
+StellarAdmin.Mcp.McpChangeRequest.PayloadJson.init -> void
+StellarAdmin.Mcp.McpChangeRequest.Reason.get -> string?
+StellarAdmin.Mcp.McpChangeRequest.Reason.init -> void
+StellarAdmin.Mcp.McpChangeRequest.RecordKey.get -> string?
+StellarAdmin.Mcp.McpChangeRequest.RecordKey.init -> void
+StellarAdmin.Mcp.McpChangeRequest.RecordTitle.get -> string?
+StellarAdmin.Mcp.McpChangeRequest.RecordTitle.init -> void
+StellarAdmin.Mcp.McpChangeRequest.RequestedBy.get -> string?
+StellarAdmin.Mcp.McpChangeRequest.RequestedBy.init -> void
+StellarAdmin.Mcp.McpChangeRequest.Resource.get -> string!
+StellarAdmin.Mcp.McpChangeRequest.Resource.init -> void
+StellarAdmin.Mcp.McpChangeRequest.ResourceSingularLabel.get -> string!
+StellarAdmin.Mcp.McpChangeRequest.ResourceSingularLabel.init -> void
+StellarAdmin.Mcp.McpChangeRequest.ReviewComment.get -> string?
+StellarAdmin.Mcp.McpChangeRequest.ReviewComment.init -> void
+StellarAdmin.Mcp.McpChangeRequest.ReviewedAt.get -> System.DateTimeOffset?
+StellarAdmin.Mcp.McpChangeRequest.ReviewedAt.init -> void
+StellarAdmin.Mcp.McpChangeRequest.ReviewedBy.get -> string?
+StellarAdmin.Mcp.McpChangeRequest.ReviewedBy.init -> void
+StellarAdmin.Mcp.McpChangeRequest.Status.get -> StellarAdmin.Mcp.McpApprovalStatus
+StellarAdmin.Mcp.McpChangeRequest.Status.init -> void
+StellarAdmin.Mcp.McpChangeRequest.Summary.get -> string!
+StellarAdmin.Mcp.McpChangeRequest.Summary.init -> void
+StellarAdmin.Mcp.McpCreateApprovalContext<TEntity>
+StellarAdmin.Mcp.McpCreateApprovalContext<TEntity>.IsFieldProvided<TValue>(System.Linq.Expressions.Expression<System.Func<TEntity!, TValue>!>! selector) -> bool
+StellarAdmin.Mcp.McpCreateApprovalContext<TEntity>.Proposed.get -> TEntity!
+StellarAdmin.Mcp.McpCreateApprovalContext<TEntity>.ProvidedFields.get -> System.Collections.Generic.IReadOnlySet<string!>!
+StellarAdmin.Mcp.McpCreateApprovalContext<TEntity>.Reason.get -> string?
+StellarAdmin.Mcp.McpCreateApprovalContext<TEntity>.User.get -> System.Security.Claims.ClaimsPrincipal!
+StellarAdmin.Mcp.McpDeleteApprovalContext<TEntity>
+StellarAdmin.Mcp.McpDeleteApprovalContext<TEntity>.Entity.get -> TEntity!
+StellarAdmin.Mcp.McpDeleteApprovalContext<TEntity>.Reason.get -> string?
+StellarAdmin.Mcp.McpDeleteApprovalContext<TEntity>.User.get -> System.Security.Claims.ClaimsPrincipal!
+StellarAdmin.Mcp.McpEditApprovalContext<TEntity>
+StellarAdmin.Mcp.McpEditApprovalContext<TEntity>.IsFieldModified<TValue>(System.Linq.Expressions.Expression<System.Func<TEntity!, TValue>!>! selector) -> bool
+StellarAdmin.Mcp.McpEditApprovalContext<TEntity>.ModifiedFields.get -> System.Collections.Generic.IReadOnlySet<string!>!
+StellarAdmin.Mcp.McpEditApprovalContext<TEntity>.Original.get -> TEntity!
+StellarAdmin.Mcp.McpEditApprovalContext<TEntity>.Proposed.get -> TEntity!
+StellarAdmin.Mcp.McpEditApprovalContext<TEntity>.Reason.get -> string?
+StellarAdmin.Mcp.McpEditApprovalContext<TEntity>.User.get -> System.Security.Claims.ClaimsPrincipal!
+StellarAdmin.Mcp.McpFieldDiff
+StellarAdmin.Mcp.McpFieldDiff.After.get -> string?
+StellarAdmin.Mcp.McpFieldDiff.After.init -> void
+StellarAdmin.Mcp.McpFieldDiff.Before.get -> string?
+StellarAdmin.Mcp.McpFieldDiff.Before.init -> void
+StellarAdmin.Mcp.McpFieldDiff.<Clone>$() -> StellarAdmin.Mcp.McpFieldDiff!
+StellarAdmin.Mcp.McpFieldDiff.Deconstruct(out string! Field, out string? Before, out string? After) -> void
+StellarAdmin.Mcp.McpFieldDiff.Equals(StellarAdmin.Mcp.McpFieldDiff? other) -> bool
+StellarAdmin.Mcp.McpFieldDiff.Field.get -> string!
+StellarAdmin.Mcp.McpFieldDiff.Field.init -> void
+StellarAdmin.Mcp.McpFieldDiff.McpFieldDiff(string! Field, string? Before, string? After) -> void
+StellarAdmin.Mcp.McpMutationOperation
+StellarAdmin.Mcp.McpMutationOperation.Create = 0 -> StellarAdmin.Mcp.McpMutationOperation
+StellarAdmin.Mcp.McpMutationOperation.Delete = 2 -> StellarAdmin.Mcp.McpMutationOperation
+StellarAdmin.Mcp.McpMutationOperation.Update = 1 -> StellarAdmin.Mcp.McpMutationOperation
+StellarAdmin.Mcp.StellarAdminMcpBuilder.ApprovalsSidebarGroup.set -> void
+StellarAdmin.Mcp.StellarAdminMcpBuilder.DefaultApprovalExpiration.set -> void
+StellarAdmin.Mcp.StellarAdminMcpBuilder.EnableApprovalsUi.set -> void

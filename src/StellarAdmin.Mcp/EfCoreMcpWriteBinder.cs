@@ -22,7 +22,8 @@ internal static class EfCoreMcpWriteBinder
         string resourceSlug,
         JsonElement values,
         IReadOnlyList<ResolvedWriteField> allowedFields,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        ICollection<ResolvedWriteField>? appliedFields = null
     )
         where TEntity : class
     {
@@ -75,6 +76,7 @@ internal static class EfCoreMcpWriteBinder
         foreach (var (name, rawValue) in flattened)
         {
             var field = fieldsByName[name];
+            appliedFields?.Add(field);
 
             if (field.TargetEntityType is not null)
             {

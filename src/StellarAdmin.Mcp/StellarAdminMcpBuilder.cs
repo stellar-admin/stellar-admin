@@ -12,6 +12,34 @@ public sealed class StellarAdminMcpBuilder
     internal StellarAdminMcpBuilder(IServiceCollection services) => _services = services;
 
     /// <summary>
+    ///     Sets the optional sidebar group label for the built-in Approvals page.
+    /// </summary>
+    public string? ApprovalsSidebarGroup
+    {
+        set =>
+            _services.Configure<StellarAdminMcpOptions>(options =>
+                options.ApprovalsSidebarGroup = value
+            );
+    }
+
+    /// <summary>
+    ///     Sets the default expiration duration for staged change requests that do not specify a per-operation expiration.
+    /// </summary>
+    /// <value>
+    ///     The default expiration duration. The default is 24 hours.
+    /// </value>
+    public TimeSpan DefaultApprovalExpiration
+    {
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(value, TimeSpan.Zero);
+            _services.Configure<StellarAdminMcpOptions>(options =>
+                options.DefaultApprovalExpiration = value
+            );
+        }
+    }
+
+    /// <summary>
     ///     Sets the default number of records returned by <c>list_records</c> when a caller does not specify a page size.
     /// </summary>
     /// <value>
@@ -24,6 +52,21 @@ public sealed class StellarAdminMcpBuilder
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
             _services.Configure<StellarAdminMcpOptions>(options => options.DefaultPageSize = value);
         }
+    }
+
+    /// <summary>
+    ///     Sets whether the built-in Approvals page and sidebar link are registered in the admin panel.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> to register the Approvals inbox in the admin panel; otherwise <see langword="false" />.
+    ///     The default is <see langword="true" />.
+    /// </value>
+    public bool EnableApprovalsUi
+    {
+        set =>
+            _services.Configure<StellarAdminMcpOptions>(options =>
+                options.EnableApprovalsUi = value
+            );
     }
 
     /// <summary>

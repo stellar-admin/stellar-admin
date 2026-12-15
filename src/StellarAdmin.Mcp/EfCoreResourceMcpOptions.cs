@@ -60,29 +60,74 @@ internal sealed record EfCoreMcpExplicitWriteField(
 internal sealed class EfCoreMcpCreateOptions<TEntity>
     where TEntity : class
 {
+    internal TimeSpan? ApprovalExpiration { get; set; }
+
+    internal Func<McpCreateApprovalContext<TEntity>, bool>? ApprovalPredicate { get; set; }
+
+    internal Func<McpCreateApprovalContext<TEntity>, string>? ApprovalSummary { get; set; }
+
     internal List<object> AuthorizationMetadata { get; } = [];
 
     internal EfCoreCreateEvents<TEntity, TEntity>? Events { get; set; }
 
     internal EfCoreMcpWriteFieldSet Fields { get; } = new();
+
+    internal bool RequireApproval { get; set; }
+
+    internal bool RequireReason { get; set; }
+
+    internal string ApprovalMode =>
+        RequireApproval ? "always"
+        : ApprovalPredicate is not null ? "conditional"
+        : "never";
 }
 
 internal sealed class EfCoreMcpEditOptions<TEntity>
     where TEntity : class
 {
+    internal TimeSpan? ApprovalExpiration { get; set; }
+
+    internal Func<McpEditApprovalContext<TEntity>, bool>? ApprovalPredicate { get; set; }
+
+    internal Func<McpEditApprovalContext<TEntity>, string>? ApprovalSummary { get; set; }
+
     internal List<object> AuthorizationMetadata { get; } = [];
 
     internal EfCoreEditEvents<TEntity, TEntity>? Events { get; set; }
 
     internal EfCoreMcpWriteFieldSet Fields { get; } = new();
+
+    internal bool RequireApproval { get; set; }
+
+    internal bool RequireReason { get; set; }
+
+    internal string ApprovalMode =>
+        RequireApproval ? "always"
+        : ApprovalPredicate is not null ? "conditional"
+        : "never";
 }
 
 internal sealed class EfCoreMcpDeleteOptions<TEntity>
     where TEntity : class
 {
+    internal TimeSpan? ApprovalExpiration { get; set; }
+
+    internal Func<McpDeleteApprovalContext<TEntity>, bool>? ApprovalPredicate { get; set; }
+
+    internal Func<McpDeleteApprovalContext<TEntity>, string>? ApprovalSummary { get; set; }
+
     internal List<object> AuthorizationMetadata { get; } = [];
 
     internal EfCoreDeleteEvents<TEntity>? Events { get; set; }
+
+    internal bool RequireApproval { get; set; }
+
+    internal bool RequireReason { get; set; }
+
+    internal string ApprovalMode =>
+        RequireApproval ? "always"
+        : ApprovalPredicate is not null ? "conditional"
+        : "never";
 }
 
 internal sealed record EfCoreMcpSort(

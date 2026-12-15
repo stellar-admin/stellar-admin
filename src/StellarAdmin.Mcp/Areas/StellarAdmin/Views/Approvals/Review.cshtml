@@ -1,0 +1,195 @@
+@model ApprovalReviewViewModel
+@inject Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.StellarAdminFormsOptions> FormsOptions
+@{
+    var request = Model.Request;
+    var layout = FormsOptions.Value.SectionLayout;
+    ViewData["Title"] = $"Review {request.Id}";
+
+    BadgeVariant OperationBadge(McpMutationOperation op) => op switch
+    {
+        McpMutationOperation.Create => BadgeVariant.Default,
+        McpMutationOperation.Update => BadgeVariant.Secondary,
+        McpMutationOperation.Delete => BadgeVariant.Destructive,
+        _ => BadgeVariant.Outline,
+    };
+
+    BadgeVariant StatusBadge(McpApprovalStatus status) => status switch
+    {
+        McpApprovalStatus.Pending => BadgeVariant.Default,
+        McpApprovalStatus.Approved => BadgeVariant.Secondary,
+        McpApprovalStatus.Declined => BadgeVariant.Destructive,
+        _ => BadgeVariant.Outline,
+    };
+
+    var isPending = Model.EffectiveStatus == McpApprovalStatus.Pending;
+}
+
+<sa-page-container width="PageContainerWidth.Large" class="sa-resource-view" data-form-layout="@layout.ToString().ToLowerInvariant()">
+    <sa-page-header sticky="true">
+        <sa-page-header-title>@request.Summary</sa-page-header-title>
+        <div class="sa-page-summary" data-slot="page-summary">
+            <sa-badge variant="@OperationBadge(request.Operation)">@request.Operation</sa-badge>
+            <span class="sa-page-summary-separator" data-slot="page-summary-separator" aria-hidden="true">·</span>
+            <sa-badge variant="@StatusBadge(Model.EffectiveStatus)">@Model.EffectiveStatus</sa-badge>
+            <span class="sa-page-summary-separator" data-slot="page-summary-separator" aria-hidden="true">·</span>
+            <span class="sa-page-summary-text" data-slot="page-summary-text">@request.ResourceSingularLabel</span>
+            @if (!string.IsNullOrWhiteSpace(request.RecordKey))
+            {
+                <span class="sa-page-summary-separator" data-slot="page-summary-separator" aria-hidden="true">·</span>
+                <span class="sa-page-summary-text" data-slot="page-summary-text">#@request.RecordKey@(string.IsNullOrWhiteSpace(request.RecordTitle) ? "" : $" ({request.RecordTitle})")</span>
+            }
+            <span class="sa-page-summary-separator" data-slot="page-summary-separator" aria-hidden="true">·</span>
+            <span class="sa-page-summary-text" data-slot="page-summary-text">@request.Id</span>
+        </div>
+        <sa-page-header-actions>
+            <sa-link-button asp-action="Index" variant="ButtonVariant.Outline" data-slot="view-back">Back</sa-link-button>
+            @if (isPending)
+            {
+                <sa-button type="submit"
+                           form="approval-decision-form"
+                           formaction="@Url.Action("Decline", "Approvals", new { area = "StellarAdmin", id = request.Id })"
+                           variant="ButtonVariant.OutlineDestructive">
+                    Decline
+                </sa-button>
+                <sa-button type="submit"
+                           form="approval-decision-form"
+                           formaction="@Url.Action("Approve", "Approvals", new { area = "StellarAdmin", id = request.Id })"
+                           variant="@(request.Operation == McpMutationOperation.Delete ? ButtonVariant.Destructive : ButtonVariant.Default)">
+                    @(request.Operation == McpMutationOperation.Delete ? "Approve & Delete" : "Approve & Apply")
+                </sa-button>
+            }
+        </sa-page-header-actions>
+    </sa-page-header>
+
+    <sa-field-group>
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <sa-alert variant="AlertVariant.Destructive">
+                <sa-alert-title>Could not apply change</sa-alert-title>
+                <sa-alert-description>
+                    <p>@Model.ErrorMessage</p>
+                    @if (Model.ValidationErrors.Count > 0)
+                    {
+                        <ul>
+                            @foreach (var err in Model.ValidationErrors)
+                            {
+                                <li>@(string.IsNullOrWhiteSpace(err.Field) ? err.Message : $"{err.Field}: {err.Message}")</li>
+                            }
+                        </ul>
+                    }
+                </sa-alert-description>
+            </sa-alert>
+        }
+
+        @if (isPending && Model.StaleCheck.IsStale)
+        {
+            <sa-alert variant="AlertVariant.Destructive">
+                <sa-alert-title>Record changed since this proposal was staged</sa-alert-title>
+                <sa-alert-description>
+                    @if (Model.StaleCheck.RecordMissing)
+                    {
+                        <text>The target @request.ResourceSingularLabel record (#@request.RecordKey) no longer exists.</text>
+                    }
+                    else
+                    {
+                        <text>The following fields changed in the database after this request was staged: @string.Join(", ", Model.StaleCheck.ChangedFields).</text>
+                    }
+                </sa-alert-description>
+            </sa-alert>
+        }
+
+        <sa-form-section title="Request Details" description="Who proposed this change, when it was staged, and why.">
+            <sa-grid columns="2">
+                <sa-field class="sa-display-field">
+                    <sa-label>Requested by</sa-label>
+                    <div>@(request.RequestedBy ?? "MCP Agent")</div>
+                </sa-field>
+                <sa-field class="sa-display-field">
+                    <sa-label>Created</sa-label>
+                    <div>@request.CreatedAt.ToLocalTime().ToString("g")</div>
+                </sa-field>
+                @if (request.ExpiresAt is { } expiresAt)
+                {
+                    <sa-field class="sa-display-field">
+                        <sa-label>Expires</sa-label>
+                        <div>@expiresAt.ToLocalTime().ToString("g")</div>
+                    </sa-field>
+                }
+                @if (request.ReviewedAt is { } reviewedAt)
+                {
+                    <sa-field class="sa-display-field">
+                        <sa-label>Reviewed</sa-label>
+                        <div>@reviewedAt.ToLocalTime().ToString("g")@(string.IsNullOrWhiteSpace(request.ReviewedBy) ? "" : $" by {request.ReviewedBy}")</div>
+                    </sa-field>
+                }
+                @if (!string.IsNullOrWhiteSpace(request.AppliedRecordKey))
+                {
+                    <sa-field class="sa-display-field">
+                        <sa-label>Applied record key</sa-label>
+                        <div><code>@request.AppliedRecordKey</code></div>
+                    </sa-field>
+                }
+            </sa-grid>
+
+            @if (!string.IsNullOrWhiteSpace(request.Reason))
+            {
+                <sa-field class="sa-display-field">
+                    <sa-label>Agent's stated reason</sa-label>
+                    <div>@request.Reason</div>
+                </sa-field>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(request.ReviewComment))
+            {
+                <sa-field class="sa-display-field">
+                    <sa-label>Reviewer comment</sa-label>
+                    <div>@request.ReviewComment</div>
+                </sa-field>
+            }
+        </sa-form-section>
+
+        <sa-form-section title="Proposed Changes"
+                         description="@(request.Operation == McpMutationOperation.Create ? $"Fields to set on the new {request.ResourceSingularLabel} record." : request.Operation == McpMutationOperation.Update ? "Before and after values for each patched field." : $"Snapshot of the {request.ResourceSingularLabel} record scheduled for deletion.")">
+            <sa-data-grid items="request.FieldDiffs">
+                <sa-data-grid-column header="Field" sortable="false">
+                    <sa-data-grid-item-template>
+                        @{ var diff = Html.GridItem<McpFieldDiff>(); }
+                        <code>@diff.Field</code>
+                    </sa-data-grid-item-template>
+                </sa-data-grid-column>
+                @if (request.Operation != McpMutationOperation.Create)
+                {
+                    <sa-data-grid-column header="Before" sortable="false">
+                        <sa-data-grid-item-template>
+                            @{ var diff = Html.GridItem<McpFieldDiff>(); }
+                            @(diff.Before ?? "—")
+                        </sa-data-grid-item-template>
+                    </sa-data-grid-column>
+                }
+                @if (request.Operation != McpMutationOperation.Delete)
+                {
+                    <sa-data-grid-column header="After" sortable="false">
+                        <sa-data-grid-item-template>
+                            @{ var diff = Html.GridItem<McpFieldDiff>(); }
+                            @(diff.After ?? "—")
+                        </sa-data-grid-item-template>
+                    </sa-data-grid-column>
+                }
+            </sa-data-grid>
+        </sa-form-section>
+
+        @if (isPending)
+        {
+            <sa-form-section title="Decision"
+                             description="Approving re-validates and applies this change immediately. Declining leaves the database untouched.">
+                <form method="post" id="approval-decision-form">
+                    @Html.AntiForgeryToken()
+                    <sa-field>
+                        <sa-label for="review-comment">Reviewer comment (optional)</sa-label>
+                        <sa-textarea id="review-comment" name="comment" rows="2" placeholder="Add an optional note for the audit trail..."></sa-textarea>
+                    </sa-field>
+                </form>
+            </sa-form-section>
+        }
+    </sa-field-group>
+</sa-page-container>

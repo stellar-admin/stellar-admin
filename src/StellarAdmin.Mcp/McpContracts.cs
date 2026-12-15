@@ -15,6 +15,8 @@ internal interface IMcpResourceAdapter
 
     string? Description { get; }
 
+    bool HasApprovals { get; }
+
     Task<bool> AuthorizeAsync(
         ClaimsPrincipal user,
         IAuthorizationService authorizationService,
@@ -41,17 +43,36 @@ internal interface IMcpResourceAdapter
 
     Task<McpToolOutcome<McpMutationResult>> CreateAsync(
         JsonElement values,
+        string? reason,
+        ClaimsPrincipal user,
+        string? reviewBaseUrl,
         CancellationToken cancellationToken
     );
 
     Task<McpToolOutcome<McpMutationResult>> UpdateAsync(
         string key,
         JsonElement values,
+        string? reason,
+        ClaimsPrincipal user,
+        string? reviewBaseUrl,
         CancellationToken cancellationToken
     );
 
     Task<McpToolOutcome<McpMutationResult>> DeleteAsync(
         string key,
+        string? reason,
+        ClaimsPrincipal user,
+        string? reviewBaseUrl,
+        CancellationToken cancellationToken
+    );
+
+    Task<McpToolOutcome<McpMutationResult>> ApplyApprovedAsync(
+        McpChangeRequest request,
+        CancellationToken cancellationToken
+    );
+
+    Task<McpStaleCheckResult> CheckStaleAsync(
+        McpChangeRequest request,
         CancellationToken cancellationToken
     );
 }
@@ -102,7 +123,8 @@ internal sealed record McpResourceDescription(
     int MaxPageSize,
     IReadOnlyList<McpFieldDescription> Fields,
     McpWriteOperationDescription? Create = null,
-    McpWriteOperationDescription? Update = null
+    McpWriteOperationDescription? Update = null,
+    McpDeleteOperationDescription? Delete = null
 );
 
 internal sealed record McpScopeDescription(
@@ -129,7 +151,14 @@ internal sealed record McpFieldDescription(
 );
 
 internal sealed record McpWriteOperationDescription(
-    IReadOnlyList<McpWriteFieldDescription> Fields
+    IReadOnlyList<McpWriteFieldDescription> Fields,
+    string ApprovalMode = "never",
+    bool RequireReason = false
+);
+
+internal sealed record McpDeleteOperationDescription(
+    string ApprovalMode = "never",
+    bool RequireReason = false
 );
 
 internal sealed record McpWriteFieldDescription(
@@ -176,7 +205,37 @@ internal sealed record McpRecordResult(
 internal sealed record McpMutationResult(
     string Resource,
     string Status,
-    string Key,
-    string? Title,
-    JsonObject? Record
+    string? Key = null,
+    string? Title = null,
+    JsonObject? Record = null,
+    string? ChangeRequestId = null,
+    string? ReviewUrl = null,
+    string? Summary = null,
+    DateTimeOffset? ExpiresAt = null
+);
+
+internal sealed record McpStaleCheckResult(
+    bool IsStale,
+    bool RecordMissing,
+    IReadOnlyList<string> ChangedFields
+);
+
+internal sealed record McpChangeRequestResult(
+    string Id,
+    string Resource,
+    string Operation,
+    string Status,
+    string Summary,
+    string? RecordKey,
+    string? RecordTitle,
+    string? Reason,
+    string? RequestedBy,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? ExpiresAt,
+    DateTimeOffset? ReviewedAt,
+    string? ReviewedBy,
+    string? ReviewComment,
+    string? AppliedRecordKey,
+    string? ReviewUrl,
+    IReadOnlyList<McpFieldDiff> FieldDiffs
 );
