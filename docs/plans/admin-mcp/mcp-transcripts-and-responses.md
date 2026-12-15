@@ -628,6 +628,8 @@ When an `OperationsLead` adjusts `stockQuantity` on `products`, `RequireApproval
 }
 ```
 
+Note: `key` always reflects `ResourceOperationResult.Key`. For append-only versioned resources that call `EfCoreSaveContext.ReplaceWith(next)` in `OnUpdating`, `key` returns the newly created version's key rather than the superseded key.
+
 ## 5. Staged mutations and Approval Queue lifecycle
 
 ### Staged `update_record` returning a non-blocking receipt
@@ -746,6 +748,8 @@ When an `OperationsLead` adjusts `stockQuantity` on `products`, `RequireApproval
   "appliedAtUtc": "2026-12-08T09:41:12Z"
 }
 ```
+
+When an approved edit replaces the record key via `EfCoreSaveContext.ReplaceWith(next)`, this response also includes `"appliedRecordKey"` alongside the original `"key"`.
 
 **Outcome C — Declined by a human admin (`declined`):**
 

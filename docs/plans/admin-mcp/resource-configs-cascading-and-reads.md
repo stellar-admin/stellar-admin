@@ -9,11 +9,14 @@ Configuration flows strictly downward from the shared domain level (`resource.*`
 | Setting | Shared (`resource.*`) | UI override (`index.*` / UI actions) | MCP override (`mcp.*`) |
 | --- | --- | --- | --- |
 | **Identity & metadata** | `SingularLabel`, `PluralLabel`, `Description`, `UseKey`, `UseTitle` | `index.Title`, `index.Subtitle`, `SidebarItem` | `mcp.Description` (agent-tailored guidance) |
+| **Base query filtering** | `resource.Events(e => e.OnQuerying = ...)` cascades to all reads, lookups, writes, and deletes on both surfaces | Inherits `OnQuerying` automatically | Inherits `OnQuerying` automatically |
+| **Async validation** | `resource.UseValidator<T>()` and DI-registered `IResourceValidator<T>` cascade to both UI and MCP writes | Form-level `create.UseValidator<T>()` / `edit.UseValidator<T>()` | Runs automatically on MCP writes and before staging approvals |
 | **Scopes** | `resource.EnableScopes(...)` cascades to both UI and MCP | `index.EnableScopes(...)` replaces scopes for the UI index only | `mcp.EnableScopes(...)` replaces scopes for MCP only |
 | **Search** | `resource.EnableSearch(...)` cascades to both UI and MCP | `index.EnableSearch(...)` replaces search for the UI index only | `mcp.EnableSearch(...)` replaces search for MCP only |
 | **Authorization** | `resource.RequireAuthorization(...)` applies to both UI and MCP | UI-specific policies on views/actions if needed | `mcp.RequireAuthorization(...)` adds stricter requirements or uses an MCP policy |
 | **Fields & layout** | None (UI columns and MCP fields have different jobs) | `table.Columns(...)`, `card.Fields(...)`, `view.Fields(...)` | `mcp.Fields(...)` (explicit `AddAll().Exclude(...)` or `Add(...)`) |
-| **Mutations** | None (`UI != MCP`) | `resource.AllowCreate` / `AllowEdit` / `AllowDelete` (UI only) | `mcp.AllowCreate` / `AllowEdit` / `AllowDelete` (MCP only, read-only by default) |
+| **Mutations** | None (`UI != MCP`) | `resource.AllowCreate` / `AllowEdit` / `AllowDelete` (UI only) | `mcp.AllowCreate` / `AllowEdit` / `AllowDelete` (MCP only, read-only by default, mirrors `AllowDelete<THandler>()` and EF delete events) |
+| **Custom actions** | `resource.Actions(...)` defines shared handlers, `VisibleWhen`, forms, and authorization | Rendered in UI rows and page headers (`Display`, `Placement`, `Confirm`, `Form`) | Opt-in per action via `action.EnableMcp(...)` (never auto-exposed) |
 
 ## Scenario 1: Shared scopes and search cascading to both UI and MCP (`Product`)
 

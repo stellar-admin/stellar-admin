@@ -102,7 +102,7 @@ admin.AddEfCoreResource<Tag>(resource =>
 
 ## Scenario 9: Always-staged mutations with mandatory reason (`Product`)
 
-Sensitive catalog edits and deletes never touch the database directly when invoked by an AI agent. Instead, StellarAdmin validates the input immediately (running allowlists, `DataAnnotations`, and `OnUpdating` domain rules so invalid proposals fail fast with `isError: true`), then stages a pending change request in the Admin Panel Approvals inbox and returns a `pending_approval` receipt with a `reviewUrl`.
+Sensitive catalog edits and deletes never touch the database directly when invoked by an AI agent. Instead, StellarAdmin validates the input immediately (running allowlists, `DataAnnotations`, `IResourceValidator<Product>`, and `OnUpdating` domain rules so invalid proposals fail fast with `isError: true`), then stages a pending change request in the Admin Panel Approvals inbox and returns a `pending_approval` receipt with a `reviewUrl`.
 
 ```csharp
 admin.AddEfCoreResource<Product>(resource =>
@@ -260,7 +260,7 @@ public sealed class McpInviteUserHandler(
 {
     public async Task<ResourceOperationResult> CreateAsync(
         McpInviteUserModel model,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         var user = new ApplicationUser
         {
@@ -395,7 +395,7 @@ admin.AddEfCoreResource<Product>(resource =>
 
 ### Tier 3: Shared domain action promoted to a named MCP tool (`refund_order`)
 
-When a workflow involves irreversible financial side effects, external API calls, or state transitions, model it once as a typed resource action (shared between the Admin Panel and MCP) rather than exposing raw status field writes. In the Admin Panel it renders as a record action button plus confirmation dialog or Remote Sheet, while in MCP it can be promoted as a focused, strongly typed named tool (`refund_order`) with its own `destructiveHint: true` annotation and conditional approval policy.
+When a workflow involves irreversible financial side effects, external API calls, or state transitions, model it once as a custom resource action (`resource.Actions(...)`) using StellarAdmin's key-only `IRecordActionHandler<TResource, TInput>` contract rather than exposing raw status field writes. In the Admin Panel it renders as a record action button plus modal dialog (`action.Form(...)`), while in MCP it is explicitly opted in via `action.EnableMcp(...)` and promoted as a focused, strongly typed named tool (`refund_order`) with `destructiveHint: true` and a conditional approval policy.
 
 ```csharp
 public sealed class RefundOrderInput
@@ -409,22 +409,35 @@ public sealed class RefundOrderInput
     public bool RestockItems { get; set; } = true;
 }
 
-public sealed class RefundOrderAction(IPaymentGateway payments, ApplicationDbContext db)
-    : IResourceRecordAction<Order, RefundOrderInput>
+public sealed class RefundOrderHandler(IPaymentGateway payments, ApplicationDbContext db)
+    : IRecordActionHandler<Order, RefundOrderInput>
 {
     public async Task<ResourceActionResult> ExecuteAsync(
-        Order order,
-        RefundOrderInput input,
-        CancellationToken cancellationToken)
+        RecordActionContext<RefundOrderInput> context,
+        CancellationToken cancellationToken = default)
     {
-        if (order.Status is not (OrderStatus.Paid or OrderStatus.Shipped or OrderStatus.Delivered))
+        if (!int.TryParse(context.Key, out var orderId))
         {
-            return ResourceActionResult.Invalid("Only paid or fulfilled orders can be refunded.");
+            return ResourceActionResult.NotFound();
         }
 
+        var order = await db.Orders.FindAsync([orderId], cancellationToken);
+        if (order is null)
+        {
+            return ResourceActionResult.NotFound();
+        }
+
+        if (order.Status is not (OrderStatus.Paid or OrderStatus.Shipped or OrderStatus.Delivered))
+        {
+            return ResourceActionResult.ValidationFailed(
+                null,
+                "Only paid or fulfilled orders can be refunded.");
+        }
+
+        var input = context.Input;
         if (input.Amount > order.RefundableBalance)
         {
-            return ResourceActionResult.Invalid(
+            return ResourceActionResult.ValidationFailed(
                 nameof(input.Amount),
                 $"Refund amount ({input.Amount:0.00}) exceeds refundable balance ({order.RefundableBalance:0.00}).");
         }
@@ -433,13 +446,17 @@ public sealed class RefundOrderAction(IPaymentGateway payments, ApplicationDbCon
         order.RecordRefund(receipt.RefundId, input.Amount, input.Reason);
         await db.SaveChangesAsync(cancellationToken);
 
-        return ResourceActionResult.Succeeded(new
-        {
-            receipt.RefundId,
-            order.OrderNumber,
-            RefundedAmount = input.Amount,
-            RemainingBalance = order.RefundableBalance
-        });
+        // Proposed optional structured Data payload on ResourceActionResult.Success:
+        // the Admin Panel displays the toast message while MCP serializes Data as JSON.
+        return ResourceActionResult.Success(
+            $"Refunded ${input.Amount:0.00} on order #{order.OrderNumber}.",
+            data: new
+            {
+                receipt.RefundId,
+                order.OrderNumber,
+                RefundedAmount = input.Amount,
+                RemainingBalance = order.RefundableBalance
+            });
     }
 }
 ```
@@ -449,32 +466,39 @@ Registering the action on `Order` so it works in both the Admin Panel and MCP (p
 ```csharp
 admin.AddEfCoreResource<Order>(resource =>
 {
-    // Shared domain action (available to UI and eligible for MCP)
+    // Shared custom resource action (UI modal form + explicit opt-in for MCP)
     resource.Actions(actions =>
     {
-        actions.AddRecordAction<RefundOrderInput, RefundOrderAction>("refund", action =>
+        actions.AddRecordAction<RefundOrderInput, RefundOrderHandler>("refund", action =>
         {
-            action.Title = "Issue refund";
-            action.Description = "Issues a full or partial payment refund for a paid order via the payment gateway.";
+            action.Label = "Issue refund";
             action.Destructive = true;
             action.Icon = "rotate-ccw";
+            action.VisibleWhen(o => o.Status is OrderStatus.Paid or OrderStatus.Shipped or OrderStatus.Delivered);
 
-            // Admin Panel dialog / Remote Sheet fields
-            action.Fields(fields =>
+            // Admin Panel modal form fields (also defines the input schema for MCP)
+            action.Form(form =>
             {
-                fields.Add(i => i.Amount);
-                fields.Add(i => i.Reason);
-                fields.Add(i => i.RestockItems);
+                form.Title = "Issue refund";
+                form.Description = "Issues a full or partial payment refund for a paid order via the payment gateway.";
+                form.SubmitLabel = "Issue refund";
+                form.Fields(fields =>
+                {
+                    fields.Add(i => i.Amount);
+                    fields.Add(i => i.Reason).UseTextareaEditor();
+                    fields.Add(i => i.RestockItems);
+                });
             });
 
-            // Promote to a first-class named MCP tool with conditional approval over $100
+            // Explicitly opt into MCP as a named tool with conditional approval over $100
             action.EnableMcp(mcp =>
             {
                 mcp.ToolName = "refund_order";
+                mcp.Description = "Issues a full or partial payment refund for a paid order via the payment gateway.";
                 mcp.RequireAuthorization(policy => policy.RequireRole("Administrator", "SupportLead"));
                 mcp.RequireApprovalWhen(ctx => ctx.Input.Amount >= 100m);
                 mcp.ApprovalSummary = ctx =>
-                    $"Refund ${ctx.Input.Amount:0.00} on Order #{ctx.Record.OrderNumber} ({ctx.Input.Reason})";
+                    $"Refund ${ctx.Input.Amount:0.00} on order #{ctx.Key} ({ctx.Input.Reason})";
             });
         });
     });

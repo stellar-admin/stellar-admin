@@ -208,7 +208,7 @@ Both observability and approval persistence stay pluggable so Host Applications 
 ```csharp
 public sealed class DatabaseMcpAuditSink(ApplicationDbContext db) : IMcpAuditSink
 {
-    public async Task WriteAsync(McpAuditEntry entry, CancellationToken cancellationToken)
+    public async Task WriteAsync(McpAuditEntry entry, CancellationToken cancellationToken = default)
     {
         db.McpAuditLogs.Add(new McpAuditLog
         {
