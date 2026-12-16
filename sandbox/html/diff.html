@@ -878,6 +878,120 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Base (FieldDisplay-only) vs. Pair-aware tier comparison --------------- */
+  .sa-diff[data-tier="base"] .sa-diff-delta,
+  .sa-diff[data-tier="base"] .sa-diff-file-delta,
+  .sa-diff[data-tier="base"] .sa-diff-tag-sigil,
+  .sa-diff[data-tier="base"] [data-only="pair-aware"] {
+    display: none !important;
+  }
+
+  .sa-diff[data-tier="pair-aware"] [data-only="base"] {
+    display: none !important;
+  }
+
+  .sa-diff[data-tier="base"] del.sa-diff-del,
+  .sa-diff[data-tier="base"] ins.sa-diff-ins {
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+    padding: 0;
+  }
+
+  .sa-diff[data-tier="base"] .sa-diff-tag[data-change="added"],
+  .sa-diff[data-tier="base"] .sa-diff-tag[data-change="removed"] {
+    background: var(--sa-color-surface-sunken);
+    border-color: var(--sa-color-line);
+    color: var(--sa-color-ink-muted);
+    text-decoration: none;
+  }
+
+  .sa-diff[data-tier="base"] .sa-diff-code-line[data-line="del"],
+  .sa-diff[data-tier="base"] .sa-diff-code-line[data-line="add"] {
+    background: transparent;
+    color: inherit;
+  }
+
+  .sa-diff[data-tier="base"] .sa-diff-code-sigil {
+    visibility: hidden;
+  }
+
+  /* In Unified/Inline, Base mode stacks plain Before & After instead of merged pair-aware blocks */
+  .sa-diff[data-tier="base"] .sa-diff-unified {
+    display: none !important;
+  }
+
+  .sa-diff[data-tier="base"][data-view="unified"] .sa-diff-field[data-has-unified="true"] .sa-diff-before,
+  .sa-diff[data-tier="base"][data-view="unified"] .sa-diff-field[data-has-unified="true"] .sa-diff-after,
+  .sa-diff[data-tier="base"][data-view="inline"] .sa-diff-field[data-has-unified="true"] .sa-diff-before,
+  .sa-diff[data-tier="base"][data-view="inline"] .sa-diff-field[data-has-unified="true"] .sa-diff-after {
+    display: flex;
+  }
+
+  /* Dictionary / Key-Value list (Base) & Nested Diff (Pair-aware) */
+  .sa-diff-kv-list {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: calc(1 * var(--sa-unit)) calc(3 * var(--sa-unit));
+    margin: 0;
+    font-size: var(--sa-text-xs);
+  }
+
+  .sa-diff-kv-list dt {
+    font-family: var(--sa-font-mono);
+    color: var(--sa-color-ink-muted);
+  }
+
+  .sa-diff-kv-list dd {
+    margin: 0;
+    color: var(--sa-color-ink);
+  }
+
+  .sa-diff-nested {
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-box);
+    overflow: hidden;
+    background: var(--sa-color-surface);
+  }
+
+  .sa-diff-nested-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+    font-size: var(--sa-text-xs);
+  }
+
+  .sa-diff-nested-row:last-child {
+    border-bottom: 0;
+  }
+
+  .sa-diff-nested-key {
+    padding: calc(1.25 * var(--sa-unit)) calc(2 * var(--sa-unit));
+    font-family: var(--sa-font-mono);
+    color: var(--sa-color-ink-muted);
+    background: var(--sa-color-surface-subtle);
+    border-right: var(--sa-border-width) solid var(--sa-color-line);
+  }
+
+  .sa-diff-nested-val {
+    padding: calc(1.25 * var(--sa-unit)) calc(2 * var(--sa-unit));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(1.5 * var(--sa-unit));
+  }
+
+  .sa-diff-nested-row[data-change="added"] .sa-diff-nested-val {
+    background: var(--_add-bg);
+    color: var(--_add-fg);
+  }
+
+  .sa-diff-nested-row[data-change="removed"] .sa-diff-nested-val {
+    background: var(--_rem-bg);
+    color: var(--_rem-fg);
+    text-decoration: line-through;
+  }
+
   /* Responsive collapse for Split view ------------------------------------- */
   @media (max-width: 720px) {
     .sa-diff-col-head {
@@ -1053,6 +1167,35 @@ body {
   gap: 8px;
 }
 
+.proto-tier-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: var(--sa-radius-container);
+  border: var(--sa-border-width) solid color-mix(in oklab, var(--sa-color-accent) 32%, var(--sa-color-line));
+  background: color-mix(in oklab, var(--sa-color-accent) 7%, var(--sa-color-surface));
+  font-size: 0.8125rem;
+}
+
+.proto-tier-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.proto-tier-copy strong {
+  color: var(--sa-color-ink);
+  font-weight: 600;
+}
+
+.proto-tier-copy span {
+  color: var(--sa-color-ink-muted);
+  font-size: 0.75rem;
+}
+
 .proto-media-panel {
   padding: 16px;
   background: var(--sa-color-surface);
@@ -1190,7 +1333,18 @@ body {
       </div>
     </div>
 
-    <div class="sa-diff" id="live-diff" data-view="split" data-emphasis="wash" data-show-unchanged="false">
+    <div class="proto-tier-bar" role="region" aria-label="Diff capability comparison">
+      <div class="proto-tier-copy">
+        <strong id="tier-title">Base built-in diffs (v1 — FieldDisplay only)</strong>
+        <span id="tier-desc">Reuses existing FieldDisplays for Before &amp; After with zero pair-aware diff code: plain tags, plain prose, raw JSON, side-by-side images, and plain key/value dictionaries.</span>
+      </div>
+      <div class="sa-diff-switcher" role="group" aria-label="Diff tier">
+        <button type="button" class="sa-diff-switcher-btn" data-set-tier="base" aria-pressed="true">Base (v1)</button>
+        <button type="button" class="sa-diff-switcher-btn" data-set-tier="pair-aware" aria-pressed="false">Pair-aware (Future)</button>
+      </div>
+    </div>
+
+    <div class="sa-diff" id="live-diff" data-view="split" data-tier="base" data-emphasis="wash" data-show-unchanged="false">
       <div class="sa-diff-header" data-slot="diff-header">
         <div class="sa-diff-summary">
           <span class="sa-diff-stat" data-change="modified"><span class="sa-diff-stat-dot"></span>10 modified</span>
@@ -1366,15 +1520,15 @@ body {
               <div class="sa-diff-tags">
                 <span class="sa-diff-tag">Glacier Hike</span>
                 <span class="sa-diff-tag">Base Camp</span>
-                <span class="sa-diff-tag" data-change="removed">− Kayaking</span>
+                <span class="sa-diff-tag" data-change="removed"><span class="sa-diff-tag-sigil">− </span>Kayaking</span>
               </div>
             </div>
             <div class="sa-diff-after">
               <div class="sa-diff-tags">
                 <span class="sa-diff-tag">Glacier Hike</span>
                 <span class="sa-diff-tag">Base Camp</span>
-                <span class="sa-diff-tag" data-change="added">+ El Chaltén</span>
-                <span class="sa-diff-tag" data-change="added">+ Ice Trekking</span>
+                <span class="sa-diff-tag" data-change="added"><span class="sa-diff-tag-sigil">+ </span>El Chaltén</span>
+                <span class="sa-diff-tag" data-change="added"><span class="sa-diff-tag-sigil">+ </span>Ice Trekking</span>
               </div>
             </div>
             <div class="sa-diff-unified">
@@ -1471,6 +1625,69 @@ body {
                 <div class="sa-diff-code-line" data-line="add"><span class="sa-diff-code-ln">4</span><span class="sa-diff-code-sigil">+</span><span>  "depositPercent": 25,</span></div>
                 <div class="sa-diff-code-line"><span class="sa-diff-code-ln">5</span><span class="sa-diff-code-sigil"> </span><span>  "currency": "USD"</span></div>
                 <div class="sa-diff-code-line"><span class="sa-diff-code-ln">6</span><span class="sa-diff-code-sigil"> </span><span>}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10b. Dictionary / Key-Value Metadata -->
+        <div class="sa-diff-field" data-change="modified" data-kind="dictionary" data-has-unified="true">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Metadata</span>
+            </div>
+            <span class="sa-diff-label-meta">metadata</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before">
+              <dl class="sa-diff-kv-list" data-only="base">
+                <dt>season</dt><dd>Winter</dd>
+                <dt>region</dt><dd>Santa Cruz</dd>
+                <dt>permitZone</dt><dd>South</dd>
+              </dl>
+              <div class="sa-diff-nested" data-only="pair-aware">
+                <div class="sa-diff-nested-row" data-change="modified">
+                  <div class="sa-diff-nested-key">season</div>
+                  <div class="sa-diff-nested-val"><del class="sa-diff-del">Winter</del></div>
+                </div>
+                <div class="sa-diff-nested-row" data-change="removed">
+                  <div class="sa-diff-nested-key">permitZone</div>
+                  <div class="sa-diff-nested-val">− South</div>
+                </div>
+              </div>
+            </div>
+            <div class="sa-diff-after">
+              <dl class="sa-diff-kv-list" data-only="base">
+                <dt>season</dt><dd>Spring</dd>
+                <dt>region</dt><dd>Santa Cruz</dd>
+                <dt>difficulty</dt><dd>Alpine</dd>
+              </dl>
+              <div class="sa-diff-nested" data-only="pair-aware">
+                <div class="sa-diff-nested-row" data-change="modified">
+                  <div class="sa-diff-nested-key">season</div>
+                  <div class="sa-diff-nested-val"><ins class="sa-diff-ins">Spring</ins></div>
+                </div>
+                <div class="sa-diff-nested-row" data-change="added">
+                  <div class="sa-diff-nested-key">difficulty</div>
+                  <div class="sa-diff-nested-val">+ Alpine</div>
+                </div>
+              </div>
+            </div>
+            <div class="sa-diff-unified">
+              <div class="sa-diff-nested">
+                <div class="sa-diff-nested-row" data-change="modified">
+                  <div class="sa-diff-nested-key">season</div>
+                  <div class="sa-diff-nested-val"><del class="sa-diff-del">Winter</del> <span>→</span> <ins class="sa-diff-ins">Spring</ins></div>
+                </div>
+                <div class="sa-diff-nested-row" data-change="removed">
+                  <div class="sa-diff-nested-key">permitZone</div>
+                  <div class="sa-diff-nested-val">− South</div>
+                </div>
+                <div class="sa-diff-nested-row" data-change="added">
+                  <div class="sa-diff-nested-key">difficulty</div>
+                  <div class="sa-diff-nested-val">+ Alpine</div>
+                </div>
               </div>
             </div>
           </div>
@@ -1600,7 +1817,7 @@ body {
                 <span class="sa-diff-file-icon">PDF</span>
                 <div class="sa-diff-file-meta">
                   <span class="sa-diff-file-name">patagonia-packing-v3.pdf</span>
-                  <span class="sa-diff-file-size">1.8 MB (+600 KB)</span>
+                  <span class="sa-diff-file-size">1.8 MB<span class="sa-diff-file-delta"> (+600 KB)</span></span>
                 </div>
               </div>
             </div>
@@ -1999,6 +2216,31 @@ body {
   if (params.get('mode') === 'dark') {
     root.classList.add('dark');
   }
+
+  // Tier switcher (Base FieldDisplay-only vs. Pair-aware)
+  const tierTitle = document.getElementById('tier-title');
+  const tierDesc = document.getElementById('tier-desc');
+  const tierCopy = {
+    base: {
+      title: 'Base built-in diffs (v1 — FieldDisplay only)',
+      desc: 'Reuses existing FieldDisplays for Before & After with zero pair-aware diff code: plain tags, plain prose, raw JSON, side-by-side images, and plain key/value dictionaries.'
+    },
+    'pair-aware': {
+      title: 'Pair-aware diffs (Future — FieldDiffDisplay)',
+      desc: 'Adds numeric deltas, +/- tag set diffs, word-level prose highlights, line-numbered JSON diffs, nested dictionary diffs, wipe-slider images, and file size deltas.'
+    }
+  };
+  document.querySelectorAll('[data-set-tier]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tier = btn.getAttribute('data-set-tier');
+      liveDiff.setAttribute('data-tier', tier);
+      document.querySelectorAll('[data-set-tier]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      tierTitle.textContent = tierCopy[tier].title;
+      tierDesc.textContent = tierCopy[tier].desc;
+    });
+  });
 
   // View switcher
   document.querySelectorAll('[data-set-view]').forEach(btn => {
