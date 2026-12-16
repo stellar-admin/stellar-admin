@@ -178,3 +178,32 @@ StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity>.AllowDelete(Syst
 StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity>
 StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity>.Events(System.Action<StellarAdmin.EntityFrameworkCore.EfCoreDeleteEvents<TEntity!>!>! configure) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity!>!
 StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity>.UseEvents<TEvents>() -> StellarAdmin.EntityFrameworkCore.EfCoreResourceDeleteBuilder<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreEntityContext<TEntity>
+StellarAdmin.EntityFrameworkCore.EfCoreEntityContext<TEntity>.Db.get -> Microsoft.EntityFrameworkCore.DbContext!
+StellarAdmin.EntityFrameworkCore.EfCoreEntityContext<TEntity>.Entity.get -> TEntity!
+StellarAdmin.EntityFrameworkCore.EfCoreEntityContext<TEntity>.Services.get -> System.IServiceProvider!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnCreated.get -> System.Func<StellarAdmin.EntityFrameworkCore.EfCoreEntityContext<TEntity!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnCreated.set -> void
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnCreating.get -> System.Func<StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnCreating.set -> void
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnDeleted.get -> System.Func<StellarAdmin.EntityFrameworkCore.EfCoreDeleteContext<TEntity!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnDeleted.set -> void
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnDeleting.get -> System.Func<StellarAdmin.EntityFrameworkCore.EfCoreDeletingContext<TEntity!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnDeleting.set -> void
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnUpdated.get -> System.Func<StellarAdmin.EntityFrameworkCore.EfCoreEntityContext<TEntity!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnUpdated.set -> void
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnUpdating.get -> System.Func<StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.OnUpdating.set -> void
+virtual StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.CreatedAsync(StellarAdmin.EntityFrameworkCore.EfCoreEntityContext<TEntity!>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+virtual StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.CreatingAsync(StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity!>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+virtual StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.DeletedAsync(StellarAdmin.EntityFrameworkCore.EfCoreDeleteContext<TEntity!>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+virtual StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.DeletingAsync(StellarAdmin.EntityFrameworkCore.EfCoreDeletingContext<TEntity!>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+virtual StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.UpdatedAsync(StellarAdmin.EntityFrameworkCore.EfCoreEntityContext<TEntity!>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+virtual StellarAdmin.EntityFrameworkCore.EfCoreResourceEvents<TEntity>.UpdatingAsync(StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity!>! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity>
+StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity>.Entry.get -> Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity>.Fail(string! message) -> void
+StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity>.Fail(string? fieldName, string! message) -> void
+StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity>.Fail<TValue>(System.Linq.Expressions.Expression<System.Func<TEntity!, TValue>!>! field, string! message) -> void
+StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity>.Handled() -> void
+StellarAdmin.EntityFrameworkCore.EfCoreSaveContext<TEntity>.ReplaceWith(TEntity! replacement) -> void

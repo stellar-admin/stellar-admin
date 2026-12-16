@@ -23,6 +23,22 @@ internal static class ProductResourceRegistration
                     ? product.Category.Name + " / " + product.Name
                     : product.Name
             );
+            resource.Events(events =>
+                // Compares the stored price with the new one across both admin forms and MCP writes
+                events.OnUpdating = (context, _) =>
+                {
+                    var original = context.Entry.Property(product => product.Price).OriginalValue;
+                    if (original > 0 && context.Entity.Price < original / 2m)
+                    {
+                        context.Fail(
+                            product => product.Price,
+                            "The price can't drop by more than half in one change."
+                        );
+                    }
+
+                    return Task.CompletedTask;
+                }
+            );
             resource.SidebarItem(item =>
             {
                 item.Group = "Commerce";
@@ -58,23 +74,6 @@ internal static class ProductResourceRegistration
                 edit =>
                 {
                     edit.Events(events =>
-                    {
-                        // Compares the stored price with the new one, and rejects the save with an error on the field
-                        events.OnUpdating = (context, _) =>
-                        {
-                            var original = context
-                                .Entry.Property(product => product.Price)
-                                .OriginalValue;
-                            if (context.Entity.Price < original / 2)
-                            {
-                                context.Fail(
-                                    model => model.Product.Price,
-                                    "The price can't drop by more than half in one change."
-                                );
-                            }
-
-                            return Task.CompletedTask;
-                        };
                         events.OnUpdated = (context, _) =>
                         {
                             context
@@ -82,8 +81,8 @@ internal static class ProductResourceRegistration
                                 .Success($"{context.Entity.Name} changed: {context.Model.Reason}");
 
                             return Task.CompletedTask;
-                        };
-                    });
+                        }
+                    );
                     // The stored price, also after a rejected save
                     edit.Summary(summary =>
                     {
@@ -266,34 +265,6 @@ internal static class ProductResourceRegistration
                             product => product.Tags,
                             f => f.Description = "Replacement list of tag IDs."
                         );
-                    });
-                    edit.Events(events =>
-                    {
-                        events.OnUpdating = (context, _) =>
-                        {
-                            if (context.Entity.Price <= 0)
-                            {
-                                context.Fail(
-                                    product => product.Price,
-                                    "Price must be greater than zero."
-                                );
-                            }
-                            else
-                            {
-                                var originalPrice = context.Entry.OriginalValues.GetValue<decimal>(
-                                    nameof(Product.Price)
-                                );
-                                if (originalPrice > 0 && context.Entity.Price < originalPrice / 2m)
-                                {
-                                    context.Fail(
-                                        product => product.Price,
-                                        "Price cannot drop by more than 50% in a single change."
-                                    );
-                                }
-                            }
-
-                            return Task.CompletedTask;
-                        };
                     });
                 });
                 mcp.AllowDelete(delete =>

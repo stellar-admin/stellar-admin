@@ -95,19 +95,19 @@ public partial class McpStagedApprovalsTests : IAsyncDisposable
         );
         var missingReasonPayload = ParseToolPayload(missingReason, out var missingIsError);
 
-        // Act - violates OnUpdating (>50% drop) even with reason
-        var invalidDrop = await CallToolAsync(
+        // Act - violates [Range(0.01, 1_000_000)] DataAnnotations validation even with reason
+        var invalidPrice = await CallToolAsync(
             _client,
             "update_record",
             new
             {
                 resource = "approval-products",
                 key = "1",
-                values = new { price = 10.00 },
-                reason = "Clearance sale",
+                values = new { price = 0.00 },
+                reason = "Free giveaway",
             }
         );
-        var invalidDropPayload = ParseToolPayload(invalidDrop, out var invalidIsError);
+        var invalidPricePayload = ParseToolPayload(invalidPrice, out var invalidIsError);
 
         // Assert - neither created a pending request
         await Assert.That(missingIsError).IsTrue();
@@ -117,7 +117,7 @@ public partial class McpStagedApprovalsTests : IAsyncDisposable
 
         await Assert.That(invalidIsError).IsTrue();
         await Assert
-            .That(invalidDropPayload.GetProperty("error").GetString())
+            .That(invalidPricePayload.GetProperty("error").GetString())
             .IsEqualTo("validation_failed");
 
         var store = _app.Services.GetRequiredService<IMcpApprovalStore>();

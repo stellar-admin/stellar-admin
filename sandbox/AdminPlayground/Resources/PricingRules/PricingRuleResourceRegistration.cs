@@ -44,13 +44,88 @@ internal static class PricingRuleResourceRegistration
         {
             resource.UseTitle(rule => rule.Name);
             resource.Events(events =>
+            {
                 events.OnQuerying = (context, _) =>
                 {
                     context.Query = context.Query.Where(rule => !rule.IsArchive && !rule.IsDeleted);
 
                     return Task.CompletedTask;
-                }
-            );
+                };
+                events.OnCreating = (context, _) =>
+                {
+                    var id = Guid.NewGuid();
+
+                    context.Entity.Id = id;
+                    context.Entity.RuleId = id;
+                    context.Entity.Name = context.Entity.Name.Trim();
+                    context.Entity.Carriers = PricingRuleFormatting.NormalizeCodes(
+                        context.Entity.Carriers
+                    );
+                    context.Entity.Markets = PricingRuleFormatting.NormalizeCodes(
+                        context.Entity.Markets
+                    );
+                    context.Entity.IsArchive = false;
+                    context.Entity.IsDeleted = false;
+                    context.Entity.UserName = GetUserName(context.Services);
+                    context.Entity.DateChanged = DateTime.UtcNow;
+                    context.Entity.Notes = context.Entity.Notes.Trim();
+
+                    return Task.CompletedTask;
+                };
+                events.OnUpdating = (context, _) =>
+                {
+                    var current = context.Entity;
+                    var next = new PricingRule
+                    {
+                        Id = Guid.NewGuid(),
+                        RuleId = current.RuleId,
+                        Name = current.Name.Trim(),
+                        Carriers = PricingRuleFormatting.NormalizeCodes(current.Carriers),
+                        Markets = PricingRuleFormatting.NormalizeCodes(current.Markets),
+                        Active = current.Active,
+                        Options = current.Options,
+                        IsArchive = false,
+                        IsDeleted = false,
+                        UserName = GetUserName(context.Services),
+                        DateChanged = DateTime.UtcNow,
+                        Notes = current.Notes.Trim(),
+                    };
+
+                    context.Entry.CurrentValues.SetValues(context.Entry.OriginalValues);
+                    current.IsArchive = true;
+
+                    context.Db.Add(next);
+                    context.ReplaceWith(next);
+
+                    return Task.CompletedTask;
+                };
+                events.OnDeleting = async (context, cancellationToken) =>
+                {
+                    var current = context.Entity;
+                    current.IsArchive = true;
+
+                    context.Db.Add(
+                        new PricingRule
+                        {
+                            Id = Guid.NewGuid(),
+                            RuleId = current.RuleId,
+                            Name = current.Name,
+                            Carriers = current.Carriers,
+                            Markets = current.Markets,
+                            Active = current.Active,
+                            Options = current.Options,
+                            IsArchive = false,
+                            IsDeleted = true,
+                            UserName = GetUserName(context.Services),
+                            DateChanged = DateTime.UtcNow,
+                            Notes = "Deleted via admin panel",
+                        }
+                    );
+
+                    await context.Db.SaveChangesAsync(cancellationToken);
+                    context.Handled();
+                };
+            });
             resource.SidebarItem(item =>
             {
                 item.Group = "Commerce";
@@ -228,73 +303,19 @@ internal static class PricingRuleResourceRegistration
             );
 
             resource.AllowCreate(create =>
-            {
-                create.Events(events =>
-                    events.OnCreating = (context, _) =>
-                    {
-                        var id = Guid.NewGuid();
-
-                        context.Entity.Id = id;
-                        context.Entity.RuleId = id;
-                        context.Entity.Name = context.Entity.Name.Trim();
-                        context.Entity.Carriers = PricingRuleFormatting.NormalizeCodes(
-                            context.Entity.Carriers
-                        );
-                        context.Entity.Markets = PricingRuleFormatting.NormalizeCodes(
-                            context.Entity.Markets
-                        );
-                        context.Entity.IsArchive = false;
-                        context.Entity.IsDeleted = false;
-                        context.Entity.UserName = GetUserName(context.Services);
-                        context.Entity.DateChanged = DateTime.UtcNow;
-                        context.Entity.Notes = context.Entity.Notes.Trim();
-
-                        return Task.CompletedTask;
-                    }
-                );
-
-                create.Fields(fields => ConfigureFormFields(fields, isEdit: false));
-            });
+                create.Fields(fields => ConfigureFormFields(fields, isEdit: false))
+            );
 
             resource.AllowEdit(edit =>
             {
                 edit.Events(events =>
-                {
                     events.OnLoaded = (context, _) =>
                     {
                         context.Entity.Notes = string.Empty;
 
                         return Task.CompletedTask;
-                    };
-
-                    events.OnUpdating = (context, _) =>
-                    {
-                        var current = context.Entity;
-                        var next = new PricingRule
-                        {
-                            Id = Guid.NewGuid(),
-                            RuleId = current.RuleId,
-                            Name = current.Name.Trim(),
-                            Carriers = PricingRuleFormatting.NormalizeCodes(current.Carriers),
-                            Markets = PricingRuleFormatting.NormalizeCodes(current.Markets),
-                            Active = current.Active,
-                            Options = current.Options,
-                            IsArchive = false,
-                            IsDeleted = false,
-                            UserName = GetUserName(context.Services),
-                            DateChanged = DateTime.UtcNow,
-                            Notes = current.Notes.Trim(),
-                        };
-
-                        context.Entry.CurrentValues.SetValues(context.Entry.OriginalValues);
-                        current.IsArchive = true;
-
-                        context.Db.Add(next);
-                        context.ReplaceWith(next);
-
-                        return Task.CompletedTask;
-                    };
-                });
+                    }
+                );
 
                 edit.Fields(fields => ConfigureFormFields(fields, isEdit: true));
 
@@ -309,35 +330,6 @@ internal static class PricingRuleResourceRegistration
                 delete.Message =
                     "This archives the current version and records a deleted tombstone version. History is preserved.";
                 delete.ConfirmLabel = "Delete rule";
-
-                delete.Events(events =>
-                    events.OnDeleting = async (context, cancellationToken) =>
-                    {
-                        var current = context.Entity;
-                        current.IsArchive = true;
-
-                        context.Db.Add(
-                            new PricingRule
-                            {
-                                Id = Guid.NewGuid(),
-                                RuleId = current.RuleId,
-                                Name = current.Name,
-                                Carriers = current.Carriers,
-                                Markets = current.Markets,
-                                Active = current.Active,
-                                Options = current.Options,
-                                IsArchive = false,
-                                IsDeleted = true,
-                                UserName = GetUserName(context.Services),
-                                DateChanged = DateTime.UtcNow,
-                                Notes = "Deleted via admin panel",
-                            }
-                        );
-
-                        await context.Db.SaveChangesAsync(cancellationToken);
-                        context.Handled();
-                    }
-                );
             });
 
             resource.Actions(actions =>

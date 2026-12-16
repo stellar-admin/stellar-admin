@@ -310,7 +310,7 @@ public sealed class EfCoreResourceBuilder<TEntity>
     }
 
     /// <summary>
-    ///     Configures the events that run when the resource queries its entities.
+    ///     Configures the events that run when the resource queries or saves its entities.
     /// </summary>
     /// <param name="configure">A delegate that sets the events' delegates.</param>
     /// <returns>The builder, so that calls can be chained.</returns>

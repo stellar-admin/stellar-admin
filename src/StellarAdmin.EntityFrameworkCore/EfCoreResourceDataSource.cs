@@ -73,6 +73,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         CancellationToken cancellationToken
     )
     {
+        var resourceEvents = efCoreOptions.Value.Events.GetEvents(services);
         var entity = (TEntity)form.GetEntity(model!);
         var (context, failed) = await SaveAsync(
             _ =>
@@ -88,6 +89,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             ResourceValidationOperation.Create,
             _resourceOptions.Create?.ValidatorTypes ?? [],
             events is null ? null : events.CreatingAsync,
+            resourceEvents is null ? null : resourceEvents.CreatingAsync,
             cancellationToken
         );
         if (failed is not null)
@@ -102,6 +104,19 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
 
         var savedEntity = context!.SavedEntity;
         var savedModel = GetSavedModel(context, form);
+        if (resourceEvents is not null)
+        {
+            await RunSavedEventAsync(
+                () =>
+                    resourceEvents.CreatedAsync(
+                        new(Db, savedEntity, services),
+                        cancellationToken
+                    ),
+                "created",
+                cancellationToken
+            );
+        }
+
         if (events is not null)
         {
             await RunSavedEventAsync(
@@ -127,10 +142,11 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         CancellationToken cancellationToken
     )
     {
+        var resourceEvents = efCoreOptions.Value.Events.GetEvents(services);
         TEntity? deletedEntity;
         try
         {
-            if (events is null)
+            if (events is null && resourceEvents is null)
             {
                 var entity = await FindEntityByKeyAsync(id, cancellationToken);
                 if (entity is null)
@@ -154,10 +170,28 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                     }
 
                     var context = new EfCoreDeletingContext<TEntity>(Db, entity, services);
-                    await events.DeletingAsync(context, ct);
-                    if (context.Errors.Count > 0)
+                    if (events is not null)
                     {
-                        return (entity, ResourceOperationResult.ValidationFailed(context.Errors));
+                        await events.DeletingAsync(context, ct);
+                        if (context.Errors.Count > 0)
+                        {
+                            return (
+                                entity,
+                                ResourceOperationResult.ValidationFailed(context.Errors)
+                            );
+                        }
+                    }
+
+                    if (resourceEvents is not null && !context.IsHandled)
+                    {
+                        await resourceEvents.DeletingAsync(context, ct);
+                        if (context.Errors.Count > 0)
+                        {
+                            return (
+                                entity,
+                                ResourceOperationResult.ValidationFailed(context.Errors)
+                            );
+                        }
                     }
 
                     if (!context.IsHandled)
@@ -205,11 +239,23 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             throw;
         }
 
-        await RunSavedEventAsync(
-            () => events.DeletedAsync(new(Db, deletedEntity, services), cancellationToken),
-            "deleted",
-            cancellationToken
-        );
+        if (resourceEvents is not null)
+        {
+            await RunSavedEventAsync(
+                () => resourceEvents.DeletedAsync(new(Db, deletedEntity, services), cancellationToken),
+                "deleted",
+                cancellationToken
+            );
+        }
+
+        if (events is not null)
+        {
+            await RunSavedEventAsync(
+                () => events.DeletedAsync(new(Db, deletedEntity, services), cancellationToken),
+                "deleted",
+                cancellationToken
+            );
+        }
 
         return ResourceOperationResult.Success();
     }
@@ -307,6 +353,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             ?? throw new InvalidOperationException(
                 "Edit is not configured for the EF entity model."
             );
+        var resourceEvents = efCoreOptions.Value.Events.GetEvents(services);
         var submitted = (TEntity)form.GetEntity(model!);
         EfCoreSaveContext<TEntity, TModel>? context = null;
         ResourceOperationResult? failed;
@@ -330,6 +377,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                 ResourceValidationOperation.Edit,
                 edit.ValidatorTypes,
                 events is null ? null : events.UpdatingAsync,
+                resourceEvents is null ? null : resourceEvents.UpdatingAsync,
                 cancellationToken
             );
         }
@@ -347,6 +395,19 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
 
         var savedEntity = context!.SavedEntity;
         var savedModel = GetSavedModel(context, form);
+        if (resourceEvents is not null)
+        {
+            await RunSavedEventAsync(
+                () =>
+                    resourceEvents.UpdatedAsync(
+                        new(Db, savedEntity, services),
+                        cancellationToken
+                    ),
+                "updated",
+                cancellationToken
+            );
+        }
+
         if (events is not null)
         {
             await RunSavedEventAsync(
@@ -625,11 +686,12 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         EfCoreFormEntity form,
         ResourceValidationOperation operation,
         IReadOnlyList<Type> formValidatorTypes,
-        Func<EfCoreSaveContext<TEntity, TModel>, CancellationToken, Task>? saving,
+        Func<EfCoreSaveContext<TEntity, TModel>, CancellationToken, Task>? formSaving,
+        Func<EfCoreSaveContext<TEntity>, CancellationToken, Task>? resourceSaving,
         CancellationToken cancellationToken
     )
     {
-        if (saving is null)
+        if (formSaving is null && resourceSaving is null)
         {
             try
             {
@@ -677,10 +739,44 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                         return (null, ResourceOperationResult.NotFound());
                     }
 
-                    await saving(context, ct);
-                    if (context.Errors.Count > 0)
+                    if (formSaving is not null)
                     {
-                        return (context, ResourceOperationResult.ValidationFailed(context.Errors));
+                        await formSaving(context, ct);
+                        if (context.Errors.Count > 0)
+                        {
+                            return (
+                                context,
+                                ResourceOperationResult.ValidationFailed(context.Errors)
+                            );
+                        }
+                    }
+
+                    if (resourceSaving is not null && !context.IsHandled)
+                    {
+                        var resourceContext = new EfCoreSaveContext<TEntity>(
+                            Db,
+                            context.SavedEntity,
+                            services
+                        );
+                        await resourceSaving(resourceContext, ct);
+                        if (resourceContext.Replacement is { } replacement)
+                        {
+                            context.ReplaceWith(replacement);
+                        }
+
+                        if (resourceContext.Errors.Count > 0)
+                        {
+                            var errors = PrefixEntityErrors(
+                                resourceContext.Errors,
+                                form.Property?.Name
+                            );
+                            return (context, ResourceOperationResult.ValidationFailed(errors));
+                        }
+
+                        if (resourceContext.IsHandled)
+                        {
+                            context.Handled();
+                        }
                     }
 
                     if (!context.IsHandled)
@@ -706,6 +802,25 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             Db.ChangeTracker.Clear();
             throw;
         }
+    }
+
+    private static IReadOnlyList<ResourceValidationError> PrefixEntityErrors(
+        IReadOnlyList<ResourceValidationError> errors,
+        string? entityPropertyName
+    )
+    {
+        if (entityPropertyName is null)
+        {
+            return errors;
+        }
+
+        return errors
+            .Select(error =>
+                error.FieldName is { } fieldName
+                    ? new ResourceValidationError($"{entityPropertyName}.{fieldName}", error.Message)
+                    : error
+            )
+            .ToArray();
     }
 
     private Task<IReadOnlyList<ResourceValidationError>> ValidateAsync<TModel>(

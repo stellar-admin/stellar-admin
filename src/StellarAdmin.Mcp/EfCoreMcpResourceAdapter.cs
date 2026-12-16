@@ -573,33 +573,14 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 return new(null, bindError);
             }
 
-            var saveContext = new EfCoreSaveContext<TEntity, TEntity>(
-                Db,
+            var validationError = await ValidateEntityAsync(
                 entity,
-                entity,
-                services
+                ResourceValidationOperation.Create,
+                cancellationToken
             );
-
-            if (events is not null)
+            if (validationError is not null)
             {
-                await events.CreatingAsync(saveContext, cancellationToken);
-                if (saveContext.Errors.Count > 0)
-                {
-                    return new(null, BuildValidationError(saveContext.Errors));
-                }
-            }
-
-            if (!saveContext.IsHandled)
-            {
-                var validationError = await ValidateEntityAsync(
-                    saveContext.SavedEntity,
-                    ResourceValidationOperation.Create,
-                    cancellationToken
-                );
-                if (validationError is not null)
-                {
-                    return new(null, validationError);
-                }
+                return new(null, validationError);
             }
 
             var providedPaths = new HashSet<string>(
@@ -608,7 +589,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             );
             var approvalContext = new McpCreateApprovalContext<TEntity>(
                 user,
-                saveContext.SavedEntity,
+                entity,
                 providedPaths,
                 reason
             );
@@ -627,11 +608,11 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 .Select(f => new McpFieldDiff(
                     f.JsonName,
                     null,
-                    FormatWriteFieldValue(saveContext.SavedEntity, f)
+                    FormatWriteFieldValue(entity, f)
                 ))
                 .ToArray();
 
-            var proposedTitle = FormatTitle(saveContext.SavedEntity);
+            var proposedTitle = FormatTitle(entity);
             var summary =
                 createOptions.ApprovalSummary?.Invoke(approvalContext)
                 ?? (
@@ -670,12 +651,13 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     {
         var writeFields = GetCreateFields();
         var events = createOptions.Events;
+        var resourceEvents = _efCoreOptions.Events.GetEvents(services);
 
         TEntity savedEntity;
         try
         {
             var (context, error) = await ExecuteWriteAsync(
-                events is not null,
+                events is not null || resourceEvents is not null,
                 async ct =>
                 {
                     var entity = Activator.CreateInstance<TEntity>();
@@ -711,6 +693,30 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                         if (saveContext.Errors.Count > 0)
                         {
                             return (saveContext, BuildValidationError(saveContext.Errors));
+                        }
+                    }
+
+                    if (resourceEvents is not null && !saveContext.IsHandled)
+                    {
+                        var resourceSaveContext = new EfCoreSaveContext<TEntity>(
+                            Db,
+                            saveContext.SavedEntity,
+                            services
+                        );
+                        await resourceEvents.CreatingAsync(resourceSaveContext, ct);
+                        if (resourceSaveContext.Replacement is { } replacement)
+                        {
+                            saveContext.ReplaceWith(replacement);
+                        }
+
+                        if (resourceSaveContext.Errors.Count > 0)
+                        {
+                            return (saveContext, BuildValidationError(resourceSaveContext.Errors));
+                        }
+
+                        if (resourceSaveContext.IsHandled)
+                        {
+                            saveContext.Handled();
                         }
                     }
 
@@ -754,6 +760,19 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         {
             Db.ChangeTracker.Clear();
             throw;
+        }
+
+        if (resourceEvents is not null)
+        {
+            await RunPostSaveEventAsync(
+                () =>
+                    resourceEvents.CreatedAsync(
+                        new(Db, savedEntity, services),
+                        cancellationToken
+                    ),
+                "created",
+                cancellationToken
+            );
         }
 
         if (events is not null)
@@ -925,33 +944,14 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 return new(null, bindError);
             }
 
-            var saveContext = new EfCoreSaveContext<TEntity, TEntity>(
-                Db,
+            var validationError = await ValidateEntityAsync(
                 entity,
-                entity,
-                services
+                ResourceValidationOperation.Edit,
+                cancellationToken
             );
-
-            if (events is not null)
+            if (validationError is not null)
             {
-                await events.UpdatingAsync(saveContext, cancellationToken);
-                if (saveContext.Errors.Count > 0)
-                {
-                    return new(null, BuildValidationError(saveContext.Errors));
-                }
-            }
-
-            if (!saveContext.IsHandled)
-            {
-                var validationError = await ValidateEntityAsync(
-                    saveContext.SavedEntity,
-                    ResourceValidationOperation.Edit,
-                    cancellationToken
-                );
-                if (validationError is not null)
-                {
-                    return new(null, validationError);
-                }
+                return new(null, validationError);
             }
 
             var modifiedPaths = new HashSet<string>(
@@ -961,7 +961,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             var approvalContext = new McpEditApprovalContext<TEntity>(
                 user,
                 original,
-                saveContext.SavedEntity,
+                entity,
                 modifiedPaths,
                 reason
             );
@@ -984,7 +984,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             foreach (var field in distinctFields)
             {
                 var before = FormatWriteFieldValue(original, field);
-                var after = FormatWriteFieldValue(saveContext.SavedEntity, field);
+                var after = FormatWriteFieldValue(entity, field);
                 diffs.Add(new(field.JsonName, before, after));
                 snapshot[field.JsonName] = before;
             }
@@ -1031,12 +1031,13 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     {
         var writeFields = GetEditFields();
         var events = editOptions.Events;
+        var resourceEvents = _efCoreOptions.Events.GetEvents(services);
 
         TEntity savedEntity;
         try
         {
             var (context, error) = await ExecuteWriteAsync(
-                events is not null,
+                events is not null || resourceEvents is not null,
                 async ct =>
                 {
                     IQueryable<TEntity> query = Db.Set<TEntity>();
@@ -1099,6 +1100,30 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                         }
                     }
 
+                    if (resourceEvents is not null && !saveContext.IsHandled)
+                    {
+                        var resourceSaveContext = new EfCoreSaveContext<TEntity>(
+                            Db,
+                            saveContext.SavedEntity,
+                            services
+                        );
+                        await resourceEvents.UpdatingAsync(resourceSaveContext, ct);
+                        if (resourceSaveContext.Replacement is { } replacement)
+                        {
+                            saveContext.ReplaceWith(replacement);
+                        }
+
+                        if (resourceSaveContext.Errors.Count > 0)
+                        {
+                            return (saveContext, BuildValidationError(resourceSaveContext.Errors));
+                        }
+
+                        if (resourceSaveContext.IsHandled)
+                        {
+                            saveContext.Handled();
+                        }
+                    }
+
                     if (!saveContext.IsHandled)
                     {
                         var validationError = await ValidateEntityAsync(
@@ -1158,6 +1183,19 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         {
             Db.ChangeTracker.Clear();
             throw;
+        }
+
+        if (resourceEvents is not null)
+        {
+            await RunPostSaveEventAsync(
+                () =>
+                    resourceEvents.UpdatedAsync(
+                        new(Db, savedEntity, services),
+                        cancellationToken
+                    ),
+                "updated",
+                cancellationToken
+            );
         }
 
         if (events is not null)
@@ -1263,7 +1301,6 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         CancellationToken cancellationToken
     )
     {
-        var events = deleteOptions.Events;
         var readFields = GetFields();
 
         try
@@ -1285,16 +1322,6 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                     "not_found",
                     $"No '{SingularLabel}' record was found with key '{key}'."
                 );
-            }
-
-            if (events is not null)
-            {
-                var deletingContext = new EfCoreDeletingContext<TEntity>(Db, entity, services);
-                await events.DeletingAsync(deletingContext, cancellationToken);
-                if (deletingContext.Errors.Count > 0)
-                {
-                    return new(null, BuildValidationError(deletingContext.Errors));
-                }
             }
 
             var approvalContext = new McpDeleteApprovalContext<TEntity>(user, entity, reason);
@@ -1356,6 +1383,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     )
     {
         var events = deleteOptions.Events;
+        var resourceEvents = _efCoreOptions.Events.GetEvents(services);
         TEntity deletedEntity;
         string deletedKey;
         string? deletedTitle;
@@ -1363,7 +1391,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         try
         {
             var (entityResult, error) = await ExecuteWriteAsync(
-                events is not null,
+                events is not null || resourceEvents is not null,
                 async ct =>
                 {
                     IQueryable<TEntity> query = Db.Set<TEntity>();
@@ -1387,17 +1415,29 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                         );
                     }
 
-                    if (events is not null)
+                    if (events is not null || resourceEvents is not null)
                     {
                         var deletingContext = new EfCoreDeletingContext<TEntity>(
                             Db,
                             entity,
                             services
                         );
-                        await events.DeletingAsync(deletingContext, ct);
-                        if (deletingContext.Errors.Count > 0)
+                        if (events is not null)
                         {
-                            return (entity, BuildValidationError(deletingContext.Errors));
+                            await events.DeletingAsync(deletingContext, ct);
+                            if (deletingContext.Errors.Count > 0)
+                            {
+                                return (entity, BuildValidationError(deletingContext.Errors));
+                            }
+                        }
+
+                        if (resourceEvents is not null && !deletingContext.IsHandled)
+                        {
+                            await resourceEvents.DeletingAsync(deletingContext, ct);
+                            if (deletingContext.Errors.Count > 0)
+                            {
+                                return (entity, BuildValidationError(deletingContext.Errors));
+                            }
                         }
 
                         if (!deletingContext.IsHandled)
@@ -1458,6 +1498,15 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         {
             Db.ChangeTracker.Clear();
             throw;
+        }
+
+        if (resourceEvents is not null)
+        {
+            await RunPostSaveEventAsync(
+                () => resourceEvents.DeletedAsync(new(Db, deletedEntity, services), cancellationToken),
+                "deleted",
+                cancellationToken
+            );
         }
 
         if (events is not null)

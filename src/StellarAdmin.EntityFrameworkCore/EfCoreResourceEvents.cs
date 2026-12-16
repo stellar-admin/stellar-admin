@@ -1,16 +1,101 @@
 namespace StellarAdmin.EntityFrameworkCore;
 
 /// <summary>
-///     Runs code when a resource that EF Core loads queries its entities.
+///     Runs code when a resource that EF Core manages queries or saves its entities.
 /// </summary>
 /// <typeparam name="TEntity">The type of the entity.</typeparam>
 /// <remarks>
 ///     Set the delegates, or derive from the class, override its methods, and register the class
-///     with <c>UseEvents</c>.
+///     with <c>UseEvents</c>. Resource-level lifecycle events run across every surface that saves
+///     the entity through EF Core, including admin panel forms and MCP writes.
 /// </remarks>
 public class EfCoreResourceEvents<TEntity>
     where TEntity : class
 {
+    /// <summary>
+    ///     Gets or sets the delegate that runs after a new record is saved.
+    /// </summary>
+    /// <value>
+    ///     The delegate. The default does nothing.
+    /// </value>
+    /// <remarks>
+    ///     The record is already saved, so an exception is logged and the operation continues as
+    ///     completed.
+    /// </remarks>
+    public Func<EfCoreEntityContext<TEntity>, CancellationToken, Task> OnCreated
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
+
+    /// <summary>
+    ///     Gets or sets the delegate that runs before a new record is saved.
+    /// </summary>
+    /// <value>
+    ///     The delegate. The default does nothing.
+    /// </value>
+    /// <remarks>
+    ///     The delegate runs inside the transaction of the save with the entity tracked on the
+    ///     database context. It can populate server-owned fields, add or update other records on
+    ///     the context, reject the save with <c>Fail</c>, or save the record itself and call
+    ///     <c>Handled</c>.
+    /// </remarks>
+    public Func<EfCoreSaveContext<TEntity>, CancellationToken, Task> OnCreating
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
+
+    /// <summary>
+    ///     Gets or sets the delegate that runs after a record is deleted.
+    /// </summary>
+    /// <value>
+    ///     The delegate. The default does nothing.
+    /// </value>
+    /// <remarks>
+    ///     The delete is already committed, so an exception is logged and the delete continues as
+    ///     completed.
+    /// </remarks>
+    public Func<EfCoreDeleteContext<TEntity>, CancellationToken, Task> OnDeleted
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
+
+    /// <summary>
+    ///     Gets or sets the delegate that runs before a record is deleted.
+    /// </summary>
+    /// <value>
+    ///     The delegate. The default does nothing.
+    /// </value>
+    /// <remarks>
+    ///     The delegate runs inside the transaction of the delete with the entity tracked on the
+    ///     database context. It can add or update other records on the context, reject the delete
+    ///     with <c>Fail</c>, or perform a soft-delete or tombstone insert itself and call
+    ///     <c>Handled</c>.
+    /// </remarks>
+    public Func<EfCoreDeletingContext<TEntity>, CancellationToken, Task> OnDeleting
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
+
     /// <summary>
     ///     Gets or sets the delegate that runs before a query executes.
     /// </summary>
@@ -33,6 +118,92 @@ public class EfCoreResourceEvents<TEntity>
     } = (_, _) => Task.CompletedTask;
 
     /// <summary>
+    ///     Gets or sets the delegate that runs after an updated record is saved.
+    /// </summary>
+    /// <value>
+    ///     The delegate. The default does nothing.
+    /// </value>
+    /// <remarks>
+    ///     The record is already saved, so an exception is logged and the operation continues as
+    ///     completed.
+    /// </remarks>
+    public Func<EfCoreEntityContext<TEntity>, CancellationToken, Task> OnUpdated
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
+
+    /// <summary>
+    ///     Gets or sets the delegate that runs before an updated record is saved.
+    /// </summary>
+    /// <value>
+    ///     The delegate. The default does nothing.
+    /// </value>
+    /// <remarks>
+    ///     The delegate runs inside the transaction of the save with the entity tracked on the
+    ///     database context. It can enforce entity invariants, add or update other records on the
+    ///     context, reject the save with <c>Fail</c>, replace the saved entity with
+    ///     <c>ReplaceWith</c>, or save the record itself and call <c>Handled</c>.
+    /// </remarks>
+    public Func<EfCoreSaveContext<TEntity>, CancellationToken, Task> OnUpdating
+    {
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = (_, _) => Task.CompletedTask;
+
+    /// <summary>
+    ///     Runs after a new record is saved.
+    /// </summary>
+    /// <param name="context">The saved record.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the event has run.</returns>
+    public virtual Task CreatedAsync(
+        EfCoreEntityContext<TEntity> context,
+        CancellationToken cancellationToken
+    ) => OnCreated(context, cancellationToken);
+
+    /// <summary>
+    ///     Runs before a new record is saved.
+    /// </summary>
+    /// <param name="context">The record to save.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the event has run.</returns>
+    public virtual Task CreatingAsync(
+        EfCoreSaveContext<TEntity> context,
+        CancellationToken cancellationToken
+    ) => OnCreating(context, cancellationToken);
+
+    /// <summary>
+    ///     Runs after a record is deleted.
+    /// </summary>
+    /// <param name="context">The deleted record.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the event has run.</returns>
+    public virtual Task DeletedAsync(
+        EfCoreDeleteContext<TEntity> context,
+        CancellationToken cancellationToken
+    ) => OnDeleted(context, cancellationToken);
+
+    /// <summary>
+    ///     Runs before a record is deleted.
+    /// </summary>
+    /// <param name="context">The record to delete.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the event has run.</returns>
+    public virtual Task DeletingAsync(
+        EfCoreDeletingContext<TEntity> context,
+        CancellationToken cancellationToken
+    ) => OnDeleting(context, cancellationToken);
+
+    /// <summary>
     ///     Runs before a query executes.
     /// </summary>
     /// <param name="context">The query context.</param>
@@ -42,4 +213,26 @@ public class EfCoreResourceEvents<TEntity>
         EfCoreQueryContext<TEntity> context,
         CancellationToken cancellationToken
     ) => OnQuerying(context, cancellationToken);
+
+    /// <summary>
+    ///     Runs after an updated record is saved.
+    /// </summary>
+    /// <param name="context">The saved record.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the event has run.</returns>
+    public virtual Task UpdatedAsync(
+        EfCoreEntityContext<TEntity> context,
+        CancellationToken cancellationToken
+    ) => OnUpdated(context, cancellationToken);
+
+    /// <summary>
+    ///     Runs before an updated record is saved.
+    /// </summary>
+    /// <param name="context">The record to save.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
+    /// <returns>A task that completes when the event has run.</returns>
+    public virtual Task UpdatingAsync(
+        EfCoreSaveContext<TEntity> context,
+        CancellationToken cancellationToken
+    ) => OnUpdating(context, cancellationToken);
 }
