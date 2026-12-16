@@ -201,3 +201,7 @@ StellarAdmin.Mcp.McpMutationOperation.Update = 1 -> StellarAdmin.Mcp.McpMutation
 StellarAdmin.Mcp.StellarAdminMcpBuilder.ApprovalsSidebarGroup.set -> void
 StellarAdmin.Mcp.StellarAdminMcpBuilder.DefaultApprovalExpiration.set -> void
 StellarAdmin.Mcp.StellarAdminMcpBuilder.EnableApprovalsUi.set -> void
+
+StellarAdmin.Mcp.McpChangeRequest.ClientName.get -> string?
+StellarAdmin.Mcp.McpChangeRequest.ClientName.init -> void
+StellarAdmin.Mcp.StellarAdminMcpBuilder.ResolveClient.set -> void

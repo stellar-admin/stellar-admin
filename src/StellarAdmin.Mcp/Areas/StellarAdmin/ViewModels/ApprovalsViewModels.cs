@@ -19,6 +19,7 @@ internal sealed record ApprovalListItemViewModel(
     string? RecordTitle,
     string? Reason,
     string? RequestedBy,
+    string? ClientName,
     DateTimeOffset CreatedAt,
     DateTimeOffset? ExpiresAt,
     int DiffCount

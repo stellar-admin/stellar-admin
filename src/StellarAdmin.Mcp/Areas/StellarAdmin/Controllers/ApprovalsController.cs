@@ -48,6 +48,7 @@ internal sealed class ApprovalsController(
                 || r.ResourceSingularLabel.Contains(trimmedSearch, StringComparison.OrdinalIgnoreCase)
                 || (r.Reason?.Contains(trimmedSearch, StringComparison.OrdinalIgnoreCase) ?? false)
                 || (r.RequestedBy?.Contains(trimmedSearch, StringComparison.OrdinalIgnoreCase) ?? false)
+                || (r.ClientName?.Contains(trimmedSearch, StringComparison.OrdinalIgnoreCase) ?? false)
             );
         }
 
@@ -63,6 +64,7 @@ internal sealed class ApprovalsController(
                 r.RecordTitle,
                 r.Reason,
                 r.RequestedBy,
+                r.ClientName,
                 r.CreatedAt,
                 r.ExpiresAt,
                 r.FieldDiffs.Count

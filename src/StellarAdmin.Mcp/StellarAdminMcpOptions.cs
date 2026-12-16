@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http;
+
 namespace StellarAdmin.Mcp;
 
 internal sealed class StellarAdminMcpOptions
@@ -19,4 +21,6 @@ internal sealed class StellarAdminMcpOptions
     internal string? ApprovalsSidebarGroup { get; set; }
 
     internal TimeSpan DefaultApprovalExpiration { get; set; } = TimeSpan.FromHours(24);
+
+    internal Func<HttpContext, string?>? ResolveClient { get; set; }
 }

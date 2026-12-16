@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace StellarAdmin.Mcp;
@@ -102,6 +103,19 @@ public sealed class StellarAdminMcpBuilder
     public bool ReadOnly
     {
         set => _services.Configure<StellarAdminMcpOptions>(options => options.ReadOnly = value);
+    }
+
+    /// <summary>
+    ///     Sets an optional callback that resolves the MCP client name from the current HTTP request.
+    /// </summary>
+    /// <value>
+    ///     When configured and returning a non-empty value, this takes precedence over MCP session
+    ///     <c>ClientInfo</c> and the HTTP <c>User-Agent</c> header.
+    /// </value>
+    public Func<HttpContext, string?>? ResolveClient
+    {
+        set =>
+            _services.Configure<StellarAdminMcpOptions>(options => options.ResolveClient = value);
     }
 
     /// <summary>

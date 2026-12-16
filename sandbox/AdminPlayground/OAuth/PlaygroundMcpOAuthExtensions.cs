@@ -295,6 +295,7 @@ internal static class PlaygroundMcpOAuthExtensions
 
     private static async Task<IResult> HandleAuthorizePostAsync(
         HttpContext httpContext,
+        IOpenIddictApplicationManager applicationManager,
         UserManager<ApplicationUser> userManager
     )
     {
@@ -363,6 +364,19 @@ internal static class PlaygroundMcpOAuthExtensions
         foreach (var role in roles)
         {
             identity.AddClaim(new Claim(Claims.Role, role));
+        }
+
+        var application =
+            request.ClientId is not null
+                ? await applicationManager.FindByClientIdAsync(request.ClientId)
+                : null;
+        var clientName =
+            application is not null
+                ? await applicationManager.GetDisplayNameAsync(application)
+                : request.ClientId;
+        if (!string.IsNullOrWhiteSpace(clientName))
+        {
+            identity.SetClaim("client_name", clientName);
         }
 
         var scopes = request.GetScopes();

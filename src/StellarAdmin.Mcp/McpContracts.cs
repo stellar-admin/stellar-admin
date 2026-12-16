@@ -45,6 +45,7 @@ internal interface IMcpResourceAdapter
         JsonElement values,
         string? reason,
         ClaimsPrincipal user,
+        string? clientName,
         string? reviewBaseUrl,
         CancellationToken cancellationToken
     );
@@ -54,6 +55,7 @@ internal interface IMcpResourceAdapter
         JsonElement values,
         string? reason,
         ClaimsPrincipal user,
+        string? clientName,
         string? reviewBaseUrl,
         CancellationToken cancellationToken
     );
@@ -62,6 +64,7 @@ internal interface IMcpResourceAdapter
         string key,
         string? reason,
         ClaimsPrincipal user,
+        string? clientName,
         string? reviewBaseUrl,
         CancellationToken cancellationToken
     );
@@ -243,6 +246,7 @@ internal sealed record McpChangeRequestResult(
     string? RecordTitle,
     string? Reason,
     string? RequestedBy,
+    string? ClientName,
     DateTimeOffset CreatedAt,
     DateTimeOffset? ExpiresAt,
     DateTimeOffset? ReviewedAt,

@@ -117,6 +117,11 @@ public sealed record McpChangeRequest
     public string? RequestedBy { get; init; }
 
     /// <summary>
+    ///     Gets the name of the MCP client that staged the request, if known.
+    /// </summary>
+    public string? ClientName { get; init; }
+
+    /// <summary>
     ///     Gets the serialized JSON payload to replay when the request is approved.
     /// </summary>
     public string? PayloadJson { get; init; }

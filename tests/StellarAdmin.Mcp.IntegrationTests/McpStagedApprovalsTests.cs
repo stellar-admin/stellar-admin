@@ -393,7 +393,98 @@ public partial class McpStagedApprovalsTests : IAsyncDisposable
         return await client.SendAsync(request);
     }
 
-    private static (WebApplication App, HttpClient Client) CreateHost(SqliteConnection connection)
+    [Test]
+    public async Task StagedChangeRequest_RecordsClientNameFromUserAgentFallback_AndDisplaysInApprovalsUi()
+    {
+        // Arrange
+        await using var connection = new SqliteConnection("DataSource=:memory:");
+        connection.Open();
+        var (app, client) = CreateHost(connection);
+        await using var _ = app;
+        using var __ = client;
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Antigravity-CLI/1.2");
+
+        // Act
+        var stageResponse = await CallToolAsync(
+            client,
+            "create_record",
+            new
+            {
+                resource = "approval-products",
+                values = new { name = "Client Tracked Lamp", price = 42.00m },
+            }
+        );
+        var stagePayload = ParseToolPayload(stageResponse, out var stageIsError);
+        var changeRequestId = stagePayload.GetProperty("changeRequestId").GetString()!;
+
+        var getResponse = await CallToolAsync(
+            client,
+            "get_change_request",
+            new { id = changeRequestId }
+        );
+        var getPayload = ParseToolPayload(getResponse, out var getIsError);
+
+        var indexHtml = await client.GetStringAsync("/admin/approvals");
+        var reviewHtml = await client.GetStringAsync($"/admin/approvals/review/{changeRequestId}");
+
+        // Assert
+        await Assert.That(stageIsError).IsFalse();
+        await Assert.That(getIsError).IsFalse();
+        await Assert
+            .That(getPayload.GetProperty("clientName").GetString())
+            .IsEqualTo("Antigravity-CLI/1.2");
+        await Assert.That(indexHtml).Contains("via Antigravity-CLI/1.2");
+        await Assert.That(reviewHtml).Contains("Client");
+        await Assert.That(reviewHtml).Contains("Antigravity-CLI/1.2");
+    }
+
+    [Test]
+    public async Task StagedChangeRequest_PrefersConfiguredResolveClientCallbackOverUserAgent()
+    {
+        // Arrange
+        await using var connection = new SqliteConnection("DataSource=:memory:");
+        connection.Open();
+        var (app, client) = CreateHost(
+            connection,
+            mcp => mcp.ResolveClient = http => http.Request.Headers["X-Verified-Client"].FirstOrDefault()
+        );
+        await using var _ = app;
+        using var __ = client;
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Fallback-Agent/1.0");
+        client.DefaultRequestHeaders.Add("X-Verified-Client", "Voyager Ops Bot");
+
+        // Act
+        var stageResponse = await CallToolAsync(
+            client,
+            "create_record",
+            new
+            {
+                resource = "approval-products",
+                values = new { name = "Resolved Client Lamp", price = 55.00m },
+            }
+        );
+        var stagePayload = ParseToolPayload(stageResponse, out var stageIsError);
+        var changeRequestId = stagePayload.GetProperty("changeRequestId").GetString()!;
+
+        var getResponse = await CallToolAsync(
+            client,
+            "get_change_request",
+            new { id = changeRequestId }
+        );
+        var getPayload = ParseToolPayload(getResponse, out var getIsError);
+
+        // Assert
+        await Assert.That(stageIsError).IsFalse();
+        await Assert.That(getIsError).IsFalse();
+        await Assert
+            .That(getPayload.GetProperty("clientName").GetString())
+            .IsEqualTo("Voyager Ops Bot");
+    }
+
+    private static (WebApplication App, HttpClient Client) CreateHost(
+        SqliteConnection connection,
+        Action<StellarAdminMcpBuilder>? configureMcp = null
+    )
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
@@ -404,7 +495,7 @@ public partial class McpStagedApprovalsTests : IAsyncDisposable
         builder.Services.AddControllersWithViews();
         builder.Services.AddStellarAdmin(admin =>
         {
-            admin.AddMcp();
+            admin.AddMcp(configureMcp);
 
             admin.AddEfCoreResource<ApprovalProduct>(resource =>
             {

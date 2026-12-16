@@ -99,6 +99,7 @@ builder.Services.AddStellarAdmin(admin =>
     {
         mcp.ServerName = "Voyager Travel Admin";
         mcp.ServerVersion = "0.1.0";
+        mcp.ResolveClient = httpContext => httpContext.User.FindFirst("client_name")?.Value;
     });
 
     admin.AddHomeDashboard();

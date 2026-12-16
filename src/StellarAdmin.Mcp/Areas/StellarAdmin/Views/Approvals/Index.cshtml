@@ -102,7 +102,15 @@
                 <sa-data-grid-column header="Requested by" sortable="false">
                     <sa-data-grid-item-template>
                         @{ var item = Html.GridItem<ApprovalListItemViewModel>(); }
-                        @(item.RequestedBy ?? "MCP Agent")
+                        <sa-item size="ItemSize.Small">
+                            <sa-item-content>
+                                <sa-item-title>@(item.RequestedBy ?? "MCP Agent")</sa-item-title>
+                                @if (!string.IsNullOrWhiteSpace(item.ClientName))
+                                {
+                                    <sa-item-description>via @item.ClientName</sa-item-description>
+                                }
+                            </sa-item-content>
+                        </sa-item>
                     </sa-data-grid-item-template>
                 </sa-data-grid-column>
                 <sa-data-grid-column header="Status" sortable="false">

@@ -104,6 +104,13 @@
                     <sa-label>Requested by</sa-label>
                     <div>@(request.RequestedBy ?? "MCP Agent")</div>
                 </sa-field>
+                @if (!string.IsNullOrWhiteSpace(request.ClientName))
+                {
+                    <sa-field class="sa-display-field">
+                        <sa-label>Client</sa-label>
+                        <div>@request.ClientName</div>
+                    </sa-field>
+                }
                 <sa-field class="sa-display-field">
                     <sa-label>Created</sa-label>
                     <div>@request.CreatedAt.ToLocalTime().ToString("g")</div>

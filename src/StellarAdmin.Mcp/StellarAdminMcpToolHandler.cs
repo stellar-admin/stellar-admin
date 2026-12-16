@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
@@ -308,6 +309,7 @@ internal static class StellarAdminMcpToolHandler
         var services = context.Services;
 
         var authorized = await GetAuthorizedAdaptersAsync(services, cancellationToken);
+        var clientName = ResolveClientName(context);
 
         return toolName switch
         {
@@ -319,18 +321,21 @@ internal static class StellarAdminMcpToolHandler
                 services,
                 authorized,
                 arguments,
+                clientName,
                 cancellationToken
             ),
             "update_record" => await HandleUpdateRecordAsync(
                 services,
                 authorized,
                 arguments,
+                clientName,
                 cancellationToken
             ),
             "delete_record" => await HandleDeleteRecordAsync(
                 services,
                 authorized,
                 arguments,
+                clientName,
                 cancellationToken
             ),
             "get_change_request" => await HandleGetChangeRequestAsync(
@@ -487,6 +492,7 @@ internal static class StellarAdminMcpToolHandler
         IServiceProvider? services,
         IReadOnlyList<AuthorizedAdapter> authorized,
         IDictionary<string, JsonElement>? arguments,
+        string? clientName,
         CancellationToken cancellationToken
     )
     {
@@ -532,6 +538,7 @@ internal static class StellarAdminMcpToolHandler
             values,
             reason,
             user,
+            clientName,
             reviewBaseUrl,
             cancellationToken
         );
@@ -542,6 +549,7 @@ internal static class StellarAdminMcpToolHandler
         IServiceProvider? services,
         IReadOnlyList<AuthorizedAdapter> authorized,
         IDictionary<string, JsonElement>? arguments,
+        string? clientName,
         CancellationToken cancellationToken
     )
     {
@@ -598,6 +606,7 @@ internal static class StellarAdminMcpToolHandler
             values,
             reason,
             user,
+            clientName,
             reviewBaseUrl,
             cancellationToken
         );
@@ -608,6 +617,7 @@ internal static class StellarAdminMcpToolHandler
         IServiceProvider? services,
         IReadOnlyList<AuthorizedAdapter> authorized,
         IDictionary<string, JsonElement>? arguments,
+        string? clientName,
         CancellationToken cancellationToken
     )
     {
@@ -654,6 +664,7 @@ internal static class StellarAdminMcpToolHandler
             key,
             reason,
             user,
+            clientName,
             reviewBaseUrl,
             cancellationToken
         );
@@ -780,6 +791,7 @@ internal static class StellarAdminMcpToolHandler
             request.RecordTitle,
             request.Reason,
             request.RequestedBy,
+            request.ClientName,
             request.CreatedAt,
             request.ExpiresAt,
             request.ReviewedAt,
@@ -793,6 +805,33 @@ internal static class StellarAdminMcpToolHandler
 
     private static ClaimsPrincipal GetCurrentUser(IServiceProvider? services) =>
         services?.GetService<IHttpContextAccessor>()?.HttpContext?.User ?? new ClaimsPrincipal();
+
+    private static string? ResolveClientName(RequestContext<CallToolRequestParams> context)
+    {
+        var services = context.Services;
+        var httpContext = services?.GetService<IHttpContextAccessor>()?.HttpContext;
+        var resolver = services?.GetService<IOptions<StellarAdminMcpOptions>>()?.Value.ResolveClient;
+
+        if (resolver is not null && httpContext is not null)
+        {
+            var resolved = resolver(httpContext);
+            if (!string.IsNullOrWhiteSpace(resolved))
+            {
+                return resolved.Trim();
+            }
+        }
+
+        var clientInfo = context.Server?.ClientInfo;
+        if (clientInfo is not null && !string.IsNullOrWhiteSpace(clientInfo.Name))
+        {
+            return string.IsNullOrWhiteSpace(clientInfo.Version)
+                ? clientInfo.Name.Trim()
+                : $"{clientInfo.Name.Trim()} ({clientInfo.Version.Trim()})";
+        }
+
+        var userAgent = httpContext?.Request.Headers.UserAgent.ToString();
+        return string.IsNullOrWhiteSpace(userAgent) ? null : userAgent.Trim();
+    }
 
     private static string? ResolveReviewBaseUrl(IServiceProvider? services)
     {

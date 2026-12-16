@@ -507,6 +507,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         JsonElement values,
         string? reason,
         ClaimsPrincipal user,
+        string? clientName,
         string? reviewBaseUrl,
         CancellationToken cancellationToken
     )
@@ -534,6 +535,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 values,
                 reason,
                 user,
+                clientName,
                 reviewBaseUrl,
                 cancellationToken
             );
@@ -551,6 +553,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         JsonElement values,
         string? reason,
         ClaimsPrincipal user,
+        string? clientName,
         string? reviewBaseUrl,
         CancellationToken cancellationToken
     )
@@ -637,6 +640,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 summary,
                 reason,
                 user,
+                clientName,
                 values.GetRawText(),
                 diffs,
                 new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase),
@@ -822,6 +826,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         JsonElement values,
         string? reason,
         ClaimsPrincipal user,
+        string? clientName,
         string? reviewBaseUrl,
         CancellationToken cancellationToken
     )
@@ -867,6 +872,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 values,
                 reason,
                 user,
+                clientName,
                 reviewBaseUrl,
                 cancellationToken
             );
@@ -892,6 +898,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         JsonElement values,
         string? reason,
         ClaimsPrincipal user,
+        string? clientName,
         string? reviewBaseUrl,
         CancellationToken cancellationToken
     )
@@ -1015,6 +1022,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 summary,
                 reason,
                 user,
+                clientName,
                 values.GetRawText(),
                 diffs,
                 snapshot,
@@ -1244,6 +1252,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         string key,
         string? reason,
         ClaimsPrincipal user,
+        string? clientName,
         string? reviewBaseUrl,
         CancellationToken cancellationToken
     )
@@ -1288,6 +1297,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 keyPredicate,
                 reason,
                 user,
+                clientName,
                 reviewBaseUrl,
                 cancellationToken
             );
@@ -1306,6 +1316,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         Expression<Func<TEntity, bool>> keyPredicate,
         string? reason,
         ClaimsPrincipal user,
+        string? clientName,
         string? reviewBaseUrl,
         CancellationToken cancellationToken
     )
@@ -1369,6 +1380,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 summary,
                 reason,
                 user,
+                clientName,
                 payloadJson: null,
                 diffs,
                 snapshot,
@@ -1753,6 +1765,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         string summary,
         string? reason,
         ClaimsPrincipal user,
+        string? clientName,
         string? payloadJson,
         IReadOnlyList<McpFieldDiff> diffs,
         IReadOnlyDictionary<string, string?> originalSnapshot,
@@ -1778,6 +1791,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             Summary = summary,
             Reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim(),
             RequestedBy = requestedBy,
+            ClientName = string.IsNullOrWhiteSpace(clientName) ? null : clientName.Trim(),
             PayloadJson = payloadJson,
             FieldDiffs = diffs,
             OriginalFieldSnapshot = originalSnapshot,
