@@ -18,6 +18,7 @@ export default defineConfig({
     "collection-editor": "js/web-components/ui-sa-collection-editor.js",
     command: "@ui-sdk/web/command",
     dialog: "js/entries/dialog.js",
+    diff: "js/entries/diff.js",
     "icon-picker": "js/web-components/ui-sa-icon-picker.js",
     image: "js/entries/image.js",
     "image-upload": "js/web-components/ui-sa-image-upload.js",

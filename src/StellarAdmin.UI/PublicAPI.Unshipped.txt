@@ -3458,3 +3458,60 @@ StellarAdmin.UI.RepeaterTexts.Remove.set -> void
 StellarAdmin.UI.RepeaterTexts.RepeaterTexts() -> void
 StellarAdmin.UI.RepeaterTexts.TooFew.get -> string?
 StellarAdmin.UI.RepeaterTexts.TooFew.set -> void
+StellarAdmin.UI.DiffAfterTagHelper
+StellarAdmin.UI.DiffAfterTagHelper.DiffAfterTagHelper() -> void
+StellarAdmin.UI.DiffBeforeTagHelper
+StellarAdmin.UI.DiffBeforeTagHelper.DiffBeforeTagHelper() -> void
+StellarAdmin.UI.DiffChange
+StellarAdmin.UI.DiffChange.Added = 1 -> StellarAdmin.UI.DiffChange
+StellarAdmin.UI.DiffChange.Modified = 0 -> StellarAdmin.UI.DiffChange
+StellarAdmin.UI.DiffChange.Removed = 2 -> StellarAdmin.UI.DiffChange
+StellarAdmin.UI.DiffChange.Unchanged = 3 -> StellarAdmin.UI.DiffChange
+StellarAdmin.UI.DiffFieldTagHelper
+StellarAdmin.UI.DiffFieldTagHelper.After.get -> string?
+StellarAdmin.UI.DiffFieldTagHelper.After.set -> void
+StellarAdmin.UI.DiffFieldTagHelper.Before.get -> string?
+StellarAdmin.UI.DiffFieldTagHelper.Before.set -> void
+StellarAdmin.UI.DiffFieldTagHelper.Change.get -> StellarAdmin.UI.DiffChange?
+StellarAdmin.UI.DiffFieldTagHelper.Change.set -> void
+StellarAdmin.UI.DiffFieldTagHelper.DiffFieldTagHelper() -> void
+StellarAdmin.UI.DiffFieldTagHelper.EmptyText.get -> string?
+StellarAdmin.UI.DiffFieldTagHelper.EmptyText.set -> void
+StellarAdmin.UI.DiffFieldTagHelper.Label.get -> string?
+StellarAdmin.UI.DiffFieldTagHelper.Label.set -> void
+StellarAdmin.UI.DiffFieldTagHelper.Meta.get -> string?
+StellarAdmin.UI.DiffFieldTagHelper.Meta.set -> void
+StellarAdmin.UI.DiffFieldTagHelper.Value.get -> string?
+StellarAdmin.UI.DiffFieldTagHelper.Value.set -> void
+StellarAdmin.UI.DiffOperation
+StellarAdmin.UI.DiffOperation.Create = 1 -> StellarAdmin.UI.DiffOperation
+StellarAdmin.UI.DiffOperation.Delete = 2 -> StellarAdmin.UI.DiffOperation
+StellarAdmin.UI.DiffOperation.Update = 0 -> StellarAdmin.UI.DiffOperation
+StellarAdmin.UI.DiffTagHelper
+StellarAdmin.UI.DiffTagHelper.AfterLabel.get -> string?
+StellarAdmin.UI.DiffTagHelper.AfterLabel.set -> void
+StellarAdmin.UI.DiffTagHelper.BeforeLabel.get -> string?
+StellarAdmin.UI.DiffTagHelper.BeforeLabel.set -> void
+StellarAdmin.UI.DiffTagHelper.DiffTagHelper() -> void
+StellarAdmin.UI.DiffTagHelper.FieldLabel.get -> string?
+StellarAdmin.UI.DiffTagHelper.FieldLabel.set -> void
+StellarAdmin.UI.DiffTagHelper.Operation.get -> StellarAdmin.UI.DiffOperation?
+StellarAdmin.UI.DiffTagHelper.Operation.set -> void
+StellarAdmin.UI.DiffTagHelper.ShowToolbar.get -> bool?
+StellarAdmin.UI.DiffTagHelper.ShowToolbar.set -> void
+StellarAdmin.UI.DiffTagHelper.ShowUnchanged.get -> bool?
+StellarAdmin.UI.DiffTagHelper.ShowUnchanged.set -> void
+StellarAdmin.UI.DiffTagHelper.Summary.get -> string?
+StellarAdmin.UI.DiffTagHelper.Summary.set -> void
+StellarAdmin.UI.DiffTagHelper.View.get -> StellarAdmin.UI.DiffView?
+StellarAdmin.UI.DiffTagHelper.View.set -> void
+StellarAdmin.UI.DiffTagHelper.ViewContext.get -> Microsoft.AspNetCore.Mvc.Rendering.ViewContext?
+StellarAdmin.UI.DiffTagHelper.ViewContext.set -> void
+StellarAdmin.UI.DiffView
+StellarAdmin.UI.DiffView.Inline = 2 -> StellarAdmin.UI.DiffView
+StellarAdmin.UI.DiffView.Split = 0 -> StellarAdmin.UI.DiffView
+StellarAdmin.UI.DiffView.Unified = 1 -> StellarAdmin.UI.DiffView
+override StellarAdmin.UI.DiffAfterTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.DiffBeforeTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.DiffFieldTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!
+override StellarAdmin.UI.DiffTagHelper.ProcessAsync(Microsoft.AspNetCore.Razor.TagHelpers.TagHelperContext! context, Microsoft.AspNetCore.Razor.TagHelpers.TagHelperOutput! output) -> System.Threading.Tasks.Task!

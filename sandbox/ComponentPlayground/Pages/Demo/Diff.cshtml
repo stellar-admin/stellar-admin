@@ -1,0 +1,146 @@
+@page
+@model ComponentPlayground.Pages.Demo.Diff
+
+<div class="max-w-5xl space-y-10">
+    <section class="space-y-3">
+        <div>
+            <h2 class="text-lg font-semibold">Record Update (Split / Unified / Inline)</h2>
+            <p class="text-sm text-muted-foreground">
+                Use the toolbar to switch between Split, Unified, and Inline views or reveal unchanged fields.
+                Any Razor markup or StellarAdmin component can be placed inside <code>&lt;sa-diff-before&gt;</code> and <code>&lt;sa-diff-after&gt;</code>.
+            </p>
+        </div>
+
+        <sa-diff>
+            <sa-diff-field label="Title" meta="title" before="Norwegian Fjords Cruise" after="Norwegian Fjords &amp; Arctic Expedition" />
+            <sa-diff-field label="Base Price" meta="basePrice" before="$2,490.00" after="$2,890.00" />
+            <sa-diff-field label="Departure Date" meta="departureDate" before="14 Jun 2026" after="21 Jun 2026" />
+
+            <sa-diff-field label="Status" meta="status">
+                <sa-diff-before>
+                    <sa-badge variant="BadgeVariant.Outline">Draft</sa-badge>
+                </sa-diff-before>
+                <sa-diff-after>
+                    <sa-badge variant="BadgeVariant.Default">Published</sa-badge>
+                </sa-diff-after>
+            </sa-diff-field>
+
+            <sa-diff-field label="Tags" meta="tags">
+                <sa-diff-before>
+                    <div class="flex flex-wrap gap-1.5">
+                        <sa-badge variant="BadgeVariant.Secondary">Fjords</sa-badge>
+                        <sa-badge variant="BadgeVariant.Secondary">Summer</sa-badge>
+                        <sa-badge variant="BadgeVariant.Secondary">Cruise</sa-badge>
+                    </div>
+                </sa-diff-before>
+                <sa-diff-after>
+                    <div class="flex flex-wrap gap-1.5">
+                        <sa-badge variant="BadgeVariant.Secondary">Fjords</sa-badge>
+                        <sa-badge variant="BadgeVariant.Secondary">Arctic</sa-badge>
+                        <sa-badge variant="BadgeVariant.Secondary">Sailing</sa-badge>
+                    </div>
+                </sa-diff-after>
+            </sa-diff-field>
+
+            <sa-diff-field label="Promo Code" meta="promoCode" after="ARCTIC26" />
+            <sa-diff-field label="Legacy Code" meta="legacyCode" before="FJORD-2024" />
+
+            <sa-diff-field label="Summary" meta="summary">
+                <sa-diff-before>
+                    <p>Seven-day guided coastal cruise through Geirangerfjord and Nærøyfjord with hotel transfers included.</p>
+                </sa-diff-before>
+                <sa-diff-after>
+                    <p>Ten-day guided coastal and Arctic expedition through Geirangerfjord, Lofoten, and Tromsø with hotel transfers and zodiac landings included.</p>
+                </sa-diff-after>
+            </sa-diff-field>
+
+            <sa-diff-field label="Hero Image" meta="heroImageUrl">
+                <sa-diff-before>
+                    <div class="flex items-center gap-3">
+                        <div class="h-12 w-20 rounded border bg-muted flex items-center justify-center text-xs text-muted-foreground">old.jpg</div>
+                        <span class="text-xs text-muted-foreground font-mono">fjords-2024.jpg</span>
+                    </div>
+                </sa-diff-before>
+                <sa-diff-after>
+                    <div class="flex items-center gap-3">
+                        <div class="h-12 w-20 rounded border bg-primary/10 flex items-center justify-center text-xs font-medium">new.jpg</div>
+                        <span class="text-xs text-muted-foreground font-mono">lofoten-arctic-2026.jpg</span>
+                    </div>
+                </sa-diff-after>
+            </sa-diff-field>
+
+            <sa-diff-field label="Destination" meta="destination" value="Western Norway" />
+            <sa-diff-field label="Country" meta="country" value="Norway" />
+            <sa-diff-field label="Currency" meta="currency" value="USD" />
+        </sa-diff>
+    </section>
+
+    <section class="space-y-3">
+        <div>
+            <h2 class="text-lg font-semibold">Compact Inline View</h2>
+            <p class="text-sm text-muted-foreground">
+                Starts in <code>view="DiffView.Inline"</code> for quick scannable scalar updates.
+            </p>
+        </div>
+
+        <sa-diff view="DiffView.Inline">
+            <sa-diff-field label="Unit Price" before="$29.99" after="$34.99" />
+            <sa-diff-field label="Stock Quantity" before="42" after="18" />
+            <sa-diff-field label="Visibility">
+                <sa-diff-before><sa-badge variant="BadgeVariant.Outline">Hidden</sa-badge></sa-diff-before>
+                <sa-diff-after><sa-badge variant="BadgeVariant.Default">Visible</sa-badge></sa-diff-after>
+            </sa-diff-field>
+            <sa-diff-field label="Discount Code" after="SPRING10" />
+        </sa-diff>
+    </section>
+
+    <section class="grid gap-6 md:grid-cols-2">
+        <div class="space-y-3">
+            <div>
+                <h2 class="text-lg font-semibold">Create Operation</h2>
+                <p class="text-sm text-muted-foreground">
+                    Single-column added-only layout with <code>operation="DiffOperation.Create"</code>.
+                </p>
+            </div>
+
+            <sa-diff operation="DiffOperation.Create" summary="New Destination · 4 fields">
+                <sa-diff-field label="Name" value="Lofoten Archipelago" />
+                <sa-diff-field label="Country" value="Norway" />
+                <sa-diff-field label="Base Price" value="$3,150.00" />
+                <sa-diff-field label="Status">
+                    <sa-diff-after><sa-badge variant="BadgeVariant.Default">Published</sa-badge></sa-diff-after>
+                </sa-diff-field>
+            </sa-diff>
+        </div>
+
+        <div class="space-y-3">
+            <div>
+                <h2 class="text-lg font-semibold">Delete Operation</h2>
+                <p class="text-sm text-muted-foreground">
+                    Single-column removed-only snapshot with <code>operation="DiffOperation.Delete"</code>.
+                </p>
+            </div>
+
+            <sa-diff operation="DiffOperation.Delete" summary="Delete Destination #108 · 4 fields">
+                <sa-diff-field label="Name" value="Atacama Stargazing Weekend" />
+                <sa-diff-field label="Country" value="Chile" />
+                <sa-diff-field label="Base Price" value="$1,290.00" />
+                <sa-diff-field label="Active Bookings" value="0" />
+            </sa-diff>
+        </div>
+    </section>
+
+    <section class="space-y-3">
+        <div>
+            <h2 class="text-lg font-semibold">Embedded Without Toolbar</h2>
+            <p class="text-sm text-muted-foreground">
+                Use <code>show-toolbar="false"</code> when embedding a fixed diff inside a card or drawer.
+            </p>
+        </div>
+
+        <sa-diff view="DiffView.Unified" show-toolbar="false">
+            <sa-diff-field label="Email" before="alex@old-domain.com" after="alex@voyagertravel.com" />
+            <sa-diff-field label="Role" before="Editor" after="Admin" />
+        </sa-diff>
+    </section>
+</div>

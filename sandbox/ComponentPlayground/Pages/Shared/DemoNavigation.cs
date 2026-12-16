@@ -12,6 +12,7 @@ internal static class DemoNavigation
                 new DemoItem("Badge", "/Demo/Badge"),
                 new DemoItem("Card", "/Demo/Card"),
                 new DemoItem("Data Grid Editing", "/Demo/DataGridEditing"),
+                new DemoItem("Diff", "/Demo/Diff"),
                 new DemoItem("Empty", "/Demo/Empty"),
                 new DemoItem("Icon", "/Demo/Icon"),
                 new DemoItem("Image", "/Demo/Image"),
