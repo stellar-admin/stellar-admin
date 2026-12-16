@@ -414,13 +414,16 @@ internal static class EfCoreMcpWriteBinder
 internal sealed record ResolvedWriteField(
     string PropertyPath,
     string JsonName,
+    string Label,
     PropertyInfo[] Properties,
     Type ClrType,
     string SchemaType,
+    string? Format,
     bool IsNullable,
     bool IsRequired,
     string? Description,
     IReadOnlyList<string>? EnumValues,
     string? ReferenceResourceSlug,
-    IEntityType? TargetEntityType
+    IEntityType? TargetEntityType,
+    McpFieldConstraints? Constraints
 );

@@ -58,7 +58,13 @@ public enum McpMutationOperation
 /// <param name="Field">The field path or name.</param>
 /// <param name="Before">The formatted value before the change, or <see langword="null" /> for creates.</param>
 /// <param name="After">The formatted value after the change, or <see langword="null" /> for deletes.</param>
-public sealed record McpFieldDiff(string Field, string? Before, string? After);
+/// <param name="Label">The human-friendly display label of the field, or <see langword="null" /> to fall back to <paramref name="Field" />.</param>
+public sealed record McpFieldDiff(
+    string Field,
+    string? Before,
+    string? After,
+    string? Label = null
+);
 
 /// <summary>
 ///     Represents a staged MCP mutation awaiting or having completed human review.

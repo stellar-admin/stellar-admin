@@ -154,7 +154,14 @@
                 <sa-data-grid-column header="Field" sortable="false">
                     <sa-data-grid-item-template>
                         @{ var diff = Html.GridItem<McpFieldDiff>(); }
-                        <code>@diff.Field</code>
+                        @if (!string.IsNullOrWhiteSpace(diff.Label))
+                        {
+                            <span title="@diff.Field">@diff.Label</span>
+                        }
+                        else
+                        {
+                            <code>@diff.Field</code>
+                        }
                     </sa-data-grid-item-template>
                 </sa-data-grid-column>
                 @if (request.Operation != McpMutationOperation.Create)

@@ -187,11 +187,13 @@ StellarAdmin.Mcp.McpFieldDiff.After.init -> void
 StellarAdmin.Mcp.McpFieldDiff.Before.get -> string?
 StellarAdmin.Mcp.McpFieldDiff.Before.init -> void
 StellarAdmin.Mcp.McpFieldDiff.<Clone>$() -> StellarAdmin.Mcp.McpFieldDiff!
-StellarAdmin.Mcp.McpFieldDiff.Deconstruct(out string! Field, out string? Before, out string? After) -> void
+StellarAdmin.Mcp.McpFieldDiff.Deconstruct(out string! Field, out string? Before, out string? After, out string? Label) -> void
 StellarAdmin.Mcp.McpFieldDiff.Equals(StellarAdmin.Mcp.McpFieldDiff? other) -> bool
 StellarAdmin.Mcp.McpFieldDiff.Field.get -> string!
 StellarAdmin.Mcp.McpFieldDiff.Field.init -> void
-StellarAdmin.Mcp.McpFieldDiff.McpFieldDiff(string! Field, string? Before, string? After) -> void
+StellarAdmin.Mcp.McpFieldDiff.Label.get -> string?
+StellarAdmin.Mcp.McpFieldDiff.Label.init -> void
+StellarAdmin.Mcp.McpFieldDiff.McpFieldDiff(string! Field, string? Before, string? After, string? Label = null) -> void
 StellarAdmin.Mcp.McpMutationOperation
 StellarAdmin.Mcp.McpMutationOperation.Create = 0 -> StellarAdmin.Mcp.McpMutationOperation
 StellarAdmin.Mcp.McpMutationOperation.Delete = 2 -> StellarAdmin.Mcp.McpMutationOperation

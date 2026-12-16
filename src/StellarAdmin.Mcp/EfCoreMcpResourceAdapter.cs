@@ -154,7 +154,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         var fieldDescriptions = fields
             .Select(f => new McpFieldDescription(
                 f.JsonName,
+                f.Label,
                 f.SchemaType,
+                f.Format,
                 f.IsNullable,
                 f.Description,
                 f.EnumValues,
@@ -172,12 +174,15 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 GetCreateFields()
                     .Select(f => new McpWriteFieldDescription(
                         f.JsonName,
+                        f.Label,
                         f.SchemaType,
+                        f.Format,
                         f.IsNullable,
                         f.IsRequired,
                         f.Description,
                         f.EnumValues,
-                        f.ReferenceResourceSlug
+                        f.ReferenceResourceSlug,
+                        f.Constraints
                     ))
                     .ToArray(),
                 createOpts.ApprovalMode,
@@ -192,12 +197,15 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 GetEditFields()
                     .Select(f => new McpWriteFieldDescription(
                         f.JsonName,
+                        f.Label,
                         f.SchemaType,
+                        f.Format,
                         f.IsNullable,
                         f.IsRequired,
                         f.Description,
                         f.EnumValues,
-                        f.ReferenceResourceSlug
+                        f.ReferenceResourceSlug,
+                        f.Constraints
                     ))
                     .ToArray(),
                 editOpts.ApprovalMode,
@@ -608,7 +616,8 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 .Select(f => new McpFieldDiff(
                     f.JsonName,
                     null,
-                    FormatWriteFieldValue(entity, f)
+                    FormatWriteFieldValue(entity, f, forDisplay: true),
+                    f.Label
                 ))
                 .ToArray();
 
@@ -983,10 +992,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             var snapshot = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
             foreach (var field in distinctFields)
             {
-                var before = FormatWriteFieldValue(original, field);
-                var after = FormatWriteFieldValue(entity, field);
-                diffs.Add(new(field.JsonName, before, after));
-                snapshot[field.JsonName] = before;
+                var beforeDisplay = FormatWriteFieldValue(original, field, forDisplay: true);
+                var afterDisplay = FormatWriteFieldValue(entity, field, forDisplay: true);
+                diffs.Add(new(field.JsonName, beforeDisplay, afterDisplay, field.Label));
+                snapshot[field.JsonName] = FormatWriteFieldValue(original, field, forDisplay: false);
             }
 
             var recordKey = GetKey(original) ?? key;
@@ -1338,9 +1347,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             var snapshot = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
             foreach (var field in readFields)
             {
-                var before = FormatReadFieldValue(entity, field);
-                diffs.Add(new(field.JsonName, before, null));
-                snapshot[field.JsonName] = before;
+                var beforeDisplay = FormatReadFieldValue(entity, field, forDisplay: true);
+                diffs.Add(new(field.JsonName, beforeDisplay, null, field.Label));
+                snapshot[field.JsonName] = FormatReadFieldValue(entity, field, forDisplay: false);
             }
 
             var recordKey = GetKey(entity) ?? key;
@@ -1695,7 +1704,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                     continue;
                 }
 
-                var current = FormatWriteFieldValue(entity, field);
+                var current = FormatWriteFieldValue(entity, field, forDisplay: false);
                 if (!string.Equals(current, expected, StringComparison.Ordinal))
                 {
                     changed.Add(fieldName);
@@ -1726,7 +1735,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                     continue;
                 }
 
-                var current = FormatReadFieldValue(entity, field);
+                var current = FormatReadFieldValue(entity, field, forDisplay: false);
                 if (!string.Equals(current, expected, StringComparison.Ordinal))
                 {
                     changed.Add(fieldName);
@@ -1802,12 +1811,17 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         );
     }
 
-    private string? FormatWriteFieldValue(TEntity entity, ResolvedWriteField field)
+    private string? FormatWriteFieldValue(
+        TEntity entity,
+        ResolvedWriteField field,
+        bool forDisplay
+    )
     {
         var value = ReadPropertyPath(entity, field.Properties);
+        var leaf = field.Properties[^1];
         if (value is null)
         {
-            return null;
+            return forDisplay ? McpPropertyMetadata.FormatDisplayValue(null, leaf) : null;
         }
 
         if (field.TargetEntityType is not null && value is IEnumerable collection and not string)
@@ -1815,15 +1829,18 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             return FormatRelatedCollection(collection, field.TargetEntityType);
         }
 
-        return FormatScalarForDisplay(value);
+        return forDisplay
+            ? McpPropertyMetadata.FormatDisplayValue(value, leaf)
+            : McpPropertyMetadata.FormatCanonicalScalar(value);
     }
 
-    private string? FormatReadFieldValue(TEntity entity, ResolvedField field)
+    private string? FormatReadFieldValue(TEntity entity, ResolvedField field, bool forDisplay)
     {
         var value = ReadPropertyPath(entity, field.Properties);
+        var leaf = field.Properties[^1];
         if (value is null)
         {
-            return null;
+            return forDisplay ? McpPropertyMetadata.FormatDisplayValue(null, leaf) : null;
         }
 
         if (field.Kind == FieldKind.Reference)
@@ -1849,7 +1866,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             return items.Count == 0 ? "[]" : string.Join(", ", items);
         }
 
-        return FormatScalarForDisplay(value);
+        return forDisplay
+            ? McpPropertyMetadata.FormatDisplayValue(value, leaf)
+            : McpPropertyMetadata.FormatCanonicalScalar(value);
     }
 
     private string FormatRelatedCollection(IEnumerable collection, IEntityType targetEntityType)
@@ -1897,19 +1916,6 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
         return current;
     }
-
-    private static string? FormatScalarForDisplay(object value) =>
-        value switch
-        {
-            string s => s,
-            bool b => b ? "true" : "false",
-            DateTime dt => dt.ToString("O", CultureInfo.InvariantCulture),
-            DateTimeOffset dto => dto.ToString("O", CultureInfo.InvariantCulture),
-            DateOnly d => d.ToString("O", CultureInfo.InvariantCulture),
-            TimeOnly t => t.ToString("O", CultureInfo.InvariantCulture),
-            IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
-            _ => value.ToString(),
-        };
 
     private async Task<bool> AuthorizeMetadataAsync(
         IReadOnlyList<object> metadata,
@@ -2250,20 +2256,24 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         var targetSlug = _registrations
             .FirstOrDefault(r => r.ResourceType == targetEntityType.ClrType)
             ?.ControllerName.ToLowerInvariant();
+        var leaf = properties[^1];
         var path = ResourcePropertyPath.GetName(properties);
 
         return new(
             PropertyPath: path,
             JsonName: ToCamelPath(path),
+            Label: McpPropertyMetadata.GetLabel(leaf),
             Properties: properties,
-            ClrType: properties[^1].PropertyType,
+            ClrType: leaf.PropertyType,
             SchemaType: "string[]",
+            Format: McpPropertyMetadata.GetFormat(leaf),
             IsNullable: false,
             IsRequired: opts.Required ?? false,
-            Description: opts.Description,
+            Description: opts.Description ?? McpPropertyMetadata.GetDescription(leaf),
             EnumValues: null,
             ReferenceResourceSlug: targetSlug,
-            TargetEntityType: targetEntityType
+            TargetEntityType: targetEntityType,
+            Constraints: McpPropertyMetadata.GetConstraints(leaf)
         );
     }
 
@@ -2321,15 +2331,18 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         return new(
             PropertyPath: path,
             JsonName: ToCamelPath(path),
+            Label: McpPropertyMetadata.GetLabel(leaf),
             Properties: properties,
             ClrType: clrType,
             SchemaType: schemaType,
+            Format: McpPropertyMetadata.GetFormat(leaf),
             IsNullable: isNullable,
             IsRequired: opts.Required ?? inferredRequired,
-            Description: opts.Description,
+            Description: opts.Description ?? McpPropertyMetadata.GetDescription(leaf),
             EnumValues: enumValues,
             ReferenceResourceSlug: referenceSlug,
-            TargetEntityType: null
+            TargetEntityType: null,
+            Constraints: McpPropertyMetadata.GetConstraints(leaf)
         );
     }
 
@@ -2693,16 +2706,19 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             .FirstOrDefault(r => r.ResourceType == targetClrType)
             ?.ControllerName.ToLowerInvariant();
 
+        var leaf = properties[^1];
         var path = ResourcePropertyPath.GetName(properties);
         return new(
             PropertyPath: path,
             JsonName: ToCamelPath(path),
+            Label: McpPropertyMetadata.GetLabel(leaf),
             Properties: properties,
-            ClrType: properties[^1].PropertyType,
+            ClrType: leaf.PropertyType,
             Kind: kind,
             SchemaType: kind == FieldKind.CollectionReference ? "reference[]" : "reference",
+            Format: McpPropertyMetadata.GetFormat(leaf),
             IsNullable: isNullable,
-            Description: opts.Description,
+            Description: opts.Description ?? McpPropertyMetadata.GetDescription(leaf),
             EnumValues: null,
             ReferenceResourceSlug: targetSlug,
             Filterable: false,
@@ -2719,7 +2735,8 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         var opts = new McpFieldOptions();
         configure?.Invoke(opts);
 
-        var clrType = properties[^1].PropertyType;
+        var leaf = properties[^1];
+        var clrType = leaf.PropertyType;
         var underlying = Nullable.GetUnderlyingType(clrType) ?? clrType;
         var (schemaType, enumValues) = GetSchemaType(underlying);
         var path = ResourcePropertyPath.GetName(properties);
@@ -2727,12 +2744,14 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         return new(
             PropertyPath: path,
             JsonName: ToCamelPath(path),
+            Label: McpPropertyMetadata.GetLabel(leaf),
             Properties: properties,
             ClrType: clrType,
             Kind: FieldKind.Scalar,
             SchemaType: schemaType,
+            Format: McpPropertyMetadata.GetFormat(leaf),
             IsNullable: isNullable,
-            Description: opts.Description,
+            Description: opts.Description ?? McpPropertyMetadata.GetDescription(leaf),
             EnumValues: enumValues,
             ReferenceResourceSlug: null,
             Filterable: opts.Filterable ?? true,
@@ -2854,10 +2873,12 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     private sealed record ResolvedField(
         string PropertyPath,
         string JsonName,
+        string Label,
         PropertyInfo[] Properties,
         Type ClrType,
         FieldKind Kind,
         string SchemaType,
+        string? Format,
         bool IsNullable,
         string? Description,
         IReadOnlyList<string>? EnumValues,

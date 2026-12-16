@@ -140,7 +140,9 @@ internal sealed record McpSortDescription(string Field, string Direction);
 
 internal sealed record McpFieldDescription(
     string Name,
+    string Label,
     string Type,
+    string? Format,
     bool Nullable,
     string? Description,
     IReadOnlyList<string>? EnumValues,
@@ -163,12 +165,23 @@ internal sealed record McpDeleteOperationDescription(
 
 internal sealed record McpWriteFieldDescription(
     string Name,
+    string Label,
     string Type,
+    string? Format,
     bool Nullable,
     bool Required,
     string? Description,
     IReadOnlyList<string>? EnumValues,
-    string? ReferenceResource
+    string? ReferenceResource,
+    McpFieldConstraints? Constraints = null
+);
+
+internal sealed record McpFieldConstraints(
+    int? MinLength = null,
+    int? MaxLength = null,
+    object? Minimum = null,
+    object? Maximum = null,
+    string? Pattern = null
 );
 
 internal sealed record McpListRequest(
