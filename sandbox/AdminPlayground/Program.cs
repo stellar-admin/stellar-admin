@@ -1,5 +1,6 @@
 using AdminPlayground.Dashboard;
 using AdminPlayground.Data;
+using AdminPlayground.OAuth;
 using AdminPlayground.Resources.Amenities;
 using AdminPlayground.Resources.AncillariesSettings;
 using AdminPlayground.Resources.Categories;
@@ -49,6 +50,7 @@ builder
     })
     .AddRoles<ApplicationRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+builder.Services.AddPlaygroundMcpOAuth(builder.Environment);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddSingleton<CustomerDataSource>();
@@ -155,11 +157,14 @@ else
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+app.MapPlaygroundMcpOAuth();
 app.MapStellarAdmin();
-app.MapStellarAdminMcp("/admin/mcp");
+app.MapStellarAdminMcp("/admin/mcp")
+    .RequireAuthorization(PlaygroundMcpOAuthExtensions.McpAgentPolicy);
 
 // Serves the images uploaded to the playground's image fields
 app.MapGet(
