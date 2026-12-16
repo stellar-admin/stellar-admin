@@ -159,4 +159,82 @@ public class ResourceScopesTests
             .That(response.Headers.Location?.OriginalString)
             .IsEqualTo("/stellaradmin/products?page=1&search=Apple&scope=expensive");
     }
+
+    [Test]
+    public async Task ResourceLevelScopes_InheritedByIndexWhenIndexDoesNotOverride()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+        {
+            resource.EnableScopes(scopes =>
+            {
+                scopes.Add("all", "All products", s => s.Description = "Every product.");
+                scopes.Add(
+                    "affordable",
+                    "Affordable",
+                    product => product.Price < 30,
+                    s => s.Description = "Products below 30."
+                );
+                scopes.DefaultScope = "affordable";
+            });
+            resource.Index(index => index.AddTable("table"));
+        });
+        using var client = sut.GetTestClient();
+
+        // Act
+        using var response = await client.GetAsync("/stellaradmin/products");
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(document.QuerySelectorAll("tbody tr").Length).IsEqualTo(2);
+        await Assert.That(document.QuerySelectorAll("#index-page-scopes a").Length).IsEqualTo(2);
+        await Assert
+            .That(
+                document
+                    .QuerySelector("#index-page-scopes a[aria-current]")!
+                    .TextContent.Trim()
+            )
+            .IsEqualTo("Affordable");
+    }
+
+    [Test]
+    public async Task IndexScopes_OverridesResourceLevelScopes()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+        {
+            resource.EnableScopes(scopes =>
+            {
+                scopes.Add("affordable", "Affordable", product => product.Price < 30);
+                scopes.DefaultScope = "affordable";
+            });
+            resource.Index(index =>
+            {
+                index.EnableScopes(scopes =>
+                {
+                    scopes.Add("expensive", "Expensive", product => product.Price >= 30);
+                    scopes.DefaultScope = "expensive";
+                });
+                index.AddTable("table");
+            });
+        });
+        using var client = sut.GetTestClient();
+
+        // Act
+        using var response = await client.GetAsync("/stellaradmin/products");
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(document.QuerySelectorAll("tbody tr").Length).IsEqualTo(2);
+        await Assert.That(document.QuerySelector("tbody td")!.TextContent.Trim()).IsEqualTo("3");
+        await Assert
+            .That(
+                document
+                    .QuerySelector("#index-page-scopes a[aria-current]")!
+                    .TextContent.Trim()
+            )
+            .IsEqualTo("Expensive");
+    }
 }

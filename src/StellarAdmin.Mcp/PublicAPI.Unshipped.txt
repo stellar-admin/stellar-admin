@@ -32,6 +32,8 @@ StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.AllowEdit(System.Action<Stell
 StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.DefaultPageSize.set -> void
 StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.DefaultSortBy<TKey>(System.Linq.Expressions.Expression<System.Func<TEntity!, TKey>!>! selector, StellarAdmin.Resources.ResourceSortDirection direction = StellarAdmin.Resources.ResourceSortDirection.Ascending) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
 StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.Description.set -> void
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.DisableScopes() -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
+StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.DisableSearch() -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
 StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.EnableScopes(System.Action<StellarAdmin.Mcp.EfCoreMcpScopesBuilder<TEntity!>!>! configure) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
 StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.EnableSearch(System.Func<string!, System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>!>! predicate, System.Action<StellarAdmin.Mcp.McpSearchOptions!>? configure = null) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!
 StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity>.Fields(System.Action<StellarAdmin.Mcp.EfCoreMcpFieldsBuilder<TEntity!>!>! configure) -> StellarAdmin.Mcp.EfCoreResourceMcpBuilder<TEntity!>!

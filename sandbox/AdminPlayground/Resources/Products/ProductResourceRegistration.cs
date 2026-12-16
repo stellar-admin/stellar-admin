@@ -154,6 +154,38 @@ internal static class ProductResourceRegistration
                     .Widgets(widgets => AddCategoryPricesWidget(widgets, product => product.Id))
             );
             resource.AllowDelete();
+            resource.EnableScopes(scopes =>
+            {
+                scopes.Add(
+                    "all",
+                    "All products",
+                    s => s.Description = "Every catalog product."
+                );
+                scopes.Add(
+                    "under-50",
+                    "Under 50",
+                    product => product.Price < 50,
+                    s => s.Description = "Products priced below 50.00."
+                );
+                scopes.Add(
+                    "50-and-over",
+                    "50 and over",
+                    product => product.Price >= 50,
+                    s => s.Description = "Products priced at 50.00 or higher."
+                );
+                scopes.DefaultScope = "all";
+            });
+            resource.EnableSearch(
+                term =>
+                    product =>
+                        product.Name.Contains(term)
+                        || (product.Details.Sku != null && product.Details.Sku.Contains(term)),
+                search =>
+                {
+                    search.Placeholder = "Search products...";
+                    search.Description = "Matches product name or SKU.";
+                }
+            );
             resource.EnableMcp(mcp =>
             {
                 mcp.Description = "Storefront catalog products, SKUs, categories, tags, and prices.";
@@ -168,30 +200,6 @@ internal static class ProductResourceRegistration
                         f => f.Description = "Warehouse SKU identifier."
                     );
                 });
-                mcp.EnableScopes(scopes =>
-                {
-                    scopes.Add("all", "All products", configure: s => s.Description = "Every catalog product.");
-                    scopes.Add(
-                        "under-50",
-                        "Under 50",
-                        product => product.Price < 50,
-                        s => s.Description = "Products priced below 50.00."
-                    );
-                    scopes.Add(
-                        "50-and-over",
-                        "50 and over",
-                        product => product.Price >= 50,
-                        s => s.Description = "Products priced at 50.00 or higher."
-                    );
-                    scopes.DefaultScope = "all";
-                });
-                mcp.EnableSearch(
-                    term =>
-                        product =>
-                            product.Name.Contains(term)
-                            || (product.Details.Sku != null && product.Details.Sku.Contains(term)),
-                    search => search.Description = "Matches product name or SKU."
-                );
                 // UI != MCP: explicit MCP create, conditional-approval edit, and always-staged delete
                 mcp.AllowCreate(create =>
                 {
@@ -300,17 +308,6 @@ internal static class ProductResourceRegistration
             // most expensive. The scopes, search and widgets are shared, so they carry over when switching
             resource.Index(index =>
             {
-                index.EnableScopes(scopes =>
-                {
-                    scopes.Add("all", "All products");
-                    scopes.Add("under-50", "Under 50", product => product.Price < 50);
-                    scopes.Add("50-and-over", "50 and over", product => product.Price >= 50);
-                    scopes.DefaultScope = "all";
-                });
-                index.EnableSearch(
-                    term => product => product.Name.Contains(term),
-                    search => search.Placeholder = "Search products..."
-                );
                 // A price summary of the listed products above the grid, which follows the scope and search, and the
                 // top categories beside it
                 index.Widgets(widgets =>

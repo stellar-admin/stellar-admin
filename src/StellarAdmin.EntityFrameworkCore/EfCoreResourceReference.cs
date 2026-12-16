@@ -37,7 +37,7 @@ internal static class EfCoreResourceReference
         var queriesTitle =
             reference.OrderQuery is null && FindDefaultOrder(options) is null
             || reference.SearchExpressions.Count == 0
-                && options.Index.Search is not EfCoreResourceSearchOptions<TEntity>;
+                && options.EffectiveIndexSearch is not EfCoreResourceSearchOptions<TEntity>;
         var canQueryTitle = !queriesTitle || CanTranslate(db.Set<TEntity>().OrderBy(title));
         if (!canQueryTitle)
         {
@@ -106,7 +106,7 @@ internal static class EfCoreResourceReference
             SearchExpressions = reference.SearchExpressions,
             SearchPredicate =
                 reference.SearchExpressions.Count == 0
-                && options.Index.Search is EfCoreResourceSearchOptions<TEntity> search
+                && options.EffectiveIndexSearch is EfCoreResourceSearchOptions<TEntity> search
                     ? search.Predicate
                     : null,
             TitlesFallBackToValue = true,

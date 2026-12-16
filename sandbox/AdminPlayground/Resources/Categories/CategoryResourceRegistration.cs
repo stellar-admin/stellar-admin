@@ -26,12 +26,16 @@ internal static class CategoryResourceRegistration
                     .UseDescription(category => "Category #" + category.Id.ToString())
                     .UseAvatar(category => null)
             );
+            resource.EnableSearch(
+                term => category => category.Name.Contains(term),
+                search =>
+                {
+                    search.Placeholder = "Search categories...";
+                    search.Description = "Matches category name.";
+                }
+            );
             resource.Index(index =>
             {
-                index.EnableSearch(
-                    term => category => category.Name.Contains(term),
-                    search => search.Placeholder = "Search categories..."
-                );
                 index.AddTable(
                     "categories",
                     table =>
@@ -67,10 +71,6 @@ internal static class CategoryResourceRegistration
                 mcp.Description = "Product categories used to organize the storefront catalog.";
                 mcp.DefaultSortBy(category => category.Name);
                 mcp.Fields(fields => fields.AddAll());
-                mcp.EnableSearch(
-                    term => category => category.Name.Contains(term),
-                    search => search.Description = "Matches category name."
-                );
                 mcp.AllowCreate(create =>
                     create.Fields(fields =>
                         fields.Add(

@@ -107,11 +107,22 @@ internal static class ResourceIndexCheck
 
     private static void CheckScopes<TResource>(ResourceOptions<TResource> options)
     {
-        if (options.Index.Scopes is not { } scopes)
+        if (options.Scopes is { } resourceScopes)
         {
-            return;
+            CheckScopeCollection(options, resourceScopes);
         }
 
+        if (options.Index.Scopes is { } indexScopes)
+        {
+            CheckScopeCollection(options, indexScopes);
+        }
+    }
+
+    private static void CheckScopeCollection<TResource>(
+        ResourceOptions<TResource> options,
+        ResourceScopesOptions scopes
+    )
+    {
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var scope in scopes.Items.ToArray())
         {

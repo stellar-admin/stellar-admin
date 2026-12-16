@@ -380,6 +380,10 @@ StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.AllowDelete() -> Stel
 StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.AllowDelete(System.Action<StellarAdmin.Resources.Builders.ResourceDeleteBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.AllowEdit() -> StellarAdmin.Resources.Builders.ResourceEditBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.AllowEdit(System.Action<StellarAdmin.Resources.Builders.ResourceEditBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.EnableScopes() -> StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.EnableScopes(System.Action<StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.EnableSearch() -> StellarAdmin.Resources.Builders.ResourceSearchBuilder!
+StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.EnableSearch(System.Action<StellarAdmin.Resources.Builders.ResourceSearchBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.Index(System.Action<StellarAdmin.Resources.Builders.ResourceIndexBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.Reference(System.Action<StellarAdmin.Resources.Builders.ResourceReferenceBuilder<TResource>!>! configure) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceBuilder<TResource>.UseDataSource<TDataSource>() -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource>!
@@ -692,13 +696,17 @@ StellarAdmin.Resources.Builders.ResourceRowActionsBuilder
 StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.Delete.set -> void
 StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.Edit.set -> void
 StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.View.set -> void
+StellarAdmin.Resources.Builders.ResourceScopeBuilder
+StellarAdmin.Resources.Builders.ResourceScopeBuilder.Description.set -> void
 StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>.Add(string! id, string! title) -> StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>!
+StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>.Add(string! id, string! title, System.Action<StellarAdmin.Resources.Builders.ResourceScopeBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceScopesBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceScopesBuilderBase<TResource>
 StellarAdmin.Resources.Builders.ResourceScopesBuilderBase<TResource>.AddScope(StellarAdmin.Resources.Options.ResourceScopeOptions! scope) -> void
 StellarAdmin.Resources.Builders.ResourceScopesBuilderBase<TResource>.DefaultScope.set -> void
 StellarAdmin.Resources.Builders.ResourceScopesBuilderBase<TResource>.ResourceScopesBuilderBase(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
 StellarAdmin.Resources.Builders.ResourceSearchBuilder
+StellarAdmin.Resources.Builders.ResourceSearchBuilder.Description.set -> void
 StellarAdmin.Resources.Builders.ResourceSearchBuilder.Placeholder.set -> void
 StellarAdmin.Resources.Builders.ResourceSectionBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceSectionBuilder<TResource>.ColumnSpan(System.Action<StellarAdmin.Resources.Builders.ColumnSpanBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceSectionBuilder<TResource>!
@@ -1780,6 +1788,8 @@ StellarAdmin.Resources.Options.ResourceOptions<TResource>.PluralLabel.get -> str
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.PluralLabel.set -> void
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.Reference.get -> StellarAdmin.Resources.Options.ResourceReferenceOptions<TResource>!
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.ResourceOptions() -> void
+StellarAdmin.Resources.Options.ResourceOptions<TResource>.Scopes.get -> StellarAdmin.Resources.Options.ResourceScopesOptions?
+StellarAdmin.Resources.Options.ResourceOptions<TResource>.Search.get -> StellarAdmin.Resources.Options.ResourceSearchOptions?
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.SidebarItem.get -> StellarAdmin.Resources.Options.ResourceSidebarItemOptions!
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.SingularLabel.get -> string!
 StellarAdmin.Resources.Options.ResourceOptions<TResource>.SingularLabel.set -> void
@@ -1817,6 +1827,7 @@ StellarAdmin.Resources.Options.ResourceRowDetailsOptions.ResourceRowDetailsOptio
 StellarAdmin.Resources.Options.ResourceRowDetailsOptions.RowClick.get -> bool
 StellarAdmin.Resources.Options.ResourceRowDetailsOptions.Toggle.get -> StellarAdmin.UI.DataGridRowDetailToggle
 StellarAdmin.Resources.Options.ResourceScopeOptions
+StellarAdmin.Resources.Options.ResourceScopeOptions.Description.get -> string?
 StellarAdmin.Resources.Options.ResourceScopeOptions.Id.get -> string!
 StellarAdmin.Resources.Options.ResourceScopeOptions.Id.init -> void
 StellarAdmin.Resources.Options.ResourceScopeOptions.Title.get -> string!
@@ -1826,6 +1837,7 @@ StellarAdmin.Resources.Options.ResourceScopesOptions.DefaultScope.get -> string?
 StellarAdmin.Resources.Options.ResourceScopesOptions.Items.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Options.ResourceScopeOptions!>!
 StellarAdmin.Resources.Options.ResourceScopesOptions.ResourceScopesOptions() -> void
 StellarAdmin.Resources.Options.ResourceSearchOptions
+StellarAdmin.Resources.Options.ResourceSearchOptions.Description.get -> string?
 StellarAdmin.Resources.Options.ResourceSearchOptions.Placeholder.get -> string?
 StellarAdmin.Resources.Options.ResourceSheetLabelOptions
 StellarAdmin.Resources.Options.ResourceSheetLabelOptions.ErrorDescription.get -> string!

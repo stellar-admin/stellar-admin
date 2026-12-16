@@ -142,4 +142,67 @@ public class ResourceSearchTests
             .That(response.Headers.Location?.OriginalString)
             .IsEqualTo("/stellaradmin/products?page=2&search=Apple");
     }
+
+    [Test]
+    public async Task ResourceLevelSearch_InheritedByIndexWhenIndexDoesNotOverride()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+        {
+            resource.EnableSearch(
+                term => product => product.Name.Contains(term),
+                search =>
+                {
+                    search.Placeholder = "Search catalog...";
+                    search.Description = "Matches product name.";
+                }
+            );
+            resource.Index(index => index.AddTable("table"));
+        });
+        using var client = sut.GetTestClient();
+
+        // Act
+        using var response = await client.GetAsync("/stellaradmin/products?search=Apple");
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(document.QuerySelectorAll("tbody tr").Length).IsEqualTo(2);
+        await Assert
+            .That(document.QuerySelector("input[name='search']")!.GetAttribute("placeholder"))
+            .IsEqualTo("Search catalog...");
+    }
+
+    [Test]
+    public async Task IndexSearch_OverridesResourceLevelSearch()
+    {
+        // Arrange
+        await using var sut = await EfCoreTestHost.CreateAsync(resource =>
+        {
+            resource.EnableSearch(
+                term => product => false,
+                search => search.Placeholder = "Resource search"
+            );
+            resource.Index(index =>
+            {
+                index.EnableSearch(
+                    term => product => product.Name.Contains(term),
+                    search => search.Placeholder = "Index search"
+                );
+                index.AddTable("table");
+            });
+        });
+        using var client = sut.GetTestClient();
+
+        // Act
+        using var response = await client.GetAsync("/stellaradmin/products?search=Apple");
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(document.QuerySelectorAll("tbody tr").Length).IsEqualTo(2);
+        await Assert
+            .That(document.QuerySelector("input[name='search']")!.GetAttribute("placeholder"))
+            .IsEqualTo("Index search");
+    }
 }

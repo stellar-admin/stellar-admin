@@ -271,7 +271,9 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         }
 
         if (
-            _resourceOptions.Index.Scopes?.Items.FirstOrDefault(scope => scope.Id == request.Scope)
+            _resourceOptions.EffectiveIndexScopes?.Items.FirstOrDefault(scope =>
+                scope.Id == request.Scope
+            )
             is EfCoreResourceScopeOptions<TEntity> { Predicate: { } predicate }
         )
         {
@@ -280,7 +282,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
 
         if (
             request.Search is { } term
-            && _resourceOptions.Index.Search is EfCoreResourceSearchOptions<TEntity> search
+            && _resourceOptions.EffectiveIndexSearch is EfCoreResourceSearchOptions<TEntity> search
         )
         {
             query = query.Where(search.Predicate(term));

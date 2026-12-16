@@ -58,6 +58,32 @@ internal static class PricingRuleResourceRegistration
                 item.Order = 26;
             });
 
+            resource.EnableScopes(scopes =>
+            {
+                scopes.Add(
+                    "active",
+                    "Active",
+                    rule => rule.Active,
+                    s => s.Description = "Currently enabled pricing rules."
+                );
+                scopes.Add(
+                    "inactive",
+                    "Inactive",
+                    rule => !rule.Active,
+                    s => s.Description = "Disabled pricing rules."
+                );
+                scopes.Add("all", "All", s => s.Description = "Every non-archived pricing rule.");
+                scopes.DefaultScope = "active";
+            });
+            resource.EnableSearch(
+                BuildMultiWordNameSearch,
+                search =>
+                {
+                    search.Placeholder = "Search pricing rules (all words match)...";
+                    search.Description = "Matches pricing rule name (all words match).";
+                }
+            );
+
             resource.EnableMcp(mcp =>
             {
                 mcp.Description = "Active and inactive travel pricing rules (archived and deleted versions are automatically excluded).";
@@ -69,42 +95,10 @@ internal static class PricingRuleResourceRegistration
                         .Exclude(rule => rule.IsArchive)
                         .Exclude(rule => rule.IsDeleted);
                 });
-                mcp.EnableScopes(scopes =>
-                {
-                    scopes.Add(
-                        "active",
-                        "Active",
-                        rule => rule.Active,
-                        s => s.Description = "Currently enabled pricing rules."
-                    );
-                    scopes.Add(
-                        "inactive",
-                        "Inactive",
-                        rule => !rule.Active,
-                        s => s.Description = "Disabled pricing rules."
-                    );
-                });
-                mcp.EnableSearch(
-                    term => rule => rule.Name.Contains(term),
-                    search => search.Description = "Matches pricing rule name."
-                );
             });
 
             resource.Index(index =>
             {
-                index.EnableScopes(scopes =>
-                {
-                    scopes.Add("active", "Active", rule => rule.Active);
-                    scopes.Add("inactive", "Inactive", rule => !rule.Active);
-                    scopes.Add("all", "All");
-                    scopes.DefaultScope = "active";
-                });
-
-                index.EnableSearch(
-                    BuildMultiWordNameSearch,
-                    search => search.Placeholder = "Search pricing rules (all words match)..."
-                );
-
                 index.AddTable(
                     "pricing-rules",
                     table =>

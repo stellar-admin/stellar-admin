@@ -126,18 +126,20 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     public McpResourceDescription Describe(McpCapabilities capabilities)
     {
         var fields = GetFields();
-        var scopes = _mcpOptions
-            .Scopes.Select(s => new McpScopeDescription(
+        var (effectiveScopes, effectiveDefaultScope) = GetEffectiveScopes();
+        var scopes = effectiveScopes
+            .Select(s => new McpScopeDescription(
                 s.Key,
                 s.Label,
                 s.Description,
-                string.Equals(s.Key, _mcpOptions.DefaultScope, StringComparison.OrdinalIgnoreCase)
+                string.Equals(s.Key, effectiveDefaultScope, StringComparison.OrdinalIgnoreCase)
             ))
             .ToArray();
 
+        var effectiveSearch = GetEffectiveSearch();
         var search = new McpSearchDescription(
-            _mcpOptions.Search is not null,
-            _mcpOptions.Search?.Description
+            effectiveSearch is not null,
+            effectiveSearch?.Description
         );
 
         McpSortDescription? defaultSort = null;
@@ -279,17 +281,18 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         );
 
         // Scope
+        var (effectiveScopes, effectiveDefaultScope) = GetEffectiveScopes();
         string? appliedScopeKey = null;
         if (!string.IsNullOrWhiteSpace(request.Scope))
         {
-            var scope = _mcpOptions.Scopes.FirstOrDefault(s =>
+            var scope = effectiveScopes.FirstOrDefault(s =>
                 string.Equals(s.Key, request.Scope, StringComparison.OrdinalIgnoreCase)
             );
             if (scope is null)
             {
                 var hint =
-                    _mcpOptions.Scopes.Count > 0
-                        ? $"Available scopes for '{Slug}': {string.Join(", ", _mcpOptions.Scopes.Select(s => s.Key))}."
+                    effectiveScopes.Count > 0
+                        ? $"Available scopes for '{Slug}': {string.Join(", ", effectiveScopes.Select(s => s.Key))}."
                         : $"Resource '{Slug}' does not define any scopes.";
                 return McpToolOutcome<McpListResult>.Fail(
                     "invalid_scope",
@@ -304,10 +307,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 query = query.Where(scope.Filter);
             }
         }
-        else if (!string.IsNullOrWhiteSpace(_mcpOptions.DefaultScope))
+        else if (!string.IsNullOrWhiteSpace(effectiveDefaultScope))
         {
-            var defaultScope = _mcpOptions.Scopes.FirstOrDefault(s =>
-                string.Equals(s.Key, _mcpOptions.DefaultScope, StringComparison.OrdinalIgnoreCase)
+            var defaultScope = effectiveScopes.FirstOrDefault(s =>
+                string.Equals(s.Key, effectiveDefaultScope, StringComparison.OrdinalIgnoreCase)
             );
             if (defaultScope is not null)
             {
@@ -320,9 +323,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         }
 
         // Search
+        var effectiveSearch = GetEffectiveSearch();
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
-            if (_mcpOptions.Search is null)
+            if (effectiveSearch is null)
             {
                 return McpToolOutcome<McpListResult>.Fail(
                     "search_not_enabled",
@@ -331,7 +335,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 );
             }
 
-            query = query.Where(_mcpOptions.Search.Predicate(request.Search.Trim()));
+            query = query.Where(effectiveSearch.Predicate(request.Search.Trim()));
         }
 
         // Filters (flat AND-ed predicates)
@@ -2735,6 +2739,54 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         }
 
         return ("string", null);
+    }
+
+    private (IReadOnlyList<EfCoreMcpScope<TEntity>> Scopes, string? DefaultScope) GetEffectiveScopes()
+    {
+        if (_mcpOptions.ScopesDisabled)
+        {
+            return ([], null);
+        }
+
+        if (_mcpOptions.HasScopesOverride)
+        {
+            return (_mcpOptions.Scopes, _mcpOptions.DefaultScope);
+        }
+
+        if (_resourceOptions.Scopes is { } resourceScopes)
+        {
+            var scopes = resourceScopes
+                .Items.Select(scope => new EfCoreMcpScope<TEntity>(
+                    scope.Id,
+                    scope.Title,
+                    (scope as EfCoreResourceScopeOptions<TEntity>)?.Predicate,
+                    scope.Description
+                ))
+                .ToArray();
+            return (scopes, resourceScopes.DefaultScope);
+        }
+
+        return ([], null);
+    }
+
+    private EfCoreMcpSearch<TEntity>? GetEffectiveSearch()
+    {
+        if (_mcpOptions.SearchDisabled)
+        {
+            return null;
+        }
+
+        if (_mcpOptions.Search is { } mcpSearch)
+        {
+            return mcpSearch;
+        }
+
+        if (_resourceOptions.Search is EfCoreResourceSearchOptions<TEntity> resourceSearch)
+        {
+            return new(resourceSearch.Predicate, resourceSearch.Description);
+        }
+
+        return null;
     }
 
     private static string ToCamelPath(string path) =>

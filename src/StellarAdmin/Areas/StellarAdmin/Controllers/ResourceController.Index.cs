@@ -283,7 +283,7 @@ internal sealed partial class ResourceController<TResource>
             RowKey = rowKey,
             RowsOnly = rowsOnly,
             Scopes =
-                _resourceOptions.Index.Scopes is { } scopes && !layout.IgnoresScopes
+                _resourceOptions.EffectiveIndexScopes is { } scopes && !layout.IgnoresScopes
                     ? scopes
                         .Items.Select(scope => new ResourceIndexScopeViewModel(
                             scope.Id,
@@ -294,7 +294,7 @@ internal sealed partial class ResourceController<TResource>
                         .ToArray()
                     : [],
             Search =
-                _resourceOptions.Index.Search is { } search && !layout.IgnoresSearch
+                _resourceOptions.EffectiveIndexSearch is { } search && !layout.IgnoresSearch
                     ? new(
                         request.Search,
                         search.Placeholder ?? _labelOptions.Index.SearchPlaceholder(labels)
@@ -835,7 +835,7 @@ internal sealed partial class ResourceController<TResource>
             Fields = layout.Fields,
             Layout = layout.Key,
             Scope =
-                _resourceOptions.Index.Scopes is { } scopes && !layout.IgnoresScopes
+                _resourceOptions.EffectiveIndexScopes is { } scopes && !layout.IgnoresScopes
                     ? scopes
                         .Items.FirstOrDefault(scope =>
                             string.Equals(scope.Id, query.Scope, StringComparison.OrdinalIgnoreCase)
@@ -844,7 +844,7 @@ internal sealed partial class ResourceController<TResource>
                         ?? scopes.DefaultScope
                     : null,
             Search =
-                _resourceOptions.Index.Search is null
+                _resourceOptions.EffectiveIndexSearch is null
                 || layout.IgnoresSearch
                 || string.IsNullOrWhiteSpace(query.Search)
                     ? null

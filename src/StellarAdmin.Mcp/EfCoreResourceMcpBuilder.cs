@@ -130,7 +130,42 @@ public sealed class EfCoreResourceMcpBuilder<TEntity>
     }
 
     /// <summary>
-    ///     Configures named scopes available to MCP <c>list_records</c> calls on this resource.
+    ///     Disables scopes for MCP <c>list_records</c> calls on this resource, even if scopes are
+    ///     configured at the resource level.
+    /// </summary>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public EfCoreResourceMcpBuilder<TEntity> DisableScopes()
+    {
+        _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options =>
+        {
+            options.ScopesDisabled = true;
+            options.HasScopesOverride = false;
+            options.Scopes.Clear();
+            options.DefaultScope = null;
+        });
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Disables free-text search for MCP <c>list_records</c> calls on this resource, even if
+    ///     search is configured at the resource level.
+    /// </summary>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    public EfCoreResourceMcpBuilder<TEntity> DisableSearch()
+    {
+        _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options =>
+        {
+            options.SearchDisabled = true;
+            options.Search = null;
+        });
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Configures named scopes available to MCP <c>list_records</c> calls on this resource,
+    ///     replacing any resource-level scopes.
     /// </summary>
     /// <param name="configure">A delegate that defines the scopes.</param>
     /// <returns>The builder, so that calls can be chained.</returns>
@@ -139,13 +174,21 @@ public sealed class EfCoreResourceMcpBuilder<TEntity>
     )
     {
         ArgumentNullException.ThrowIfNull(configure);
+        _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options =>
+        {
+            options.ScopesDisabled = false;
+            options.HasScopesOverride = true;
+            options.Scopes.Clear();
+            options.DefaultScope = null;
+        });
         configure(new(_services));
 
         return this;
     }
 
     /// <summary>
-    ///     Enables free-text search for MCP <c>list_records</c> calls on this resource.
+    ///     Enables free-text search for MCP <c>list_records</c> calls on this resource, overriding
+    ///     any resource-level search configuration.
     /// </summary>
     /// <param name="predicate">A factory that builds a filter expression for the caller's search term.</param>
     /// <param name="configure">An optional delegate that configures search metadata.</param>
@@ -159,8 +202,10 @@ public sealed class EfCoreResourceMcpBuilder<TEntity>
         var searchOptions = new McpSearchOptions();
         configure?.Invoke(searchOptions);
         _services.Configure<EfCoreResourceMcpOptions<TEntity>>(options =>
-            options.Search = new(predicate, searchOptions.Description)
-        );
+        {
+            options.SearchDisabled = false;
+            options.Search = new(predicate, searchOptions.Description);
+        });
 
         return this;
     }

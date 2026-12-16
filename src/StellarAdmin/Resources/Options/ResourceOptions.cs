@@ -89,6 +89,24 @@ public sealed class ResourceOptions<TResource>
     public ResourceReferenceOptions<TResource> Reference { get; } = new();
 
     /// <summary>
+    ///     Gets the resource-level scopes configuration shared across surfaces unless overridden.
+    /// </summary>
+    /// <value>
+    ///     The configuration, or <see langword="null" /> when no resource-level scopes are
+    ///     configured. The default is <see langword="null" />.
+    /// </value>
+    public ResourceScopesOptions? Scopes { get; internal set; }
+
+    /// <summary>
+    ///     Gets the resource-level search configuration shared across surfaces unless overridden.
+    /// </summary>
+    /// <value>
+    ///     The configuration, or <see langword="null" /> when no resource-level search is
+    ///     configured. The default is <see langword="null" />.
+    /// </value>
+    public ResourceSearchOptions? Search { get; internal set; }
+
+    /// <summary>
     ///     Gets the configuration of the resource's sidebar item.
     /// </summary>
     public ResourceSidebarItemOptions SidebarItem { get; } = new();
@@ -169,6 +187,8 @@ public sealed class ResourceOptions<TResource>
         CancellationToken,
         Task<object?>
     >? EditLoader { get; set; }
+    internal ResourceScopesOptions? EffectiveIndexScopes => Index.Scopes ?? Scopes;
+    internal ResourceSearchOptions? EffectiveIndexSearch => Index.Search ?? Search;
     internal bool IsUnavailable => Problems.Any(problem => problem.MakesResourceUnavailable);
     internal string? KeyPropertyName { get; set; }
     internal List<ResourceActionOptions> MutableActions { get; } = [];

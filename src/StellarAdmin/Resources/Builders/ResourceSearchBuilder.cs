@@ -3,11 +3,23 @@ using StellarAdmin.Resources.Options;
 namespace StellarAdmin.Resources.Builders;
 
 /// <summary>
-///     Configures searching on a resource's index page.
+///     Configures searching on a resource.
 /// </summary>
 public sealed class ResourceSearchBuilder
 {
     private readonly Action<Action<ResourceSearchOptions>> _configure;
+
+    /// <summary>
+    ///     Sets the description of what search matches.
+    /// </summary>
+    /// <value>
+    ///     The description, or <see langword="null" /> for no description. The default is
+    ///     <see langword="null" />.
+    /// </value>
+    public string? Description
+    {
+        set => _configure(search => search.Description = value);
+    }
 
     /// <summary>
     ///     Sets the placeholder of the search box.

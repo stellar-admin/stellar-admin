@@ -30,13 +30,19 @@ internal sealed class EfCoreResourceMcpOptions<TEntity>
     internal Dictionary<string, List<Action<McpFieldOptions>>> FieldConfigurations { get; } =
         new(StringComparer.OrdinalIgnoreCase);
 
+    internal bool HasScopesOverride { get; set; }
+
     internal bool IncludeAllScalarFields { get; set; }
 
     internal int? MaxPageSize { get; set; }
 
     internal List<EfCoreMcpScope<TEntity>> Scopes { get; } = [];
 
+    internal bool ScopesDisabled { get; set; }
+
     internal EfCoreMcpSearch<TEntity>? Search { get; set; }
+
+    internal bool SearchDisabled { get; set; }
 }
 
 internal sealed class EfCoreMcpWriteFieldSet

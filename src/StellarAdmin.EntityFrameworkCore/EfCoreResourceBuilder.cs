@@ -233,6 +233,83 @@ public sealed class EfCoreResourceBuilder<TEntity>
     }
 
     /// <summary>
+    ///     Enables scopes on the resource, shared across surfaces unless overridden.
+    /// </summary>
+    /// <returns>A builder that configures the scopes.</returns>
+    public EfCoreResourceScopesBuilder<TEntity> EnableScopes() =>
+        new(
+            Services,
+            options => options.Scopes,
+            (options, scopes) => options.Scopes = scopes
+        );
+
+    /// <summary>
+    ///     Enables and configures scopes on the resource, shared across surfaces unless overridden.
+    /// </summary>
+    /// <param name="configure">A delegate that configures the scopes.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    public EfCoreResourceBuilder<TEntity> EnableScopes(
+        Action<EfCoreResourceScopesBuilder<TEntity>> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        configure(EnableScopes());
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Enables searching on the resource, shared across surfaces unless overridden.
+    /// </summary>
+    /// <param name="predicate">
+    ///     A delegate that returns the filter expression for a search term.
+    /// </param>
+    /// <returns>A builder that configures searching.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="predicate" /> is <see langword="null" />.
+    /// </exception>
+    public ResourceSearchBuilder EnableSearch(
+        Func<string, Expression<Func<TEntity, bool>>> predicate
+    )
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+        Services.Configure<ResourceOptions<TEntity>>(options =>
+            options.Search = new EfCoreResourceSearchOptions<TEntity> { Predicate = predicate }
+        );
+
+        return new(action =>
+            Services.Configure<ResourceOptions<TEntity>>(options => action(options.Search!))
+        );
+    }
+
+    /// <summary>
+    ///     Enables and configures searching on the resource, shared across surfaces unless
+    ///     overridden.
+    /// </summary>
+    /// <param name="predicate">
+    ///     A delegate that returns the filter expression for a search term.
+    /// </param>
+    /// <param name="configure">A delegate that configures searching.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="predicate" /> or <paramref name="configure" /> is
+    ///     <see langword="null" />.
+    /// </exception>
+    public EfCoreResourceBuilder<TEntity> EnableSearch(
+        Func<string, Expression<Func<TEntity, bool>>> predicate,
+        Action<ResourceSearchBuilder> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        configure(EnableSearch(predicate));
+
+        return this;
+    }
+
+    /// <summary>
     ///     Configures the events that run when the resource queries its entities.
     /// </summary>
     /// <param name="configure">A delegate that sets the events' delegates.</param>

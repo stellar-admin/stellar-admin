@@ -145,6 +145,65 @@ public sealed class ResourceBuilder<TResource>
     }
 
     /// <summary>
+    ///     Enables scopes on the resource, shared across surfaces unless overridden.
+    /// </summary>
+    /// <returns>A builder that configures the scopes.</returns>
+    public ResourceScopesBuilder<TResource> EnableScopes() =>
+        new(
+            Services,
+            options => options.Scopes,
+            (options, scopes) => options.Scopes = scopes
+        );
+
+    /// <summary>
+    ///     Enables and configures scopes on the resource, shared across surfaces unless overridden.
+    /// </summary>
+    /// <param name="configure">A delegate that configures the scopes.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    public ResourceBuilder<TResource> EnableScopes(
+        Action<ResourceScopesBuilder<TResource>> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        configure(EnableScopes());
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Enables searching on the resource, shared across surfaces unless overridden.
+    /// </summary>
+    /// <returns>A builder that configures searching.</returns>
+    public ResourceSearchBuilder EnableSearch()
+    {
+        Services.Configure<ResourceOptions<TResource>>(options => options.Search = new());
+
+        return new(action =>
+            Services.Configure<ResourceOptions<TResource>>(options => action(options.Search!))
+        );
+    }
+
+    /// <summary>
+    ///     Enables and configures searching on the resource, shared across surfaces unless
+    ///     overridden.
+    /// </summary>
+    /// <param name="configure">A delegate that configures searching.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    public ResourceBuilder<TResource> EnableSearch(Action<ResourceSearchBuilder> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        configure(EnableSearch());
+
+        return this;
+    }
+
+    /// <summary>
     ///     Configures the index page and adds its data layouts.
     /// </summary>
     /// <param name="configure">

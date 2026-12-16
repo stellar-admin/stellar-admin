@@ -6,6 +6,10 @@ static StellarAdmin.EntityFrameworkCore.StellarAdminBuilderExtensions.AddEfCoreR
 StellarAdmin.EntityFrameworkCore.ChoiceEditorExtensions
 StellarAdmin.EntityFrameworkCore.ChoiceEditorExtensions.extension(StellarAdmin.Resources.Editors.ChoiceEditor!)
 StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity>
+StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity>.EnableScopes() -> StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity>.EnableScopes(System.Action<StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity!>!>! configure) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity>.EnableSearch(System.Func<string!, System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>!>! predicate) -> StellarAdmin.Resources.Builders.ResourceSearchBuilder!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity>.EnableSearch(System.Func<string!, System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>!>! predicate, System.Action<StellarAdmin.Resources.Builders.ResourceSearchBuilder!>! configure) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>!
 StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity>.Index(System.Action<StellarAdmin.EntityFrameworkCore.EfCoreResourceIndexBuilder<TEntity!>!>! configure) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<TEntity!>!
 StellarAdmin.EntityFrameworkCore.EfCoreResourceIndexBuilder<TEntity>
 StellarAdmin.EntityFrameworkCore.EfCoreResourceIndexBuilder<TEntity>.EnableScopes() -> StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity!>!
@@ -14,7 +18,9 @@ StellarAdmin.EntityFrameworkCore.EfCoreResourceIndexBuilder<TEntity>.EnableSearc
 StellarAdmin.EntityFrameworkCore.EfCoreResourceIndexBuilder<TEntity>.EnableSearch(System.Func<string!, System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>!>! predicate, System.Action<StellarAdmin.Resources.Builders.ResourceSearchBuilder!>! configure) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceIndexBuilder<TEntity!>!
 StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity>
 StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity>.Add(string! id, string! title) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity>.Add(string! id, string! title, System.Action<StellarAdmin.Resources.Builders.ResourceScopeBuilder!>! configure) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity!>!
 StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity>.Add(string! id, string! title, System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity!>!
+StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity>.Add(string! id, string! title, System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate, System.Action<StellarAdmin.Resources.Builders.ResourceScopeBuilder!>! configure) -> StellarAdmin.EntityFrameworkCore.EfCoreResourceScopesBuilder<TEntity!>!
 StellarAdmin.EntityFrameworkCore.EfCoreResourceTableRowDetailPanelsBuilder<TEntity>
 StellarAdmin.EntityFrameworkCore.EfCoreResourceTableRowDetailPanelsBuilder<TEntity>.Add<TModel>(string! title, string! partialName, System.Linq.Expressions.Expression<System.Func<TEntity!, TModel>!>! select) -> StellarAdmin.Resources.Builders.ResourceTableRowDetailPanelBuilder!
 StellarAdmin.EntityFrameworkCore.LookupSelectEditorExtensions
