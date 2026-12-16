@@ -1,0 +1,2074 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diff — Component Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lexend:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../src/StellarAdmin.UI/wwwroot/stellar-admin.css">
+<link rel="stylesheet" id="theme">
+<style>
+/* ==========================================================================
+   Candidate library CSS — written as src/StellarAdmin.UI/Client/css/components/diff.css
+   Uses only public StellarAdmin theme variables and foundation tokens.
+   ========================================================================== */
+@layer sa.components {
+  .sa-diff {
+    --_add-accent: var(--sa-color-success);
+    --_add-bg: color-mix(in oklab, var(--sa-color-success) 10%, var(--sa-color-surface));
+    --_add-bg-strong: color-mix(in oklab, var(--sa-color-success) 20%, var(--sa-color-surface));
+    --_add-border: color-mix(in oklab, var(--sa-color-success) 32%, var(--sa-color-line));
+    --_add-fg: color-mix(in oklab, var(--sa-color-success) 78%, var(--sa-color-ink));
+
+    --_rem-accent: var(--sa-color-danger);
+    --_rem-bg: color-mix(in oklab, var(--sa-color-danger) 9%, var(--sa-color-surface));
+    --_rem-bg-strong: color-mix(in oklab, var(--sa-color-danger) 19%, var(--sa-color-surface));
+    --_rem-border: color-mix(in oklab, var(--sa-color-danger) 30%, var(--sa-color-line));
+    --_rem-fg: var(--sa-color-danger-text);
+
+    --_mod-accent: var(--sa-color-warning);
+    --_mod-bg: color-mix(in oklab, var(--sa-color-warning) 10%, var(--sa-color-surface));
+
+    --_pad-x: var(--sa-space-container-sm);
+    --_pad-y: calc(2.5 * var(--sa-unit));
+    --_label-w: 11.5rem;
+
+    display: flex;
+    flex-direction: column;
+    background: var(--sa-color-surface);
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-container);
+    box-shadow: var(--sa-shadow-container);
+    color: var(--sa-color-ink);
+    font-size: var(--sa-text-sm);
+    line-height: var(--sa-leading-body);
+    overflow: hidden;
+  }
+
+  .dark .sa-diff {
+    --_add-bg: color-mix(in oklab, var(--sa-color-success) 14%, var(--sa-color-surface));
+    --_add-bg-strong: color-mix(in oklab, var(--sa-color-success) 28%, var(--sa-color-surface));
+    --_add-fg: color-mix(in oklab, var(--sa-color-success) 75%, var(--sa-color-ink));
+    --_rem-bg: color-mix(in oklab, var(--sa-color-danger) 14%, var(--sa-color-surface));
+    --_rem-bg-strong: color-mix(in oklab, var(--sa-color-danger) 28%, var(--sa-color-surface));
+  }
+
+  /* Header toolbar --------------------------------------------------------- */
+  .sa-diff-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(2 * var(--sa-unit)) calc(3 * var(--sa-unit));
+    padding: calc(2.5 * var(--sa-unit)) var(--_pad-x);
+    background: var(--sa-color-surface-subtle);
+    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+  }
+
+  .sa-diff-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(2 * var(--sa-unit));
+    font-size: var(--sa-text-xs);
+    color: var(--sa-color-ink-muted);
+  }
+
+  .sa-diff-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(1 * var(--sa-unit));
+    font-weight: var(--sa-weight-control);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sa-diff-stat-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--sa-radius-round);
+    background: var(--sa-color-ink-muted);
+    flex-shrink: 0;
+  }
+
+  .sa-diff-stat[data-change="added"] { color: var(--_add-fg); }
+  .sa-diff-stat[data-change="added"] .sa-diff-stat-dot { background: var(--_add-accent); }
+  .sa-diff-stat[data-change="removed"] { color: var(--_rem-fg); }
+  .sa-diff-stat[data-change="removed"] .sa-diff-stat-dot { background: var(--_rem-accent); }
+  .sa-diff-stat[data-change="modified"] { color: var(--sa-color-ink); }
+  .sa-diff-stat[data-change="modified"] .sa-diff-stat-dot { background: var(--_mod-accent); }
+
+  .sa-diff-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(3 * var(--sa-unit));
+  }
+
+  .sa-diff-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(1.5 * var(--sa-unit));
+    font-size: var(--sa-text-xs);
+    color: var(--sa-color-ink-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .sa-diff-toggle input {
+    accent-color: var(--sa-color-accent-fill);
+    margin: 0;
+    cursor: pointer;
+  }
+
+  /* Segmented view switcher */
+  .sa-diff-switcher {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: var(--sa-radius-control);
+    background: var(--sa-color-tint);
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    gap: 2px;
+  }
+
+  .sa-diff-switcher-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--sa-color-ink-muted);
+    font: inherit;
+    font-size: var(--sa-text-xs);
+    font-weight: var(--sa-weight-control);
+    height: calc(var(--sa-control-h-sm) - 4px);
+    padding: 0 calc(2.25 * var(--sa-unit));
+    border-radius: var(--sa-radius-inner);
+    cursor: pointer;
+    transition:
+      background-color var(--sa-motion-fast) var(--sa-motion-ease),
+      color var(--sa-motion-fast) var(--sa-motion-ease),
+      box-shadow var(--sa-motion-fast) var(--sa-motion-ease);
+  }
+
+  .sa-diff-switcher-btn:hover {
+    color: var(--sa-color-ink);
+  }
+
+  .sa-diff-switcher-btn[aria-pressed="true"] {
+    background: var(--sa-color-surface);
+    color: var(--sa-color-ink);
+    box-shadow: var(--sa-shadow-raised);
+  }
+
+  /* Column header row (Split view only) ------------------------------------ */
+  .sa-diff-col-head {
+    display: none;
+    grid-template-columns: var(--_label-w) minmax(0, 1fr) minmax(0, 1fr);
+    background: var(--sa-color-surface-sunken);
+    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+    font-size: var(--sa-text-2xs);
+    font-weight: var(--sa-weight-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sa-color-ink-muted);
+  }
+
+  .sa-diff[data-view="split"]:not([data-operation="create"]):not([data-operation="delete"]) .sa-diff-col-head {
+    display: grid;
+  }
+
+  .sa-diff-col-head > div {
+    padding: calc(1.75 * var(--sa-unit)) var(--_pad-x);
+  }
+
+  .sa-diff-col-head > div + div {
+    border-left: var(--sa-border-width) solid var(--sa-color-line);
+  }
+
+  /* Field list & row layout ------------------------------------------------ */
+  .sa-diff-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sa-diff-field {
+    display: grid;
+    grid-template-columns: var(--_label-w) minmax(0, 1fr);
+    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+    position: relative;
+  }
+
+  .sa-diff-field:last-child {
+    border-bottom: 0;
+  }
+
+  .sa-diff-field[data-change="unchanged"] {
+    background: var(--sa-color-surface);
+  }
+
+  .sa-diff:not([data-show-unchanged="true"]) .sa-diff-field[data-change="unchanged"] {
+    display: none;
+  }
+
+  .sa-diff-label {
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.75 * var(--sa-unit));
+    padding: var(--_pad-y) var(--_pad-x);
+    min-width: 0;
+    background: var(--sa-color-surface);
+  }
+
+  .sa-diff-label-row {
+    display: flex;
+    align-items: center;
+    gap: calc(1.5 * var(--sa-unit));
+    min-width: 0;
+  }
+
+  .sa-diff-label-name {
+    font-weight: var(--sa-weight-control);
+    color: var(--sa-color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sa-diff-field[data-change="unchanged"] .sa-diff-label-name {
+    color: var(--sa-color-ink-muted);
+  }
+
+  .sa-diff-label-meta {
+    font-size: var(--sa-text-2xs);
+    color: var(--sa-color-ink-muted);
+    font-family: var(--sa-font-mono);
+  }
+
+  .sa-diff-change-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--sa-radius-round);
+    flex-shrink: 0;
+    background: transparent;
+  }
+
+  .sa-diff-field[data-change="modified"] .sa-diff-change-dot { background: var(--_mod-accent); }
+  .sa-diff-field[data-change="added"] .sa-diff-change-dot { background: var(--_add-accent); }
+  .sa-diff-field[data-change="removed"] .sa-diff-change-dot { background: var(--_rem-accent); }
+
+  /* Values container ------------------------------------------------------- */
+  .sa-diff-values {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border-left: var(--sa-border-width) solid var(--sa-color-line);
+  }
+
+  .sa-diff-before,
+  .sa-diff-after,
+  .sa-diff-same,
+  .sa-diff-unified {
+    padding: var(--_pad-y) var(--_pad-x);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.5 * var(--sa-unit));
+  }
+
+  .sa-diff-same {
+    color: var(--sa-color-ink-muted);
+  }
+
+  /* View: SPLIT ------------------------------------------------------------ */
+  .sa-diff[data-view="split"] .sa-diff-values {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .sa-diff[data-view="split"] .sa-diff-after {
+    border-left: var(--sa-border-width) solid var(--sa-color-line);
+  }
+
+  .sa-diff[data-view="split"] .sa-diff-same {
+    grid-column: 1 / -1;
+  }
+
+  .sa-diff[data-view="split"] .sa-diff-unified {
+    display: none;
+  }
+
+  .sa-diff[data-view="split"] .sa-diff-arrow {
+    display: none;
+  }
+
+  /* When split has a dedicated inline-word/media slot only for unified, hide it in split */
+  .sa-diff[data-view="split"] [data-only="unified"],
+  .sa-diff[data-view="split"] [data-only="inline"] {
+    display: none;
+  }
+
+  /* View: UNIFIED ---------------------------------------------------------- */
+  .sa-diff[data-view="unified"] .sa-diff-values {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sa-diff[data-view="unified"] .sa-diff-before + .sa-diff-after {
+    border-top: var(--sa-border-width) dashed color-mix(in oklab, var(--sa-color-line) 75%, transparent);
+  }
+
+  .sa-diff[data-view="unified"] .sa-diff-arrow {
+    display: none;
+  }
+
+  .sa-diff[data-view="unified"] .sa-diff-field[data-has-unified="true"] .sa-diff-before,
+  .sa-diff[data-view="unified"] .sa-diff-field[data-has-unified="true"] .sa-diff-after {
+    display: none;
+  }
+
+  .sa-diff[data-view="unified"] [data-only="split"] {
+    display: none;
+  }
+
+  /* Unified markers (- / +) */
+  .sa-diff[data-view="unified"] .sa-diff-before,
+  .sa-diff[data-view="unified"] .sa-diff-after {
+    padding-left: calc(var(--_pad-x) + 1.25rem);
+    position: relative;
+  }
+
+  .sa-diff[data-view="unified"] .sa-diff-before::before,
+  .sa-diff[data-view="unified"] .sa-diff-after::before {
+    position: absolute;
+    left: var(--_pad-x);
+    top: var(--_pad-y);
+    font-family: var(--sa-font-mono);
+    font-size: var(--sa-text-xs);
+    font-weight: var(--sa-weight-heading);
+    width: 1rem;
+    line-height: var(--sa-leading-body);
+  }
+
+  .sa-diff[data-view="unified"] .sa-diff-before::before {
+    content: "−";
+    color: var(--_rem-fg);
+  }
+
+  .sa-diff[data-view="unified"] .sa-diff-after::before {
+    content: "+";
+    color: var(--_add-fg);
+  }
+
+  /* View: INLINE COMPACT --------------------------------------------------- */
+  .sa-diff[data-view="inline"] .sa-diff-field[data-kind="scalar"] .sa-diff-values {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(2 * var(--sa-unit));
+    padding: var(--_pad-y) var(--_pad-x);
+  }
+
+  .sa-diff[data-view="inline"] .sa-diff-field[data-kind="scalar"] .sa-diff-before,
+  .sa-diff[data-view="inline"] .sa-diff-field[data-kind="scalar"] .sa-diff-after {
+    padding: calc(0.5 * var(--sa-unit)) calc(1.75 * var(--sa-unit));
+    border-radius: var(--sa-radius-control-sm);
+    flex-direction: row;
+    align-items: center;
+    gap: calc(1.5 * var(--sa-unit));
+  }
+
+  .sa-diff[data-view="inline"] .sa-diff-field[data-kind="scalar"] .sa-diff-before {
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in oklab, var(--_rem-accent) 60%, transparent);
+    color: var(--sa-color-ink-muted);
+  }
+
+  .sa-diff[data-view="inline"] .sa-diff-arrow {
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+    flex-shrink: 0;
+  }
+
+  /* Rich fields in Inline mode fall back cleanly to unified diff */
+  .sa-diff[data-view="inline"] .sa-diff-field:not([data-kind="scalar"]) .sa-diff-arrow {
+    display: none;
+  }
+
+  .sa-diff[data-view="inline"] .sa-diff-field[data-has-unified="true"] .sa-diff-before,
+  .sa-diff[data-view="inline"] .sa-diff-field[data-has-unified="true"] .sa-diff-after {
+    display: none;
+  }
+
+  .sa-diff[data-view="inline"] [data-only="split"] {
+    display: none;
+  }
+
+  /* Create / Delete single-column operations ------------------------------- */
+  .sa-diff[data-operation="create"] .sa-diff-values,
+  .sa-diff[data-operation="delete"] .sa-diff-values {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sa-diff[data-operation="create"] .sa-diff-before,
+  .sa-diff[data-operation="create"] .sa-diff-arrow,
+  .sa-diff[data-operation="delete"] .sa-diff-after,
+  .sa-diff[data-operation="delete"] .sa-diff-arrow {
+    display: none;
+  }
+
+  .sa-diff[data-operation="create"] .sa-diff-after {
+    border-left: 0;
+  }
+
+  .sa-diff[data-operation="delete"] .sa-diff-before {
+    border-left: 0;
+  }
+
+  /* Emphasis treatments (comparison strip variants) ------------------------ */
+  /* Default / Option A: Soft surface wash */
+  .sa-diff:not([data-emphasis]),
+  .sa-diff[data-emphasis="wash"] {
+    & .sa-diff-before {
+      background: var(--_rem-bg);
+    }
+    & .sa-diff-after {
+      background: var(--_add-bg);
+    }
+    & .sa-diff-field[data-change="added"] .sa-diff-before {
+      background: var(--sa-color-surface-subtle);
+    }
+    & .sa-diff-field[data-change="removed"] .sa-diff-after {
+      background: var(--sa-color-surface-subtle);
+    }
+  }
+
+  /* Option B: Left gutter accent bar (neutral cells) */
+  .sa-diff[data-emphasis="gutter"] {
+    & .sa-diff-before {
+      background: var(--sa-color-surface);
+      box-shadow: inset 3px 0 0 0 var(--_rem-accent);
+    }
+    & .sa-diff-after {
+      background: var(--sa-color-surface);
+      box-shadow: inset 3px 0 0 0 var(--_add-accent);
+    }
+    & .sa-diff-field[data-change="added"] .sa-diff-before,
+    & .sa-diff-field[data-change="removed"] .sa-diff-after {
+      box-shadow: none;
+      background: var(--sa-color-surface-subtle);
+    }
+  }
+
+  /* Option C: Token-only highlights (neutral chrome, tinted chips/tokens) */
+  .sa-diff[data-emphasis="token"] {
+    & .sa-diff-before,
+    & .sa-diff-after {
+      background: var(--sa-color-surface);
+    }
+    & .sa-diff-before .sa-diff-scalar-val {
+      display: inline-block;
+      padding: 1px calc(1.5 * var(--sa-unit));
+      border-radius: var(--sa-radius-control-sm);
+      background: var(--_rem-bg);
+      color: var(--_rem-fg);
+      text-decoration: line-through;
+      text-decoration-color: color-mix(in oklab, var(--_rem-accent) 55%, transparent);
+    }
+    & .sa-diff-after .sa-diff-scalar-val {
+      display: inline-block;
+      padding: 1px calc(1.5 * var(--sa-unit));
+      border-radius: var(--sa-radius-control-sm);
+      background: var(--_add-bg);
+      color: var(--_add-fg);
+      font-weight: var(--sa-weight-control);
+    }
+  }
+
+  /* Data type primitives --------------------------------------------------- */
+  .sa-diff-empty {
+    color: var(--sa-color-ink-placeholder);
+    font-style: italic;
+    font-size: var(--sa-text-xs);
+  }
+
+  .sa-diff-num {
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: calc(1.5 * var(--sa-unit));
+  }
+
+  .sa-diff-delta {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px calc(1.5 * var(--sa-unit));
+    border-radius: var(--sa-radius-tag);
+    font-size: var(--sa-text-2xs);
+    font-weight: var(--sa-weight-control);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sa-diff-delta[data-dir="up"] {
+    background: var(--_add-bg-strong);
+    color: var(--_add-fg);
+  }
+
+  .sa-diff-delta[data-dir="down"] {
+    background: var(--_rem-bg-strong);
+    color: var(--_rem-fg);
+  }
+
+  .sa-diff-date {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(1.5 * var(--sa-unit));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sa-diff-date-tz {
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+  }
+
+  /* Inline word-level highlights */
+  .sa-diff-prose {
+    margin: 0;
+    line-height: 1.6;
+    word-break: break-word;
+  }
+
+  .sa-diff del.sa-diff-del {
+    background: var(--_rem-bg-strong);
+    color: var(--_rem-fg);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in oklab, var(--_rem-accent) 65%, transparent);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+
+  .sa-diff ins.sa-diff-ins {
+    background: var(--_add-bg-strong);
+    color: var(--_add-fg);
+    text-decoration: none;
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+
+  /* Collapsible long text / code container */
+  .sa-diff-collapsible {
+    position: relative;
+  }
+
+  .sa-diff-collapsible[data-collapsed="true"] .sa-diff-collapsible-body {
+    max-height: 5.25rem;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  }
+
+  .sa-diff-expand-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--sa-color-accent-text);
+    font: inherit;
+    font-size: var(--sa-text-xs);
+    font-weight: var(--sa-weight-control);
+    padding: calc(1 * var(--sa-unit)) 0 0;
+    cursor: pointer;
+    align-self: flex-start;
+  }
+
+  .sa-diff-expand-btn:hover {
+    text-decoration: underline;
+  }
+
+  /* Line-level code / JSON diff */
+  .sa-diff-code {
+    font-family: var(--sa-font-mono);
+    font-size: var(--sa-text-xs);
+    line-height: 1.55;
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-box);
+    background: var(--sa-color-surface);
+    overflow-x: auto;
+  }
+
+  .sa-diff-code-line {
+    display: grid;
+    grid-template-columns: 2.25rem 1.25rem minmax(0, 1fr);
+    padding: 1px calc(2 * var(--sa-unit)) 1px 0;
+    white-space: pre;
+  }
+
+  .sa-diff-code-line[data-line="del"] {
+    background: var(--_rem-bg);
+    color: var(--_rem-fg);
+  }
+
+  .sa-diff-code-line[data-line="add"] {
+    background: var(--_add-bg);
+    color: var(--_add-fg);
+  }
+
+  .sa-diff-code-ln {
+    text-align: right;
+    padding-right: calc(1.5 * var(--sa-unit));
+    color: var(--sa-color-ink-placeholder);
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sa-diff-code-sigil {
+    text-align: center;
+    user-select: none;
+    font-weight: var(--sa-weight-heading);
+  }
+
+  /* Tags / Collection diff */
+  .sa-diff-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(1.5 * var(--sa-unit));
+  }
+
+  .sa-diff-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(1 * var(--sa-unit));
+    padding: 2px calc(2 * var(--sa-unit));
+    border-radius: var(--sa-radius-tag);
+    font-size: var(--sa-text-xs);
+    font-weight: var(--sa-weight-control);
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    background: var(--sa-color-surface-sunken);
+    color: var(--sa-color-ink-muted);
+  }
+
+  .sa-diff-tag[data-change="added"] {
+    background: var(--_add-bg-strong);
+    border-color: var(--_add-border);
+    color: var(--_add-fg);
+  }
+
+  .sa-diff-tag[data-change="removed"] {
+    background: var(--_rem-bg-strong);
+    border-color: var(--_rem-border);
+    color: var(--_rem-fg);
+    text-decoration: line-through;
+  }
+
+  /* Image / Media diff ----------------------------------------------------- */
+  .sa-diff-media-card {
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.5 * var(--sa-unit));
+  }
+
+  .sa-diff-media-frame {
+    position: relative;
+    border-radius: var(--sa-radius-box);
+    overflow: hidden;
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    background: var(--sa-color-surface-sunken);
+    aspect-ratio: 16 / 9;
+    max-width: 340px;
+  }
+
+  .sa-diff-media-frame img,
+  .sa-diff-media-frame svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .sa-diff-media-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(1.5 * var(--sa-unit));
+    font-size: var(--sa-text-xs);
+    color: var(--sa-color-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sa-diff-media-pill {
+    position: absolute;
+    top: calc(1.5 * var(--sa-unit));
+    left: calc(1.5 * var(--sa-unit));
+    padding: 2px calc(1.75 * var(--sa-unit));
+    border-radius: var(--sa-radius-tag);
+    font-size: var(--sa-text-2xs);
+    font-weight: var(--sa-weight-heading);
+    backdrop-filter: blur(6px);
+    background: rgb(15 23 42 / 0.72);
+    color: #fff;
+  }
+
+  .sa-diff-media-pill[data-side="after"] {
+    left: auto;
+    right: calc(1.5 * var(--sa-unit));
+  }
+
+  /* Interactive wipe slider */
+  .sa-diff-media-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(2 * var(--sa-unit));
+    margin-bottom: calc(1 * var(--sa-unit));
+  }
+
+  .sa-diff-media-side-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(3 * var(--sa-unit));
+  }
+
+  .sa-diff-wipe {
+    position: relative;
+    border-radius: var(--sa-radius-box);
+    overflow: hidden;
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    aspect-ratio: 16 / 9;
+    max-width: 480px;
+    user-select: none;
+    touch-action: none;
+    --_pos: 50%;
+  }
+
+  .sa-diff-wipe-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sa-diff-wipe-layer svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sa-diff-wipe-before {
+    clip-path: inset(0 calc(100% - var(--_pos)) 0 0);
+  }
+
+  .sa-diff-wipe-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--_pos);
+    width: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+  }
+
+  .sa-diff-wipe-handle {
+    position: absolute;
+    top: 50%;
+    left: var(--_pos);
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 28px;
+    border-radius: var(--sa-radius-round);
+    background: #fff;
+    color: #0f172a;
+    border: 1px solid rgb(0 0 0 / 0.2);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .sa-diff-wipe-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  /* Onion-skin compare */
+  .sa-diff-onion-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--sa-unit));
+    max-width: 420px;
+  }
+
+  .sa-diff-onion {
+    position: relative;
+    border-radius: var(--sa-radius-box);
+    overflow: hidden;
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    aspect-ratio: 16 / 9;
+  }
+
+  .sa-diff-onion-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sa-diff-onion-layer svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sa-diff-onion-controls {
+    display: flex;
+    align-items: center;
+    gap: calc(2 * var(--sa-unit));
+    font-size: var(--sa-text-xs);
+    color: var(--sa-color-ink-muted);
+  }
+
+  .sa-diff-onion-controls input[type="range"] {
+    flex: 1;
+    accent-color: var(--sa-color-accent-fill);
+  }
+
+  /* File attachment diff */
+  .sa-diff-file {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(2 * var(--sa-unit));
+    padding: calc(1.5 * var(--sa-unit)) calc(2.5 * var(--sa-unit));
+    border-radius: var(--sa-radius-box);
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    background: var(--sa-color-surface);
+    max-width: 100%;
+  }
+
+  .sa-diff-file-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--sa-radius-control-sm);
+    background: var(--sa-color-surface-sunken);
+    color: var(--sa-color-ink-muted);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-family: var(--sa-font-mono);
+    font-size: var(--sa-text-2xs);
+    font-weight: var(--sa-weight-heading);
+  }
+
+  .sa-diff-file-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .sa-diff-file-name {
+    font-weight: var(--sa-weight-control);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sa-diff-file-size {
+    font-size: var(--sa-text-2xs);
+    color: var(--sa-color-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Responsive collapse for Split view ------------------------------------- */
+  @media (max-width: 720px) {
+    .sa-diff-col-head {
+      display: none !important;
+    }
+
+    .sa-diff-field {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sa-diff-label {
+      padding-bottom: calc(1 * var(--sa-unit));
+      background: var(--sa-color-surface-subtle);
+    }
+
+    .sa-diff-values {
+      border-left: 0;
+      border-top: var(--sa-border-width) solid var(--sa-color-line);
+    }
+
+    .sa-diff[data-view="split"] .sa-diff-values {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sa-diff[data-view="split"] .sa-diff-after {
+      border-left: 0;
+      border-top: var(--sa-border-width) solid var(--sa-color-line);
+    }
+
+    .sa-diff-media-side-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+/* ==========================================================================
+   Prototype page chrome (NOT extracted to library)
+   ========================================================================== */
+body {
+  margin: 0;
+  background: var(--sa-color-canvas);
+  color: var(--sa-color-ink);
+  font-family: var(--sa-font-sans);
+}
+
+.proto-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 20px 104px;
+}
+
+.proto-hero-head {
+  margin-bottom: 20px;
+}
+
+.proto-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sa-color-accent-text);
+  margin: 0 0 6px;
+}
+
+.proto-hero-head h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.proto-lede {
+  margin: 0;
+  max-width: 82ch;
+  color: var(--sa-color-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.proto-section {
+  margin-top: 44px;
+}
+
+.proto-section > h2 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.proto-section > p {
+  margin: 0 0 16px;
+  color: var(--sa-color-ink-muted);
+  font-size: 0.8125rem;
+  max-width: 85ch;
+}
+
+.proto-strip-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.proto-strip-grid.cols-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+}
+
+.proto-strip-grid.cols-3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+
+.proto-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.proto-figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--sa-color-ink-muted);
+}
+
+.proto-figcaption strong {
+  color: var(--sa-color-ink);
+  font-weight: 600;
+}
+
+/* Realistic review header frame around the live candidate */
+.proto-review-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.proto-review-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--sa-color-surface);
+  border: var(--sa-border-width) solid var(--sa-color-line);
+  border-radius: var(--sa-radius-container);
+}
+
+.proto-review-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.proto-review-title h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.proto-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--sa-color-ink-muted);
+}
+
+.proto-review-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.proto-media-panel {
+  padding: 16px;
+  background: var(--sa-color-surface);
+  border: var(--sa-border-width) solid var(--sa-color-line);
+  border-radius: var(--sa-radius-container);
+}
+
+/* Collapsible tag-helper reference in prototype */
+.proto-code-details {
+  margin-top: 16px;
+  background: var(--sa-color-surface);
+  border: var(--sa-border-width) solid var(--sa-color-line);
+  border-radius: var(--sa-radius-container);
+  overflow: hidden;
+}
+
+.proto-code-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sa-color-ink);
+  background: var(--sa-color-surface-subtle);
+  list-style: none;
+  user-select: none;
+}
+
+.proto-code-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.proto-code-details > summary::after {
+  content: "Show markup";
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--sa-color-accent-text);
+}
+
+.proto-code-details[open] > summary {
+  border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+}
+
+.proto-code-details[open] > summary::after {
+  content: "Hide markup";
+}
+
+.proto-code-pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: var(--sa-font-mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--sa-color-ink);
+  background: var(--sa-color-surface);
+}
+
+/* Fixed prototype control bar */
+.proto-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--sa-radius-overlay);
+  background: var(--sa-color-surface-raised);
+  border: var(--sa-border-width) solid var(--sa-color-line);
+  box-shadow: var(--sa-shadow-overlay);
+  font-size: 0.75rem;
+}
+
+.proto-dock label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sa-color-ink-muted);
+}
+
+.proto-dock select,
+.proto-dock button {
+  font: inherit;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--sa-radius-control-sm);
+  border: var(--sa-border-width) solid var(--sa-color-line-control);
+  background: var(--sa-color-field);
+  color: var(--sa-color-ink);
+  cursor: pointer;
+}
+
+.proto-dock button:hover {
+  background: var(--sa-color-hover);
+}
+</style>
+</head>
+<body>
+<main class="proto-page" id="main">
+
+  <header class="proto-hero-head">
+    <p class="proto-eyebrow">Component Prototype</p>
+    <h1>Record &amp; Field Diff</h1>
+    <p class="proto-lede">
+      Exploratory prototype for a dedicated diff component covering short scalars (text, currency, dates, booleans, badges, null states), collections, word-level long text, line-level JSON/code, images (side-by-side &amp; wipe slider), file attachments, and Create/Update/Delete operations. Switch between <strong>Split</strong>, <strong>Unified</strong>, and <strong>Inline</strong> below, or use the dock at the bottom right to test themes, dark mode, and density.
+    </p>
+  </header>
+
+  <!-- ======================================================================
+       LIVE CANDIDATE — Realistic Approval Review Context
+       ====================================================================== -->
+  <div class="proto-review-frame">
+    <div class="proto-review-bar">
+      <div class="proto-review-title">
+        <h2>Update Tour Package #412 — Patagonia Glacier Expedition</h2>
+        <div class="proto-review-meta">
+          <span class="sa-badge sa-badge-secondary" data-slot="badge">Update</span>
+          <span>·</span>
+          <span class="sa-badge sa-badge-default" data-slot="badge">Pending</span>
+          <span>·</span>
+          <span>Proposed by MCP Agent</span>
+          <span>·</span>
+          <span><code>cr_8f2a91c4</code></span>
+        </div>
+      </div>
+      <div class="proto-review-actions">
+        <button type="button" class="sa-button sa-button-variant-outline-destructive sa-button-size-sm">Decline</button>
+        <button type="button" class="sa-button sa-button-variant-default sa-button-size-sm">Approve &amp; Apply</button>
+      </div>
+    </div>
+
+    <div class="sa-diff" id="live-diff" data-view="split" data-emphasis="wash" data-show-unchanged="false">
+      <div class="sa-diff-header" data-slot="diff-header">
+        <div class="sa-diff-summary">
+          <span class="sa-diff-stat" data-change="modified"><span class="sa-diff-stat-dot"></span>10 modified</span>
+          <span class="sa-diff-stat" data-change="added"><span class="sa-diff-stat-dot"></span>1 added</span>
+          <span class="sa-diff-stat" data-change="removed"><span class="sa-diff-stat-dot"></span>1 removed</span>
+          <span class="sa-diff-stat"><span class="sa-diff-stat-dot"></span>2 unchanged</span>
+        </div>
+        <div class="sa-diff-controls">
+          <label class="sa-diff-toggle">
+            <input type="checkbox" id="toggle-unchanged">
+            Show unchanged (2)
+          </label>
+          <div class="sa-diff-switcher" role="group" aria-label="Diff view mode">
+            <button type="button" class="sa-diff-switcher-btn" data-set-view="split" aria-pressed="true">Split</button>
+            <button type="button" class="sa-diff-switcher-btn" data-set-view="unified" aria-pressed="false">Unified</button>
+            <button type="button" class="sa-diff-switcher-btn" data-set-view="inline" aria-pressed="false">Inline</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sa-diff-col-head" aria-hidden="true">
+        <div>Field</div>
+        <div>Before</div>
+        <div>After</div>
+      </div>
+
+      <div class="sa-diff-body">
+
+        <!-- 1. Short text -->
+        <div class="sa-diff-field" data-change="modified" data-kind="scalar">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Title</span>
+            </div>
+            <span class="sa-diff-label-meta">title</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before"><span class="sa-diff-scalar-val">Patagonia Glacier Trek</span></div>
+            <span class="sa-diff-arrow" aria-hidden="true">→</span>
+            <div class="sa-diff-after"><span class="sa-diff-scalar-val">Patagonia Glacier Expedition</span></div>
+          </div>
+        </div>
+
+        <!-- 2. Currency / Number with delta -->
+        <div class="sa-diff-field" data-change="modified" data-kind="scalar">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Base Price</span>
+            </div>
+            <span class="sa-diff-label-meta">basePrice</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before">
+              <span class="sa-diff-num"><span class="sa-diff-scalar-val">$2,450.00</span></span>
+            </div>
+            <span class="sa-diff-arrow" aria-hidden="true">→</span>
+            <div class="sa-diff-after">
+              <span class="sa-diff-num">
+                <span class="sa-diff-scalar-val">$2,890.00</span>
+                <span class="sa-diff-delta" data-dir="up">+$440.00 (+18.0%)</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Date & time -->
+        <div class="sa-diff-field" data-change="modified" data-kind="scalar">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Next Departure</span>
+            </div>
+            <span class="sa-diff-label-meta">nextDepartureAt</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before">
+              <span class="sa-diff-date">
+                <span class="sa-diff-scalar-val">Oct 12, 2026 · 08:00</span>
+                <span class="sa-diff-date-tz">UTC</span>
+              </span>
+            </div>
+            <span class="sa-diff-arrow" aria-hidden="true">→</span>
+            <div class="sa-diff-after">
+              <span class="sa-diff-date">
+                <span class="sa-diff-scalar-val">Oct 19, 2026 · 07:30</span>
+                <span class="sa-diff-date-tz">UTC</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Enum / Status badge -->
+        <div class="sa-diff-field" data-change="modified" data-kind="scalar">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Status</span>
+            </div>
+            <span class="sa-diff-label-meta">status</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before">
+              <span class="sa-badge sa-badge-outline" data-slot="badge">Draft</span>
+            </div>
+            <span class="sa-diff-arrow" aria-hidden="true">→</span>
+            <div class="sa-diff-after">
+              <span class="sa-badge sa-badge-default" data-slot="badge">Published</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Boolean -->
+        <div class="sa-diff-field" data-change="modified" data-kind="scalar">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Includes Flights</span>
+            </div>
+            <span class="sa-diff-label-meta">includesFlights</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before"><span class="sa-diff-scalar-val">No</span></div>
+            <span class="sa-diff-arrow" aria-hidden="true">→</span>
+            <div class="sa-diff-after"><span class="sa-diff-scalar-val">Yes</span></div>
+          </div>
+        </div>
+
+        <!-- 6. Null -> Value (Added) -->
+        <div class="sa-diff-field" data-change="added" data-kind="scalar">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Seasonal Promo</span>
+            </div>
+            <span class="sa-diff-label-meta">promoCode</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before"><span class="sa-diff-empty">None</span></div>
+            <span class="sa-diff-arrow" aria-hidden="true">→</span>
+            <div class="sa-diff-after"><code class="sa-diff-scalar-val">PATAGONIA26</code></div>
+          </div>
+        </div>
+
+        <!-- 7. Value -> Null (Removed) -->
+        <div class="sa-diff-field" data-change="removed" data-kind="scalar">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Early Bird Cutoff</span>
+            </div>
+            <span class="sa-diff-label-meta">earlyBirdEndsAt</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before"><span class="sa-diff-scalar-val">Aug 15, 2026</span></div>
+            <span class="sa-diff-arrow" aria-hidden="true">→</span>
+            <div class="sa-diff-after"><span class="sa-diff-empty">Cleared</span></div>
+          </div>
+        </div>
+
+        <!-- 8. Collection / Tags -->
+        <div class="sa-diff-field" data-change="modified" data-kind="collection" data-has-unified="true">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Highlights</span>
+            </div>
+            <span class="sa-diff-label-meta">tags</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before">
+              <div class="sa-diff-tags">
+                <span class="sa-diff-tag">Glacier Hike</span>
+                <span class="sa-diff-tag">Base Camp</span>
+                <span class="sa-diff-tag" data-change="removed">− Kayaking</span>
+              </div>
+            </div>
+            <div class="sa-diff-after">
+              <div class="sa-diff-tags">
+                <span class="sa-diff-tag">Glacier Hike</span>
+                <span class="sa-diff-tag">Base Camp</span>
+                <span class="sa-diff-tag" data-change="added">+ El Chaltén</span>
+                <span class="sa-diff-tag" data-change="added">+ Ice Trekking</span>
+              </div>
+            </div>
+            <div class="sa-diff-unified">
+              <div class="sa-diff-tags">
+                <span class="sa-diff-tag">Glacier Hike</span>
+                <span class="sa-diff-tag">Base Camp</span>
+                <span class="sa-diff-tag" data-change="removed">− Kayaking</span>
+                <span class="sa-diff-tag" data-change="added">+ El Chaltén</span>
+                <span class="sa-diff-tag" data-change="added">+ Ice Trekking</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. Long text / Prose with word-level diff + collapsible -->
+        <div class="sa-diff-field" data-change="modified" data-kind="prose" data-has-unified="true">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Itinerary Summary</span>
+            </div>
+            <span class="sa-diff-label-meta">summary</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before">
+              <div class="sa-diff-collapsible" data-collapsed="true">
+                <div class="sa-diff-collapsible-body">
+                  <p class="sa-diff-prose">
+                    Spend <del class="sa-diff-del">seven</del> days traversing the Southern Patagonian Ice Field with certified alpine guides. The route begins in El Calafate and continues <del class="sa-diff-del">directly to Lago Argentino for two nights of guided kayaking</del> before returning via scenic transfer. All mountain refugio meals, crampons, and satellite comms are included. Guests should expect brisk 6–8 hour trekking days across granite moraines and glacial flats.
+                  </p>
+                </div>
+                <button type="button" class="sa-diff-expand-btn" data-toggle-collapse>Show full text</button>
+              </div>
+            </div>
+            <div class="sa-diff-after">
+              <div class="sa-diff-collapsible" data-collapsed="true">
+                <div class="sa-diff-collapsible-body">
+                  <p class="sa-diff-prose">
+                    Spend <ins class="sa-diff-ins">nine</ins> days traversing the Southern Patagonian Ice Field with certified alpine guides. The route begins in El Calafate and continues <ins class="sa-diff-ins">north to El Chaltén for two days of ice trekking near Fitz Roy</ins> before returning via scenic transfer. All mountain refugio meals, crampons, and satellite comms are included. Guests should expect brisk 6–8 hour trekking days across granite moraines and glacial flats.
+                  </p>
+                </div>
+                <button type="button" class="sa-diff-expand-btn" data-toggle-collapse>Show full text</button>
+              </div>
+            </div>
+            <div class="sa-diff-unified">
+              <div class="sa-diff-collapsible" data-collapsed="true">
+                <div class="sa-diff-collapsible-body">
+                  <p class="sa-diff-prose">
+                    Spend <del class="sa-diff-del">seven</del> <ins class="sa-diff-ins">nine</ins> days traversing the Southern Patagonian Ice Field with certified alpine guides. The route begins in El Calafate and continues <del class="sa-diff-del">directly to Lago Argentino for two nights of guided kayaking</del> <ins class="sa-diff-ins">north to El Chaltén for two days of ice trekking near Fitz Roy</ins> before returning via scenic transfer. All mountain refugio meals, crampons, and satellite comms are included. Guests should expect brisk 6–8 hour trekking days across granite moraines and glacial flats.
+                  </p>
+                </div>
+                <button type="button" class="sa-diff-expand-btn" data-toggle-collapse>Show full text</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10. Structured JSON / Code -->
+        <div class="sa-diff-field" data-change="modified" data-kind="code" data-has-unified="true">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Pricing Tiers</span>
+            </div>
+            <span class="sa-diff-label-meta">pricingJson</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before">
+              <div class="sa-diff-code">
+                <div class="sa-diff-code-line"><span class="sa-diff-code-ln">1</span><span class="sa-diff-code-sigil"> </span><span>{</span></div>
+                <div class="sa-diff-code-line" data-line="del"><span class="sa-diff-code-ln">2</span><span class="sa-diff-code-sigil">−</span><span>  "standard": 2450,</span></div>
+                <div class="sa-diff-code-line" data-line="del"><span class="sa-diff-code-ln">3</span><span class="sa-diff-code-sigil">−</span><span>  "privateGuide": 3100,</span></div>
+                <div class="sa-diff-code-line"><span class="sa-diff-code-ln">4</span><span class="sa-diff-code-sigil"> </span><span>  "currency": "USD"</span></div>
+                <div class="sa-diff-code-line"><span class="sa-diff-code-ln">5</span><span class="sa-diff-code-sigil"> </span><span>}</span></div>
+              </div>
+            </div>
+            <div class="sa-diff-after">
+              <div class="sa-diff-code">
+                <div class="sa-diff-code-line"><span class="sa-diff-code-ln">1</span><span class="sa-diff-code-sigil"> </span><span>{</span></div>
+                <div class="sa-diff-code-line" data-line="add"><span class="sa-diff-code-ln">2</span><span class="sa-diff-code-sigil">+</span><span>  "standard": 2890,</span></div>
+                <div class="sa-diff-code-line" data-line="add"><span class="sa-diff-code-ln">3</span><span class="sa-diff-code-sigil">+</span><span>  "privateGuide": 3650,</span></div>
+                <div class="sa-diff-code-line" data-line="add"><span class="sa-diff-code-ln">4</span><span class="sa-diff-code-sigil">+</span><span>  "depositPercent": 25,</span></div>
+                <div class="sa-diff-code-line"><span class="sa-diff-code-ln">5</span><span class="sa-diff-code-sigil"> </span><span>  "currency": "USD"</span></div>
+                <div class="sa-diff-code-line"><span class="sa-diff-code-ln">6</span><span class="sa-diff-code-sigil"> </span><span>}</span></div>
+              </div>
+            </div>
+            <div class="sa-diff-unified">
+              <div class="sa-diff-code">
+                <div class="sa-diff-code-line"><span class="sa-diff-code-ln">1</span><span class="sa-diff-code-sigil"> </span><span>{</span></div>
+                <div class="sa-diff-code-line" data-line="del"><span class="sa-diff-code-ln">2</span><span class="sa-diff-code-sigil">−</span><span>  "standard": 2450,</span></div>
+                <div class="sa-diff-code-line" data-line="del"><span class="sa-diff-code-ln">3</span><span class="sa-diff-code-sigil">−</span><span>  "privateGuide": 3100,</span></div>
+                <div class="sa-diff-code-line" data-line="add"><span class="sa-diff-code-ln">2</span><span class="sa-diff-code-sigil">+</span><span>  "standard": 2890,</span></div>
+                <div class="sa-diff-code-line" data-line="add"><span class="sa-diff-code-ln">3</span><span class="sa-diff-code-sigil">+</span><span>  "privateGuide": 3650,</span></div>
+                <div class="sa-diff-code-line" data-line="add"><span class="sa-diff-code-ln">4</span><span class="sa-diff-code-sigil">+</span><span>  "depositPercent": 25,</span></div>
+                <div class="sa-diff-code-line"><span class="sa-diff-code-ln">5</span><span class="sa-diff-code-sigil"> </span><span>  "currency": "USD"</span></div>
+                <div class="sa-diff-code-line"><span class="sa-diff-code-ln">6</span><span class="sa-diff-code-sigil"> </span><span>}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 11. Image media -->
+        <div class="sa-diff-field" data-change="modified" data-kind="media" data-has-unified="true">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Hero Photo</span>
+            </div>
+            <span class="sa-diff-label-meta">heroImageUrl</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before">
+              <div class="sa-diff-media-card">
+                <div class="sa-diff-media-frame">
+                  <svg viewBox="0 0 320 180" aria-label="Old misty glacier photo">
+                    <defs>
+                      <linearGradient id="sky-old" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#94a3b8"/>
+                        <stop offset="100%" stop-color="#cbd5e1"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="320" height="180" fill="url(#sky-old)"/>
+                    <polygon points="0,145 78,72 146,125 224,58 320,138 320,180 0,180" fill="#64748b"/>
+                    <polygon points="78,72 102,94 64,96" fill="#e2e8f0"/>
+                    <polygon points="224,58 256,88 205,86" fill="#f1f5f9"/>
+                    <rect y="140" width="320" height="40" fill="#475569"/>
+                  </svg>
+                </div>
+                <div class="sa-diff-media-caption">
+                  <span>glacier-2024.webp</span>
+                  <span>·</span>
+                  <span>1600×900</span>
+                  <span>·</span>
+                  <span>412 KB</span>
+                </div>
+              </div>
+            </div>
+            <div class="sa-diff-after">
+              <div class="sa-diff-media-card">
+                <div class="sa-diff-media-frame">
+                  <svg viewBox="0 0 320 180" aria-label="New golden-hour glacier photo">
+                    <defs>
+                      <linearGradient id="sky-new" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#1d4ed8"/>
+                        <stop offset="60%" stop-color="#60a5fa"/>
+                        <stop offset="100%" stop-color="#fed7aa"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="320" height="180" fill="url(#sky-new)"/>
+                    <circle cx="255" cy="48" r="18" fill="#fef08a" opacity="0.9"/>
+                    <polygon points="0,145 78,66 146,122 224,50 320,136 320,180 0,180" fill="#1e3a5f"/>
+                    <polygon points="78,66 104,92 60,94" fill="#fff7ed"/>
+                    <polygon points="224,50 258,86 202,84" fill="#fef3c7"/>
+                    <rect y="140" width="320" height="40" fill="#0f2942"/>
+                  </svg>
+                </div>
+                <div class="sa-diff-media-caption">
+                  <span>fitz-roy-golden.webp</span>
+                  <span>·</span>
+                  <span>2400×1350</span>
+                  <span>·</span>
+                  <span>680 KB</span>
+                </div>
+              </div>
+            </div>
+            <div class="sa-diff-unified">
+              <div class="sa-diff-wipe" data-wipe>
+                <div class="sa-diff-wipe-layer">
+                  <svg viewBox="0 0 320 180" aria-label="After photo">
+                    <rect width="320" height="180" fill="url(#sky-new)"/>
+                    <circle cx="255" cy="48" r="18" fill="#fef08a" opacity="0.9"/>
+                    <polygon points="0,145 78,66 146,122 224,50 320,136 320,180 0,180" fill="#1e3a5f"/>
+                    <polygon points="78,66 104,92 60,94" fill="#fff7ed"/>
+                    <polygon points="224,50 258,86 202,84" fill="#fef3c7"/>
+                    <rect y="140" width="320" height="40" fill="#0f2942"/>
+                  </svg>
+                </div>
+                <div class="sa-diff-wipe-layer sa-diff-wipe-before">
+                  <svg viewBox="0 0 320 180" aria-label="Before photo">
+                    <rect width="320" height="180" fill="url(#sky-old)"/>
+                    <polygon points="0,145 78,72 146,125 224,58 320,138 320,180 0,180" fill="#64748b"/>
+                    <polygon points="78,72 102,94 64,96" fill="#e2e8f0"/>
+                    <polygon points="224,58 256,88 205,86" fill="#f1f5f9"/>
+                    <rect y="140" width="320" height="40" fill="#475569"/>
+                  </svg>
+                </div>
+                <span class="sa-diff-media-pill" data-side="before">Before</span>
+                <span class="sa-diff-media-pill" data-side="after">After</span>
+                <div class="sa-diff-wipe-divider"></div>
+                <div class="sa-diff-wipe-handle" aria-hidden="true">↔</div>
+                <input type="range" class="sa-diff-wipe-range" min="0" max="100" value="50" aria-label="Compare before and after image">
+              </div>
+              <div class="sa-diff-media-caption">
+                <span>glacier-2024.webp (1600×900 · 412 KB)</span>
+                <span>→</span>
+                <span>fitz-roy-golden.webp (2400×1350 · 680 KB)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12. File attachment -->
+        <div class="sa-diff-field" data-change="modified" data-kind="file">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Packing List</span>
+            </div>
+            <span class="sa-diff-label-meta">packingListFile</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-before">
+              <div class="sa-diff-file">
+                <span class="sa-diff-file-icon">PDF</span>
+                <div class="sa-diff-file-meta">
+                  <span class="sa-diff-file-name">patagonia-packing-v2.pdf</span>
+                  <span class="sa-diff-file-size">1.2 MB</span>
+                </div>
+              </div>
+            </div>
+            <div class="sa-diff-after">
+              <div class="sa-diff-file">
+                <span class="sa-diff-file-icon">PDF</span>
+                <div class="sa-diff-file-meta">
+                  <span class="sa-diff-file-name">patagonia-packing-v3.pdf</span>
+                  <span class="sa-diff-file-size">1.8 MB (+600 KB)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 13-14. Unchanged context rows -->
+        <div class="sa-diff-field" data-change="unchanged" data-kind="scalar">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Tour Code</span>
+            </div>
+            <span class="sa-diff-label-meta">code</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-same"><code>VOY-PAT-09</code></div>
+          </div>
+        </div>
+
+        <div class="sa-diff-field" data-change="unchanged" data-kind="scalar">
+          <div class="sa-diff-label">
+            <div class="sa-diff-label-row">
+              <span class="sa-diff-change-dot" aria-hidden="true"></span>
+              <span class="sa-diff-label-name">Lead Guide</span>
+            </div>
+            <span class="sa-diff-label-meta">leadGuide</span>
+          </div>
+          <div class="sa-diff-values">
+            <div class="sa-diff-same">Camila Morales</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <details class="proto-code-details">
+      <summary>Proposed Razor Tag Helper Structure (&lt;sa-diff&gt;)</summary>
+      <pre class="proto-code-pre"><code>&lt;sa-diff view="DiffView.Split"
+         show-view-switcher="true"
+         show-unchanged-toggle="true"&gt;
+
+  &lt;!-- 1. Short scalar — open slots accept any Razor or existing StellarAdmin display --&gt;
+  &lt;sa-diff-field label="Title" name="title"&gt;
+    &lt;sa-diff-before&gt;Patagonia Glacier Trek&lt;/sa-diff-before&gt;
+    &lt;sa-diff-after&gt;Patagonia Glacier Expedition&lt;/sa-diff-after&gt;
+  &lt;/sa-diff-field&gt;
+
+  &lt;!-- 2. Number / currency with optional computed or explicit delta --&gt;
+  &lt;sa-diff-field label="Base Price" name="basePrice" delta="+$440.00 (+18.0%)" delta-direction="Up"&gt;
+    &lt;sa-diff-before&gt;$2,450.00&lt;/sa-diff-before&gt;
+    &lt;sa-diff-after&gt;$2,890.00&lt;/sa-diff-after&gt;
+  &lt;/sa-diff-field&gt;
+
+  &lt;!-- 3. Badges, dates, booleans — reuse existing tag helpers inside Before/After --&gt;
+  &lt;sa-diff-field label="Status" name="status"&gt;
+    &lt;sa-diff-before&gt;&lt;sa-badge variant="BadgeVariant.Outline"&gt;Draft&lt;/sa-badge&gt;&lt;/sa-diff-before&gt;
+    &lt;sa-diff-after&gt;&lt;sa-badge variant="BadgeVariant.Default"&gt;Published&lt;/sa-badge&gt;&lt;/sa-diff-after&gt;
+  &lt;/sa-diff-field&gt;
+
+  &lt;!-- 4. Added (null -&gt; value) and Removed (value -&gt; null) --&gt;
+  &lt;sa-diff-field label="Seasonal Promo" name="promoCode" change="DiffChange.Added"&gt;
+    &lt;sa-diff-after&gt;&lt;code&gt;PATAGONIA26&lt;/code&gt;&lt;/sa-diff-after&gt;
+  &lt;/sa-diff-field&gt;
+
+  &lt;sa-diff-field label="Early Bird Cutoff" name="earlyBirdEndsAt" change="DiffChange.Removed"&gt;
+    &lt;sa-diff-before&gt;Aug 15, 2026&lt;/sa-diff-before&gt;
+  &lt;/sa-diff-field&gt;
+
+  &lt;!-- 5. Pair-aware helpers (need both values to compute inline/unified/overlay diffs) --&gt;
+  &lt;sa-diff-field label="Highlights" name="tags"&gt;
+    &lt;sa-diff-tags before="Model.BeforeTags" after="Model.AfterTags" /&gt;
+  &lt;/sa-diff-field&gt;
+
+  &lt;sa-diff-field label="Itinerary Summary" name="summary"&gt;
+    &lt;sa-diff-text before="@Model.BeforeSummary" after="@Model.AfterSummary" collapsible="true" /&gt;
+  &lt;/sa-diff-field&gt;
+
+  &lt;sa-diff-field label="Pricing Tiers" name="pricingJson"&gt;
+    &lt;sa-diff-code before="@Model.BeforePricingJson" after="@Model.AfterPricingJson" language="json" /&gt;
+  &lt;/sa-diff-field&gt;
+
+  &lt;sa-diff-field label="Hero Photo" name="heroImageUrl"&gt;
+    &lt;sa-diff-image before-src="@Model.BeforeImage.Url" before-caption="glacier-2024.webp · 1600×900 · 412 KB"
+                   after-src="@Model.AfterImage.Url"   after-caption="fitz-roy-golden.webp · 2400×1350 · 680 KB" /&gt;
+  &lt;/sa-diff-field&gt;
+
+  &lt;!-- 6. Unchanged context row (hidden until 'Show unchanged' is toggled) --&gt;
+  &lt;sa-diff-field label="Tour Code" name="code" change="DiffChange.Unchanged"&gt;
+    &lt;code&gt;VOY-PAT-09&lt;/code&gt;
+  &lt;/sa-diff-field&gt;
+
+&lt;/sa-diff&gt;
+
+&lt;!-- Single-column Create / Delete operations --&gt;
+&lt;sa-diff operation="DiffOperation.Create"&gt;
+  &lt;sa-diff-field label="Name"&gt;Lofoten Archipelago&lt;/sa-diff-field&gt;
+  &lt;sa-diff-field label="Base Price"&gt;$3,150.00&lt;/sa-diff-field&gt;
+&lt;/sa-diff&gt;</code></pre>
+    </details>
+  </div>
+
+  <!-- ======================================================================
+       STRIP 1 — Emphasis Treatments (Wash vs. Gutter vs. Token-Only)
+       ====================================================================== -->
+  <section class="proto-section">
+    <h2>1. Diff tint &amp; emphasis style</h2>
+    <p>How strongly should Before and After cells carry red/green color? Compare full soft wash (GitHub/Linear), neutral cells with a left gutter stripe, and neutral chrome with token-only highlights.</p>
+
+    <div class="proto-strip-grid cols-3">
+      <!-- Option A: Wash -->
+      <figure class="proto-figure">
+        <figcaption class="proto-figcaption">
+          <strong>A · Soft Surface Wash</strong>
+          <span>data-emphasis="wash"</span>
+        </figcaption>
+        <div class="sa-diff" data-view="unified" data-emphasis="wash">
+          <div class="sa-diff-body">
+            <div class="sa-diff-field" data-change="modified" data-kind="scalar" style="--_label-w: 7rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Base Price</span></div>
+              <div class="sa-diff-values">
+                <div class="sa-diff-before"><span class="sa-diff-scalar-val">$2,450.00</span></div>
+                <div class="sa-diff-after"><span class="sa-diff-scalar-val">$2,890.00</span></div>
+              </div>
+            </div>
+            <div class="sa-diff-field" data-change="modified" data-kind="scalar" style="--_label-w: 7rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Departure</span></div>
+              <div class="sa-diff-values">
+                <div class="sa-diff-before"><span class="sa-diff-scalar-val">Oct 12, 2026</span></div>
+                <div class="sa-diff-after"><span class="sa-diff-scalar-val">Oct 19, 2026</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- Option B: Gutter -->
+      <figure class="proto-figure">
+        <figcaption class="proto-figcaption">
+          <strong>B · Left Gutter Accent</strong>
+          <span>data-emphasis="gutter"</span>
+        </figcaption>
+        <div class="sa-diff" data-view="unified" data-emphasis="gutter">
+          <div class="sa-diff-body">
+            <div class="sa-diff-field" data-change="modified" data-kind="scalar" style="--_label-w: 7rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Base Price</span></div>
+              <div class="sa-diff-values">
+                <div class="sa-diff-before"><span class="sa-diff-scalar-val">$2,450.00</span></div>
+                <div class="sa-diff-after"><span class="sa-diff-scalar-val">$2,890.00</span></div>
+              </div>
+            </div>
+            <div class="sa-diff-field" data-change="modified" data-kind="scalar" style="--_label-w: 7rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Departure</span></div>
+              <div class="sa-diff-values">
+                <div class="sa-diff-before"><span class="sa-diff-scalar-val">Oct 12, 2026</span></div>
+                <div class="sa-diff-after"><span class="sa-diff-scalar-val">Oct 19, 2026</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- Option C: Token-only -->
+      <figure class="proto-figure">
+        <figcaption class="proto-figcaption">
+          <strong>C · Token-Only Highlights</strong>
+          <span>data-emphasis="token"</span>
+        </figcaption>
+        <div class="sa-diff" data-view="unified" data-emphasis="token">
+          <div class="sa-diff-body">
+            <div class="sa-diff-field" data-change="modified" data-kind="scalar" style="--_label-w: 7rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Base Price</span></div>
+              <div class="sa-diff-values">
+                <div class="sa-diff-before"><span class="sa-diff-scalar-val">$2,450.00</span></div>
+                <div class="sa-diff-after"><span class="sa-diff-scalar-val">$2,890.00</span></div>
+              </div>
+            </div>
+            <div class="sa-diff-field" data-change="modified" data-kind="scalar" style="--_label-w: 7rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Departure</span></div>
+              <div class="sa-diff-values">
+                <div class="sa-diff-before"><span class="sa-diff-scalar-val">Oct 12, 2026</span></div>
+                <div class="sa-diff-after"><span class="sa-diff-scalar-val">Oct 19, 2026</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       STRIP 2 — Image Comparison Modes
+       ====================================================================== -->
+  <section class="proto-section">
+    <h2>2. Image diff treatments</h2>
+    <p>Images need more than URL strings. Compare side-by-side thumbnails, a draggable wipe slider, and an opacity onion-skin blend.</p>
+
+    <div class="proto-strip-grid cols-3">
+      <figure class="proto-figure">
+        <figcaption class="proto-figcaption">
+          <strong>Side-by-side</strong>
+          <span>Fast scan, shows metadata</span>
+        </figcaption>
+        <div class="proto-media-panel">
+          <div class="sa-diff-media-side-pair">
+            <div class="sa-diff-media-card">
+              <div class="sa-diff-media-frame">
+                <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#sky-old)"/><polygon points="0,145 78,72 146,125 224,58 320,138 320,180 0,180" fill="#64748b"/><rect y="140" width="320" height="40" fill="#475569"/></svg>
+                <span class="sa-diff-media-pill" data-side="before">Before</span>
+              </div>
+              <div class="sa-diff-media-caption">1600×900 · 412 KB</div>
+            </div>
+            <div class="sa-diff-media-card">
+              <div class="sa-diff-media-frame">
+                <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#sky-new)"/><circle cx="255" cy="48" r="18" fill="#fef08a"/><polygon points="0,145 78,66 146,122 224,50 320,136 320,180 0,180" fill="#1e3a5f"/><rect y="140" width="320" height="40" fill="#0f2942"/></svg>
+                <span class="sa-diff-media-pill" data-side="after">After</span>
+              </div>
+              <div class="sa-diff-media-caption">2400×1350 · 680 KB</div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="proto-figure">
+        <figcaption class="proto-figcaption">
+          <strong>Wipe slider</strong>
+          <span>Drag handle to compare</span>
+        </figcaption>
+        <div class="proto-media-panel">
+          <div class="sa-diff-wipe" data-wipe>
+            <div class="sa-diff-wipe-layer">
+              <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#sky-new)"/><circle cx="255" cy="48" r="18" fill="#fef08a"/><polygon points="0,145 78,66 146,122 224,50 320,136 320,180 0,180" fill="#1e3a5f"/><rect y="140" width="320" height="40" fill="#0f2942"/></svg>
+            </div>
+            <div class="sa-diff-wipe-layer sa-diff-wipe-before">
+              <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#sky-old)"/><polygon points="0,145 78,72 146,125 224,58 320,138 320,180 0,180" fill="#64748b"/><rect y="140" width="320" height="40" fill="#475569"/></svg>
+            </div>
+            <span class="sa-diff-media-pill" data-side="before">Before</span>
+            <span class="sa-diff-media-pill" data-side="after">After</span>
+            <div class="sa-diff-wipe-divider"></div>
+            <div class="sa-diff-wipe-handle" aria-hidden="true">↔</div>
+            <input type="range" class="sa-diff-wipe-range" min="0" max="100" value="50" aria-label="Wipe compare">
+          </div>
+        </div>
+      </figure>
+
+      <figure class="proto-figure">
+        <figcaption class="proto-figcaption">
+          <strong>Onion-skin blend</strong>
+          <span>Great for crop/color tweaks</span>
+        </figcaption>
+        <div class="proto-media-panel">
+          <div class="sa-diff-onion-wrap">
+            <div class="sa-diff-onion">
+              <div class="sa-diff-onion-layer">
+                <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#sky-old)"/><polygon points="0,145 78,72 146,125 224,58 320,138 320,180 0,180" fill="#64748b"/><rect y="140" width="320" height="40" fill="#475569"/></svg>
+              </div>
+              <div class="sa-diff-onion-layer" id="onion-after" style="opacity: 0.5;">
+                <svg viewBox="0 0 320 180"><rect width="320" height="180" fill="url(#sky-new)"/><circle cx="255" cy="48" r="18" fill="#fef08a"/><polygon points="0,145 78,66 146,122 224,50 320,136 320,180 0,180" fill="#1e3a5f"/><rect y="140" width="320" height="40" fill="#0f2942"/></svg>
+              </div>
+            </div>
+            <div class="sa-diff-onion-controls">
+              <span>Before</span>
+              <input type="range" id="onion-range" min="0" max="100" value="50" aria-label="Onion-skin opacity">
+              <span>After</span>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       STRIP 3 — Record-Level Operations (Create vs. Delete)
+       ====================================================================== -->
+  <section class="proto-section">
+    <h2>3. Create &amp; Delete operations</h2>
+    <p>When an entire record is being created or deleted, showing an empty Before or After column wastes half the width. Single-column mode keeps the layout tight while preserving the semantic signal.</p>
+
+    <div class="proto-strip-grid cols-2">
+      <!-- Create -->
+      <figure class="proto-figure">
+        <figcaption class="proto-figcaption">
+          <strong>Create (all added)</strong>
+          <span>data-operation="create"</span>
+        </figcaption>
+        <div class="sa-diff" data-view="split" data-operation="create" data-emphasis="wash">
+          <div class="sa-diff-header">
+            <div class="sa-diff-summary">
+              <span class="sa-diff-stat" data-change="added"><span class="sa-diff-stat-dot"></span>New Destination · 4 fields</span>
+            </div>
+          </div>
+          <div class="sa-diff-body">
+            <div class="sa-diff-field" data-change="added" data-kind="scalar" style="--_label-w: 8.5rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Name</span></div>
+              <div class="sa-diff-values"><div class="sa-diff-after">Lofoten Archipelago</div></div>
+            </div>
+            <div class="sa-diff-field" data-change="added" data-kind="scalar" style="--_label-w: 8.5rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Country</span></div>
+              <div class="sa-diff-values"><div class="sa-diff-after">Norway</div></div>
+            </div>
+            <div class="sa-diff-field" data-change="added" data-kind="scalar" style="--_label-w: 8.5rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Base Price</span></div>
+              <div class="sa-diff-values"><div class="sa-diff-after">$3,150.00</div></div>
+            </div>
+            <div class="sa-diff-field" data-change="added" data-kind="collection" style="--_label-w: 8.5rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Tags</span></div>
+              <div class="sa-diff-values">
+                <div class="sa-diff-after">
+                  <div class="sa-diff-tags">
+                    <span class="sa-diff-tag" data-change="added">+ Arctic</span>
+                    <span class="sa-diff-tag" data-change="added">+ Sailing</span>
+                    <span class="sa-diff-tag" data-change="added">+ Northern Lights</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- Delete -->
+      <figure class="proto-figure">
+        <figcaption class="proto-figcaption">
+          <strong>Delete (record snapshot)</strong>
+          <span>data-operation="delete"</span>
+        </figcaption>
+        <div class="sa-diff" data-view="split" data-operation="delete" data-emphasis="wash">
+          <div class="sa-diff-header">
+            <div class="sa-diff-summary">
+              <span class="sa-diff-stat" data-change="removed"><span class="sa-diff-stat-dot"></span>Delete Destination #108 · 4 fields</span>
+            </div>
+          </div>
+          <div class="sa-diff-body">
+            <div class="sa-diff-field" data-change="removed" data-kind="scalar" style="--_label-w: 8.5rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Name</span></div>
+              <div class="sa-diff-values"><div class="sa-diff-before">Atacama Stargazing Weekend</div></div>
+            </div>
+            <div class="sa-diff-field" data-change="removed" data-kind="scalar" style="--_label-w: 8.5rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Country</span></div>
+              <div class="sa-diff-values"><div class="sa-diff-before">Chile</div></div>
+            </div>
+            <div class="sa-diff-field" data-change="removed" data-kind="scalar" style="--_label-w: 8.5rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Base Price</span></div>
+              <div class="sa-diff-values"><div class="sa-diff-before">$1,290.00</div></div>
+            </div>
+            <div class="sa-diff-field" data-change="removed" data-kind="scalar" style="--_label-w: 8.5rem;">
+              <div class="sa-diff-label"><span class="sa-diff-label-name">Active Bookings</span></div>
+              <div class="sa-diff-values"><div class="sa-diff-before">0</div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<!-- Fixed prototype control bar -->
+<div class="proto-dock" aria-label="Prototype controls">
+  <label>
+    Theme
+    <select id="dock-theme">
+      <option value="">Default</option>
+      <option value="../../util/theme-check/presets/ledger.css">Ledger</option>
+      <option value="../../util/theme-check/presets/ops.css">Ops</option>
+      <option value="../../util/theme-check/presets/soft.css">Soft</option>
+    </select>
+  </label>
+  <label>
+    Density
+    <select id="dock-density">
+      <option value="">Default</option>
+      <option value="compact">Compact</option>
+      <option value="comfortable">Comfortable</option>
+    </select>
+  </label>
+  <label>
+    Emphasis
+    <select id="dock-emphasis">
+      <option value="wash">Wash</option>
+      <option value="gutter">Gutter</option>
+      <option value="token">Token</option>
+    </select>
+  </label>
+  <button type="button" id="dock-mode">Dark mode</button>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const main = document.getElementById('main');
+  const liveDiff = document.getElementById('live-diff');
+
+  // Support ?mode=dark|light for contrast.mjs
+  const params = new URLSearchParams(location.search);
+  if (params.get('mode') === 'dark') {
+    root.classList.add('dark');
+  }
+
+  // View switcher
+  document.querySelectorAll('[data-set-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const view = btn.getAttribute('data-set-view');
+      liveDiff.setAttribute('data-view', view);
+      document.querySelectorAll('[data-set-view]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+    });
+  });
+
+  // Show unchanged toggle
+  const unchangedToggle = document.getElementById('toggle-unchanged');
+  unchangedToggle.addEventListener('change', () => {
+    liveDiff.setAttribute('data-show-unchanged', String(unchangedToggle.checked));
+  });
+
+  // Collapsible long text
+  document.querySelectorAll('[data-toggle-collapse]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const box = btn.closest('.sa-diff-collapsible');
+      const collapsed = box.getAttribute('data-collapsed') === 'true';
+      box.setAttribute('data-collapsed', String(!collapsed));
+      btn.textContent = collapsed ? 'Show less' : 'Show full text';
+    });
+  });
+
+  // Wipe sliders
+  document.querySelectorAll('[data-wipe]').forEach(wipe => {
+    const range = wipe.querySelector('.sa-diff-wipe-range');
+    range.addEventListener('input', () => {
+      wipe.style.setProperty('--_pos', `${range.value}%`);
+    });
+  });
+
+  // Onion-skin slider
+  const onionRange = document.getElementById('onion-range');
+  const onionAfter = document.getElementById('onion-after');
+  if (onionRange && onionAfter) {
+    onionRange.addEventListener('input', () => {
+      onionAfter.style.opacity = String(Number(onionRange.value) / 100);
+    });
+  }
+
+  // Dock controls
+  const themeLink = document.getElementById('theme');
+  document.getElementById('dock-theme').addEventListener('change', e => {
+    themeLink.href = e.target.value;
+  });
+
+  document.getElementById('dock-density').addEventListener('change', e => {
+    if (e.target.value) main.setAttribute('data-sa-density', e.target.value);
+    else main.removeAttribute('data-sa-density');
+  });
+
+  document.getElementById('dock-emphasis').addEventListener('change', e => {
+    liveDiff.setAttribute('data-emphasis', e.target.value);
+  });
+
+  const modeBtn = document.getElementById('dock-mode');
+  const syncModeBtn = () => {
+    modeBtn.textContent = root.classList.contains('dark') ? 'Light mode' : 'Dark mode';
+  };
+  syncModeBtn();
+  modeBtn.addEventListener('click', () => {
+    root.classList.toggle('dark');
+    syncModeBtn();
+  });
+})();
+</script>
+</body>
+</html>
