@@ -525,3 +525,7 @@ util/theme-check/snapshots/
 # SQLite journal files
 *.db-shm
 *.db-wal
+
+# Local AdminPlayground OpenIddict persistence
+sandbox/AdminPlayground/openiddict.db
+sandbox/AdminPlayground/openiddict-keys.json

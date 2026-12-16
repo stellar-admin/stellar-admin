@@ -1,5 +1,7 @@
 using System.Net;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using AdminPlayground.Data;
 using Microsoft.AspNetCore;
@@ -34,18 +36,23 @@ internal static class PlaygroundMcpOAuthExtensions
         IWebHostEnvironment environment
     )
     {
-        // Keep OpenIddict tables in an isolated in-memory SQLite database so app.db stays untouched.
-        var openIddictConnection = new SqliteConnection(
-            "DataSource=AdminPlaygroundOpenIddict;Mode=Memory;Cache=Shared"
-        );
-        openIddictConnection.Open();
-        services.AddSingleton(openIddictConnection);
+        // Keep OpenIddict tables in a separate local SQLite file so app.db stays untouched
+        // while registered MCP clients and refresh tokens survive restarts.
+        var openIddictDbPath = Path.Combine(environment.ContentRootPath, "openiddict.db");
+        var openIddictConnectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = openIddictDbPath,
+        }.ToString();
 
         services.AddDbContext<OpenIddictDbContext>(options =>
         {
-            options.UseSqlite(openIddictConnection);
+            options.UseSqlite(openIddictConnectionString);
             options.UseOpenIddict();
         });
+
+        var (encryptionKey, signingKey) = LoadOrCreatePersistentKeys(
+            Path.Combine(environment.ContentRootPath, "openiddict-keys.json")
+        );
 
         services
             .AddOpenIddict()
@@ -77,7 +84,7 @@ internal static class PlaygroundMcpOAuthExtensions
                 );
                 options.RegisterResources(McpResourceUris);
 
-                options.AddEphemeralEncryptionKey().AddEphemeralSigningKey();
+                options.AddEncryptionKey(encryptionKey).AddSigningKey(signingKey);
 
                 var aspNetCore = options
                     .UseAspNetCore()
@@ -483,6 +490,49 @@ internal static class PlaygroundMcpOAuthExtensions
             statusCode: StatusCodes.Status201Created
         );
     }
+
+    private static (SecurityKey EncryptionKey, SecurityKey SigningKey) LoadOrCreatePersistentKeys(
+        string keysPath
+    )
+    {
+        PersistedKeys? stored = null;
+        if (File.Exists(keysPath))
+        {
+            stored = JsonSerializer.Deserialize<PersistedKeys>(File.ReadAllText(keysPath));
+        }
+
+        if (
+            stored is null
+            || string.IsNullOrWhiteSpace(stored.EncryptionKey)
+            || string.IsNullOrWhiteSpace(stored.SigningKey)
+        )
+        {
+            using var generatedRsa = RSA.Create(2048);
+            stored = new PersistedKeys(
+                Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+                Convert.ToBase64String(generatedRsa.ExportPkcs8PrivateKey())
+            );
+            File.WriteAllText(
+                keysPath,
+                JsonSerializer.Serialize(
+                    stored,
+                    new JsonSerializerOptions { WriteIndented = true }
+                )
+            );
+        }
+
+        var encryptionKey = new SymmetricSecurityKey(Convert.FromBase64String(stored.EncryptionKey));
+        var rsa = RSA.Create();
+        rsa.ImportPkcs8PrivateKey(Convert.FromBase64String(stored.SigningKey), out _);
+        var signingKey = new RsaSecurityKey(rsa);
+
+        return (encryptionKey, signingKey);
+    }
+
+    private sealed record PersistedKeys(
+        [property: JsonPropertyName("encryption_key")] string EncryptionKey,
+        [property: JsonPropertyName("signing_key")] string SigningKey
+    );
 
     private sealed record DynamicClientRegistrationRequest(
         [property: JsonPropertyName("client_name")] string? ClientName,
