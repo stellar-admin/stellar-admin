@@ -98,10 +98,15 @@ public class DiffFieldTagHelperTests
     }
 
     [Test]
-    public async Task ProcessAsync_WithValueAttribute_InfersUnchangedAndRendersSameSlot()
+    public async Task ProcessAsync_WithEqualBeforeAndAfterAttributes_InfersUnchangedAndRendersSameSlot()
     {
         // Arrange
-        var sut = new DiffFieldTagHelper { Label = "Country", Value = "Norway" };
+        var sut = new DiffFieldTagHelper
+        {
+            Label = "Country",
+            Before = "Norway",
+            After = "Norway",
+        };
 
         // Act
         using var html = await TagHelperRenderer.RenderAsync(sut);
@@ -112,6 +117,58 @@ public class DiffFieldTagHelperTests
         await Assert.That(html.QuerySelector("[data-slot='diff-same']")?.TextContent).IsEqualTo("Norway");
         await Assert.That(html.QuerySelector("[data-slot='diff-before']")).IsNull();
         await Assert.That(html.QuerySelector("[data-slot='diff-after']")).IsNull();
+    }
+
+    [Test]
+    public async Task ProcessAsync_WithEqualBeforeAndAfterChildTags_InfersUnchangedAndRendersSameSlot()
+    {
+        // Arrange
+        var sut = new DiffFieldTagHelper { Label = "Status" };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(
+            sut,
+            async ctx =>
+                string.Concat(
+                    await TagHelperRenderer.RenderChildAsync(
+                        new DiffBeforeTagHelper(),
+                        ctx,
+                        _ => Task.FromResult("<span class=\"badge\">Published</span>")
+                    ),
+                    await TagHelperRenderer.RenderChildAsync(
+                        new DiffAfterTagHelper(),
+                        ctx,
+                        _ => Task.FromResult(" <span class=\"badge\">Published</span> ")
+                    )
+                )
+        );
+
+        // Assert
+        var field = html.QuerySelector("[data-slot='diff-field']");
+        await Assert.That(field?.GetAttribute("data-change")).IsEqualTo("unchanged");
+        await Assert.That(html.QuerySelector("[data-slot='diff-same'] .badge")?.TextContent).IsEqualTo("Published");
+        await Assert.That(html.QuerySelector("[data-slot='diff-before']")).IsNull();
+        await Assert.That(html.QuerySelector("[data-slot='diff-after']")).IsNull();
+    }
+
+    [Test]
+    public async Task ProcessAsync_WithExplicitUnchangedAndSingleSide_RendersSameSlot()
+    {
+        // Arrange
+        var sut = new DiffFieldTagHelper
+        {
+            Label = "Currency",
+            Change = DiffChange.Unchanged,
+            After = "USD",
+        };
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(sut);
+
+        // Assert
+        var field = html.QuerySelector("[data-slot='diff-field']");
+        await Assert.That(field?.GetAttribute("data-change")).IsEqualTo("unchanged");
+        await Assert.That(html.QuerySelector("[data-slot='diff-same']")?.TextContent).IsEqualTo("USD");
     }
 
     [Test]
@@ -135,18 +192,22 @@ public class DiffFieldTagHelperTests
     }
 
     [Test]
-    public async Task ProcessAsync_WhenValueAndBeforeAreBothSet_Throws()
+    public async Task ProcessAsync_WhenAfterAttributeAndChildAreBothSet_Throws()
     {
         // Arrange
-        var sut = new DiffFieldTagHelper
-        {
-            Label = "Title",
-            Value = "Same",
-            Before = "Old",
-        };
+        var sut = new DiffFieldTagHelper { Label = "Title", After = "New" };
 
         // Act & Assert
-        await Assert.That(async () => await TagHelperRenderer.RenderAsync(sut))
-            .Throws<InvalidOperationException>();
+        await Assert.That(async () =>
+            await TagHelperRenderer.RenderAsync(
+                sut,
+                async ctx =>
+                    await TagHelperRenderer.RenderChildAsync(
+                        new DiffAfterTagHelper(),
+                        ctx,
+                        _ => Task.FromResult("Also New")
+                    )
+            )
+        ).Throws<InvalidOperationException>();
     }
 }

@@ -3481,8 +3481,6 @@ StellarAdmin.UI.DiffFieldTagHelper.Label.get -> string?
 StellarAdmin.UI.DiffFieldTagHelper.Label.set -> void
 StellarAdmin.UI.DiffFieldTagHelper.Meta.get -> string?
 StellarAdmin.UI.DiffFieldTagHelper.Meta.set -> void
-StellarAdmin.UI.DiffFieldTagHelper.Value.get -> string?
-StellarAdmin.UI.DiffFieldTagHelper.Value.set -> void
 StellarAdmin.UI.DiffOperation
 StellarAdmin.UI.DiffOperation.Create = 1 -> StellarAdmin.UI.DiffOperation
 StellarAdmin.UI.DiffOperation.Delete = 2 -> StellarAdmin.UI.DiffOperation

@@ -69,9 +69,9 @@
                 </sa-diff-after>
             </sa-diff-field>
 
-            <sa-diff-field label="Destination" meta="destination" value="Western Norway" />
-            <sa-diff-field label="Country" meta="country" value="Norway" />
-            <sa-diff-field label="Currency" meta="currency" value="USD" />
+            <sa-diff-field label="Destination" meta="destination" before="Western Norway" after="Western Norway" />
+            <sa-diff-field label="Country" meta="country" before="Norway" after="Norway" />
+            <sa-diff-field label="Currency" meta="currency" before="USD" after="USD" />
         </sa-diff>
     </section>
 
@@ -104,9 +104,9 @@
             </div>
 
             <sa-diff operation="DiffOperation.Create" summary="New Destination · 4 fields">
-                <sa-diff-field label="Name" value="Lofoten Archipelago" />
-                <sa-diff-field label="Country" value="Norway" />
-                <sa-diff-field label="Base Price" value="$3,150.00" />
+                <sa-diff-field label="Name" after="Lofoten Archipelago" />
+                <sa-diff-field label="Country" after="Norway" />
+                <sa-diff-field label="Base Price" after="$3,150.00" />
                 <sa-diff-field label="Status">
                     <sa-diff-after><sa-badge variant="BadgeVariant.Default">Published</sa-badge></sa-diff-after>
                 </sa-diff-field>
@@ -122,10 +122,10 @@
             </div>
 
             <sa-diff operation="DiffOperation.Delete" summary="Delete Destination #108 · 4 fields">
-                <sa-diff-field label="Name" value="Atacama Stargazing Weekend" />
-                <sa-diff-field label="Country" value="Chile" />
-                <sa-diff-field label="Base Price" value="$1,290.00" />
-                <sa-diff-field label="Active Bookings" value="0" />
+                <sa-diff-field label="Name" before="Atacama Stargazing Weekend" />
+                <sa-diff-field label="Country" before="Chile" />
+                <sa-diff-field label="Base Price" before="$1,290.00" />
+                <sa-diff-field label="Active Bookings" before="0" />
             </sa-diff>
         </div>
     </section>

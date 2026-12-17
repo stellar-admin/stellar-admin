@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
@@ -60,20 +61,10 @@ public sealed class DiffFieldTagHelper : StellarAdminTagHelperBase
     [HtmlAttributeName("meta")]
     public string? Meta { get; set; }
 
-    /// <summary>
-    ///     Gets or sets a single plain-text value for unchanged, create, or delete fields.
-    /// </summary>
-    /// <remarks>
-    ///     Cannot be combined with <see cref="Before" />, <see cref="After" />,
-    ///     <c>&lt;sa-diff-before&gt;</c>, or <c>&lt;sa-diff-after&gt;</c>.
-    /// </remarks>
-    [HtmlAttributeName("value")]
-    public string? Value { get; set; }
-
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">
-    ///     The field combines shorthand attributes with matching child tags or combines
-    ///     <see cref="Value" /> with before/after values.
+    ///     The field combines a <see cref="Before" /> or <see cref="After" /> attribute with its
+    ///     matching child element.
     /// </exception>
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -83,11 +74,10 @@ public sealed class DiffFieldTagHelper : StellarAdminTagHelperBase
         var fieldContext = new DiffFieldContext();
         SetContext(context, fieldContext);
 
-        var childContent = await output.GetChildContentAsync();
+        await output.GetChildContentAsync();
 
         var hasBeforeAttr = Before is not null;
         var hasAfterAttr = After is not null;
-        var hasValueAttr = Value is not null;
         var hasBeforeChild = fieldContext.BeforeContent is not null;
         var hasAfterChild = fieldContext.AfterContent is not null;
 
@@ -105,13 +95,6 @@ public sealed class DiffFieldTagHelper : StellarAdminTagHelperBase
             );
         }
 
-        if (hasValueAttr && (hasBeforeAttr || hasAfterAttr || hasBeforeChild || hasAfterChild))
-        {
-            throw new InvalidOperationException(
-                "<sa-diff-field> cannot combine the 'value' attribute with before/after attributes or child elements."
-            );
-        }
-
         IHtmlContent? beforeContent = hasBeforeChild
             ? fieldContext.BeforeContent
             : hasBeforeAttr
@@ -124,26 +107,14 @@ public sealed class DiffFieldTagHelper : StellarAdminTagHelperBase
                 ? new HtmlContentBuilder().Append(After!)
                 : null;
 
-        IHtmlContent? sameContent = hasValueAttr
-            ? new HtmlContentBuilder().Append(Value!)
-            : !childContent.IsEmptyOrWhiteSpace
-                ? childContent
-                : null;
-
-        if (operation == DiffOperation.Create && afterContent is null && sameContent is not null)
-        {
-            afterContent = sameContent;
-            sameContent = null;
-        }
-        else if (
-            operation == DiffOperation.Delete
-            && beforeContent is null
-            && sameContent is not null
-        )
-        {
-            beforeContent = sameContent;
-            sameContent = null;
-        }
+        var valuesEqual =
+            beforeContent is not null
+            && afterContent is not null
+            && (
+                (!hasBeforeChild && !hasAfterChild)
+                    ? string.Equals(Before, After, StringComparison.Ordinal)
+                    : ContentEquals(beforeContent, afterContent)
+            );
 
         var effectiveChange =
             Change
@@ -151,7 +122,7 @@ public sealed class DiffFieldTagHelper : StellarAdminTagHelperBase
                 operation,
                 beforeContent is not null,
                 afterContent is not null,
-                sameContent is not null
+                valuesEqual
             );
 
         diffContext?.Record(effectiveChange);
@@ -168,18 +139,32 @@ public sealed class DiffFieldTagHelper : StellarAdminTagHelperBase
 
         var content = new HtmlContentBuilder();
         content.AppendHtml(BuildLabel());
-        content.AppendHtml(
-            BuildValues(effectiveChange, beforeContent, afterContent, sameContent)
-        );
+        content.AppendHtml(BuildValues(effectiveChange, beforeContent, afterContent));
 
         output.Content.SetHtmlContent(content);
+    }
+
+    private static bool ContentEquals(IHtmlContent before, IHtmlContent after)
+    {
+        return string.Equals(
+            RenderToString(before).Trim(),
+            RenderToString(after).Trim(),
+            StringComparison.Ordinal
+        );
+    }
+
+    private static string RenderToString(IHtmlContent content)
+    {
+        using var writer = new StringWriter();
+        content.WriteTo(writer, HtmlEncoder.Default);
+        return writer.ToString();
     }
 
     private static DiffChange InferChange(
         DiffOperation operation,
         bool hasBefore,
         bool hasAfter,
-        bool hasSame
+        bool valuesEqual
     )
     {
         if (operation == DiffOperation.Create)
@@ -192,14 +177,9 @@ public sealed class DiffFieldTagHelper : StellarAdminTagHelperBase
             return DiffChange.Removed;
         }
 
-        if (hasSame)
-        {
-            return DiffChange.Unchanged;
-        }
-
         return (hasBefore, hasAfter) switch
         {
-            (true, true) => DiffChange.Modified,
+            (true, true) => valuesEqual ? DiffChange.Unchanged : DiffChange.Modified,
             (false, true) => DiffChange.Added,
             (true, false) => DiffChange.Removed,
             (false, false) => DiffChange.Unchanged,
@@ -241,8 +221,7 @@ public sealed class DiffFieldTagHelper : StellarAdminTagHelperBase
     private TagBuilder BuildValues(
         DiffChange change,
         IHtmlContent? beforeContent,
-        IHtmlContent? afterContent,
-        IHtmlContent? sameContent
+        IHtmlContent? afterContent
     )
     {
         var values = new TagBuilder("div");
@@ -256,9 +235,7 @@ public sealed class DiffFieldTagHelper : StellarAdminTagHelperBase
             var same = new TagBuilder("div");
             same.AddCssClass("sa-diff-same");
             same.Attributes["data-slot"] = "diff-same";
-            same.InnerHtml.AppendHtml(
-                sameContent ?? beforeContent ?? afterContent ?? BuildEmpty(emptyLabel)
-            );
+            same.InnerHtml.AppendHtml(afterContent ?? beforeContent ?? BuildEmpty(emptyLabel));
             values.InnerHtml.AppendHtml(same);
             return values;
         }

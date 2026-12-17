@@ -58,7 +58,7 @@ public class DiffTagHelperTests
                         ctx
                     ),
                     await TagHelperRenderer.RenderChildAsync(
-                        new DiffFieldTagHelper { Label = "SKU", Value = "SKU-1" },
+                        new DiffFieldTagHelper { Label = "SKU", Before = "SKU-1", After = "SKU-1" },
                         ctx
                     )
                 )
@@ -94,7 +94,7 @@ public class DiffTagHelperTests
             sut,
             async ctx =>
                 await TagHelperRenderer.RenderChildAsync(
-                    new DiffFieldTagHelper { Label = "Name", Value = "Lofoten" },
+                    new DiffFieldTagHelper { Label = "Name", After = "Lofoten" },
                     ctx
                 )
         );
@@ -125,7 +125,7 @@ public class DiffTagHelperTests
             sut,
             async ctx =>
                 await TagHelperRenderer.RenderChildAsync(
-                    new DiffFieldTagHelper { Label = "Name", Value = "Atacama" },
+                    new DiffFieldTagHelper { Label = "Name", Before = "Atacama" },
                     ctx
                 )
         );

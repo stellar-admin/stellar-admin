@@ -24,6 +24,7 @@
 | [Details](components/details.md) | `<sa-details>`, `<sa-display-field>` | Lays out `sa-display-field` elements in a description list. |
 | [Dialog](components/dialog.md) | `<sa-dialog>`, `<sa-dialog-close>`, `<sa-dialog-content>`, … | Renders a modal window over the page. |
 | [DictionaryEditor](components/dictionary-editor.md) | `<sa-dictionary-editor>` | Renders an editor for a dictionary of keys and values, with a row per entry. |
+| [Diff](components/diff.md) | `<sa-diff>`, `<sa-diff-after>`, `<sa-diff-before>`, … | Renders a field-by-field comparison of a record change, supporting split, unified, and inline layouts as well as single-column create and delete views. |
 | [Empty](components/empty.md) | `<sa-empty>`, `<sa-empty-content>`, `<sa-empty-description>`, … | Renders an empty state, which tells the user there is no content to show. |
 | [EnvironmentIndicator](components/environment-indicator.md) | `<sa-environment-frame>`, `<sa-environment-banner>`, `<sa-environment-stripe>` | Renders a border around the window, with a tab on the top edge that names the environment the application runs in. |
 | [Field](components/field.md) | `<sa-field>`, `<sa-field-content>`, `<sa-field-description>`, … | Renders a field that groups a form control with its label, description and error message. |
