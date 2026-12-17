@@ -7,10 +7,11 @@ description: >-
   row details, cards, switchable data layouts, inline editing), custom actions,
   forms (fields, layout, editors, lookups, EF Core form events, displays), view
   pages, record summaries, widgets, sidebar, branding, environment indicator,
-  authorization, view overrides and configuration problems. Use for
-  AddStellarAdmin, AddEfCoreResource, AddResource or Areas/StellarAdmin. Initial
-  install is stellar-admin-setup, sa-* markup is stellar-admin-ui, and theme
-  files are stellar-admin-theme.
+  authorization, MCP server (AI agent read/write tools and staged approvals),
+  view overrides and configuration problems. Use for AddStellarAdmin,
+  AddEfCoreResource, AddResource, AddMcp, EnableMcp or Areas/StellarAdmin.
+  Initial install is stellar-admin-setup, sa-* markup is stellar-admin-ui, and
+  theme files are stellar-admin-theme.
 metadata:
   author: StellarAdmin
   internal: true
@@ -44,6 +45,7 @@ This skill is published alongside a StellarAdmin release and may describe APIs n
 | Custom resource and record actions, confirmations, modal forms | `Actions`, `AddAction`, `AddRecordAction`, `ResourceActionResult` | [actions](references/actions.md) |
 | Sidebar, branding, logo, user menu, logout, host pages | `SidebarItem`, `ConfigureBranding`, `ConfigureUserMenu`, `StellarAdminLayouts` | [sidebar](references/sidebar.md) |
 | Authorization for panel, resources, links, widgets | `RequireAuthorization` | [authorization](references/authorization.md) |
+| MCP server: AI agent tools, staged approvals, OAuth | `AddMcp`, `MapStellarAdminMcp`, `EnableMcp`, `IMcpApprovalStore` | [mcp](references/mcp.md) |
 | Widgets on home, index, view, create, edit pages | `Widgets`, `IWidgetHandler<T>`, `Parameters`, `[WidgetInput]` | [widgets](references/widgets.md) |
 | Configuration problems, Development pill, logs, tests | `ConfigureDiagnostics`, `ShowIndicator`, `ThrowOnProblems` | [configuration-problems](references/configuration-problems.md) |
 | Overrides, home page, environment indicator, labels, UI | `sa-index-page`, `EnableEnvironmentIndicator`, `ConfigureResourceLabels`, `ConfigureUI` | [customization](references/customization.md), [UI](references/customization.md#configure-stellaradminui) |
@@ -104,6 +106,7 @@ When `Program.cs` grows, split resources into extension methods under `Admin/` (
 | --- | --- | --- |
 | `StellarAdmin` | StellarAdmin | `AddStellarAdmin`, `MapStellarAdmin`, `StellarAdminLayouts`, `EnvironmentIndicator`, `EnvironmentColor` |
 | `StellarAdmin.EntityFrameworkCore` | StellarAdmin.EntityFrameworkCore | `AddEfCoreResource`, `IEfCoreDataLayoutHandler`, `EfCoreResourceEvents`, `EfCoreDeleteEvents`, `EfCoreQueryKind`, EF `UseItems<TEntity>` |
+| `StellarAdmin.Mcp` | StellarAdmin.Mcp | `AddMcp`, `MapStellarAdminMcp`, `EnableMcp`, `IMcpApprovalStore`, `InMemoryMcpApprovalStore`, `McpChangeRequest`, `McpFieldDiff`, `McpApprovalStatus` |
 | `StellarAdmin.Resources` | StellarAdmin | Data source/handler interfaces, `IResourceValidator<T>`, `ResourceValidationContext<T>`, `ResourceValidationOperation`, `ResourceOperationResult`, `IResourceActionHandler`, `IRecordActionHandler<T>`, `ResourceActionResult`, `ResourceActionDisplay`, `ResourceActionPlacement`, `RecordActionPlacement`, `IRichTextSanitizer`, `InlineRowAfterSave`, `InlineCreatePosition`, `ResourceCard*` |
 | `StellarAdmin.Resources.Editors` / `.Displays` / `.Builders` | StellarAdmin | Editors (`ChoiceItem`, `LookupSource`), displays (`NumberDisplay`, `BadgeDisplay`), builders |
 | `StellarAdmin.Sidebar` | StellarAdmin | `SidebarLinkTarget`, `BrandingLogo`, `UserMenuItem` |
