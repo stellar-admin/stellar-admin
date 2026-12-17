@@ -1,7 +1,7 @@
 name: Release
 run-name: Release ${{ inputs.version }}${{ inputs.publish && ' (publish)' || ' (dry run)' }}
 
-# Build and verify StellarAdmin.UI, StellarAdmin, and EF Core through the verify action. Publishing all three is opt-in.
+# Build and verify StellarAdmin.UI, StellarAdmin, EF Core, and MCP through the verify action. Publishing all four is opt-in.
 on:
   workflow_dispatch:
     inputs:
@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       publish:
-        description: "Publish StellarAdmin.UI, StellarAdmin and StellarAdmin.EntityFrameworkCore to NuGet (unchecked runs verification only)"
+        description: "Publish StellarAdmin.UI, StellarAdmin, StellarAdmin.EntityFrameworkCore and StellarAdmin.Mcp to NuGet (unchecked runs verification only)"
         required: false
         default: false
         type: boolean
@@ -76,7 +76,7 @@ jobs:
       - name: Pack packages
         shell: bash
         run: |
-          for package in StellarAdmin.UI StellarAdmin StellarAdmin.EntityFrameworkCore; do
+          for package in StellarAdmin.UI StellarAdmin StellarAdmin.EntityFrameworkCore StellarAdmin.Mcp; do
             dotnet pack "src/$package/$package.csproj" --configuration Release --no-build \
               --output "$ARTIFACTS_DIR" \
               -p:Version="$VERSION" \
@@ -89,7 +89,7 @@ jobs:
       - name: Validate packages
         shell: bash
         run: |
-          for package in StellarAdmin.UI StellarAdmin StellarAdmin.EntityFrameworkCore; do
+          for package in StellarAdmin.UI StellarAdmin StellarAdmin.EntityFrameworkCore StellarAdmin.Mcp; do
             dotnet meziantou.validate-nuget-package "$ARTIFACTS_DIR/$package.$VERSION.nupkg"
           done
 
@@ -119,8 +119,8 @@ jobs:
     env:
       SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
       ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
-      # Dependencies first: EF Core depends on StellarAdmin, which depends on StellarAdmin.UI.
-      PUBLISH_PACKAGES: StellarAdmin.UI StellarAdmin StellarAdmin.EntityFrameworkCore
+      # Dependencies first: MCP depends on EF Core and StellarAdmin; EF Core depends on StellarAdmin, which depends on StellarAdmin.UI.
+      PUBLISH_PACKAGES: StellarAdmin.UI StellarAdmin StellarAdmin.EntityFrameworkCore StellarAdmin.Mcp
       NUGET_SOURCE: https://api.nuget.org/v3/index.json
       TAG: v${{ inputs.version }}
       SKILLS_REPO: stellar-admin/skills

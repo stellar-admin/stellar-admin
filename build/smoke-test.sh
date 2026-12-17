@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke-tests the packed StellarAdmin.UI, StellarAdmin, and StellarAdmin.EntityFrameworkCore packages as a consumer:
+# Smoke-tests the packed StellarAdmin.UI, StellarAdmin, StellarAdmin.EntityFrameworkCore, and StellarAdmin.Mcp packages as a consumer:
 # scaffolds a throwaway Razor Pages app, installs the packages from a folder feed, renders
 # a page with tag helpers, and asserts the page and the RCL static web assets are served.
 #
@@ -13,7 +13,7 @@ set -euo pipefail
 VERSION="${1:?usage: smoke-test.sh <version> <artifacts-dir> [port]}"
 ARTIFACTS="$(cd "${2:?usage: smoke-test.sh <version> <artifacts-dir> [port]}" && pwd)"
 PORT="${3:-5299}"
-PACKAGES=(StellarAdmin.UI StellarAdmin StellarAdmin.EntityFrameworkCore)
+PACKAGES=(StellarAdmin.UI StellarAdmin StellarAdmin.EntityFrameworkCore StellarAdmin.Mcp)
 
 WORK="$(mktemp -d)"
 APP="$WORK/SmokeApp"
@@ -72,13 +72,17 @@ done
 # Wire the packages up exactly as the readme's quick start describes.
 cat > "$APP/Program.cs" <<'CS'
 using StellarAdmin;
+using StellarAdmin.Mcp;
 using StellarAdmin.UI;
 using StellarAdmin.UI.Icons;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddStellarAdmin(admin =>
-    admin.ConfigureUI(ui => ui.ConfigureForms(forms => forms.SectionLayout = FormSectionLayout.Stacked)));
+{
+    admin.ConfigureUI(ui => ui.ConfigureForms(forms => forms.SectionLayout = FormSectionLayout.Stacked));
+    admin.AddMcp();
+});
 
 var app = builder.Build();
 if (app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<StellarAdminFormsOptions>>()
@@ -91,9 +95,12 @@ if (typeof(IconOptions).Assembly.GetName().Name != "StellarAdmin.UI"
     throw new InvalidOperationException("Icon definitions were not packaged correctly.");
 if (typeof(StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<>).Assembly.GetName().Name != "StellarAdmin.EntityFrameworkCore")
     throw new InvalidOperationException("StellarAdmin.EntityFrameworkCore assembly did not load.");
+if (typeof(StellarAdminMcpOptions).Assembly.GetName().Name != "StellarAdmin.Mcp")
+    throw new InvalidOperationException("StellarAdmin.Mcp assembly did not load.");
 app.UseStaticFiles();
 app.UseRouting();
 app.MapRazorPages();
+app.MapStellarAdminMcp();
 app.Run();
 CS
 
@@ -201,4 +208,4 @@ assert_asset /_content/StellarAdmin/stellar-admin-panel.css "sa-resource-view"
 assert_asset /_content/StellarAdmin/htmx.min.js "htmx"
 
 echo
-echo "SMOKE OK: all three packages at $VERSION restore; tag helpers and data grid render with static assets"
+echo "SMOKE OK: all four packages at $VERSION restore; tag helpers, data grid, and MCP wire up with static assets"
