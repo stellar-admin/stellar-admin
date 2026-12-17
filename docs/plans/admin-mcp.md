@@ -1,6 +1,6 @@
 # Admin MCP
 
-Status: proposed (2026-12-08). Research and design exploration — not yet finalized for implementation.
+Status: in progress (updated 2026-12-17). Tier 1 read/write MCP server, staged approvals, reusable `<sa-diff>` component, shared resource model slices, OAuth 2.1 verification, release packaging, website docs, and consumer skill references are implemented and verified for an initial 0.x release. Tier 2 insights, Tier 3 domain actions, approvals hardening, and pair-aware diffs remain planned.
 
 Position StellarAdmin not just as an ASP.NET Core Admin Panel, but also as an Admin MCP server built on the same resource registration. This document captures our codebase audit, industry research, and emerging developer experience (DX) design as we iterate toward an executable plan.
 
@@ -316,46 +316,41 @@ Concrete C# configuration sketches and MCP protocol examples live in separate co
 - [MCP tool catalog, annotations, and schemas](admin-mcp/mcp-tools-catalog.md): `initialize` payload, per-user dynamic tool pruning matrix, full `tools/list` JSON definitions with `ToolAnnotations` and schemas, and optional MCP Resource Templates.
 - [MCP request and response samples](admin-mcp/mcp-transcripts-and-responses.md): Realistic `tools/call` requests and responses covering progressive discovery, layered `list_records`, `get_record`, self-correcting `isError: true` validation errors, direct writes, staged `pending_approval` receipts, `get_change_request` outcomes, insights, and `refund_order`.
 
-## Open decisions to iterate on
+## Implementation status (2026-12-17)
 
-These decisions remain open and should be settled before drafting an executable implementation plan.
+### Completed for initial 0.x release
 
-### 1. Packaging and boundaries
+- **Package & server (`src/StellarAdmin.Mcp`):** Separate `StellarAdmin.Mcp` package using C# 14 `extension(...)` blocks (`admin.AddMcp(...)`, `app.MapStellarAdminMcp("/admin/mcp")`, `resource.EnableMcp(...)`), backed by `ModelContextProtocol.AspNetCore` over stateless Streamable HTTP.
+- **Tier 1 Read-Only tools:** `list_resources`, `describe_resource`, `list_records`, and `get_record` with explicit field exposure (`Add`, `AddAll().Exclude(...)`, `Configure`), CLR-derived filter operators, sorting, bounded paging (`DefaultPageSize` / `MaxPageSize`), and self-correcting error messages.
+- **Tier 1 Write tools:** Opt-in `AllowCreate`, `AllowEdit`, and `AllowDelete` (`create_record`, `update_record`, `delete_record`) with writable field allow-lists, JSON patch semantics, `DataAnnotations` + `IResourceValidator<T>` validation, server-wide `ReadOnly` kill switch, and three-tier authorization (resource UI auth + MCP resource auth + per-operation auth) with dynamic tool/resource pruning.
+- **Shared resource model (Slices 1–3):** Lifted `EnableScopes` and `EnableSearch` to `resource.*` with index and MCP inheritance/overrides/disable; added entity-level lifecycle events (`OnCreating`, `OnCreated`, `OnUpdating`, `OnUpdated`, `OnDeleting`, `OnDeleted`) on `EfCoreResourceEvents<TEntity>` (skipped on approval staging dry-runs); aligned MCP schemas and formatted approval diffs with `DataAnnotations` (`[Display]`, `[DisplayFormat]`, `[Required]`, `[Range]`, `[StringLength]`, enum display names).
+- **Staged approvals & Review UI:** `RequireApproval`, `RequireApprovalWhen(...)`, `RequireReason`, `ApprovalExpiration`, `ApprovalSummary`, typed approval contexts, `get_change_request`, `cancel_change_request`, `IMcpApprovalStore` / `InMemoryMcpApprovalStore`, stale-record detection, auth-agnostic MCP client attribution (`ResolveClient` -> `ClientInfo` -> `User-Agent`), and built-in Approvals Inbox and Review pages under `/admin/approvals`.
+- **Reusable `<sa-diff>` component (`src/StellarAdmin.UI`):** Base v1 `<sa-diff>` / `<sa-diff-field>` / `<sa-diff-before>` / `<sa-diff-after>` with pure `before`/`after` DX, automatic `Unchanged` inference, split/unified/inline layouts, single-column create/delete modes, `ComponentPlayground` and `DocsSamples` demos, website docs (`content/docs/ui/components/diff.mdx`), consumer skill reference (`skills/stellar-admin-ui/references/components/diff.md`), and integration into `Approvals/Review.cshtml`.
+- **Auth & local OAuth 2.1 testing:** `StellarAdmin.Mcp` stays auth-mechanism-agnostic (`MapStellarAdminMcp().RequireAuthorization(...)`); verified OAuth 2.1 Protected Resource Metadata (`AddAuthentication().AddMcp(...)`) + bearer auth alongside cookie UI in `McpOAuthAuthenticationTests`; added embedded OpenIddict OAuth 2.1 server with PKCE, DCR, and persistent SQLite DB/keys in `sandbox/AdminPlayground`.
+- **Release, docs & consumer skills:** Added `StellarAdmin.Mcp` to `.github/workflows/release.yml`, `build/smoke-test.sh`, and `build/README.md`; wrote 4 website docs pages (`mcp.mdx`, `mcp-resources.mdx`, `mcp-approvals.mdx`, `mcp-authentication.mdx`) under `content/docs/admin/`; added `skills/stellar-admin/references/mcp.md` and linked it from `skills/stellar-admin/SKILL.md`.
 
-- **Option A — Separate `StellarAdmin.Mcp` package (recommended starting point):** Mirrors `StellarAdmin.EntityFrameworkCore`. Extends `StellarAdminBuilder` (`admin.AddMcp(...)`) and `IEndpointRouteBuilder` (`app.MapStellarAdminMcp("/stellaradmin/mcp")`). Keeps `ModelContextProtocol.AspNetCore` out of UI-only apps and lets UI and MCP run with distinct authentication schemes (cookies for humans, OAuth/Bearer or API keys for agents).
-- **Option B — Built directly into `StellarAdmin`:** One package and optional mapping inside `MapStellarAdmin()`, at the cost of pulling MCP SDK dependencies into every UI-only consumer.
-- **Option C — Split headless `StellarAdmin.Core` underneath UI and MCP:** Enables pure headless Admin MCP apps with zero Razor/MVC/HTMX dependencies. High refactor cost upfront, though Option A can evolve into Option C later without breaking consumer registration syntax.
-- **v1 API conventions:** Regardless of packaging option, `StellarAdmin.Mcp` should follow the v1 public API standards from [v1-readiness-review.md](v1-readiness-review.md) — C# 14 `extension(...)` blocks for package extensions, `CancellationToken cancellationToken = default` on all public handler/sink/store interfaces, non-generic leaf builders where `<TResource>` is unused, and keeping internal plumbing types `internal` from day one.
+### Verification performed (2026-12-17)
 
-### 2. Exact `AddAll()` and EF Core filter/sort ergonomics
+- `npm run check --prefix src/StellarAdmin.UI/Client` — passed (`tsc -p .`).
+- `dotnet build StellarAdmin.slnx --configuration Release --no-restore` — 0 errors.
+- `dotnet test --solution StellarAdmin.slnx --no-build --configuration Release` + `StellarAdmin.ScenarioTesting.Tests` — **2,777 / 2,777 passed** across all 9 test projects (including 31 tests in `StellarAdmin.Mcp.IntegrationTests`, 1,093 in `StellarAdmin.UI.Tests`, and 23 in `StellarAdmin.ScenarioTesting.Tests`).
+- `dotnet run --project tools/StellarAdmin.Cli --no-build --no-launch-profile --configuration Release -- skills check` — 72 references up to date.
+- `build/skill-validation` (`npm test`, `npm run check`, `npm run check:export`) — 18/18 tests passed, 4 consumer skills / 105 Markdown files validated.
+- `dotnet pack src/StellarAdmin.Mcp/StellarAdmin.Mcp.csproj --configuration Release` — 0 warnings, `.nupkg` and `.snupkg` produced.
+- Website (`/home/jerriep/projects/stellar-admin/website`): `pnpm lint`, `pnpm types:check`, and `pnpm build` — all passed.
 
-- **Fluent syntax:** Settle the exact API shape for exposing all fields minus exclusions—for example `fields.AddAll().Exclude(p => p.Secret)` vs. `fields.AddAll(all => all.Exclude(p => p.Secret))` vs. `fields.AddAll()` followed by `fields.Remove(p => p.Secret)`.
-- **Filterable and sortable default on EF Core:** Decide whether scalar/owned fields added to `mcp.Fields(...)` should be **filterable and sortable by default** for `AddEfCoreResource<T>` (with per-field opt-out like `f.Filterable = false` / `f.Sortable = false`), or opt-in per field.
-- **Custom `IResourceDataSource<T>` filtering:** Decide how non-EF Core data sources opt into structured `filters` (for example via an optional interface or `ResourceListRequest.Filters` support) vs. relying on `scope` and `search`.
-- **`list_records` payload shape:** Decide whether `list_records` returns all configured MCP fields by default (with optional `fields: [...]` narrowing) or uses a compact default projection for entities with large text fields.
-- **Field value conversion (`HasConversion`):** Form fields now support `HasConversion(convert, convertBack)` (for example, delimited strings as `string[]` or JSON columns as `List<PricingOption>`). Decide whether `mcp.Fields(...)` and MCP write fields should support the same `HasConversion` API so agents read and write clean JSON arrays/objects rather than raw delimited or escaped JSON strings.
+### Known 0.x limitations and hardening items
 
-### 3. Shared resource model: DataAnnotations, scopes/search, and entity events
+- **Persistent approval store:** Default `IMcpApprovalStore` is `InMemoryMcpApprovalStore` (lost on restart, single-instance only). Ship a built-in EF Core `IMcpApprovalStore` (or opt-in table/entity) so apps get durable approvals without implementing the store by hand.
+- **Approvals reviewer authorization & four-eyes:** `ApprovalsController` currently inherits only the global admin panel `RequireAuthorization()`. Add per-resource reviewer authorization checks and a self-approval guard (`AllowSelfApproval = false` default).
+- **Change-request caller scoping:** `get_change_request` and `cancel_change_request` currently check authorization on the target resource rather than verifying that the caller is the original requester (or an admin).
+- **Stale-record enforcement on Approve:** The Review page warns when the record changed since staging, but **Approve & Apply** still applies the patch without requiring an explicit override or blocking.
+- **Audit logging & lifecycle hooks:** Add `IMcpAuditSink` / `OnToolExecuted` and approval notification/webhook hooks (`OnChangeStaged`, `OnChangeApproved`, `OnChangeDeclined`).
 
-- **Property metadata via DataAnnotations (not a heavy `resource.Fields(...)` block):** Lean on standard DataAnnotations (`[Display]`, `[DisplayFormat]`, `[DataType]`, `[Required]`, `[Range]`, `[StringLength]`) as the single source of truth for property labels, descriptions, formats, data types, and basic validation across UI pages, MCP schemas, and Approval Diffs, reserving fluent configuration for overrides and non-annotatable entities.
-- **Lifting `EnableScopes` and `EnableSearch` to `resource.*`:** Move lambda-based query semantics that DataAnnotations cannot express onto `resource.*`, keeping `index.EnableScopes` / `index.EnableSearch` as UI-only overrides and `mcp.EnableScopes` / `mcp.EnableSearch` as MCP-only overrides.
-- **Entity-level vs. form-level EF Core events:** Extend the existing `EfCoreResourceEvents<TEntity>` (which currently holds `OnQuerying`) with entity-level `OnCreating`, `OnCreated`, `OnUpdating`, `OnUpdated`, `OnDeleting`, and `OnDeleted` for domain invariants and cross-surface side effects that run across Admin UI, MCP direct writes, and MCP approval apply. Keep form-level `EfCoreCreateEvents<TEntity, TModel>` and `EfCoreEditEvents<TEntity, TModel>` for form-only concerns (`OnInitialized`, `OnLoaded`, strongly-typed `TModel` validation/mapping such as `EditProductModel.Reason`, and UI-only toasts). When both layers exist: prefix entity-level field errors onto wrapped form models (`"Product." + fieldName`), define clear short-circuit ordering for `Fail(...)` / `Handled()` / `ReplaceWith(...)`, and keep `OnCreating`/`OnUpdating`/`OnDeleting` strictly out of MCP staging dry-runs (moving pure validation to `IResourceValidator<TResource>`).
-- Decide how existing registrations in `sandbox/AdminPlayground` and docs should be updated when shared scopes, search, and entity events land.
+### Remaining roadmap and open items
 
-### 4. Safety, auth, and observability defaults
-
-- **Read-only mode:** Should `StellarAdmin.Mcp` support a first-class global read-only endpoint or option (like Linear's `/mcp/readonly` or Directus's global delete kill-switch) that guarantees no mutating tools are advertised or executable regardless of per-resource config?
-- **Authentication:** How should `MapStellarAdminMcp(...)` interact with `admin.RequireAuthorization(...)` when the Host Application's Admin Panel uses Identity cookies while MCP clients use OAuth 2.1 / JWT Bearer / scoped API keys?
-- **Audit and lifecycle hooks:** Should v1 include an `IMcpAuditSink` / `OnToolExecuted` hook (recording caller identity, tool, resource, record key, duration, and outcome) so Host Applications can log agent activity immediately?
-- **Per-resource vs. generic tool mode:** Should we commit strictly to the fixed generic toolset (plus named domain actions), or also allow an opt-in per-resource tool mode for tiny 2–5 resource apps?
-
-### 5. Staged approvals design details
-
-- **Sequencing:** Should v1 ship with the interception seam in place and deliver the Approvals UI + `IStagedChangeStore` in Phase 2, or should a minimal staged-approval flow be part of v1?
-- **Approval capabilities:** Decide on single-record vs. grouped/batch proposals, expiration windows (fail-closed TTL), whether reviewers can only Approve/Decline or also Edit-and-Approve, and notification/webhook hooks (`OnChangeStaged`, `OnChangeApproved`, `OnChangeDeclined`).
-
-### 6. Roadmap synergies and sequencing
-
-- **Resource and scope descriptions:** Adding optional `Description` properties on resources and scopes (matching `FormFieldOptions.Description`) benefits both UI hints and `describe_resource` output.
-- **Structured index filters and action result payloads:** Structured index filters remain on [admin-panel-backlog.md](admin-panel-backlog.md) and should align cleanly with `list_records` flat filters when built. For the already-shipped custom resource actions, decide whether to add an optional structured `Data` payload to `ResourceActionResult.Success(message, data)` so shared action handlers can return typed JSON to MCP tools while keeping UI toast/redirect behavior unchanged.
-- **MCP Resources and Prompts:** Decide whether to emit read-only MCP Resources/Templates (`stellar://resources`, `stellar://resources/{slug}/schema`, `stellar://records/{slug}/{key}`) alongside the read-only tools in v1 or defer them to a later phase.
+- **Tier 3 — Domain actions (`resource.Actions(...)` -> MCP):** Opt-in `action.EnableMcp(...)`, optional structured `Data` payload on `ResourceActionResult.Success(message, data)`, action metadata in `describe_resource`, MCP execution, and staged approval integration for mutating actions.
+- **Tier 2 — Operational insights (Widgets & custom Data Layouts -> MCP):** `list_insights` / `run_insight` for opted-in `IWidgetHandler` widgets and summary layout handlers.
+- **Pair-aware diffs & `FieldDiffDisplay` layer:** Dedicated diff tag helpers (`<sa-diff-text>`, `<sa-diff-code>`, `<sa-diff-tags>`, `<sa-diff-image>`, `<sa-diff-number>`) and resource-level display/diff resolution (prototyped in `sandbox/html/diff.html`).
+- **Querying & binding enhancements:** `HasConversion` support on MCP read/write fields, optional `fields` projection narrowing on `list_records`, custom `IResourceDataSource<T>` structured filter opt-in, and optional MCP Resource Templates (`stellar://resources/{slug}/schema`) / Prompts.
+- **Approval UX enhancements:** Edit-and-Approve workflow, grouped/batch change proposals, and optional per-resource tool mode for tiny apps if developer feedback asks for it.

@@ -32,7 +32,7 @@ This index lists the live plans: proposed, open, deferred or in progress. Comple
 - [append-only-versioned-rules](append-only-versioned-rules.md) (done): prove out an append-only versioned `PricingRule` scenario in `AdminPlayground` and fill the generic gaps it exposes (resource-level query events, `AllowDelete<THandler>` and EF delete events, `ReplaceWith` entity replacement, and converted collection validation).
 - [repeater-component](repeater-component.md) (completed): composable `<sa-repeater>` form control in `StellarAdmin.UI` with `Table`, `Cards`, and `Stacked` layouts, single-template `Html.RepeaterItem<T>()` rendering, drag/keyboard reorder, duplicate, and complex-collection empty binding.
 - [v1-readiness-review](v1-readiness-review.md) (open): pre-v1.0 codebase review covering public API lock-in, bugs and performance traps, packaging and release readiness, and internal simplifications.
-- [admin-mcp](admin-mcp.md) (proposed): positioning StellarAdmin as an Admin MCP server alongside the admin UI. Covers research findings, codebase seams, a hybrid tiered tool surface, and open DX and safety options.
+- [admin-mcp](admin-mcp.md) (in progress): positioning StellarAdmin as an Admin MCP server (`StellarAdmin.Mcp`). Tier 1 read/write tools, staged approvals, `<sa-diff>`, shared resource model slices, OAuth 2.1 tests, release packaging, docs, and skills are complete; Tier 2 insights, Tier 3 domain actions, approvals hardening, and pair-aware diffs remain.
 
 ## Maintaining these records
 
