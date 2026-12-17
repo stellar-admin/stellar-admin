@@ -95,7 +95,7 @@ if (typeof(IconOptions).Assembly.GetName().Name != "StellarAdmin.UI"
     throw new InvalidOperationException("Icon definitions were not packaged correctly.");
 if (typeof(StellarAdmin.EntityFrameworkCore.EfCoreResourceBuilder<>).Assembly.GetName().Name != "StellarAdmin.EntityFrameworkCore")
     throw new InvalidOperationException("StellarAdmin.EntityFrameworkCore assembly did not load.");
-if (typeof(StellarAdminMcpOptions).Assembly.GetName().Name != "StellarAdmin.Mcp")
+if (typeof(StellarAdminMcpBuilder).Assembly.GetName().Name != "StellarAdmin.Mcp")
     throw new InvalidOperationException("StellarAdmin.Mcp assembly did not load.");
 app.UseStaticFiles();
 app.UseRouting();
