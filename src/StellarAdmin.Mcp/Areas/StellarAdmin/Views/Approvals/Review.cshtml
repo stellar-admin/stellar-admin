@@ -21,6 +21,13 @@
         _ => BadgeVariant.Outline,
     };
 
+    DiffOperation MapDiffOperation(McpMutationOperation op) => op switch
+    {
+        McpMutationOperation.Create => DiffOperation.Create,
+        McpMutationOperation.Delete => DiffOperation.Delete,
+        _ => DiffOperation.Update,
+    };
+
     var isPending = Model.EffectiveStatus == McpApprovalStatus.Pending;
 }
 
@@ -157,39 +164,16 @@
 
         <sa-form-section title="Proposed Changes"
                          description="@(request.Operation == McpMutationOperation.Create ? $"Fields to set on the new {request.ResourceSingularLabel} record." : request.Operation == McpMutationOperation.Update ? "Before and after values for each patched field." : $"Snapshot of the {request.ResourceSingularLabel} record scheduled for deletion.")">
-            <sa-data-grid items="request.FieldDiffs">
-                <sa-data-grid-column header="Field" sortable="false">
-                    <sa-data-grid-item-template>
-                        @{ var diff = Html.GridItem<McpFieldDiff>(); }
-                        @if (!string.IsNullOrWhiteSpace(diff.Label))
-                        {
-                            <span title="@diff.Field">@diff.Label</span>
-                        }
-                        else
-                        {
-                            <code>@diff.Field</code>
-                        }
-                    </sa-data-grid-item-template>
-                </sa-data-grid-column>
-                @if (request.Operation != McpMutationOperation.Create)
+            <sa-diff operation="@MapDiffOperation(request.Operation)">
+                @foreach (var diff in request.FieldDiffs)
                 {
-                    <sa-data-grid-column header="Before" sortable="false">
-                        <sa-data-grid-item-template>
-                            @{ var diff = Html.GridItem<McpFieldDiff>(); }
-                            @(diff.Before ?? "—")
-                        </sa-data-grid-item-template>
-                    </sa-data-grid-column>
+                    var hasLabel = !string.IsNullOrWhiteSpace(diff.Label);
+                    <sa-diff-field label="@(hasLabel ? diff.Label : diff.Field)"
+                                   meta="@(hasLabel ? diff.Field : null)"
+                                   before="@diff.Before"
+                                   after="@diff.After" />
                 }
-                @if (request.Operation != McpMutationOperation.Delete)
-                {
-                    <sa-data-grid-column header="After" sortable="false">
-                        <sa-data-grid-item-template>
-                            @{ var diff = Html.GridItem<McpFieldDiff>(); }
-                            @(diff.After ?? "—")
-                        </sa-data-grid-item-template>
-                    </sa-data-grid-column>
-                }
-            </sa-data-grid>
+            </sa-diff>
         </sa-form-section>
 
         @if (isPending)

@@ -187,6 +187,9 @@ public partial class McpStagedApprovalsTests : IAsyncDisposable
         // Act - Admin Panel Approve applies the staged update
         var (reviewHtml, token, cookie) = await GetReviewPageAsync(_client, changeRequestId);
         await Assert.That(reviewHtml).Contains("Q4 supplier increase");
+        await Assert.That(reviewHtml).Contains("data-slot=\"diff\"");
+        await Assert.That(reviewHtml).Contains("data-operation=\"update\"");
+        await Assert.That(reviewHtml).Contains("data-slot=\"diff-field\"");
         await Assert.That(reviewHtml).Contains("105");
         await Assert.That(reviewHtml).Contains("131.25");
 
@@ -245,7 +248,9 @@ public partial class McpStagedApprovalsTests : IAsyncDisposable
         var changeRequestId = deletePayload.GetProperty("changeRequestId").GetString()!;
 
         // Act - decline in Admin Panel
-        var (_, token, cookie) = await GetReviewPageAsync(_client, changeRequestId);
+        var (reviewHtml, token, cookie) = await GetReviewPageAsync(_client, changeRequestId);
+        await Assert.That(reviewHtml).Contains("data-slot=\"diff\"");
+        await Assert.That(reviewHtml).Contains("data-operation=\"delete\"");
         var declineResponse = await PostApprovalActionAsync(
             _client,
             $"/admin/approvals/decline/{changeRequestId}",
