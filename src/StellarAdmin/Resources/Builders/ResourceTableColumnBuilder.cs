@@ -48,6 +48,24 @@ public sealed class ResourceTableColumnBuilder<TItem>
     }
 
     /// <summary>
+    ///     Sets which edge of the table the column stays pinned to while scrolling horizontally.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the frozen edge. The default is
+    ///     <see cref="DataGridColumnFreeze.None" />.
+    /// </value>
+    /// <remarks>
+    ///     Only top-level columns can be frozen on their own. Setting <see cref="Freeze" /> on a
+    ///     column inside a column group is a configuration problem and is ignored; set
+    ///     <see cref="ResourceTableColumnGroupBuilder{TItem}.Freeze" /> on the top-level group
+    ///     instead.
+    /// </remarks>
+    public DataGridColumnFreeze Freeze
+    {
+        set => _configuration.Add(options => options.Freeze = value);
+    }
+
+    /// <summary>
     ///     Sets the column title.
     /// </summary>
     /// <value>

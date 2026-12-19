@@ -41,7 +41,7 @@ using StellarAdmin.UI;
 builder.Services.AddStellarAdminUI();
 ```
 
-`AddStellarAdminUI()` (namespace `StellarAdmin.UI`) registers the tag helper services and `IconOptions`, with the **Lucide** icon pack as the default. It returns a `StellarAdminUIBuilder` for icons and form defaults. `AddStellarAdminUI(ui => ...)` takes the same settings as a callback. An application that uses the `StellarAdmin` admin panel calls `AddStellarAdmin(...)` instead, which registers the UI for it.
+`AddStellarAdminUI()` (namespace `StellarAdmin.UI`) registers the tag helper services and `IconOptions`, with the **Lucide** icon pack as the default. It returns a `StellarAdminUIBuilder` for icons, form defaults (`ConfigureForms`) and data grid defaults (`ConfigureDataGrids`). `AddStellarAdminUI(ui => ...)` takes the same settings as a callback. An application that uses the `StellarAdmin` admin panel calls `AddStellarAdmin(...)` instead, which registers the UI for it.
 
 Theme selection is **not** part of registration: the theme is whichever stylesheets the layout links (step 4).
 

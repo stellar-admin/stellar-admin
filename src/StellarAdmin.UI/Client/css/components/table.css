@@ -238,4 +238,181 @@
     /* As an sa-field-error, it shows only when its field is invalid. */
     &.sa-field-error:not(.field-validation-error) { display: none; }
   }
+
+  /* Frozen columns: sticky start/end cells driven by ui-sa-table[data-frozen-columns].
+     Browsers scroll collapsed borders away from sticky cells, so tables with frozen columns
+     switch to border-collapse: separate and place row dividers on their cells. */
+  .sa-table[data-has-frozen] {
+    border-collapse: separate;
+    border-spacing: 0;
+
+    & > .sa-table-header { border-bottom-width: 0; }
+    & > .sa-table-header > .sa-table-row:last-child > .sa-table-head,
+    & > .sa-table-header > .sa-table-row > .sa-table-head[data-header-bottom] {
+      border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+    }
+    & > .sa-table-body > .sa-table-row,
+    & > .sa-table-body > .sa-table-row-detail {
+      border-bottom-width: 0;
+      & > :is(.sa-table-cell, .sa-table-row-detail-cell) {
+        border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+      }
+      &:last-child > :is(.sa-table-cell, .sa-table-row-detail-cell) {
+        border-bottom-width: 0;
+      }
+    }
+  }
+  .sa-table-row-details .sa-table[data-has-frozen] {
+    & tr:has(+ .sa-table-row-detail[data-state="open"]) > .sa-table-cell {
+      border-bottom-color: transparent;
+    }
+    & tbody > tr:has(+ .sa-table-row-detail[hidden]:last-child) > .sa-table-cell {
+      border-bottom-width: 0;
+    }
+  }
+  .sa-table-row-details[data-divider="full-width"] .sa-table[data-has-frozen] tr:has(+ .sa-table-row-detail[data-state="open"]) > .sa-table-cell {
+    border-bottom-color: var(--sa-color-line);
+  }
+
+  /* Sticky positioning and opaque row-state backgrounds (disabled on narrow viewports via
+     data-freeze-disabled on the scroll container). */
+  .sa-table-container:not([data-freeze-disabled]) {
+    & .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze] {
+      position: sticky;
+      z-index: 2;
+      background: var(--sa-color-surface);
+      background-clip: padding-box;
+      transition: background-color var(--sa-motion-fast) var(--sa-motion-ease);
+      @media (prefers-reduced-motion: reduce) { transition: none; }
+    }
+    & .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze="start"] {
+      inset-inline-start: var(--_sa-freeze-offset, 0px);
+    }
+    & .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze="end"] {
+      inset-inline-end: var(--_sa-freeze-offset, 0px);
+    }
+    & .sa-table-header .sa-table-head[data-freeze] {
+      z-index: 3;
+      background: var(--sa-color-surface-sunken);
+    }
+    & .sa-table-body > .sa-table-row:hover > .sa-table-cell[data-freeze] {
+      background: color-mix(in oklab, var(--sa-color-surface-sunken) 50%, var(--sa-color-surface));
+    }
+    & .sa-table-body > .sa-table-row[data-state="selected"] > .sa-table-cell[data-freeze] {
+      background: var(--sa-color-selected);
+    }
+    & .sa-table-body > .sa-table-row[data-editing] > .sa-table-cell[data-freeze],
+    & .sa-table-body > .sa-table-row[data-editing]:hover > .sa-table-cell[data-freeze] {
+      background: var(--sa-color-surface-subtle);
+    }
+    .sa-table-row-details[data-emphasis="band"] & tr:has(+ .sa-table-row-detail[data-state="open"]) > .sa-table-cell[data-freeze] {
+      background: var(--sa-color-surface-subtle);
+    }
+
+    /* Cast shadow on the innermost frozen edge; fades in when columns are tucked under that edge. */
+    & .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze-edge]::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      width: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+      @media (prefers-reduced-motion: reduce) { transition: none; }
+    }
+    & .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"]::after {
+      inset-inline-start: 100%;
+      background: linear-gradient(
+        to right,
+        color-mix(in oklab, var(--sa-color-ink) var(--_sa-freeze-shadow-alpha, 7%), transparent),
+        transparent
+      );
+      &:dir(rtl) {
+        background: linear-gradient(
+          to left,
+          color-mix(in oklab, var(--sa-color-ink) var(--_sa-freeze-shadow-alpha, 7%), transparent),
+          transparent
+        );
+      }
+    }
+    & .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"]::after {
+      inset-inline-end: 100%;
+      background: linear-gradient(
+        to left,
+        color-mix(in oklab, var(--sa-color-ink) var(--_sa-freeze-shadow-alpha, 7%), transparent),
+        transparent
+      );
+      &:dir(rtl) {
+        background: linear-gradient(
+          to right,
+          color-mix(in oklab, var(--sa-color-ink) var(--_sa-freeze-shadow-alpha, 7%), transparent),
+          transparent
+        );
+      }
+    }
+    .dark & .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze-edge] {
+      --_sa-freeze-shadow-alpha: 28%;
+    }
+  }
+
+  /* Tinted emphasis (default): surface tint + hairline whenever the table overflows; scroll-aware shadow. */
+  .sa-table-container[data-frozen-emphasis="tinted"][data-overflows]:not([data-freeze-disabled]) {
+    & .sa-table-body > .sa-table-row > .sa-table-cell[data-freeze] {
+      background: var(--sa-color-surface-subtle);
+    }
+    & .sa-table-body > .sa-table-row:hover > .sa-table-cell[data-freeze] {
+      background: color-mix(in oklab, var(--sa-color-surface-sunken) 60%, var(--sa-color-surface-subtle));
+    }
+    & .sa-table-body > .sa-table-row[data-state="selected"] > .sa-table-cell[data-freeze] {
+      background: var(--sa-color-selected);
+    }
+    & .sa-table-body > .sa-table-row[data-editing] > .sa-table-cell[data-freeze],
+    & .sa-table-body > .sa-table-row[data-editing]:hover > .sa-table-cell[data-freeze] {
+      background: var(--sa-color-surface-subtle);
+    }
+    & :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"] {
+      box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line);
+      &:dir(rtl) { box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line); }
+    }
+    & :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"] {
+      box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line);
+      &:dir(rtl) { box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line); }
+    }
+    & .sa-table-header .sa-table-head[data-freeze-edge="start"] {
+      box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line-control);
+      &:dir(rtl) { box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line-control); }
+    }
+    & .sa-table-header .sa-table-head[data-freeze-edge="end"] {
+      box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line-control);
+      &:dir(rtl) { box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line-control); }
+    }
+  }
+  .sa-table-container[data-frozen-emphasis="tinted"][data-scrolled-start]:not([data-freeze-disabled]) :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"]::after,
+  .sa-table-container[data-frozen-emphasis="tinted"][data-scrolled-end]:not([data-freeze-disabled]) :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"]::after {
+    opacity: 1;
+  }
+
+  /* Line emphasis (opt-in): plain surface fill; scroll-aware hairline and cast shadow. */
+  .sa-table-container[data-frozen-emphasis="line"][data-scrolled-start]:not([data-freeze-disabled]) {
+    & :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"] {
+      box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line);
+      &:dir(rtl) { box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line); }
+      &::after { opacity: 1; }
+    }
+    & .sa-table-header .sa-table-head[data-freeze-edge="start"] {
+      box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line-control);
+      &:dir(rtl) { box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line-control); }
+    }
+  }
+  .sa-table-container[data-frozen-emphasis="line"][data-scrolled-end]:not([data-freeze-disabled]) {
+    & :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"] {
+      box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line);
+      &:dir(rtl) { box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line); }
+      &::after { opacity: 1; }
+    }
+    & .sa-table-header .sa-table-head[data-freeze-edge="end"] {
+      box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line-control);
+      &:dir(rtl) { box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line-control); }
+    }
+  }
 }

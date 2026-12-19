@@ -63,6 +63,15 @@ public sealed class DataGridColumnOptions
     public string? FieldName { get; }
 
     /// <summary>
+    ///     Gets which edge of the table the column stays pinned to while scrolling horizontally.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the frozen edge. The default is
+    ///     <see cref="DataGridColumnFreeze.None" />.
+    /// </value>
+    public DataGridColumnFreeze Freeze { get; internal set; }
+
+    /// <summary>
     ///     Gets the innermost group that contains the column.
     /// </summary>
     /// <value>

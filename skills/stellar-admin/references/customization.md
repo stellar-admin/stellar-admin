@@ -202,12 +202,14 @@ builder.Services.AddStellarAdmin(admin =>
     {
         ui.AddIconPack<MyIconPack>();
         ui.ConfigureForms(forms => forms.SectionLayout = FormSectionLayout.Card);
+        ui.ConfigureDataGrids(grids => grids.FrozenEmphasis = DataGridFrozenEmphasis.Line);
     });
 });
 ```
 
 - Icons: `ui.AddIcon(name, iconDefinition)` adds or replaces a single icon, `ui.AddIconPack<TIconPack>()` (with an optional `IconPackOptions` callback) registers an icon pack and its semantic mappings, and `ui.ClearIcons()` removes previously registered icons so a replacement pack can replace the default Lucide set.
 - Form defaults: `ui.ConfigureForms(forms => forms.SectionLayout = ...)` sets the default `FormSectionLayout` (`Split` by default, or `Stacked` or `Card`) for form and view sections that don't specify their own.
+- Data grid defaults: `ui.ConfigureDataGrids(grids => grids.FrozenEmphasis = ...)` sets the default `DataGridFrozenEmphasis` (`Tinted` by default, or `Line`) for data grids and admin tables that don't specify their own.
 
 ## Template overrides
 

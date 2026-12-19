@@ -9,7 +9,8 @@ internal static class TableElementRendering
     public static IEnumerable<KeyValuePair<string, string>> GetAttributes(
         bool selection,
         TableRowDetailSettings? rowDetails,
-        bool editing
+        bool editing,
+        bool frozenColumns = false
     )
     {
         yield return new("data-slot", "table-interactivity");
@@ -21,6 +22,11 @@ internal static class TableElementRendering
         if (editing)
         {
             yield return new("data-editing", "");
+        }
+
+        if (frozenColumns)
+        {
+            yield return new("data-frozen-columns", "");
         }
 
         if (rowDetails is not null)

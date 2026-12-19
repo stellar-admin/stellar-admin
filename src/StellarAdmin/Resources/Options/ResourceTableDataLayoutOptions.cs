@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using StellarAdmin.Diagnostics;
+using StellarAdmin.UI;
 
 namespace StellarAdmin.Resources.Options;
 
@@ -24,6 +25,16 @@ public sealed class ResourceTableDataLayoutOptions : ResourceDataLayoutOptions
     ///     The sort order must select a sortable column.
     /// </remarks>
     public ResourceSort? DefaultSort { get; internal set; }
+
+    /// <summary>
+    ///     Gets how frozen columns are visually separated from scrolling columns.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the emphasis, or <see langword="null" />
+    ///     to use the application's <see cref="StellarAdminDataGridOptions.FrozenEmphasis" />
+    ///     default. The default is <see langword="null" />.
+    /// </value>
+    public DataGridFrozenEmphasis? FrozenEmphasis { get; internal set; }
 
     /// <summary>
     ///     Gets the configuration of creating records in a new row of the table.

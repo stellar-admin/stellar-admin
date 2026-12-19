@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- Frozen columns prototype (2026-12-19): sticky start/end columns in sa-table / sa-data-grid.
+         Build the UI library first (npm run build in src/StellarAdmin.UI/Client) if wwwroot is empty.
+         Explores: edge separation treatments (shadow, hairline + shadow, hairline, tinted surface),
+         at-rest vs scroll-aware cues, multiple frozen columns with row states, and grouped headers. -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Frozen columns</title>
+    <link rel="stylesheet" href="../../src/StellarAdmin.UI/wwwroot/stellar-admin.css">
+    <link rel="stylesheet" id="theme">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Lexend:wght@400..700&family=IBM+Plex+Sans:wght@400..700&family=Figtree:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+    <!-- Candidate CSS, written as the library would write it -->
+    <style>
+        @layer sa.components {
+            /* Sticky cells require border-collapse: separate so cell borders stick with the cell
+               rather than scrolling away. Row borders move from tr onto its cells. */
+            .sa-table[data-has-frozen] {
+                border-collapse: separate;
+                border-spacing: 0;
+
+                & > .sa-table-header { border-bottom-width: 0; }
+                & > .sa-table-header > .sa-table-row:last-child > .sa-table-head,
+                & > .sa-table-header > .sa-table-row > .sa-table-head[data-header-bottom] {
+                    border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+                }
+                & > .sa-table-body > .sa-table-row {
+                    border-bottom-width: 0;
+                    & > :is(.sa-table-cell, .sa-table-row-detail-cell) {
+                        border-bottom: var(--sa-border-width) solid var(--sa-color-line);
+                    }
+                    &:last-child > :is(.sa-table-cell, .sa-table-row-detail-cell) {
+                        border-bottom-width: 0;
+                    }
+                }
+            }
+
+            /* Frozen cells: sticky at their measured cumulative offset (--_sa-freeze-offset),
+               with opaque backgrounds matching every row state so scrolled content never bleeds through. */
+            .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze] {
+                position: sticky;
+                z-index: 2;
+                background: var(--sa-color-surface);
+                background-clip: padding-box;
+                transition: background-color var(--sa-motion-fast) var(--sa-motion-ease);
+            }
+            .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze="start"] {
+                inset-inline-start: var(--_sa-freeze-offset, 0px);
+            }
+            .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze="end"] {
+                inset-inline-end: var(--_sa-freeze-offset, 0px);
+            }
+
+            /* Header frozen cells sit above body frozen cells and match the header band. */
+            .sa-table-header .sa-table-head[data-freeze] {
+                z-index: 3;
+                background: var(--sa-color-surface-sunken);
+            }
+
+            /* Opaque row-state backgrounds on frozen body cells (matching table.css visually). */
+            .sa-table-body > .sa-table-row:hover > .sa-table-cell[data-freeze] {
+                background: color-mix(in oklab, var(--sa-color-surface-sunken) 50%, var(--sa-color-surface));
+            }
+            .sa-table-body > .sa-table-row[data-state="selected"] > .sa-table-cell[data-freeze] {
+                background: var(--sa-color-selected);
+            }
+            .sa-table-body > .sa-table-row[data-editing] > .sa-table-cell[data-freeze],
+            .sa-table-body > .sa-table-row[data-editing]:hover > .sa-table-cell[data-freeze] {
+                background: var(--sa-color-surface-subtle);
+            }
+            .sa-table-row-details[data-emphasis="band"] tr:has(+ .sa-table-row-detail[data-state="open"]) > .sa-table-cell[data-freeze] {
+                background: var(--sa-color-surface-subtle);
+            }
+
+            /* Keep expanded row + its detail row visually joined under border-collapse: separate. */
+            .sa-table-row-details .sa-table[data-has-frozen] tr:has(+ .sa-table-row-detail[data-state="open"]) > .sa-table-cell {
+                border-bottom-color: transparent;
+            }
+            .sa-table-row-details[data-divider="full-width"] .sa-table[data-has-frozen] tr:has(+ .sa-table-row-detail[data-state="open"]) > .sa-table-cell {
+                border-bottom-color: var(--sa-color-line);
+            }
+
+            /* Sticky boundary cue pseudo-element on the innermost frozen cell of each side
+               (data-freeze-edge="start" on the rightmost start-frozen cell,
+                data-freeze-edge="end" on the leftmost end-frozen cell). */
+            .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze-edge]::after {
+                content: "";
+                position: absolute;
+                inset-block: 0;
+                width: 12px;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+            }
+            .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"]::after {
+                inset-inline-start: 100%;
+                background: linear-gradient(
+                    to right,
+                    color-mix(in oklab, var(--sa-color-ink) var(--_sa-freeze-shadow-alpha, 7%), transparent),
+                    transparent
+                );
+            }
+            .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"]::after {
+                inset-inline-end: 100%;
+                background: linear-gradient(
+                    to left,
+                    color-mix(in oklab, var(--sa-color-ink) var(--_sa-freeze-shadow-alpha, 7%), transparent),
+                    transparent
+                );
+            }
+            .dark .sa-table :is(.sa-table-head, .sa-table-cell)[data-freeze-edge] {
+                --_sa-freeze-shadow-alpha: 28%;
+            }
+
+            /* --- Visual treatment variants for comparison strips --- */
+
+            /* Variant A: Soft shadow only, scroll-aware */
+            [data-freeze-style="shadow"] .sa-table-container[data-scrolled-start] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"]::after,
+            [data-freeze-style="shadow"] .sa-table-container[data-scrolled-end] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"]::after {
+                opacity: 1;
+            }
+
+            /* Variant B (Recommended): Hairline divider + soft shadow, scroll-aware */
+            [data-freeze-style="hairline-shadow"] .sa-table-container[data-scrolled-start] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"] {
+                box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line);
+                &::after { opacity: 1; }
+            }
+            [data-freeze-style="hairline-shadow"] .sa-table-container[data-scrolled-end] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"] {
+                box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line);
+                &::after { opacity: 1; }
+            }
+            [data-freeze-style="hairline-shadow"] .sa-table-container[data-scrolled-start] .sa-table-header .sa-table-head[data-freeze-edge="start"] {
+                box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line-control);
+            }
+            [data-freeze-style="hairline-shadow"] .sa-table-container[data-scrolled-end] .sa-table-header .sa-table-head[data-freeze-edge="end"] {
+                box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line-control);
+            }
+
+            /* Variant C: Hairline only, scroll-aware (flat) */
+            [data-freeze-style="hairline"] .sa-table-container[data-scrolled-start] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"] {
+                box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line-control);
+            }
+            [data-freeze-style="hairline"] .sa-table-container[data-scrolled-end] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"] {
+                box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line-control);
+            }
+
+            /* Variant D1 (T1): Fully scroll-aware tint + hairline + shadow */
+            [data-freeze-style="tinted-scroll"] .sa-table-container[data-scrolled-start] .sa-table-body > .sa-table-row > .sa-table-cell[data-freeze="start"],
+            [data-freeze-style="tinted-scroll"] .sa-table-container[data-scrolled-end] .sa-table-body > .sa-table-row > .sa-table-cell[data-freeze="end"] {
+                background: var(--sa-color-surface-subtle);
+            }
+            [data-freeze-style="tinted-scroll"] .sa-table-container[data-scrolled-start] .sa-table-body > .sa-table-row:hover > .sa-table-cell[data-freeze="start"],
+            [data-freeze-style="tinted-scroll"] .sa-table-container[data-scrolled-end] .sa-table-body > .sa-table-row:hover > .sa-table-cell[data-freeze="end"] {
+                background: color-mix(in oklab, var(--sa-color-surface-sunken) 60%, var(--sa-color-surface-subtle));
+            }
+            [data-freeze-style="tinted-scroll"] .sa-table-container[data-scrolled-start] .sa-table-body > .sa-table-row[data-state="selected"] > .sa-table-cell[data-freeze="start"],
+            [data-freeze-style="tinted-scroll"] .sa-table-container[data-scrolled-end] .sa-table-body > .sa-table-row[data-state="selected"] > .sa-table-cell[data-freeze="end"] {
+                background: var(--sa-color-selected);
+            }
+            [data-freeze-style="tinted-scroll"] .sa-table-container[data-scrolled-start] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"] {
+                box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line);
+                &::after { opacity: 1; }
+            }
+            [data-freeze-style="tinted-scroll"] .sa-table-container[data-scrolled-end] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"] {
+                box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line);
+                &::after { opacity: 1; }
+            }
+            [data-freeze-style="tinted-scroll"] .sa-table-container[data-scrolled-start] .sa-table-header .sa-table-head[data-freeze-edge="start"] {
+                box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line-control);
+            }
+            [data-freeze-style="tinted-scroll"] .sa-table-container[data-scrolled-end] .sa-table-header .sa-table-head[data-freeze-edge="end"] {
+                box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line-control);
+            }
+
+            /* Variant D2 (T2): Always tinted (when overflowing) + scroll-aware hairline & shadow */
+            [data-freeze-style="tinted-edge"] .sa-table-container[data-overflows] .sa-table-body > .sa-table-row > .sa-table-cell[data-freeze] {
+                background: var(--sa-color-surface-subtle);
+            }
+            [data-freeze-style="tinted-edge"] .sa-table-container[data-overflows] .sa-table-body > .sa-table-row:hover > .sa-table-cell[data-freeze] {
+                background: color-mix(in oklab, var(--sa-color-surface-sunken) 60%, var(--sa-color-surface-subtle));
+            }
+            [data-freeze-style="tinted-edge"] .sa-table-container[data-overflows] .sa-table-body > .sa-table-row[data-state="selected"] > .sa-table-cell[data-freeze] {
+                background: var(--sa-color-selected);
+            }
+            [data-freeze-style="tinted-edge"] .sa-table-container[data-scrolled-start] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"] {
+                box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line);
+                &::after { opacity: 1; }
+            }
+            [data-freeze-style="tinted-edge"] .sa-table-container[data-scrolled-end] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"] {
+                box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line);
+                &::after { opacity: 1; }
+            }
+            [data-freeze-style="tinted-edge"] .sa-table-container[data-scrolled-start] .sa-table-header .sa-table-head[data-freeze-edge="start"] {
+                box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line-control);
+            }
+            [data-freeze-style="tinted-edge"] .sa-table-container[data-scrolled-end] .sa-table-header .sa-table-head[data-freeze-edge="end"] {
+                box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line-control);
+            }
+
+            /* Variant D3 (T3): Always tinted + always hairline (when overflowing) + scroll-aware shadow */
+            [data-freeze-style="tinted-shadow"] .sa-table-container[data-overflows] .sa-table-body > .sa-table-row > .sa-table-cell[data-freeze] {
+                background: var(--sa-color-surface-subtle);
+            }
+            [data-freeze-style="tinted-shadow"] .sa-table-container[data-overflows] .sa-table-body > .sa-table-row:hover > .sa-table-cell[data-freeze] {
+                background: color-mix(in oklab, var(--sa-color-surface-sunken) 60%, var(--sa-color-surface-subtle));
+            }
+            [data-freeze-style="tinted-shadow"] .sa-table-container[data-overflows] .sa-table-body > .sa-table-row[data-state="selected"] > .sa-table-cell[data-freeze] {
+                background: var(--sa-color-selected);
+            }
+            [data-freeze-style="tinted-shadow"] .sa-table-container[data-overflows] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"] {
+                box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line);
+            }
+            [data-freeze-style="tinted-shadow"] .sa-table-container[data-overflows] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"] {
+                box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line);
+            }
+            [data-freeze-style="tinted-shadow"] .sa-table-container[data-scrolled-start] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"]::after,
+            [data-freeze-style="tinted-shadow"] .sa-table-container[data-scrolled-end] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"]::after {
+                opacity: 1;
+            }
+
+            /* Variant D: Tinted surface + always-on hairline (no shadow) */
+            [data-freeze-style="tinted"] .sa-table-body > .sa-table-row > .sa-table-cell[data-freeze] {
+                background: var(--sa-color-surface-subtle);
+            }
+            [data-freeze-style="tinted"] .sa-table-body > .sa-table-row:hover > .sa-table-cell[data-freeze] {
+                background: color-mix(in oklab, var(--sa-color-surface-sunken) 60%, var(--sa-color-surface-subtle));
+            }
+            [data-freeze-style="tinted"] .sa-table-body > .sa-table-row[data-state="selected"] > .sa-table-cell[data-freeze] {
+                background: var(--sa-color-selected);
+            }
+            [data-freeze-style="tinted"] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"] {
+                box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line);
+            }
+            [data-freeze-style="tinted"] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"] {
+                box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line);
+            }
+
+            /* Variant B-always: Always-on subtle hairline, dynamic shadow on scroll */
+            [data-freeze-style="always-hairline"] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"] {
+                box-shadow: inset calc(-1 * var(--sa-border-width)) 0 0 var(--sa-color-line);
+            }
+            [data-freeze-style="always-hairline"] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"] {
+                box-shadow: inset var(--sa-border-width) 0 0 var(--sa-color-line);
+            }
+            [data-freeze-style="always-hairline"] .sa-table-container[data-scrolled-start] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="start"]::after,
+            [data-freeze-style="always-hairline"] .sa-table-container[data-scrolled-end] :is(.sa-table-head, .sa-table-cell)[data-freeze-edge="end"]::after {
+                opacity: 1;
+            }
+
+            /* Prevent double vertical line in header when an end-frozen head already draws its start border */
+            .sa-table-header .sa-table-head[data-freeze-edge="end"] {
+                border-inline-start-color: transparent;
+            }
+            .sa-table-container[data-scrolled-end] .sa-table-header .sa-table-head[data-freeze-edge="end"] {
+                border-inline-start-color: transparent;
+            }
+            .sa-table-container:not([data-scrolled-end]) .sa-table-header .sa-table-head[data-freeze-edge="end"] {
+                border-inline-start-color: var(--sa-color-line-control);
+            }
+            [data-freeze-style="always-hairline"] .sa-table-container:not([data-scrolled-end]) .sa-table-header .sa-table-head[data-freeze-edge="end"],
+            [data-freeze-style="tinted"] .sa-table-container:not([data-scrolled-end]) .sa-table-header .sa-table-head[data-freeze-edge="end"],
+            [data-freeze-style="tinted-shadow"] .sa-table-container[data-overflows]:not([data-scrolled-end]) .sa-table-header .sa-table-head[data-freeze-edge="end"] {
+                border-inline-start-color: transparent;
+            }
+        }
+
+        /* ---------- Prototype scaffolding (not extracted) ---------- */
+        body {
+            margin: 0;
+            padding: 2rem 2rem 6rem;
+            background: var(--sa-color-canvas, var(--sa-color-surface));
+            color: var(--sa-color-ink);
+            font-family: var(--sa-font-sans);
+        }
+        .intro { max-width: 66rem; margin-bottom: 2.25rem; }
+        .intro h1 { font-size: 1.5rem; font-weight: 600; margin: 0 0 .5rem; }
+        .intro p { color: var(--sa-color-ink-muted); font-size: .9rem; line-height: 1.55; margin: 0 0 .5rem; }
+        .intro b { color: var(--sa-color-ink); }
+        section { margin-bottom: 3rem; max-width: 66rem; }
+        section > h2 { font-size: 1.1rem; font-weight: 600; margin: 0 0 .25rem; }
+        section > p { color: var(--sa-color-ink-muted); margin: 0 0 1rem; font-size: .875rem; line-height: 1.5; }
+        .strips { display: grid; gap: 1.75rem; }
+        figure { margin: 0; min-width: 0; }
+        figcaption { font-size: .85rem; color: var(--sa-color-ink-muted); margin-bottom: .5rem; line-height: 1.45; }
+        figcaption b { color: var(--sa-color-ink); }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem 1rem;
+            align-items: center;
+            margin-bottom: .75rem;
+            font-size: .825rem;
+            color: var(--sa-color-ink-muted);
+        }
+        .toolbar label { display: inline-flex; gap: .35rem; align-items: center; cursor: pointer; }
+        .toolbar select { font: inherit; color: var(--sa-color-ink); background: var(--sa-color-field); border: 1px solid var(--sa-color-line-control); border-radius: var(--sa-radius-control-sm); padding: .2rem .45rem; }
+        .frame {
+            border: 1px solid var(--sa-color-line);
+            border-radius: 10px;
+            background: var(--sa-color-canvas, var(--sa-color-surface));
+            padding: 1.25rem;
+        }
+        .ctl {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 50;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem .75rem;
+            align-items: center;
+            padding: .5rem .75rem;
+            border: 1px solid var(--sa-color-line);
+            border-radius: 10px;
+            background: var(--sa-color-surface);
+            box-shadow: 0 4px 16px rgb(0 0 0 / .12);
+            font-size: .8rem;
+        }
+        .ctl label { display: flex; gap: .35rem; align-items: center; }
+        .ctl select { font: inherit; }
+        .tag { display: inline-block; min-width: 1.6em; font-weight: 700; color: var(--sa-color-ink); }
+        .num { font-variant-numeric: tabular-nums; }
+        .muted { color: var(--sa-color-ink-muted); }
+        .mono { font-family: var(--sa-font-mono, monospace); font-size: .92em; }
+        .sa-row-actions-col { width: 1px; white-space: nowrap; }
+        .actions-wrap { display: inline-flex; align-items: center; gap: .25rem; }
+        .status-dot {
+            display: inline-block;
+            width: .5rem;
+            height: .5rem;
+            margin-inline-end: .4rem;
+            border-radius: 50%;
+            background: var(--_dot, var(--sa-color-ink-muted));
+        }
+        .status-dot[data-status="Confirmed"] { --_dot: var(--sa-color-success); }
+        .status-dot[data-status="Pending"] { --_dot: var(--sa-color-warning); }
+        .status-dot[data-status="Completed"] { --_dot: var(--sa-color-info); }
+        .status-dot[data-status="Cancelled"] { --_dot: color-mix(in oklab, var(--sa-color-ink-muted) 60%, transparent); }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+            gap: .75rem 1.5rem;
+            font-size: .85rem;
+        }
+        .detail-grid dt { color: var(--sa-color-ink-muted); font-size: .75rem; margin-bottom: .15rem; }
+        .detail-grid dd { margin: 0; font-weight: 500; }
+        .scroll-hint {
+            font-size: .75rem;
+            color: var(--sa-color-ink-muted);
+            margin-inline-start: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="intro">
+    <h1>Frozen columns</h1>
+    <p>Voyager Travel's bookings grid with 14 columns so it overflows horizontally. Scroll any table sideways to test the sticky start/end columns and edge cues. Use the bottom-right control bar to check <b>Default, Ops, Soft, Ledger</b>, <b>Dark mode</b>, and <b>Density</b>.</p>
+</div>
+
+<section>
+    <h2>Interactive playground</h2>
+    <p>Try different combinations of frozen columns, styles, and row states (select checkboxes, toggle row details, or click Edit on a row).</p>
+    <div class="toolbar">
+        <label>Style
+            <select id="play-style">
+                <option value="hairline-shadow" selected>B — Hairline + shadow</option>
+                <option value="tinted-scroll">T1 — Scroll-aware tint + hairline + shadow</option>
+                <option value="tinted-edge">T2 — Tint (when overflowing) + scroll-aware hairline &amp; shadow</option>
+                <option value="tinted-shadow">T3 — Tint + hairline (when overflowing) + scroll-aware shadow</option>
+                <option value="shadow">A — Soft shadow only</option>
+                <option value="hairline">C — Hairline only</option>
+                <option value="tinted">D — Tinted surface + hairline (no shadow)</option>
+                <option value="always-hairline">2B — Always-on hairline + dynamic shadow</option>
+            </select>
+        </label>
+        <label>Frozen columns
+            <select id="play-preset">
+                <option value="booking-actions" selected>Booking (start) + Actions (end)</option>
+                <option value="actions-only">Actions (end) only</option>
+                <option value="multi-start">Checkbox + Booking + Traveller (start) + Actions (end)</option>
+            </select>
+        </label>
+        <label><input type="checkbox" id="play-grouped"> Grouped headers</label>
+        <span class="scroll-hint">Scroll table horizontally &rarr;</span>
+    </div>
+    <div class="frame" id="playground"></div>
+</section>
+
+<section>
+    <h2>1. Edge separation treatment</h2>
+    <p>Each strip is pre-scrolled to the middle so both frozen edges (<b>Booking</b> on the left, <b>Actions</b> on the right) are active at the same time. Scroll to either end to see the transition.</p>
+    <div class="strips" id="strip-edges"></div>
+</section>
+
+<section>
+    <h2>2. At-rest state (scrolled to start)</h2>
+    <p>When the table starts at scroll position 0, nothing is tucked under the left frozen column while columns are tucked under the right Actions column. Compare hiding the resting edge cue vs keeping a hairline visible.</p>
+    <div class="strips" id="strip-rest"></div>
+</section>
+
+<section>
+    <h2>3. Multiple frozen columns &amp; row states</h2>
+    <p><b>Selection checkbox + Booking + Traveller</b> frozen on the start, <b>Actions</b> frozen on the end. Row 2 is selected, row 3 is expanded (band emphasis), and row 4 is in inline edit mode — all with opaque sticky backgrounds.</p>
+    <div class="strips" id="strip-states"></div>
+</section>
+
+<section>
+    <h2>4. Grouped headers with frozen columns</h2>
+    <p><b>Booking</b> (outside any group, frozen start) and <b>Actions</b> (outside any group, frozen end) flank scrollable column groups (<b>Traveller</b>, <b>Trip</b>, <b>Payment</b>).</p>
+    <div class="strips" id="strip-grouped"></div>
+</section>
+
+<section>
+    <h2>5. Tinted + shadow options</h2>
+    <p>Solving the two tinted issues: avoiding an always-on tint when nothing is hidden, and signalling clearly when you reach the start or end edge. Each starts scrolled to the middle — scroll all the way left and right to compare how the edge clears.</p>
+    <div class="strips" id="strip-tinted"></div>
+</section>
+
+<div class="ctl">
+    <label>Theme
+        <select id="theme-picker">
+            <option value="">Default</option>
+            <option value="ops">Ops</option>
+            <option value="soft">Soft</option>
+            <option value="ledger">Ledger</option>
+        </select>
+    </label>
+    <label><input type="checkbox" id="dark-toggle"> Dark</label>
+    <label>Density
+        <select id="density-picker">
+            <option value="">Default</option>
+            <option value="compact">Compact</option>
+            <option value="comfortable">Comfortable</option>
+        </select>
+    </label>
+</div>
+
+<script type="module">
+    const svg = (paths) => `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+    const ICON = {
+        unsorted: svg('<path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path>'),
+        eye: svg('<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle>'),
+        pen: svg('<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"></path>'),
+        trash: svg('<path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>'),
+        ellipsis: svg('<circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle>'),
+        check: svg('<path d="M20 6 9 17l-5-5"></path>'),
+        x: svg('<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>'),
+        chevron: svg('<path d="m9 18 6-6-6-6"></path>'),
+    };
+
+    const BOOKINGS = [
+        { ref: "VT-1042", name: "Amara Okafor", email: "amara.okafor@example.com", destination: "Kyoto, Japan", departs: "14 Mar 2027", returns: "23 Mar 2027", nights: 9, guests: 2, cabin: "Business", channel: "Direct", total: 4280, deposit: 856, outstanding: 3424, status: "Confirmed", notes: "Vegetarian meals requested; late check-in at ryokan." },
+        { ref: "VT-1043", name: "Liam Becker", email: "liam.becker@example.com", destination: "Reykjavik, Iceland", departs: "08 Jan 2027", returns: "13 Jan 2027", nights: 5, guests: 1, cabin: "Economy+", channel: "Partner", total: 2190, deposit: 0, outstanding: 2190, status: "Pending", notes: "Awaiting airport transfer confirmation." },
+        { ref: "VT-1044", name: "Sofia Marin", email: "sofia.marin@example.com", destination: "Cape Town, SA", departs: "02 Dec 2026", returns: "14 Dec 2026", nights: 12, guests: 2, cabin: "Business", channel: "Concierge", total: 5640, deposit: 1128, outstanding: 4512, status: "Confirmed", notes: "Private vineyard tour on day 4; ocean-view suite." },
+        { ref: "VT-1045", name: "Noah Lindqvist", email: "noah.l@example.com", destination: "Lisbon, Portugal", departs: "28 Nov 2026", returns: "02 Dec 2026", nights: 4, guests: 3, cabin: "Economy", channel: "Direct", total: 1320, deposit: 264, outstanding: 0, status: "Completed", notes: "Invoice settled in full." },
+        { ref: "VT-1046", name: "Priya Raman", email: "priya.raman@example.com", destination: "Queenstown, NZ", departs: "19 Feb 2027", returns: "01 Mar 2027", nights: 10, guests: 2, cabin: "First", channel: "Concierge", total: 6110, deposit: 1222, outstanding: 4888, status: "Confirmed", notes: "Helicopter glacier excursion booked." },
+    ];
+
+    const money = (n) => `<span class="num">$${n.toLocaleString("en-US")}</span>`;
+
+    const COLS = {
+        select: { key: "select", label: "", select: true },
+        toggle: { key: "toggle", label: "", toggle: true },
+        ref: { key: "ref", label: "Booking", sortable: true, cell: (b) => `<span class="mono">${b.ref}</span>` },
+        name: { key: "name", label: "Traveller", sortable: true, editable: true },
+        email: { key: "email", label: "Email", cell: (b) => `<span class="muted">${b.email}</span>` },
+        destination: { key: "destination", label: "Destination", sortable: true, editable: true },
+        departs: { key: "departs", label: "Departs", sortable: true },
+        returns: { key: "returns", label: "Returns" },
+        nights: { key: "nights", label: "Nights", align: "end", cell: (b) => `<span class="num">${b.nights}</span>` },
+        guests: { key: "guests", label: "Guests", align: "end", cell: (b) => `<span class="num">${b.guests}</span>` },
+        cabin: { key: "cabin", label: "Cabin" },
+        channel: { key: "channel", label: "Channel" },
+        total: { key: "total", label: "Total", align: "end", sortable: true, cell: (b) => money(b.total) },
+        deposit: { key: "deposit", label: "Deposit", align: "end", cell: (b) => money(b.deposit) },
+        outstanding: { key: "outstanding", label: "Outstanding", align: "end", cell: (b) => money(b.outstanding) },
+        status: { key: "status", label: "Status", cell: (b) => `<span class="status-dot" data-status="${b.status}"></span>${b.status}` },
+        actions: { key: "actions", label: "", actions: true },
+    };
+
+    function sortHead(label, align) {
+        return `<a href="#sort" onclick="return false" data-slot="data-grid-sort-link" data-active="false" class="sa-button sa-button-variant-ghost sa-button-size-sm">${label}${ICON.unsorted}</a>`;
+    }
+
+    function renderGrid(opts) {
+        const {
+            style = "hairline-shadow",
+            freezeStart = ["ref"],
+            freezeEnd = ["actions"],
+            selection = false,
+            rowDetails = false,
+            grouped = false,
+            selectedKeys = new Set(),
+            expandedKeys = new Set(),
+            editingKey = null,
+            scrollRatio = 0,
+            interactive = false,
+        } = opts;
+
+        const baseCols = [
+            ...(selection ? [COLS.select] : []),
+            ...(rowDetails ? [COLS.toggle] : []),
+            COLS.ref, COLS.name, COLS.email,
+            COLS.destination, COLS.departs, COLS.returns, COLS.nights, COLS.guests,
+            COLS.cabin, COLS.channel,
+            COLS.total, COLS.deposit, COLS.outstanding, COLS.status,
+            COLS.actions,
+        ];
+
+        const startSet = new Set(freezeStart);
+        const endSet = new Set(freezeEnd);
+        if (selection && startSet.size > 0) startSet.add("select");
+        if (rowDetails && startSet.size > 0) startSet.add("toggle");
+
+        const startIndices = baseCols.map((c, i) => startSet.has(c.key) ? i : -1).filter((i) => i >= 0);
+        const endIndices = baseCols.map((c, i) => endSet.has(c.key) ? i : -1).filter((i) => i >= 0);
+        const startEdgeIdx = startIndices.length ? startIndices[startIndices.length - 1] : -1;
+        const endEdgeIdx = endIndices.length ? endIndices[0] : -1;
+        const lastIdx = baseCols.length - 1;
+
+        const freezeAttrs = (i) => {
+            let s = "";
+            if (startIndices.includes(i)) s += ' data-freeze="start"';
+            else if (endIndices.includes(i)) s += ' data-freeze="end"';
+            if (i === startEdgeIdx) s += ' data-freeze-edge="start"';
+            if (i === endEdgeIdx) s += ' data-freeze-edge="end"';
+            return s;
+        };
+
+        let headerHtml = "";
+        if (!grouped) {
+            const cells = baseCols.map((c, i) => {
+                const edges = `${i === 0 ? " data-edge-start" : ""}${i === lastIdx ? " data-edge-end" : ""}`;
+                const align = c.align ? ` data-align="${c.align}"` : "";
+                const cls = ["sa-table-head", c.actions && "sa-row-actions-col"].filter(Boolean).join(" ");
+                let content = c.label;
+                if (c.select) content = `<input type="checkbox" class="sa-checkbox" role="checkbox" aria-label="Select all">`;
+                else if (c.toggle) content = "";
+                else if (c.actions) content = "";
+                else if (c.sortable) content = sortHead(c.label, c.align);
+                return `<th scope="col" class="${cls}" data-slot="table-head"${edges}${align}${freezeAttrs(i)} data-header-bottom>${content}</th>`;
+            }).join("");
+            headerHtml = `<tr class="sa-table-row" data-slot="table-row">${cells}</tr>`;
+        } else {
+            // Grouped header: Booking & Actions outside groups; Traveller, Trip, Payment grouped
+            const groups = {
+                name: "Traveller", email: "Traveller",
+                destination: "Trip", departs: "Trip", returns: "Trip", nights: "Trip", guests: "Trip", cabin: "Trip", channel: "Trip",
+                total: "Payment", deposit: "Payment", outstanding: "Payment", status: "Payment",
+            };
+            const row0 = [];
+            const row1 = [];
+            let i = 0;
+            while (i < baseCols.length) {
+                const c = baseCols[i];
+                const g = groups[c.key];
+                if (!g) {
+                    const edges = `${i === 0 ? " data-edge-start" : ""}${i === lastIdx ? " data-edge-end" : ""}`;
+                    const align = c.align ? ` data-align="${c.align}"` : "";
+                    const cls = ["sa-table-head", c.actions && "sa-row-actions-col"].filter(Boolean).join(" ");
+                    let content = c.label;
+                    if (c.select) content = `<input type="checkbox" class="sa-checkbox" role="checkbox" aria-label="Select all">`;
+                    else if (c.toggle || c.actions) content = "";
+                    else if (c.sortable) content = sortHead(c.label, c.align);
+                    row0.push(`<th scope="col" rowspan="2" class="${cls}" data-slot="table-head"${edges}${align}${freezeAttrs(i)} data-header-bottom>${content}</th>`);
+                    i++;
+                } else {
+                    let span = 1;
+                    while (i + span < baseCols.length && groups[baseCols[i + span].key] === g) span++;
+                    const edges = `${i === 0 ? " data-edge-start" : ""}${i + span - 1 === lastIdx ? " data-edge-end" : ""}`;
+                    row0.push(`<th scope="colgroup" colspan="${span}" class="sa-table-head" data-slot="table-head"${edges}>${g}</th>`);
+                    for (let j = i; j < i + span; j++) {
+                        const gc = baseCols[j];
+                        const gEdges = `${j === 0 ? " data-edge-start" : ""}${j === lastIdx ? " data-edge-end" : ""}`;
+                        const gAlign = gc.align ? ` data-align="${gc.align}"` : "";
+                        const gContent = gc.sortable ? sortHead(gc.label, gc.align) : gc.label;
+                        row1.push(`<th scope="col" class="sa-table-head" data-slot="table-head"${gEdges}${gAlign}${freezeAttrs(j)} data-header-bottom>${gContent}</th>`);
+                    }
+                    i += span;
+                }
+            }
+            headerHtml = `<tr class="sa-table-row" data-slot="table-row">${row0.join("")}</tr><tr class="sa-table-row" data-slot="table-row">${row1.join("")}</tr>`;
+        }
+
+        const bodyHtml = BOOKINGS.map((b) => {
+            const isSelected = selectedKeys.has(b.ref);
+            const isExpanded = expandedKeys.has(b.ref);
+            const isEditing = editingKey === b.ref;
+            const rowAttrs = [
+                `data-key="${b.ref}"`,
+                isSelected && 'data-state="selected"',
+                isEditing && "data-editing",
+            ].filter(Boolean).join(" ");
+
+            const cells = baseCols.map((c, i) => {
+                const align = c.align ? ` data-align="${c.align}"` : "";
+                const cls = ["sa-table-cell", c.actions && "sa-row-actions-col"].filter(Boolean).join(" ");
+                let content = "";
+                if (c.select) {
+                    content = `<input type="checkbox" class="sa-checkbox" role="checkbox" data-row-select value="${b.ref}" ${isSelected ? "checked" : ""} aria-label="Select ${b.ref}">`;
+                } else if (c.toggle) {
+                    content = `<button type="button" class="sa-button sa-button-variant-ghost sa-button-size-icon-sm sa-table-row-detail-toggle" data-toggle-detail="${b.ref}" aria-expanded="${isExpanded}" aria-label="Toggle details">${ICON.chevron}</button>`;
+                } else if (c.actions) {
+                    if (isEditing) {
+                        content = `<span class="actions-wrap">
+                            <button type="button" class="sa-button sa-button-size-icon-sm" data-action-save="${b.ref}" aria-label="Save">${ICON.check}</button>
+                            <button type="button" class="sa-button sa-button-variant-outline sa-button-size-icon-sm" data-action-cancel="${b.ref}" aria-label="Cancel">${ICON.x}</button>
+                        </span>`;
+                    } else {
+                        content = `<span class="actions-wrap">
+                            <button type="button" class="sa-button sa-button-variant-outline sa-button-size-icon-sm" aria-label="View">${ICON.eye}</button>
+                            <button type="button" class="sa-button sa-button-variant-outline sa-button-size-icon-sm" data-action-edit="${b.ref}" aria-label="Edit">${ICON.pen}</button>
+                            <button type="button" class="sa-button sa-button-variant-outline sa-button-size-icon-sm" aria-label="Delete">${ICON.trash}</button>
+                            <button type="button" class="sa-button sa-button-variant-outline sa-button-size-icon-sm" aria-label="More actions">${ICON.ellipsis}</button>
+                        </span>`;
+                    }
+                } else if (isEditing && c.editable) {
+                    content = `<input type="text" class="sa-input sa-input-size-sm sa-cell-editor" value="${b[c.key]}">`;
+                } else {
+                    content = c.cell ? c.cell(b) : b[c.key];
+                }
+                return `<td class="${cls}" data-slot="table-cell"${align}${freezeAttrs(i)}>${content}</td>`;
+            }).join("");
+
+            let detailRow = "";
+            if (rowDetails) {
+                detailRow = `<tr class="sa-table-row-detail" data-slot="table-row-detail" data-state="${isExpanded ? "open" : "closed"}" ${isExpanded ? "" : "hidden"}>
+                    <td class="sa-table-row-detail-cell" colspan="${baseCols.length}">
+                        <div class="sa-table-row-detail-reveal">
+                            <div class="sa-table-row-detail-clip">
+                                <div class="sa-table-row-detail-content">
+                                    <dl class="detail-grid">
+                                        <div><dt>Booking reference</dt><dd class="mono">${b.ref}</dd></div>
+                                        <div><dt>Channel</dt><dd>${b.channel}</dd></div>
+                                        <div><dt>Notes</dt><dd>${b.notes}</dd></div>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>`;
+            }
+
+            return `<tr class="sa-table-row" data-slot="table-row" ${rowAttrs}>${cells}</tr>${detailRow}`;
+        }).join("");
+
+        const wrapStart = rowDetails ? `<div class="sa-table-row-details" data-emphasis="band" data-divider="inset">` : "";
+        const wrapEnd = rowDetails ? `</div>` : "";
+
+        return `<div class="sa-data-grid sa-card" data-slot="data-grid" data-freeze-style="${style}">
+            ${wrapStart}
+            <div class="sa-table-container" data-slot="table-container" data-initial-scroll="${scrollRatio}">
+                <table class="sa-table" data-slot="table" data-has-frozen>
+                    <thead class="sa-table-header" data-slot="table-header">${headerHtml}</thead>
+                    <tbody class="sa-table-body" data-slot="table-body">${bodyHtml}</tbody>
+                </table>
+            </div>
+            ${wrapEnd}
+            <div class="sa-card-footer sa-data-grid-footer" data-slot="card-footer">
+                <div class="sa-data-grid-range">Showing <span class="sa-data-grid-range-value">1–5</span> of <span class="sa-data-grid-range-value">42</span></div>
+            </div>
+        </div>`;
+    }
+
+    /* Measure cumulative sticky offsets for start/end frozen columns + update scroll state flags. */
+    function initFrozenContainer(container) {
+        if (container.dataset.frozenInit) return;
+        container.dataset.frozenInit = "1";
+
+        const table = container.querySelector("table.sa-table");
+        if (!table) return;
+
+        const measure = () => {
+            // Measure column widths from the first body row (matches all rows & header leaves)
+            const sampleRow = table.querySelector("tbody > tr.sa-table-row");
+            if (!sampleRow) return;
+            const cells = Array.from(sampleRow.children);
+            const widths = cells.map((c) => c.getBoundingClientRect().width);
+
+            // Cumulative start offsets
+            let startOffset = 0;
+            const startOffsets = new Map();
+            cells.forEach((c, i) => {
+                if (c.dataset.freeze === "start") {
+                    startOffsets.set(i, startOffset);
+                    startOffset += widths[i];
+                }
+            });
+
+            // Cumulative end offsets (right to left)
+            let endOffset = 0;
+            const endOffsets = new Map();
+            for (let i = cells.length - 1; i >= 0; i--) {
+                if (cells[i].dataset.freeze === "end") {
+                    endOffsets.set(i, endOffset);
+                    endOffset += widths[i];
+                }
+            }
+
+            // Apply to all body rows
+            table.querySelectorAll("tbody > tr.sa-table-row").forEach((tr) => {
+                Array.from(tr.children).forEach((td, i) => {
+                    if (startOffsets.has(i)) td.style.setProperty("--_sa-freeze-offset", `${startOffsets.get(i)}px`);
+                    if (endOffsets.has(i)) td.style.setProperty("--_sa-freeze-offset", `${endOffsets.get(i)}px`);
+                });
+            });
+
+            // Apply to header rows (mapping each th's column index)
+            const occupied = [];
+            const headerRows = Array.from(table.querySelectorAll("thead > tr"));
+            headerRows.forEach((tr, r) => {
+                occupied[r] ??= [];
+                let col = 0;
+                Array.from(tr.children).forEach((th) => {
+                    while (occupied[r][col]) col++;
+                    const cs = Number(th.getAttribute("colspan") || 1);
+                    const rs = Number(th.getAttribute("rowspan") || 1);
+                    for (let dr = 0; dr < rs; dr++) {
+                        occupied[r + dr] ??= [];
+                        for (let dc = 0; dc < cs; dc++) occupied[r + dr][col + dc] = true;
+                    }
+                    if (th.dataset.freeze === "start" && startOffsets.has(col)) {
+                        th.style.setProperty("--_sa-freeze-offset", `${startOffsets.get(col)}px`);
+                    }
+                    if (th.dataset.freeze === "end" && endOffsets.has(col + cs - 1)) {
+                        th.style.setProperty("--_sa-freeze-offset", `${endOffsets.get(col + cs - 1)}px`);
+                    }
+                    col += cs;
+                });
+            });
+
+            // Keep row detail content pinned to visible container width
+            container.style.setProperty("--sa-table-row-detail-width", `${container.clientWidth}px`);
+            updateScrollState();
+        };
+
+        const updateScrollState = () => {
+            const cRect = container.getBoundingClientRect();
+            const tRect = table.getBoundingClientRect();
+            const isRtl = getComputedStyle(container).direction === "rtl";
+            const hiddenLeft = cRect.left - tRect.left;
+            const hiddenRight = tRect.right - cRect.right;
+            container.toggleAttribute("data-overflows", tRect.width - cRect.width > 1.5);
+            container.toggleAttribute("data-scrolled-start", (isRtl ? hiddenRight : hiddenLeft) > 1.5);
+            container.toggleAttribute("data-scrolled-end", (isRtl ? hiddenLeft : hiddenRight) > 1.5);
+        };
+
+        container.addEventListener("scroll", updateScrollState, { passive: true });
+        new ResizeObserver(measure).observe(container);
+        measure();
+
+        const ratio = Number(container.dataset.initialScroll || 0);
+        if (ratio > 0) {
+            requestAnimationFrame(() => {
+                const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+                container.scrollLeft = Math.round(maxScroll * ratio);
+                updateScrollState();
+            });
+        }
+    }
+
+    function wireAll(root = document) {
+        root.querySelectorAll(".sa-table-container").forEach(initFrozenContainer);
+    }
+
+    /* ---------- Playground ---------- */
+    const playState = {
+        style: "hairline-shadow",
+        preset: "booking-actions",
+        grouped: false,
+        selectedKeys: new Set(["VT-1043"]),
+        expandedKeys: new Set(),
+        editingKey: null,
+    };
+
+    function renderPlayground() {
+        const el = document.getElementById("playground");
+        const presets = {
+            "actions-only": { freezeStart: [], freezeEnd: ["actions"], selection: false, rowDetails: false },
+            "booking-actions": { freezeStart: ["ref"], freezeEnd: ["actions"], selection: false, rowDetails: true },
+            "multi-start": { freezeStart: ["ref", "name"], freezeEnd: ["actions"], selection: true, rowDetails: true },
+        };
+        const p = presets[playState.preset];
+        el.innerHTML = renderGrid({
+            style: playState.style,
+            ...p,
+            grouped: playState.grouped,
+            selectedKeys: playState.selectedKeys,
+            expandedKeys: playState.expandedKeys,
+            editingKey: playState.editingKey,
+            scrollRatio: 0.35,
+            interactive: true,
+        });
+        wireAll(el);
+
+        el.querySelectorAll("[data-row-select]").forEach((cb) => {
+            cb.addEventListener("change", () => {
+                if (cb.checked) playState.selectedKeys.add(cb.value);
+                else playState.selectedKeys.delete(cb.value);
+                renderPlayground();
+            });
+        });
+        el.querySelectorAll("[data-toggle-detail]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const k = btn.dataset.toggleDetail;
+                if (playState.expandedKeys.has(k)) playState.expandedKeys.delete(k);
+                else playState.expandedKeys.add(k);
+                renderPlayground();
+            });
+        });
+        el.querySelectorAll("[data-action-edit]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                playState.editingKey = btn.dataset.actionEdit;
+                renderPlayground();
+            });
+        });
+        el.querySelectorAll("[data-action-save], [data-action-cancel]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                playState.editingKey = null;
+                renderPlayground();
+            });
+        });
+    }
+
+    document.getElementById("play-style").addEventListener("change", (e) => { playState.style = e.target.value; renderPlayground(); });
+    document.getElementById("play-preset").addEventListener("change", (e) => { playState.preset = e.target.value; renderPlayground(); });
+    document.getElementById("play-grouped").addEventListener("change", (e) => { playState.grouped = e.target.checked; renderPlayground(); });
+
+    /* ---------- Comparison strips ---------- */
+    const strip = (tag, title, desc, gridHtml) => `
+        <figure>
+            <figcaption><span class="tag">${tag}</span> <b>${title}</b> — ${desc}</figcaption>
+            <div class="frame">${gridHtml}</div>
+        </figure>`;
+
+    document.getElementById("strip-edges").innerHTML = [
+        strip("A", "Soft shadow only", "A 12px gradient shadow cast over scrolling columns when scrolled; invisible at rest. Cleanest, though subtle on flat/low-contrast surfaces.", renderGrid({ style: "shadow", scrollRatio: 0.45 })),
+        strip("B", "Hairline + soft shadow (recommended)", "1px <code>--sa-color-line</code> divider (<code>--sa-color-line-control</code> in header) plus a 12px soft shadow when scrolled. Reads clearly in both flat themes (Ops) and elevated themes (Default, Soft).", renderGrid({ style: "hairline-shadow", scrollRatio: 0.45 })),
+        strip("C", "Hairline only", "1px <code>--sa-color-line-control</code> divider when scrolled, no cast shadow. Purely flat and matches the header's column dividers.", renderGrid({ style: "hairline", scrollRatio: 0.45 })),
+        strip("D", "Tinted surface + hairline", "Frozen body cells sit on <code>--sa-color-surface-subtle</code> with an always-on hairline and no shadow. Immediately identifies frozen columns, though heavier visually.", renderGrid({ style: "tinted", scrollRatio: 0.45 })),
+    ].join("");
+
+    document.getElementById("strip-rest").innerHTML = [
+        strip("2A", "Scroll-aware only (recommended)", "At scroll start, the left frozen column blends seamlessly with the table — no divider or shadow until columns actually scroll under it. The right Actions column shows its cue because columns are tucked under it.", renderGrid({ style: "hairline-shadow", scrollRatio: 0 })),
+        strip("2B", "Always-on hairline, dynamic shadow", "A 1px hairline is always drawn at the frozen boundary even at scroll start, signalling which columns are pinned before you scroll; the cast shadow appears once scrolled.", renderGrid({ style: "always-hairline", scrollRatio: 0 })),
+    ].join("");
+
+    document.getElementById("strip-states").innerHTML = strip(
+        "3",
+        "Multiple frozen start columns + row states",
+        "Checkbox + Toggle + Booking + Traveller frozen on start, Actions frozen on end. Shows selected row (VT-1043), expanded row details with band emphasis (VT-1044), and inline edit mode (VT-1045).",
+        renderGrid({
+            style: "hairline-shadow",
+            freezeStart: ["ref", "name"],
+            freezeEnd: ["actions"],
+            selection: true,
+            rowDetails: true,
+            selectedKeys: new Set(["VT-1043"]),
+            expandedKeys: new Set(["VT-1044"]),
+            editingKey: "VT-1045",
+            scrollRatio: 0.45,
+        })
+    );
+
+    document.getElementById("strip-grouped").innerHTML = strip(
+        "4",
+        "Grouped headers",
+        "Booking (frozen start) and Actions (frozen end) sit outside the groups and span both header rows; Traveller, Trip, and Payment groups scroll underneath.",
+        renderGrid({
+            style: "hairline-shadow",
+            freezeStart: ["ref"],
+            freezeEnd: ["actions"],
+            grouped: true,
+            scrollRatio: 0.45,
+        })
+    );
+
+    document.getElementById("strip-tinted").innerHTML = [
+        strip("T1", "Scroll-aware tint + hairline + shadow (recommended)", "When you reach an edge (or if the table doesn't overflow), the frozen column blends back into <code>--sa-color-surface</code> with no hairline or shadow. As soon as columns scroll underneath it, the subtle tint, hairline and shadow fade in together.", renderGrid({ style: "tinted-scroll", scrollRatio: 0.45 })),
+        strip("T2", "Overflow tint + scroll-aware hairline &amp; shadow", "The subtle tint stays on whenever the table overflows (so you can see what's pinned before scrolling), while the hairline and shadow appear only when columns are tucked under that edge — dropping away cleanly at the ends.", renderGrid({ style: "tinted-edge", scrollRatio: 0.45 })),
+        strip("T3", "Overflow tint + hairline + scroll-aware shadow", "Tint and hairline stay on whenever the table overflows; only the cast shadow fades in/out as you scroll away from or reach each edge.", renderGrid({ style: "tinted-shadow", scrollRatio: 0.45 })),
+    ].join("");
+
+    renderPlayground();
+    wireAll();
+
+    /* ---------- Control bar ---------- */
+    const themeLink = document.getElementById("theme");
+    const themePicker = document.getElementById("theme-picker");
+    const darkToggle = document.getElementById("dark-toggle");
+    const densityPicker = document.getElementById("density-picker");
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("mode") === "dark") { document.documentElement.classList.add("dark"); darkToggle.checked = true; }
+    if (params.get("theme")) { themePicker.value = params.get("theme"); themeLink.href = `../../util/theme-check/presets/${params.get("theme")}.css`; }
+
+    themePicker.addEventListener("change", () => {
+        themeLink.href = themePicker.value ? `../../util/theme-check/presets/${themePicker.value}.css` : "";
+    });
+    darkToggle.addEventListener("change", () => {
+        document.documentElement.classList.toggle("dark", darkToggle.checked);
+    });
+    densityPicker.addEventListener("change", () => {
+        if (densityPicker.value) document.body.dataset.saDensity = densityPicker.value;
+        else delete document.body.dataset.saDensity;
+    });
+</script>
+</body>
+</html>

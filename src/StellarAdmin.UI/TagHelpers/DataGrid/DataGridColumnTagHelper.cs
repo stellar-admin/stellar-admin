@@ -118,6 +118,21 @@ public sealed class DataGridColumnTagHelper : StellarAdminTagHelperBase
     public string? Format { get; set; }
 
     /// <summary>
+    ///     Gets or sets which edge of the grid the column stays pinned to while scrolling
+    ///     horizontally.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the frozen edge. The default is
+    ///     <see cref="DataGridColumnFreeze.None" />.
+    /// </value>
+    /// <remarks>
+    ///     Can only be set on top-level columns. To freeze columns inside an
+    ///     <c>sa-data-grid-column-group</c>, set <c>freeze</c> on the top-level group instead.
+    /// </remarks>
+    [HtmlAttributeName("freeze")]
+    public DataGridColumnFreeze? Freeze { get; set; }
+
+    /// <summary>
     ///     Gets or sets a value that indicates whether the column header renders a sort link.
     /// </summary>
     /// <value>
@@ -286,6 +301,18 @@ public sealed class DataGridColumnTagHelper : StellarAdminTagHelperBase
                 );
             }
 
+            if (
+                Freeze is { } freeze
+                && freeze != DataGridColumnFreeze.None
+                && gridContext.CurrentGroup is not null
+            )
+            {
+                throw new InvalidOperationException(
+                    "An <sa-data-grid-column> inside an <sa-data-grid-column-group> cannot set "
+                        + "freeze; set freeze on the top-level <sa-data-grid-column-group> instead."
+                );
+            }
+
             // Resolve field metadata and the display template now, while collecting, so
             // their lookup cost is paid once per column rather than once per row.
             var fieldMetadata = computed
@@ -310,6 +337,8 @@ public sealed class DataGridColumnTagHelper : StellarAdminTagHelperBase
                         ),
                     HeaderHtml = columnContext.HeaderContent,
                     Align = Align ?? DataGridColumnAlign.Start,
+                    Freeze =
+                        gridContext.CurrentGroup?.Freeze ?? Freeze ?? DataGridColumnFreeze.None,
                     Group = gridContext.CurrentGroup,
                     CssClass = output.GetUserSuppliedClass() is { Length: > 0 } cssClass
                         ? cssClass

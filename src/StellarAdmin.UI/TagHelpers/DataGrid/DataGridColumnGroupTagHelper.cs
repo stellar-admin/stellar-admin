@@ -30,6 +30,21 @@ public sealed class DataGridColumnGroupTagHelper : StellarAdminTagHelperBase
     public DataGridColumnGroupAlign? Align { get; set; }
 
     /// <summary>
+    ///     Gets or sets which edge of the grid the column group stays pinned to while scrolling
+    ///     horizontally.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the frozen edge. The default is
+    ///     <see cref="DataGridColumnFreeze.None" />.
+    /// </value>
+    /// <remarks>
+    ///     Can only be set on top-level column groups. Freezing a top-level group freezes its
+    ///     header and all of its child columns.
+    /// </remarks>
+    [HtmlAttributeName("freeze")]
+    public DataGridColumnFreeze? Freeze { get; set; }
+
+    /// <summary>
     ///     Gets or sets the group's head text.
     /// </summary>
     [HtmlAttributeName("title")]
@@ -55,10 +70,19 @@ public sealed class DataGridColumnGroupTagHelper : StellarAdminTagHelperBase
         }
 
         var parent = gridContext.CurrentGroup;
+        if (Freeze is { } freeze && freeze != DataGridColumnFreeze.None && parent is not null)
+        {
+            throw new InvalidOperationException(
+                "A nested <sa-data-grid-column-group> cannot set freeze; set freeze on the "
+                    + "top-level <sa-data-grid-column-group> instead."
+            );
+        }
+
         gridContext.CurrentGroup = new DataGridColumnGroup
         {
             Title = string.IsNullOrEmpty(Title) ? null : Title,
             Align = Align ?? DataGridColumnGroupAlign.Center,
+            Freeze = parent?.Freeze ?? Freeze ?? DataGridColumnFreeze.None,
             CssClass = string.IsNullOrEmpty(cssClass) ? null : cssClass,
             Parent = parent,
         };

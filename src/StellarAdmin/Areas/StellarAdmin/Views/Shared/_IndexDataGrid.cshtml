@@ -37,7 +37,8 @@
 
 <sa-data-grid id="index-page-grid" items="Model.Items" class="sa-resource-index-grid" key-field="@inline?.KeyField"
               editing-keys="@(inline?.EditingKey is { } editingKey ? new[] { editingKey } : null)"
-              new-item="inline?.NewItem" rows-only="Model.RowsOnly" data-inline-dim="@dim" data-add-another="@addAnother">
+              new-item="inline?.NewItem" rows-only="Model.RowsOnly" frozen-emphasis="Model.FrozenEmphasis"
+              data-inline-dim="@dim" data-add-another="@addAnother">
     <sa-data-grid-sort asp-action="Index" asp-route-id="@((string?)null)"
                        asp-route-sortBy="{sortField}" asp-route-sortDirection="{sortDirection}"
                        preserve-query="true" preserve-query-except="page"
@@ -50,7 +51,9 @@
     @if (Model.CanView || Model.CanEdit || Model.Delete is not null || Model.HasRecordActions || inline is not null)
     {
         @* With inline rows, the column keeps room for Save and Cancel, since its width stays while a row is edited *@
-        <sa-data-grid-column sortable="false" class="@(inline is null ? "sa-row-actions-col" : "sa-row-actions-col sa-inline-row-actions")">
+        <sa-data-grid-column sortable="false"
+                             freeze="@(Model.FreezeRowActions ? DataGridColumnFreeze.End : DataGridColumnFreeze.None)"
+                             class="@(inline is null ? "sa-row-actions-col" : "sa-row-actions-col sa-inline-row-actions")">
             <sa-data-grid-item-template>
                 @{
                     // A row a table's handler loads may not be a record, and then has no actions
@@ -392,7 +395,7 @@
             }
 
             var runStart = index;
-            <sa-data-grid-column-group title="@child.Title" align="child.Align">
+            <sa-data-grid-column-group title="@child.Title" align="child.Align" freeze="@(child.Parent is null ? child.Freeze : (DataGridColumnFreeze?)null)">
                 @{ await RenderColumns(runStart, runEnd, child); }
             </sa-data-grid-column-group>
             index = runEnd;
@@ -412,6 +415,7 @@
                              template="@display?.TemplateName" template-renders-empty="@(display?.RendersEmptyValue == true)"
                              empty-text="@column.EmptyText"
                              sortable="@column.Sortable" sort-field="@column.SortField"
+                             freeze="@(column.Group is null ? column.Freeze : (DataGridColumnFreeze?)null)"
                              align="@(column.Align ?? (display is NumberDisplay ? DataGridColumnAlign.End : DataGridColumnAlign.Start))">
             @if (rowFields?[index] is { } field && rowModel is not null && FieldStates.ShowsGridEditor(field, rowModel, MetadataProvider))
             {

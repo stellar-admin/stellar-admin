@@ -73,6 +73,21 @@ public interface IResourceIndexPageViewModel
     string? EditLabel { get; }
 
     /// <summary>
+    ///     Gets a value that indicates whether the row actions column is frozen at the end edge.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if the row actions column is frozen; otherwise,
+    ///     <see langword="false" />.
+    /// </value>
+    bool FreezeRowActions { get; }
+
+    /// <summary>
+    ///     Gets how frozen columns are visually separated from scrolling columns, or
+    ///     <see langword="null" /> to use the application default.
+    /// </summary>
+    DataGridFrozenEmphasis? FrozenEmphasis { get; }
+
+    /// <summary>
     ///     Gets a value that indicates whether rows may display custom record actions.
     /// </summary>
     /// <value>

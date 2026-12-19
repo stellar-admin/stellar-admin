@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using StellarAdmin.Diagnostics;
 using StellarAdmin.Resources.Options;
 using StellarAdmin.UI;
 
@@ -25,6 +26,24 @@ public sealed class ResourceTableColumnGroupBuilder<TItem>
     public DataGridColumnGroupAlign Align
     {
         set => _group.Align = value;
+    }
+
+    /// <summary>
+    ///     Sets which edge of the table the column group stays pinned to while scrolling
+    ///     horizontally.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the frozen edge. The default is
+    ///     <see cref="DataGridColumnFreeze.None" />.
+    /// </value>
+    /// <remarks>
+    ///     Only top-level column groups can be frozen. Freezing a top-level group freezes its
+    ///     header and all of its child columns. Setting <see cref="Freeze" /> on a nested group is
+    ///     a configuration problem and is ignored.
+    /// </remarks>
+    public DataGridColumnFreeze Freeze
+    {
+        set => _group.Freeze = value;
     }
 
     internal ResourceTableColumnGroupBuilder(
@@ -107,7 +126,11 @@ public sealed class ResourceTableColumnGroupBuilder<TItem>
         ArgumentNullException.ThrowIfNull(title);
         ArgumentNullException.ThrowIfNull(configure);
 
-        configure(new(_configureTable, new(title, _group)));
+        var nested = new DataGridColumnGroupOptions(title, _group)
+        {
+            Source = ConfigurationSource.Capture(),
+        };
+        configure(new(_configureTable, nested));
 
         return this;
     }

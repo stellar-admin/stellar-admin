@@ -32,16 +32,17 @@ generated: true
 | `items` | `IEnumerable` | — | — |
 | `key-field` | `string` | — | — |
 | `editing-keys` | `IEnumerable` | — | — |
+| `frozen-emphasis` | `DataGridFrozenEmphasis` | — | `Tinted`, `Line` |
 | `new-item` | `object` | — | — |
 | `rows-only` | `bool` | `false` | `true`, `false` |
+
+> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-data-grid-add-row>`
 
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `position` | `DataGridAddRowPosition` | `Top` | `Top`, `Bottom` |
-
-> In Razor, enum values are written fully-qualified, e.g. `variant="ButtonVariant.Outline"`.
 
 ### `<sa-data-grid-column>`
 
@@ -52,6 +53,7 @@ generated: true
 | `empty-text` | `string` | — | — |
 | `field-for` | `LambdaExpression` | — | — |
 | `format` | `string` | — | — |
+| `freeze` | `DataGridColumnFreeze` | `None` | `None`, `Start`, `End` |
 | `sortable` | `bool` | `false` | `true`, `false` |
 | `sort-field` | `string` | — | — |
 | `template` | `string` | — | — |
@@ -63,6 +65,7 @@ generated: true
 | Attribute | Type | Default | Values |
 |-----------|------|---------|--------|
 | `align` | `DataGridColumnGroupAlign` | `Center` | `Start`, `Center`, `End` |
+| `freeze` | `DataGridColumnFreeze` | `None` | `None`, `Start`, `End` |
 | `title` | `string` | — | — |
 
 ### `<sa-data-grid-pager>`
@@ -211,6 +214,46 @@ Also accepts standard ASP.NET Core `asp-*` routing attributes (see [conventions]
         <sa-data-grid-column title="Status" field="Status"/>
     </sa-data-grid-column-group>
     <sa-data-grid-column title="Amount" field="Amount" format="{0:C}" align="DataGridColumnAlign.End" sortable="true"/>
+</sa-data-grid>
+```
+
+*From `Pages/DataGrid/_FrozenColumns.cshtml`*
+
+```razor
+@{
+    IEnumerable<Booking> bookings = StaticData.Bookings;
+}
+<sa-data-grid items="bookings">
+    <sa-data-grid-column title="Booking #" field="Id" freeze="DataGridColumnFreeze.Start" class="font-medium"/>
+    <sa-data-grid-column title="Traveller" field-for="(Booking b) => StaticData.DetailsFor(b.Id).Traveller"/>
+    <sa-data-grid-column title="Email" field-for="(Booking b) => StaticData.DetailsFor(b.Id).Email"/>
+    <sa-data-grid-column title="Party" field-for="(Booking b) => StaticData.DetailsFor(b.Id).Party"/>
+    <sa-data-grid-column title="Destination" field="Destination"/>
+    <sa-data-grid-column title="Status" field="Status"/>
+    <sa-data-grid-column title="Notes" field-for="(Booking b) => StaticData.DetailsFor(b.Id).Notes"/>
+    <sa-data-grid-column title="Amount" field="Amount" format="{0:C}" align="DataGridColumnAlign.End" freeze="DataGridColumnFreeze.End"/>
+</sa-data-grid>
+```
+
+*From `Pages/DataGrid/_FrozenColumnsLine.cshtml`*
+
+```razor
+@{
+    IEnumerable<Booking> bookings = StaticData.Bookings;
+}
+<sa-data-grid items="bookings" frozen-emphasis="DataGridFrozenEmphasis.Line">
+    <sa-data-grid-column-group title="Booking" freeze="DataGridColumnFreeze.Start">
+        <sa-data-grid-column title="Booking #" field="Id" class="font-medium"/>
+        <sa-data-grid-column title="Status" field="Status"/>
+    </sa-data-grid-column-group>
+    <sa-data-grid-column-group title="Traveller">
+        <sa-data-grid-column title="Name" field-for="(Booking b) => StaticData.DetailsFor(b.Id).Traveller"/>
+        <sa-data-grid-column title="Email" field-for="(Booking b) => StaticData.DetailsFor(b.Id).Email"/>
+        <sa-data-grid-column title="Party" field-for="(Booking b) => StaticData.DetailsFor(b.Id).Party"/>
+    </sa-data-grid-column-group>
+    <sa-data-grid-column title="Destination" field="Destination"/>
+    <sa-data-grid-column title="Notes" field-for="(Booking b) => StaticData.DetailsFor(b.Id).Notes"/>
+    <sa-data-grid-column title="Amount" field="Amount" format="{0:C}" align="DataGridColumnAlign.End" freeze="DataGridColumnFreeze.End"/>
 </sa-data-grid>
 ```
 

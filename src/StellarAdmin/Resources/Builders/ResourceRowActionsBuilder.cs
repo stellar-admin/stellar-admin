@@ -50,6 +50,19 @@ public sealed class ResourceRowActionsBuilder
     }
 
     /// <summary>
+    ///     Sets a value that indicates whether the row actions column stays pinned to the end
+    ///     edge of the table while scrolling horizontally.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> to freeze the row actions column at the end edge; otherwise,
+    ///     <see langword="false" />. The default is <see langword="true" />.
+    /// </value>
+    public bool Freeze
+    {
+        set => _configure(actions => actions.Freeze = value);
+    }
+
+    /// <summary>
     ///     Sets a value that indicates whether rows have a view link.
     /// </summary>
     /// <value>

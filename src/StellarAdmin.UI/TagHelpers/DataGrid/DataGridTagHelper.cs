@@ -29,20 +29,28 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
 {
     private readonly IHtmlGenerator _htmlGenerator;
     private readonly IconOptions _iconOptions;
+    private readonly StellarAdminDataGridOptions _dataGridOptions;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="DataGridTagHelper" /> class.
     /// </summary>
     /// <param name="htmlGenerator">The generator that renders the selection checkboxes.</param>
     /// <param name="iconOptions">The icon options that supply the icons of the grid's controls.</param>
+    /// <param name="dataGridOptions">The application's data grid defaults.</param>
     /// <exception cref="ArgumentNullException">
-    ///     <paramref name="htmlGenerator" /> is <see langword="null" />.
+    ///     <paramref name="htmlGenerator" /> or <paramref name="iconOptions" /> is
+    ///     <see langword="null" />.
     /// </exception>
-    public DataGridTagHelper(IHtmlGenerator htmlGenerator, IOptions<IconOptions> iconOptions)
+    public DataGridTagHelper(
+        IHtmlGenerator htmlGenerator,
+        IOptions<IconOptions> iconOptions,
+        IOptions<StellarAdminDataGridOptions>? dataGridOptions = null
+    )
     {
         ArgumentNullException.ThrowIfNull(iconOptions);
         _htmlGenerator = htmlGenerator ?? throw new ArgumentNullException(nameof(htmlGenerator));
         _iconOptions = iconOptions.Value;
+        _dataGridOptions = dataGridOptions?.Value ?? new StellarAdminDataGridOptions();
     }
 
     /// <summary>
@@ -79,6 +87,16 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
     /// </remarks>
     [HtmlAttributeName("editing-keys")]
     public IEnumerable? EditingKeys { get; set; }
+
+    /// <summary>
+    ///     Gets or sets how frozen columns are visually separated from scrolling columns.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the emphasis. When omitted, the default
+    ///     from <see cref="StellarAdminDataGridOptions.FrozenEmphasis" /> is used.
+    /// </value>
+    [HtmlAttributeName("frozen-emphasis")]
+    public DataGridFrozenEmphasis? FrozenEmphasis { get; set; }
 
     /// <summary>
     ///     Gets or sets a new item to render in edit mode above the other rows.
@@ -140,11 +158,13 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         // no output.
         await output.GetChildContentAsync(useCachedResult: false);
 
+        var renderPlan = ComputeRenderPlan(gridContext);
+
         if (RowsOnly ?? false)
         {
             output.TagName = null;
             output.Content.SetHtmlContent(
-                await RenderRows(context, output, gridContext, items, idDiscriminator)
+                await RenderRows(context, output, gridContext, renderPlan, items, idDiscriminator)
             );
             return;
         }
@@ -163,34 +183,47 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         var tableBuilder = new TagBuilder("table");
         tableBuilder.Attributes.Add("data-slot", "table");
         tableBuilder.Attributes.Add("class", "sa-table");
+        if (renderPlan.HasAnyFrozen)
+        {
+            tableBuilder.Attributes.Add("data-has-frozen", "");
+        }
 
         // Render table header
-        tableBuilder.InnerHtml.AppendHtml(await RenderHeader(context, gridContext));
+        tableBuilder.InnerHtml.AppendHtml(await RenderHeader(context, gridContext, renderPlan));
 
         // Render table body (rows)
         tableBuilder.InnerHtml.AppendHtml(
-            await RenderBody(context, output, gridContext, items, idDiscriminator)
+            await RenderBody(context, output, gridContext, renderPlan, items, idDiscriminator)
         );
 
         // Place table inside a container
         var containerBuilder = new TagBuilder("div");
         containerBuilder.Attributes.Add("data-slot", "table-container");
         containerBuilder.Attributes.Add("class", "sa-table-container");
+        if (renderPlan.HasAnyFrozen)
+        {
+            var effectiveEmphasis = FrozenEmphasis ?? _dataGridOptions.FrozenEmphasis;
+            containerBuilder.Attributes.Add(
+                "data-frozen-emphasis",
+                effectiveEmphasis.GetDataAttributeText()
+            );
+        }
         containerBuilder.InnerHtml.AppendHtml(tableBuilder);
 
         // Places the table inside the table web component, which adds the row selection, row
-        // details and editing behaviors
+        // details, editing and frozen column behaviors
         var selection = gridContext.Selection;
         var rowDetail = gridContext.RowDetail;
         var editing = gridContext.Columns.Any(column => column.HasEditTemplate);
-        if (selection is not null || rowDetail is not null || editing)
+        if (selection is not null || rowDetail is not null || editing || renderPlan.HasAnyFrozen)
         {
             var tableElementBuilder = new TagBuilder("ui-sa-table");
             foreach (
                 var (name, value) in TableElementRendering.GetAttributes(
                     selection is not null,
                     rowDetail?.Settings,
-                    editing
+                    editing,
+                    renderPlan.HasAnyFrozen
                 )
             )
             {
@@ -231,10 +264,11 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
 
     private async Task<IHtmlContent> RenderHeader(
         TagHelperContext context,
-        DataGridContext gridContext
+        DataGridContext gridContext,
+        ColumnRenderPlan renderPlan
     )
     {
-        var columns = gridContext.Columns;
+        var columns = renderPlan.ColumnOrder.Select(index => gridContext.Columns[index]).ToList();
         var groupPaths = columns.Select(column => GetGroupPath(column.Group)).ToList();
         var rowCount = 1 + groupPaths.Select(path => path.Count).DefaultIfEmpty(0).Max();
         var lastIndex = GetColumnCount(gridContext) - 1;
@@ -254,6 +288,14 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
             selectAllHeadBuilder.Attributes.Add("data-slot", "table-head");
             selectAllHeadBuilder.Attributes.Add("class", "sa-table-head");
             selectAllHeadBuilder.Attributes.Add("style", "width: 3rem");
+            if (renderPlan.HasStartFrozen)
+            {
+                selectAllHeadBuilder.Attributes.Add("data-freeze", "start");
+            }
+            if (renderPlan.HasAnyFrozen)
+            {
+                selectAllHeadBuilder.Attributes.Add("data-header-bottom", "");
+            }
             selectAllHeadBuilder.InnerHtml.AppendHtml(
                 await RenderCheckbox(
                     context,
@@ -277,6 +319,14 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
                 "sa-table-head",
                 all: true
             );
+            if (renderPlan.HasStartFrozen)
+            {
+                toggleHeadBuilder.Attributes.Add("data-freeze", "start");
+            }
+            if (renderPlan.HasAnyFrozen)
+            {
+                toggleHeadBuilder.Attributes.Add("data-header-bottom", "");
+            }
             SetHeadSpan(toggleHeadBuilder, rowCount, index, index, lastIndex);
             headerRows[0].InnerHtml.AppendHtml(toggleHeadBuilder);
             index++;
@@ -326,6 +376,27 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
                         group.Align.GetDataAttributeText()
                     );
                 }
+                if (group.Freeze != DataGridColumnFreeze.None)
+                {
+                    groupHeadBuilder.Attributes.Add(
+                        "data-freeze",
+                        group.Freeze.GetDataAttributeText()
+                    );
+                    if (
+                        group.Freeze == DataGridColumnFreeze.Start
+                        && i + span - 1 == renderPlan.LastStartRenderIndex
+                    )
+                    {
+                        groupHeadBuilder.Attributes.Add("data-freeze-edge", "start");
+                    }
+                    else if (
+                        group.Freeze == DataGridColumnFreeze.End
+                        && i == renderPlan.FirstEndRenderIndex
+                    )
+                    {
+                        groupHeadBuilder.Attributes.Add("data-freeze-edge", "end");
+                    }
+                }
                 SetHeadSpan(groupHeadBuilder, 1, index, index + span - 1, lastIndex);
                 if (group.Title is not null)
                 {
@@ -340,6 +411,11 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
             if (column.Align != DataGridColumnAlign.Start)
             {
                 headBuilder.Attributes.Add("data-align", column.Align.GetDataAttributeText());
+            }
+            ApplyFreezeAttributes(headBuilder, column.Freeze, i, renderPlan);
+            if (renderPlan.HasAnyFrozen)
+            {
+                headBuilder.Attributes.Add("data-header-bottom", "");
             }
             SetHeadSpan(headBuilder, rowCount - groupPath.Count, index, index, lastIndex);
 
@@ -393,6 +469,14 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
                 "sa-table-head",
                 all: true
             );
+            if (renderPlan.HasEndFrozen)
+            {
+                toggleHeadBuilder.Attributes.Add("data-freeze", "end");
+            }
+            if (renderPlan.HasAnyFrozen)
+            {
+                toggleHeadBuilder.Attributes.Add("data-header-bottom", "");
+            }
             SetHeadSpan(toggleHeadBuilder, rowCount, index, index, lastIndex);
             headerRows[0].InnerHtml.AppendHtml(toggleHeadBuilder);
         }
@@ -445,6 +529,7 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         TagHelperContext context,
         TagHelperOutput output,
         DataGridContext gridContext,
+        ColumnRenderPlan renderPlan,
         List<object?> items,
         UniqueIdDiscriminator idDiscriminator
     )
@@ -495,7 +580,7 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         else
         {
             bodyBuilder.InnerHtml.AppendHtml(
-                await RenderRows(context, output, gridContext, items, idDiscriminator)
+                await RenderRows(context, output, gridContext, renderPlan, items, idDiscriminator)
             );
         }
 
@@ -530,6 +615,7 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         TagHelperContext context,
         TagHelperOutput output,
         DataGridContext gridContext,
+        ColumnRenderPlan renderPlan,
         List<object?> items,
         UniqueIdDiscriminator idDiscriminator
     )
@@ -603,7 +689,12 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
                 // An editing row has no selection checkbox.
                 if (gridContext.Selection is not null && editing)
                 {
-                    rowBuilder.InnerHtml.AppendHtml(BuildCell());
+                    var emptySelectCell = BuildCell();
+                    if (renderPlan.HasStartFrozen)
+                    {
+                        emptySelectCell.Attributes.Add("data-freeze", "start");
+                    }
+                    rowBuilder.InnerHtml.AppendHtml(emptySelectCell);
                 }
                 else if (gridContext.Selection is { } selection)
                 {
@@ -622,6 +713,10 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
                     }
 
                     var selectCellBuilder = BuildCell();
+                    if (renderPlan.HasStartFrozen)
+                    {
+                        selectCellBuilder.Attributes.Add("data-freeze", "start");
+                    }
                     selectCellBuilder.InnerHtml.AppendHtml(
                         await RenderCheckbox(context, checkboxAttributes)
                     );
@@ -634,45 +729,55 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
                 var detailRowId = rowKey is null ? null : $"{gridId}-detail-{ToIdPart(rowKey)}";
                 if (rowDetail is { Toggle: DataGridRowDetailToggle.Start })
                 {
-                    rowBuilder.InnerHtml.AppendHtml(
-                        await RenderToggleCell(
-                            context,
-                            "td",
-                            "table-cell",
-                            "sa-table-cell",
-                            all: false,
-                            expanded,
-                            detailRowId,
-                            hidden: editing
-                        )
+                    var toggleCell = await RenderToggleCell(
+                        context,
+                        "td",
+                        "table-cell",
+                        "sa-table-cell",
+                        all: false,
+                        expanded,
+                        detailRowId,
+                        hidden: editing
                     );
+                    if (renderPlan.HasStartFrozen)
+                    {
+                        toggleCell.Attributes.Add("data-freeze", "start");
+                    }
+                    rowBuilder.InnerHtml.AppendHtml(toggleCell);
                 }
 
-                foreach (var cell in currentRow.Cells)
+                for (var renderIndex = 0; renderIndex < renderPlan.ColumnOrder.Length; renderIndex++)
                 {
+                    var declaredIndex = renderPlan.ColumnOrder[renderIndex];
+                    var column = gridContext.Columns[declaredIndex];
+                    var cell = currentRow.Cells[declaredIndex];
                     var cellBuilder = BuildCell(cell.CssClass);
                     if (cell.Align != DataGridColumnAlign.Start)
                     {
                         cellBuilder.Attributes.Add("data-align", cell.Align.GetDataAttributeText());
                     }
+                    ApplyFreezeAttributes(cellBuilder, column.Freeze, renderIndex, renderPlan);
                     cellBuilder.InnerHtml.AppendHtml(cell.Html);
                     rowBuilder.InnerHtml.AppendHtml(cellBuilder);
                 }
 
                 if (rowDetail is { Toggle: DataGridRowDetailToggle.End })
                 {
-                    rowBuilder.InnerHtml.AppendHtml(
-                        await RenderToggleCell(
-                            context,
-                            "td",
-                            "table-cell",
-                            "sa-table-cell",
-                            all: false,
-                            expanded,
-                            detailRowId,
-                            hidden: editing
-                        )
+                    var toggleCell = await RenderToggleCell(
+                        context,
+                        "td",
+                        "table-cell",
+                        "sa-table-cell",
+                        all: false,
+                        expanded,
+                        detailRowId,
+                        hidden: editing
                     );
+                    if (renderPlan.HasEndFrozen)
+                    {
+                        toggleCell.Attributes.Add("data-freeze", "end");
+                    }
+                    rowBuilder.InnerHtml.AppendHtml(toggleCell);
                 }
 
                 rowsBuilder.AppendHtml(rowBuilder);
@@ -727,6 +832,86 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         cellBuilder.Attributes.Add("data-slot", "table-cell");
         cellBuilder.Attributes.Add("class", JoinCssClasses("sa-table-cell", cssClass));
         return cellBuilder;
+    }
+
+    private static ColumnRenderPlan ComputeRenderPlan(DataGridContext gridContext)
+    {
+        var count = gridContext.Columns.Count;
+        var startIndices = new List<int>();
+        var normalIndices = new List<int>();
+        var endIndices = new List<int>();
+
+        for (var i = 0; i < count; i++)
+        {
+            switch (gridContext.Columns[i].Freeze)
+            {
+                case DataGridColumnFreeze.Start:
+                    startIndices.Add(i);
+                    break;
+                case DataGridColumnFreeze.End:
+                    endIndices.Add(i);
+                    break;
+                default:
+                    normalIndices.Add(i);
+                    break;
+            }
+        }
+
+        var order = new int[count];
+        var cursor = 0;
+        foreach (var index in startIndices)
+        {
+            order[cursor++] = index;
+        }
+        foreach (var index in normalIndices)
+        {
+            order[cursor++] = index;
+        }
+        foreach (var index in endIndices)
+        {
+            order[cursor++] = index;
+        }
+
+        var lastStartRenderIndex = startIndices.Count > 0 ? startIndices.Count - 1 : -1;
+        var firstEndRenderIndex = endIndices.Count > 0 ? startIndices.Count + normalIndices.Count : -1;
+
+        return new ColumnRenderPlan(order, lastStartRenderIndex, firstEndRenderIndex);
+    }
+
+    private static void ApplyFreezeAttributes(
+        TagBuilder builder,
+        DataGridColumnFreeze freeze,
+        int renderIndex,
+        ColumnRenderPlan renderPlan
+    )
+    {
+        if (freeze == DataGridColumnFreeze.None)
+        {
+            return;
+        }
+
+        builder.Attributes.Add("data-freeze", freeze.GetDataAttributeText());
+        if (renderIndex == renderPlan.LastStartRenderIndex)
+        {
+            builder.Attributes.Add("data-freeze-edge", "start");
+        }
+        else if (renderIndex == renderPlan.FirstEndRenderIndex)
+        {
+            builder.Attributes.Add("data-freeze-edge", "end");
+        }
+    }
+
+    private readonly record struct ColumnRenderPlan(
+        int[] ColumnOrder,
+        int LastStartRenderIndex,
+        int FirstEndRenderIndex
+    )
+    {
+        public bool HasStartFrozen => LastStartRenderIndex >= 0;
+
+        public bool HasEndFrozen => FirstEndRenderIndex >= 0;
+
+        public bool HasAnyFrozen => HasStartFrozen || HasEndFrozen;
     }
 
     private static int GetColumnCount(DataGridContext gridContext) =>

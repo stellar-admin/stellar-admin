@@ -48,6 +48,8 @@ StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.CreateLab
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.Delete.get -> StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexDeleteDialogViewModel?
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.DeleteLabel.get -> string?
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.EditLabel.get -> string?
+StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.FreezeRowActions.get -> bool
+StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.FrozenEmphasis.get -> StellarAdmin.UI.DataGridFrozenEmphasis?
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.GetKey(object! resource) -> string?
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.GetViewUrl(object! resource) -> string?
 StellarAdmin.Areas.StellarAdmin.ViewModels.IResourceIndexPageViewModel.InlineRows.get -> StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexInlineRowsViewModel?
@@ -137,6 +139,10 @@ StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.DeleteLabel.init -> void
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.EditLabel.get -> string?
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.EditLabel.init -> void
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.FreezeRowActions.get -> bool
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.FreezeRowActions.init -> void
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.FrozenEmphasis.get -> StellarAdmin.UI.DataGridFrozenEmphasis?
+StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.FrozenEmphasis.init -> void
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.InlineRows.get -> StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexInlineRowsViewModel?
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.InlineRows.init -> void
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>.Items.get -> System.Collections.Generic.IReadOnlyList<TResource>!
@@ -615,6 +621,7 @@ StellarAdmin.Resources.Builders.ResourceHandlerPartialDataLayoutBuilder<TResourc
 StellarAdmin.Resources.Builders.ResourceHandlerPartialDataLayoutBuilder<TResource, TItem>.LinkTo<TOther>(System.Func<TItem, object?>! key) -> StellarAdmin.Resources.Builders.ResourceHandlerPartialDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>
 StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.Columns(System.Action<StellarAdmin.Resources.Builders.ResourceTableColumnsBuilder<TItem>!>! configure) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
+StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.FrozenEmphasis.set -> void
 StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.DefaultSortBy<TProperty>(System.Linq.Expressions.Expression<System.Func<TItem, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.DefaultSortByDescending<TProperty>(System.Linq.Expressions.Expression<System.Func<TItem, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>!
 StellarAdmin.Resources.Builders.ResourceHandlerTableDataLayoutBuilder<TResource, TItem>.EnablePaging() -> StellarAdmin.Resources.Builders.ResourceTablePagingBuilder!
@@ -695,6 +702,7 @@ StellarAdmin.Resources.Builders.ResourceReferenceBuilderBase<TResource, TBuilder
 StellarAdmin.Resources.Builders.ResourceRowActionsBuilder
 StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.Delete.set -> void
 StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.Edit.set -> void
+StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.Freeze.set -> void
 StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.View.set -> void
 StellarAdmin.Resources.Builders.ResourceScopeBuilder
 StellarAdmin.Resources.Builders.ResourceScopeBuilder.Description.set -> void
@@ -743,6 +751,7 @@ StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>.Align.set -> v
 StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>.EditsField(string! fieldName) -> StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>!
 StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>.EditsField<TProperty>(System.Linq.Expressions.Expression<System.Func<TItem, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>!
 StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>.EmptyText.set -> void
+StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>.Freeze.set -> void
 StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>.Sortable() -> StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>!
 StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>.Sortable<TSort>(System.Linq.Expressions.Expression<System.Func<TItem, TSort>!>! selector) -> StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>!
 StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>.Title.set -> void
@@ -754,6 +763,7 @@ StellarAdmin.Resources.Builders.ResourceTableColumnGroupBuilder<TItem>.Add<TProp
 StellarAdmin.Resources.Builders.ResourceTableColumnGroupBuilder<TItem>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TItem, TProperty>!>! field, System.Action<StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>!>! configure) -> StellarAdmin.Resources.Builders.ResourceTableColumnGroupBuilder<TItem>!
 StellarAdmin.Resources.Builders.ResourceTableColumnGroupBuilder<TItem>.AddGroup(string! title, System.Action<StellarAdmin.Resources.Builders.ResourceTableColumnGroupBuilder<TItem>!>! configure) -> StellarAdmin.Resources.Builders.ResourceTableColumnGroupBuilder<TItem>!
 StellarAdmin.Resources.Builders.ResourceTableColumnGroupBuilder<TItem>.Align.set -> void
+StellarAdmin.Resources.Builders.ResourceTableColumnGroupBuilder<TItem>.Freeze.set -> void
 StellarAdmin.Resources.Builders.ResourceTableColumnsBuilder<TItem>
 StellarAdmin.Resources.Builders.ResourceTableColumnsBuilder<TItem>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TItem, TProperty>!>! field) -> StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>!
 StellarAdmin.Resources.Builders.ResourceTableColumnsBuilder<TItem>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TItem, TProperty>!>! field, System.Action<StellarAdmin.Resources.Builders.ResourceTableColumnBuilder<TItem>!>! configure) -> StellarAdmin.Resources.Builders.ResourceTableColumnsBuilder<TItem>!
@@ -762,6 +772,7 @@ StellarAdmin.Resources.Builders.ResourceTableColumnsBuilder<TItem>.Clear() -> St
 StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilder<TResource>
 StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
 StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.Columns(System.Action<StellarAdmin.Resources.Builders.ResourceTableColumnsBuilder<TResource>!>! configure) -> TBuilder!
+StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.FrozenEmphasis.set -> void
 StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.DefaultSortBy<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource, TProperty>!>! field) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.DefaultSortByDescending<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource, TProperty>!>! field) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceTableDataLayoutBuilderBase<TResource, TBuilder>.EnableInlineCreate() -> StellarAdmin.Resources.Builders.ResourceInlineCreateBuilder!
@@ -1495,6 +1506,7 @@ StellarAdmin.Resources.Options.ActionFormOptions<TInput>.CreateInstance() -> TIn
 StellarAdmin.Resources.Options.ActionFormOptions<TInput>.Factory.get -> System.Func<TInput>?
 StellarAdmin.Resources.Options.DataGridColumnGroupOptions
 StellarAdmin.Resources.Options.DataGridColumnGroupOptions.Align.get -> StellarAdmin.UI.DataGridColumnGroupAlign
+StellarAdmin.Resources.Options.DataGridColumnGroupOptions.Freeze.get -> StellarAdmin.UI.DataGridColumnFreeze
 StellarAdmin.Resources.Options.DataGridColumnGroupOptions.Parent.get -> StellarAdmin.Resources.Options.DataGridColumnGroupOptions?
 StellarAdmin.Resources.Options.DataGridColumnGroupOptions.Title.get -> string!
 StellarAdmin.Resources.Options.DataGridColumnOptions
@@ -1504,6 +1516,7 @@ StellarAdmin.Resources.Options.DataGridColumnOptions.EditsFieldName.get -> strin
 StellarAdmin.Resources.Options.DataGridColumnOptions.EmptyText.get -> string?
 StellarAdmin.Resources.Options.DataGridColumnOptions.FieldExpression.get -> System.Linq.Expressions.LambdaExpression!
 StellarAdmin.Resources.Options.DataGridColumnOptions.FieldName.get -> string?
+StellarAdmin.Resources.Options.DataGridColumnOptions.Freeze.get -> StellarAdmin.UI.DataGridColumnFreeze
 StellarAdmin.Resources.Options.DataGridColumnOptions.Group.get -> StellarAdmin.Resources.Options.DataGridColumnGroupOptions?
 StellarAdmin.Resources.Options.DataGridColumnOptions.SortExpression.get -> System.Linq.Expressions.LambdaExpression?
 StellarAdmin.Resources.Options.DataGridColumnOptions.SortField.get -> string?
@@ -1808,6 +1821,7 @@ StellarAdmin.Resources.Options.ResourceReferenceOptions<TResource>.MediaType.get
 StellarAdmin.Resources.Options.ResourceRowActionsOptions
 StellarAdmin.Resources.Options.ResourceRowActionsOptions.Delete.get -> bool
 StellarAdmin.Resources.Options.ResourceRowActionsOptions.Edit.get -> bool
+StellarAdmin.Resources.Options.ResourceRowActionsOptions.Freeze.get -> bool
 StellarAdmin.Resources.Options.ResourceRowActionsOptions.View.get -> bool
 StellarAdmin.Resources.Options.ResourceRowDetailPanelOptions
 StellarAdmin.Resources.Options.ResourceRowDetailPanelOptions.Icon.get -> string?
@@ -1859,6 +1873,7 @@ StellarAdmin.Resources.Options.ResourceSidebarItemOptions.Visible.get -> bool
 StellarAdmin.Resources.Options.ResourceTableDataLayoutOptions
 StellarAdmin.Resources.Options.ResourceTableDataLayoutOptions.Columns.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.Options.DataGridColumnOptions!>!
 StellarAdmin.Resources.Options.ResourceTableDataLayoutOptions.DefaultSort.get -> StellarAdmin.Resources.ResourceSort?
+StellarAdmin.Resources.Options.ResourceTableDataLayoutOptions.FrozenEmphasis.get -> StellarAdmin.UI.DataGridFrozenEmphasis?
 StellarAdmin.Resources.Options.ResourceTableDataLayoutOptions.InlineCreate.get -> StellarAdmin.Resources.Options.ResourceInlineCreateOptions?
 StellarAdmin.Resources.Options.ResourceTableDataLayoutOptions.InlineEditing.get -> StellarAdmin.Resources.Options.ResourceInlineEditOptions?
 StellarAdmin.Resources.Options.ResourceTableDataLayoutOptions.Paging.get -> StellarAdmin.Resources.Options.ResourcePagingOptions?

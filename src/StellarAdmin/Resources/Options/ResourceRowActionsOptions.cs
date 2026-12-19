@@ -36,6 +36,16 @@ public sealed class ResourceRowActionsOptions
     public bool Edit { get; internal set; } = true;
 
     /// <summary>
+    ///     Gets a value that indicates whether the row actions column stays pinned to the end
+    ///     edge of the table while scrolling horizontally.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> to freeze the row actions column at the end edge; otherwise,
+    ///     <see langword="false" />. The default is <see langword="true" />.
+    /// </value>
+    public bool Freeze { get; internal set; } = true;
+
+    /// <summary>
     ///     Gets a value that indicates whether rows have a view link.
     /// </summary>
     /// <value>

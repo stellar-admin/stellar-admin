@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Diagnostics;
 using StellarAdmin.Resources.Options;
+using StellarAdmin.UI;
 
 namespace StellarAdmin.Resources.Builders;
 
@@ -19,6 +20,19 @@ public abstract class ResourceTableDataLayoutBuilderBase<TResource, TBuilder>
 {
     private protected ResourceTableDataLayoutBuilderBase(IServiceCollection services, string key)
         : base(services, key) { }
+
+    /// <summary>
+    ///     Sets how frozen columns are visually separated from scrolling columns.
+    /// </summary>
+    /// <value>
+    ///     One of the enumeration values that specifies the emphasis. When omitted, the
+    ///     application's <see cref="StellarAdminDataGridOptions.FrozenEmphasis" /> default is
+    ///     used.
+    /// </value>
+    public DataGridFrozenEmphasis FrozenEmphasis
+    {
+        set => ConfigureTable(table => table.FrozenEmphasis = value);
+    }
 
     /// <summary>
     ///     Configures the table's columns.

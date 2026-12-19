@@ -268,6 +268,8 @@ internal sealed partial class ResourceController<TResource>
             DeleteLabel =
                 _resourceOptions.Index.DeleteLabel ?? _labelOptions.Index.DeleteLabel(labels),
             EditLabel = _resourceOptions.Index.EditLabel ?? _labelOptions.Index.EditLabel(labels),
+            FreezeRowActions = actions?.Freeze ?? true,
+            FrozenEmphasis = table?.FrozenEmphasis,
             KeySelector = _resourceOptions.KeySelector,
             InlineRows = CreateInlineRows(labels, editingKey, editModel, newItem, added),
             HandlerRows = handlerRows,

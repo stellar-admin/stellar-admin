@@ -104,6 +104,25 @@ public sealed class StellarAdminUIBuilder
     }
 
     /// <summary>
+    ///     Configures the defaults for data grids across the application.
+    /// </summary>
+    /// <param name="configure">A delegate that configures the data grid defaults.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="configure" /> is <see langword="null" />.
+    /// </exception>
+    public StellarAdminUIBuilder ConfigureDataGrids(Action<StellarAdminDataGridBuilder> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        Services.Configure<StellarAdminDataGridOptions>(options =>
+            configure(new StellarAdminDataGridBuilder(options))
+        );
+
+        return this;
+    }
+
+    /// <summary>
     ///     Configures the defaults for forms across the application.
     /// </summary>
     /// <param name="configure">A delegate that configures the form defaults.</param>

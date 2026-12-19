@@ -12,6 +12,8 @@ internal sealed class DataGridColumn
 
     public DataGridColumnAlign Align { get; init; }
 
+    public DataGridColumnFreeze Freeze { get; init; }
+
     public DataGridColumnGroup? Group { get; init; }
 
     public bool Sortable { get; init; }

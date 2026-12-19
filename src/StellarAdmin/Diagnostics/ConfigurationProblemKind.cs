@@ -17,6 +17,7 @@ internal enum ConfigurationProblemKind
     RepeatedScope = 1013,
     UnknownDefaultScope = 1014,
     UnsortableDefaultSort = 1015,
+    NestedFrozenColumn = 1016,
 
     CreateWithoutHandler = 1020,
     EditWithoutHandler = 1021,

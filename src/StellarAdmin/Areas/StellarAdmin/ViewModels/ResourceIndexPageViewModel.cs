@@ -38,6 +38,12 @@ public sealed class ResourceIndexPageViewModel<TResource> : IResourceIndexPageVi
     public string? EditLabel { get; init; }
 
     /// <inheritdoc />
+    public bool FreezeRowActions { get; init; }
+
+    /// <inheritdoc />
+    public DataGridFrozenEmphasis? FrozenEmphasis { get; init; }
+
+    /// <inheritdoc />
     public bool HasRecordActions => RecordActions is not null;
 
     /// <inheritdoc />

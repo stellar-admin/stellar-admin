@@ -9,6 +9,7 @@ A table's columns are configured in `table.Columns(columns => ...)`, on the tabl
 - [Computed values](#computed-values)
 - [Alignment](#alignment)
 - [Column groups](#column-groups)
+- [Freezing columns](#freezing-columns)
 - [How a cell renders](#how-a-cell-renders)
 - [Built-in displays in cells](#built-in-displays-in-cells)
 - [A badge styled by value](#a-badge-styled-by-value)
@@ -34,6 +35,7 @@ table.Columns(columns =>
 | --- | --- |
 | `Title` | Header text. Defaults to `[Display(Name)]`, else the property name split into words, as form labels show it. An empty string (`""`) is treated as unset and falls back to the default, so give thumbnail columns a short title such as `"Photo"` or `"Image"`. |
 | `Align` | `DataGridColumnAlign.Start`, `Center` or `End` for the header and cells ([alignment](#alignment)). |
+| `Freeze` | `DataGridColumnFreeze.Start` or `End` to pin the column on horizontal scroll ([freezing columns](#freezing-columns)). Only valid on top-level columns. |
 | `EmptyText` | Text for null or empty values. |
 | `Sortable()` / `Sortable(selector)` | Opts into sorting by the column's value, or by another expression ([index-pages](index-pages.md#sorting)). |
 | `UseDisplay<TDisplay>()` / `UseDisplay<TDisplay>(display => ...)` | Renders cells with a display and its settings. |
@@ -111,10 +113,29 @@ table.Columns(columns =>
 });
 ```
 
-- The group builder has `Add(...)` (the same column builder as `columns.Add`), `AddGroup(...)` and `Align` (`DataGridColumnGroupAlign.Start`, `Center` or `End`, default `Center`). It has no `Clear()`.
+- The group builder has `Add(...)` (the same column builder as `columns.Add`), `AddGroup(...)`, `Align` (`DataGridColumnGroupAlign.Start`, `Center` or `End`, default `Center`) and `Freeze` (`DataGridColumnFreeze.Start` or `End`, valid on top-level groups only). It has no `Clear()`.
 - A group isn't sortable. Its columns sort as usual. Inline rows and row details work the same with groups.
 - Handler tables (`AddTable<TItem, THandler>`) group their columns the same way.
 - A group whose columns are all left out (such as a computed column without a title) isn't shown.
+
+## Freezing columns
+
+Set `Freeze` (from `StellarAdmin.UI`) on a top-level column or top-level column group to `DataGridColumnFreeze.Start` or `DataGridColumnFreeze.End` so those columns stay pinned when the table scrolls horizontally:
+
+```csharp
+table.Columns(columns =>
+{
+    columns.Add(booking => booking.Reference, column => column.Freeze = DataGridColumnFreeze.Start);
+    columns.Add(booking => booking.Customer!.Name, column => column.Title = "Customer");
+    columns.Add(booking => booking.Total, column => column.Freeze = DataGridColumnFreeze.End);
+});
+```
+
+- Columns are partitioned at render time into `Start` → unfrozen → `End`, preserving declared relative order within each bucket.
+- Only top-level columns and top-level column groups can be frozen. Setting `Freeze` on a column or nested group inside a column group reports a configuration problem (`NestedFrozenColumn`) and ignores the inner `Freeze`.
+- The row actions column freezes at the end by default. Opt out per table with `table.RowActions(actions => actions.Freeze = false)`.
+- A row-detail toggle column freezes automatically alongside frozen columns on the same edge.
+- Visual emphasis defaults to `DataGridFrozenEmphasis.Tinted` (subtle tint + divider when overflowing, plus shadow while scrolled). Override per table with `table.FrozenEmphasis = DataGridFrozenEmphasis.Line` (works on both resource tables and handler tables), or set the app-wide default with `admin.ConfigureUI(ui => ui.ConfigureDataGrids(grids => grids.FrozenEmphasis = DataGridFrozenEmphasis.Line))`.
 
 ## How a cell renders
 

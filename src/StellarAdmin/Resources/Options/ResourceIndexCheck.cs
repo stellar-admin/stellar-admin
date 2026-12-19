@@ -1,4 +1,5 @@
 using StellarAdmin.Diagnostics;
+using StellarAdmin.UI;
 
 namespace StellarAdmin.Resources.Options;
 
@@ -11,6 +12,7 @@ internal static class ResourceIndexCheck
         {
             CheckPaging(options, table.Paging);
             CheckDefaultSort(options, table);
+            CheckFrozenColumns(options, table);
         }
 
         foreach (var cards in options.Index.Cards)
@@ -186,6 +188,46 @@ internal static class ResourceIndexCheck
                     : $"Add a sortable `{sort.Field}` column, or sort by another column.",
                 table.DefaultSortSource
             );
+        }
+    }
+
+    private static void CheckFrozenColumns<TResource>(
+        ResourceOptions<TResource> options,
+        ResourceTableDataLayoutOptions table
+    )
+    {
+        var checkedGroups = new HashSet<DataGridColumnGroupOptions>();
+        foreach (var column in table.Columns)
+        {
+            if (column.Group is not null && column.Freeze != DataGridColumnFreeze.None)
+            {
+                column.Freeze = DataGridColumnFreeze.None;
+                options.Report(
+                    ConfigurationProblemKind.NestedFrozenColumn,
+                    $"The `{column.FieldName ?? column.Title}` column isn't frozen on its own because it's inside the `{column.Group.Title}` column group. Freeze the top-level column group instead.",
+                    "Remove `Freeze` from the column and set it on the top-level column group.",
+                    column.Source
+                );
+            }
+
+            for (var group = column.Group; group is not null; group = group.Parent)
+            {
+                if (!checkedGroups.Add(group))
+                {
+                    break;
+                }
+
+                if (group.Parent is not null && group.Freeze != DataGridColumnFreeze.None)
+                {
+                    group.Freeze = DataGridColumnFreeze.None;
+                    options.Report(
+                        ConfigurationProblemKind.NestedFrozenColumn,
+                        $"The `{group.Title}` column group isn't frozen on its own because it's nested inside `{group.Parent.Title}`. Freeze the top-level column group instead.",
+                        "Remove `Freeze` from the nested column group and set it on the top-level column group.",
+                        group.Source
+                    );
+                }
+            }
         }
     }
 

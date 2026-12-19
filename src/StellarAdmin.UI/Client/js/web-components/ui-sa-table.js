@@ -1,6 +1,7 @@
 import { createChange, definePrimitive } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/web";
 import { TableEditing } from "./ui-sa-table/editing.js";
+import { TableFrozenColumns } from "./ui-sa-table/frozen-columns.js";
 import { TableRowDetails } from "./ui-sa-table/row-details.js";
 import { TableSelection } from "./ui-sa-table/selection.js";
 
@@ -40,6 +41,8 @@ export const table = definePrimitive({
     let rowDetails = null;
     /** @type {TableEditing | null} */
     let editing = null;
+    /** @type {TableFrozenColumns | null} */
+    let frozenColumns = null;
 
     const unmount = () => {
       selection?.disconnect();
@@ -48,6 +51,8 @@ export const table = definePrimitive({
       rowDetails = null;
       editing?.disconnect();
       editing = null;
+      frozenColumns?.disconnect();
+      frozenColumns = null;
       mountedEl = null;
     };
 
@@ -71,6 +76,10 @@ export const table = definePrimitive({
       if (el.hasAttribute("data-editing")) {
         editing = new TableEditing(el);
         editing.connect();
+      }
+      if (el.hasAttribute("data-frozen-columns")) {
+        frozenColumns = new TableFrozenColumns(el);
+        frozenColumns.connect();
       }
     };
 

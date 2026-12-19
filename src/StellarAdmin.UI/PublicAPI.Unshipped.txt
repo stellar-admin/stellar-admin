@@ -851,6 +851,12 @@ StellarAdmin.UI.DataGridAddRowTagHelper
 StellarAdmin.UI.DataGridAddRowTagHelper.DataGridAddRowTagHelper() -> void
 StellarAdmin.UI.DataGridAddRowTagHelper.Position.get -> StellarAdmin.UI.DataGridAddRowPosition?
 StellarAdmin.UI.DataGridAddRowTagHelper.Position.set -> void
+StellarAdmin.UI.DataGridColumnFreeze
+StellarAdmin.UI.DataGridColumnFreeze.End = 2 -> StellarAdmin.UI.DataGridColumnFreeze
+StellarAdmin.UI.DataGridColumnFreeze.None = 0 -> StellarAdmin.UI.DataGridColumnFreeze
+StellarAdmin.UI.DataGridColumnFreeze.Start = 1 -> StellarAdmin.UI.DataGridColumnFreeze
+StellarAdmin.UI.DataGridColumnGroupTagHelper.Freeze.get -> StellarAdmin.UI.DataGridColumnFreeze?
+StellarAdmin.UI.DataGridColumnGroupTagHelper.Freeze.set -> void
 StellarAdmin.UI.DataGridColumnTagHelper
 StellarAdmin.UI.DataGridColumnTagHelper.DataGridColumnTagHelper(Microsoft.AspNetCore.Mvc.ViewEngines.ICompositeViewEngine! viewEngine, Microsoft.AspNetCore.Mvc.ModelBinding.IModelMetadataProvider! metadataProvider) -> void
 StellarAdmin.UI.DataGridColumnTagHelper.EmptyText.get -> string?
@@ -861,6 +867,8 @@ StellarAdmin.UI.DataGridColumnTagHelper.FieldFor.get -> System.Linq.Expressions.
 StellarAdmin.UI.DataGridColumnTagHelper.FieldFor.set -> void
 StellarAdmin.UI.DataGridColumnTagHelper.Format.get -> string?
 StellarAdmin.UI.DataGridColumnTagHelper.Format.set -> void
+StellarAdmin.UI.DataGridColumnTagHelper.Freeze.get -> StellarAdmin.UI.DataGridColumnFreeze?
+StellarAdmin.UI.DataGridColumnTagHelper.Freeze.set -> void
 StellarAdmin.UI.DataGridColumnTagHelper.Sortable.get -> bool?
 StellarAdmin.UI.DataGridColumnTagHelper.Sortable.set -> void
 StellarAdmin.UI.DataGridColumnTagHelper.SortField.get -> string?
@@ -877,6 +885,9 @@ StellarAdmin.UI.DataGridEditTemplateTagHelper
 StellarAdmin.UI.DataGridEditTemplateTagHelper.DataGridEditTemplateTagHelper() -> void
 StellarAdmin.UI.DataGridEmptyTagHelper
 StellarAdmin.UI.DataGridEmptyTagHelper.DataGridEmptyTagHelper() -> void
+StellarAdmin.UI.DataGridFrozenEmphasis
+StellarAdmin.UI.DataGridFrozenEmphasis.Line = 1 -> StellarAdmin.UI.DataGridFrozenEmphasis
+StellarAdmin.UI.DataGridFrozenEmphasis.Tinted = 0 -> StellarAdmin.UI.DataGridFrozenEmphasis
 StellarAdmin.UI.DataGridHeaderTemplateTagHelper
 StellarAdmin.UI.DataGridHeaderTemplateTagHelper.DataGridHeaderTemplateTagHelper() -> void
 StellarAdmin.UI.DataGridHtmlHelperExtensions
@@ -954,9 +965,11 @@ StellarAdmin.UI.DataGridSortTagHelper.SortDirection.set -> void
 StellarAdmin.UI.DataGridSortTagHelper.SortField.get -> string?
 StellarAdmin.UI.DataGridSortTagHelper.SortField.set -> void
 StellarAdmin.UI.DataGridTagHelper
-StellarAdmin.UI.DataGridTagHelper.DataGridTagHelper(Microsoft.AspNetCore.Mvc.ViewFeatures.IHtmlGenerator! htmlGenerator, Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions) -> void
+StellarAdmin.UI.DataGridTagHelper.DataGridTagHelper(Microsoft.AspNetCore.Mvc.ViewFeatures.IHtmlGenerator! htmlGenerator, Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.Icons.IconOptions!>! iconOptions, Microsoft.Extensions.Options.IOptions<StellarAdmin.UI.StellarAdminDataGridOptions!>? dataGridOptions = null) -> void
 StellarAdmin.UI.DataGridTagHelper.EditingKeys.get -> System.Collections.IEnumerable?
 StellarAdmin.UI.DataGridTagHelper.EditingKeys.set -> void
+StellarAdmin.UI.DataGridTagHelper.FrozenEmphasis.get -> StellarAdmin.UI.DataGridFrozenEmphasis?
+StellarAdmin.UI.DataGridTagHelper.FrozenEmphasis.set -> void
 StellarAdmin.UI.DataGridTagHelper.Items.get -> System.Collections.IEnumerable?
 StellarAdmin.UI.DataGridTagHelper.Items.set -> void
 StellarAdmin.UI.DataGridTagHelper.KeyField.get -> string?
@@ -2564,6 +2577,13 @@ StellarAdmin.UI.StellarAdminAnchorTagHelperBase.RouteValues.set -> void
 StellarAdmin.UI.StellarAdminAnchorTagHelperBase.StellarAdminAnchorTagHelperBase() -> void
 StellarAdmin.UI.StellarAdminAnchorTagHelperBase.ViewContext.get -> Microsoft.AspNetCore.Mvc.Rendering.ViewContext!
 StellarAdmin.UI.StellarAdminAnchorTagHelperBase.ViewContext.set -> void
+StellarAdmin.UI.StellarAdminDataGridBuilder
+StellarAdmin.UI.StellarAdminDataGridBuilder.FrozenEmphasis.get -> StellarAdmin.UI.DataGridFrozenEmphasis
+StellarAdmin.UI.StellarAdminDataGridBuilder.FrozenEmphasis.set -> void
+StellarAdmin.UI.StellarAdminDataGridOptions
+StellarAdmin.UI.StellarAdminDataGridOptions.FrozenEmphasis.get -> StellarAdmin.UI.DataGridFrozenEmphasis
+StellarAdmin.UI.StellarAdminDataGridOptions.FrozenEmphasis.set -> void
+StellarAdmin.UI.StellarAdminDataGridOptions.StellarAdminDataGridOptions() -> void
 StellarAdmin.UI.StellarAdminFormsBuilder
 StellarAdmin.UI.StellarAdminFormsBuilder.SectionLayout.get -> StellarAdmin.UI.FormSectionLayout
 StellarAdmin.UI.StellarAdminFormsBuilder.SectionLayout.set -> void
@@ -2590,6 +2610,7 @@ StellarAdmin.UI.StellarAdminUIBuilder.AddIcon(string! name, StellarAdmin.UI.Icon
 StellarAdmin.UI.StellarAdminUIBuilder.AddIconPack<TIconPack>() -> StellarAdmin.UI.StellarAdminUIBuilder!
 StellarAdmin.UI.StellarAdminUIBuilder.AddIconPack<TIconPack>(System.Action<StellarAdmin.UI.Icons.IconPackOptions!>! configure) -> StellarAdmin.UI.StellarAdminUIBuilder!
 StellarAdmin.UI.StellarAdminUIBuilder.ClearIcons() -> StellarAdmin.UI.StellarAdminUIBuilder!
+StellarAdmin.UI.StellarAdminUIBuilder.ConfigureDataGrids(System.Action<StellarAdmin.UI.StellarAdminDataGridBuilder!>! configure) -> StellarAdmin.UI.StellarAdminUIBuilder!
 StellarAdmin.UI.StellarAdminUIBuilder.ConfigureForms(System.Action<StellarAdmin.UI.StellarAdminFormsBuilder!>! configure) -> StellarAdmin.UI.StellarAdminUIBuilder!
 StellarAdmin.UI.StellarAdminUIBuilder.MapSemanticIcon(StellarAdmin.UI.Icons.SemanticIconRole role, string! name) -> StellarAdmin.UI.StellarAdminUIBuilder!
 StellarAdmin.UI.StellarAdminUIBuilder.RemoveIcon(string! name) -> StellarAdmin.UI.StellarAdminUIBuilder!
