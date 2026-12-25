@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Resources;
 
-namespace StellarAdmin.Mcp;
+namespace StellarAdmin.Mcp.EntityFrameworkCore;
 
 /// <summary>
 ///     Excludes specific properties after calling <see cref="EfCoreMcpFieldsBuilder{TEntity}.AddAll" />.

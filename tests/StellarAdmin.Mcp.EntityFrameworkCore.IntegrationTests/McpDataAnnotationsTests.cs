@@ -12,8 +12,9 @@ using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Mcp;
+using StellarAdmin.Mcp.EntityFrameworkCore;
 
-namespace StellarAdmin.Mcp.IntegrationTests;
+namespace StellarAdmin.Mcp.EntityFrameworkCore.IntegrationTests;
 
 public class McpDataAnnotationsTests
 {
@@ -41,9 +42,14 @@ public class McpDataAnnotationsTests
         var readFields = payload
             .GetProperty("fields")
             .EnumerateArray()
-            .ToDictionary(f => f.GetProperty("name").GetString()!, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(
+                f => f.GetProperty("name").GetString()!,
+                StringComparer.OrdinalIgnoreCase
+            );
 
-        await Assert.That(readFields["title"].GetProperty("label").GetString()).IsEqualTo("Display title");
+        await Assert
+            .That(readFields["title"].GetProperty("label").GetString())
+            .IsEqualTo("Display title");
         await Assert
             .That(readFields["title"].GetProperty("description").GetString())
             .IsEqualTo("Public product title.");
@@ -71,7 +77,10 @@ public class McpDataAnnotationsTests
             .GetProperty("create")
             .GetProperty("fields")
             .EnumerateArray()
-            .ToDictionary(f => f.GetProperty("name").GetString()!, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(
+                f => f.GetProperty("name").GetString()!,
+                StringComparer.OrdinalIgnoreCase
+            );
 
         await Assert.That(createFields["title"].GetProperty("required").GetBoolean()).IsTrue();
         var titleConstraints = createFields["title"].GetProperty("constraints");
@@ -145,11 +154,7 @@ public class McpDataAnnotationsTests
         var changeRequestId = stagePayload.GetProperty("changeRequestId").GetString()!;
 
         var detailPayload = ParseToolPayload(
-            await CallToolAsync(
-                client,
-                "get_change_request",
-                new { id = changeRequestId }
-            ),
+            await CallToolAsync(client, "get_change_request", new { id = changeRequestId }),
             out var detailError
         );
 
@@ -158,19 +163,32 @@ public class McpDataAnnotationsTests
         var diffs = detailPayload
             .GetProperty("fieldDiffs")
             .EnumerateArray()
-            .ToDictionary(d => d.GetProperty("field").GetString()!, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(
+                d => d.GetProperty("field").GetString()!,
+                StringComparer.OrdinalIgnoreCase
+            );
 
-        await Assert.That(diffs["unitPrice"].GetProperty("label").GetString()).IsEqualTo("Unit Price");
+        await Assert
+            .That(diffs["unitPrice"].GetProperty("label").GetString())
+            .IsEqualTo("Unit Price");
         await Assert.That(diffs["unitPrice"].GetProperty("before").GetString()).IsEqualTo("10.00");
         await Assert.That(diffs["unitPrice"].GetProperty("after").GetString()).IsEqualTo("25.50");
 
-        await Assert.That(diffs["ownerName"].GetProperty("label").GetString()).IsEqualTo("Owner Name");
-        await Assert.That(diffs["ownerName"].GetProperty("before").GetString()).IsEqualTo("Unassigned");
+        await Assert
+            .That(diffs["ownerName"].GetProperty("label").GetString())
+            .IsEqualTo("Owner Name");
+        await Assert
+            .That(diffs["ownerName"].GetProperty("before").GetString())
+            .IsEqualTo("Unassigned");
         await Assert.That(diffs["ownerName"].GetProperty("after").GetString()).IsEqualTo("Alice");
 
         await Assert.That(diffs["tier"].GetProperty("label").GetString()).IsEqualTo("Service Tier");
-        await Assert.That(diffs["tier"].GetProperty("before").GetString()).IsEqualTo("Standard Tier");
-        await Assert.That(diffs["tier"].GetProperty("after").GetString()).IsEqualTo("Enterprise Plan");
+        await Assert
+            .That(diffs["tier"].GetProperty("before").GetString())
+            .IsEqualTo("Standard Tier");
+        await Assert
+            .That(diffs["tier"].GetProperty("after").GetString())
+            .IsEqualTo("Enterprise Plan");
 
         // Act - fetch Approvals Review page HTML
         var reviewUrl = stagePayload.GetProperty("reviewUrl").GetString()!;
@@ -246,7 +264,9 @@ public class McpDataAnnotationsTests
 
         using (var scope = app.Services.CreateScope())
         {
-            scope.ServiceProvider.GetRequiredService<AnnotationsTestDbContext>().Database.EnsureCreated();
+            scope
+                .ServiceProvider.GetRequiredService<AnnotationsTestDbContext>()
+                .Database.EnsureCreated();
         }
 
         app.StartAsync().GetAwaiter().GetResult();
@@ -280,11 +300,12 @@ public class McpDataAnnotationsTests
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
         var raw = await response.Content.ReadAsStringAsync();
 
-        var jsonLine = raw
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        var jsonLine = raw.Split(
+                '\n',
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+            )
             .FirstOrDefault(line => line.StartsWith("data:", StringComparison.Ordinal));
-        var payload =
-            jsonLine is not null ? jsonLine["data:".Length..].Trim() : raw.Trim();
+        var payload = jsonLine is not null ? jsonLine["data:".Length..].Trim() : raw.Trim();
 
         return JsonDocument.Parse(payload);
     }
@@ -336,8 +357,9 @@ public class McpDataAnnotationsTests
         public CatalogTier Tier { get; set; }
     }
 
-    private sealed class AnnotationsTestDbContext(DbContextOptions<AnnotationsTestDbContext> options)
-        : DbContext(options)
+    private sealed class AnnotationsTestDbContext(
+        DbContextOptions<AnnotationsTestDbContext> options
+    ) : DbContext(options)
     {
         public DbSet<CatalogItem> Items => Set<CatalogItem>();
     }

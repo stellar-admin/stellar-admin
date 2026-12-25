@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using StellarAdmin.EntityFrameworkCore;
 
-namespace StellarAdmin.Mcp;
+namespace StellarAdmin.Mcp.EntityFrameworkCore;
 
 /// <summary>
 ///     Extension methods for enabling MCP on EF Core resources.

@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Resources;
 
-namespace StellarAdmin.Mcp;
+namespace StellarAdmin.Mcp.EntityFrameworkCore;
 
 internal sealed class EfCoreResourceMcpOptions<TEntity>
     where TEntity : class

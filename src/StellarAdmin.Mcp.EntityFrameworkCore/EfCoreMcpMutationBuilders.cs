@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.EntityFrameworkCore;
 
-namespace StellarAdmin.Mcp;
+namespace StellarAdmin.Mcp.EntityFrameworkCore;
 
 /// <summary>
 ///     Configures MCP record creation (<c>create_record</c>) for an EF Core resource.

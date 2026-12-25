@@ -106,7 +106,8 @@ When `Program.cs` grows, split resources into extension methods under `Admin/` (
 | --- | --- | --- |
 | `StellarAdmin` | StellarAdmin | `AddStellarAdmin`, `MapStellarAdmin`, `StellarAdminLayouts`, `EnvironmentIndicator`, `EnvironmentColor` |
 | `StellarAdmin.EntityFrameworkCore` | StellarAdmin.EntityFrameworkCore | `AddEfCoreResource`, `IEfCoreDataLayoutHandler`, `EfCoreResourceEvents`, `EfCoreDeleteEvents`, `EfCoreQueryKind`, EF `UseItems<TEntity>` |
-| `StellarAdmin.Mcp` | StellarAdmin.Mcp | `AddMcp`, `MapStellarAdminMcp`, `EnableMcp`, `IMcpApprovalStore`, `InMemoryMcpApprovalStore`, `McpChangeRequest`, `McpFieldDiff`, `McpApprovalStatus` |
+| `StellarAdmin.Mcp` | StellarAdmin.Mcp | `AddMcp`, `MapStellarAdminMcp`, `IMcpApprovalStore`, `InMemoryMcpApprovalStore`, `McpChangeRequest`, `McpFieldDiff`, `McpApprovalStatus` |
+| `StellarAdmin.Mcp.EntityFrameworkCore` | StellarAdmin.Mcp.EntityFrameworkCore | `EnableMcp` (on `EfCoreResourceBuilder<TEntity>`), `EfCoreResourceMcpBuilder<TEntity>`, `EfCoreMcpCreateBuilder<TEntity>`, `EfCoreMcpEditBuilder<TEntity>`, `EfCoreMcpDeleteBuilder<TEntity>` |
 | `StellarAdmin.Resources` | StellarAdmin | Data source/handler interfaces, `IResourceValidator<T>`, `ResourceValidationContext<T>`, `ResourceValidationOperation`, `ResourceOperationResult`, `IResourceActionHandler`, `IRecordActionHandler<T>`, `ResourceActionResult`, `ResourceActionDisplay`, `ResourceActionPlacement`, `RecordActionPlacement`, `IRichTextSanitizer`, `InlineRowAfterSave`, `InlineCreatePosition`, `ResourceCard*` |
 | `StellarAdmin.Resources.Editors` / `.Displays` / `.Builders` | StellarAdmin | Editors (`ChoiceItem`, `LookupSource`), displays (`NumberDisplay`, `BadgeDisplay`), builders |
 | `StellarAdmin.Sidebar` | StellarAdmin | `SidebarLinkTarget`, `BrandingLogo`, `UserMenuItem` |

@@ -11,9 +11,10 @@ using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Mcp;
+using StellarAdmin.Mcp.EntityFrameworkCore;
 using StellarAdmin.Resources;
 
-namespace StellarAdmin.Mcp.IntegrationTests;
+namespace StellarAdmin.Mcp.EntityFrameworkCore.IntegrationTests;
 
 public class McpReadOnlyTier1Tests : IAsyncDisposable
 {
@@ -29,7 +30,9 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         builder.Services.AddDbContext<TestMcpDbContext>(options => options.UseSqlite(_connection));
-        builder.Services.AddAuthorizationBuilder().AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+        builder
+            .Services.AddAuthorizationBuilder()
+            .AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
         builder.Services.AddControllersWithViews();
 
         builder.Services.AddStellarAdmin(admin =>
@@ -76,16 +79,10 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
                     mcp.DefaultSortBy(p => p.Name);
                     mcp.Fields(fields =>
                     {
-                        fields
-                            .AddAll()
-                            .Exclude(p => p.InternalCostPrice)
-                            .Exclude(p => p.IsDeleted);
+                        fields.AddAll().Exclude(p => p.InternalCostPrice).Exclude(p => p.IsDeleted);
                         fields.Add(p => p.Category);
                         fields.Add(p => p.Tags);
-                        fields.Configure(
-                            p => p.Details.Sku,
-                            f => f.Description = "Warehouse SKU."
-                        );
+                        fields.Configure(p => p.Details.Sku, f => f.Description = "Warehouse SKU.");
                     });
                     mcp.EnableScopes(scopes =>
                     {
@@ -207,7 +204,9 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
         var serverInfo = result.GetProperty("serverInfo");
         await Assert.That(serverInfo.GetProperty("name").GetString()).IsEqualTo("Test Admin MCP");
         await Assert.That(serverInfo.GetProperty("version").GetString()).IsEqualTo("1.2.3");
-        await Assert.That(result.GetProperty("instructions").GetString()).Contains("list_resources");
+        await Assert
+            .That(result.GetProperty("instructions").GetString())
+            .Contains("list_resources");
     }
 
     [Test]
@@ -218,11 +217,14 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
 
         // Assert
         var tools = response.RootElement.GetProperty("result").GetProperty("tools");
-        var names = tools.EnumerateArray().Select(t => t.GetProperty("name").GetString()!).ToArray();
+        var names = tools
+            .EnumerateArray()
+            .Select(t => t.GetProperty("name").GetString()!)
+            .ToArray();
 
-        await Assert.That(names).IsEquivalentTo(
-            ["list_resources", "describe_resource", "list_records", "get_record"]
-        );
+        await Assert
+            .That(names)
+            .IsEquivalentTo(["list_resources", "describe_resource", "list_records", "get_record"]);
 
         foreach (var tool in tools.EnumerateArray())
         {
@@ -263,10 +265,11 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
         {
             var root = payload.RootElement;
             await Assert.That(root.GetProperty("resource").GetString()).IsEqualTo("test-products");
-            await Assert.That(root.GetProperty("search").GetProperty("enabled").GetBoolean()).IsTrue();
+            await Assert
+                .That(root.GetProperty("search").GetProperty("enabled").GetBoolean())
+                .IsTrue();
 
-            var scopes = root
-                .GetProperty("scopes")
+            var scopes = root.GetProperty("scopes")
                 .EnumerateArray()
                 .Select(s => s.GetProperty("key").GetString()!)
                 .ToArray();
@@ -318,8 +321,12 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
             await Assert.That(records.Length).IsEqualTo(3);
             await Assert.That(records[0].GetProperty("name").GetString()).IsEqualTo("Gamma Suite");
             await Assert.That(records[2].GetProperty("name").GetString()).IsEqualTo("Alpha Widget");
-            await Assert.That(records[2].GetProperty("title").GetString()).IsEqualTo("Hardware / Alpha Widget");
-            await Assert.That(records[2].GetProperty("details.sku").GetString()).IsEqualTo("WDG-001");
+            await Assert
+                .That(records[2].GetProperty("title").GetString())
+                .IsEqualTo("Hardware / Alpha Widget");
+            await Assert
+                .That(records[2].GetProperty("details.sku").GetString())
+                .IsEqualTo("WDG-001");
             await Assert
                 .That(records[2].GetProperty("category").GetProperty("title").GetString())
                 .IsEqualTo("Hardware");
@@ -336,7 +343,12 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
                 search = "WDG",
                 filters = new object[]
                 {
-                    new { field = "price", op = "gte", value = 20 },
+                    new
+                    {
+                        field = "price",
+                        op = "gte",
+                        value = 20,
+                    },
                 },
             }
         );
@@ -376,11 +388,20 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
         {
             var root = payload1.RootElement;
             await Assert.That(root.GetProperty("key").GetString()).IsEqualTo(activeId.ToString());
-            await Assert.That(root.GetProperty("title").GetString()).IsEqualTo("Hardware / Alpha Widget");
+            await Assert
+                .That(root.GetProperty("title").GetString())
+                .IsEqualTo("Hardware / Alpha Widget");
             var record = root.GetProperty("record");
             await Assert.That(record.GetProperty("details.sku").GetString()).IsEqualTo("WDG-001");
             await Assert
-                .That(record.GetProperty("tags").EnumerateArray().Single().GetProperty("title").GetString())
+                .That(
+                    record
+                        .GetProperty("tags")
+                        .EnumerateArray()
+                        .Single()
+                        .GetProperty("title")
+                        .GetString()
+                )
                 .IsEqualTo("Featured");
         }
 
@@ -394,7 +415,9 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
         await Assert.That(isError2).IsTrue();
         using (payload2)
         {
-            await Assert.That(payload2.RootElement.GetProperty("error").GetString()).IsEqualTo("not_found");
+            await Assert
+                .That(payload2.RootElement.GetProperty("error").GetString())
+                .IsEqualTo("not_found");
         }
     }
 
@@ -425,7 +448,15 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
             new
             {
                 resource = "test-products",
-                filters = new object[] { new { field = "price", op = "contains", value = "50" } },
+                filters = new object[]
+                {
+                    new
+                    {
+                        field = "price",
+                        op = "contains",
+                        value = "50",
+                    },
+                },
             }
         );
 
@@ -448,7 +479,8 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
         using var response = await SendMcpRequestAsync("tools/call", new { name, arguments });
         var result = response.RootElement.GetProperty("result");
         var isError =
-            result.TryGetProperty("isError", out var errProp) && errProp.ValueKind == JsonValueKind.True;
+            result.TryGetProperty("isError", out var errProp)
+            && errProp.ValueKind == JsonValueKind.True;
         var text = result.GetProperty("content")[0].GetProperty("text").GetString()!;
 
         return (isError, JsonDocument.Parse(text));
@@ -491,7 +523,8 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
     }
 }
 
-internal sealed class TestMcpDbContext(DbContextOptions<TestMcpDbContext> options) : DbContext(options)
+internal sealed class TestMcpDbContext(DbContextOptions<TestMcpDbContext> options)
+    : DbContext(options)
 {
     public DbSet<TestProduct> Products => Set<TestProduct>();
     public DbSet<TestCategory> Categories => Set<TestCategory>();

@@ -11,8 +11,9 @@ using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Mcp;
+using StellarAdmin.Mcp.EntityFrameworkCore;
 
-namespace StellarAdmin.Mcp.IntegrationTests;
+namespace StellarAdmin.Mcp.EntityFrameworkCore.IntegrationTests;
 
 public class McpResourceModelInheritanceTests : IAsyncDisposable
 {
@@ -231,7 +232,9 @@ public class McpResourceModelInheritanceTests : IAsyncDisposable
         await Assert.That(searchError).IsFalse();
         using (searchPayload)
         {
-            await Assert.That(searchPayload.RootElement.GetProperty("totalCount").GetInt32()).IsEqualTo(1);
+            await Assert
+                .That(searchPayload.RootElement.GetProperty("totalCount").GetInt32())
+                .IsEqualTo(1);
         }
     }
 
@@ -252,8 +255,7 @@ public class McpResourceModelInheritanceTests : IAsyncDisposable
             await Assert
                 .That(root.GetProperty("search").GetProperty("description").GetString())
                 .IsEqualTo("MCP search.");
-            var scopeKeys = root
-                .GetProperty("scopes")
+            var scopeKeys = root.GetProperty("scopes")
                 .EnumerateArray()
                 .Select(s => s.GetProperty("key").GetString()!)
                 .ToArray();
@@ -273,7 +275,9 @@ public class McpResourceModelInheritanceTests : IAsyncDisposable
             await Assert
                 .That(listPayload.RootElement.GetProperty("scope").GetString())
                 .IsEqualTo("mcp-only");
-            await Assert.That(listPayload.RootElement.GetProperty("totalCount").GetInt64()).IsEqualTo(1);
+            await Assert
+                .That(listPayload.RootElement.GetProperty("totalCount").GetInt64())
+                .IsEqualTo(1);
         }
     }
 
@@ -307,7 +311,9 @@ public class McpResourceModelInheritanceTests : IAsyncDisposable
         await Assert.That(listError).IsFalse();
         using (listPayload)
         {
-            await Assert.That(listPayload.RootElement.GetProperty("totalCount").GetInt32()).IsEqualTo(2);
+            await Assert
+                .That(listPayload.RootElement.GetProperty("totalCount").GetInt32())
+                .IsEqualTo(2);
         }
 
         // Act 3: passing search returns search_not_enabled

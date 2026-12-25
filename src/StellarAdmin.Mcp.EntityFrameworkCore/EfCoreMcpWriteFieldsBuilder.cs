@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.Resources;
 
-namespace StellarAdmin.Mcp;
+namespace StellarAdmin.Mcp.EntityFrameworkCore;
 
 /// <summary>
 ///     Configures the writable fields exposed for an MCP create or update operation on an EF Core resource.

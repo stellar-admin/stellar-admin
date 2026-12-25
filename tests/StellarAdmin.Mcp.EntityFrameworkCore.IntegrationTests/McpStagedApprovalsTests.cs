@@ -13,9 +13,10 @@ using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Mcp;
+using StellarAdmin.Mcp.EntityFrameworkCore;
 using StellarAdmin.Resources;
 
-namespace StellarAdmin.Mcp.IntegrationTests;
+namespace StellarAdmin.Mcp.EntityFrameworkCore.IntegrationTests;
 
 public partial class McpStagedApprovalsTests : IAsyncDisposable
 {
@@ -44,7 +45,13 @@ public partial class McpStagedApprovalsTests : IAsyncDisposable
         // Act
         var listResponse = await SendRpcAsync(
             _client,
-            new { jsonrpc = "2.0", id = 1, method = "tools/list", @params = new { } }
+            new
+            {
+                jsonrpc = "2.0",
+                id = 1,
+                method = "tools/list",
+                @params = new { },
+            }
         );
         var describeResponse = await CallToolAsync(
             _client,
@@ -91,7 +98,12 @@ public partial class McpStagedApprovalsTests : IAsyncDisposable
         var missingReason = await CallToolAsync(
             _client,
             "update_record",
-            new { resource = "approval-products", key = "1", values = new { price = 150.00 } }
+            new
+            {
+                resource = "approval-products",
+                key = "1",
+                values = new { price = 150.00 },
+            }
         );
         var missingReasonPayload = ParseToolPayload(missingReason, out var missingIsError);
 
@@ -451,7 +463,9 @@ public partial class McpStagedApprovalsTests : IAsyncDisposable
         connection.Open();
         var (app, client) = CreateHost(
             connection,
-            mcp => mcp.ResolveClient = http => http.Request.Headers["X-Verified-Client"].FirstOrDefault()
+            mcp =>
+                mcp.ResolveClient = http =>
+                    http.Request.Headers["X-Verified-Client"].FirstOrDefault()
         );
         await using var _ = app;
         using var __ = client;
@@ -569,8 +583,18 @@ public partial class McpStagedApprovalsTests : IAsyncDisposable
             var db = scope.ServiceProvider.GetRequiredService<ApprovalsTestDbContext>();
             db.Database.EnsureCreated();
             db.Products.AddRange(
-                new ApprovalProduct { Id = 1, Name = "Alpha Lamp", Price = 100.00m },
-                new ApprovalProduct { Id = 2, Name = "Beta Stand", Price = 50.00m }
+                new ApprovalProduct
+                {
+                    Id = 1,
+                    Name = "Alpha Lamp",
+                    Price = 100.00m,
+                },
+                new ApprovalProduct
+                {
+                    Id = 2,
+                    Name = "Beta Stand",
+                    Price = 50.00m,
+                }
             );
             db.SaveChanges();
         }

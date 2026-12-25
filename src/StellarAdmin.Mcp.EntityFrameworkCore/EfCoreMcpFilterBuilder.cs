@@ -3,7 +3,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json;
 
-namespace StellarAdmin.Mcp;
+namespace StellarAdmin.Mcp.EntityFrameworkCore;
 
 internal static class EfCoreMcpFilterBuilder
 {
@@ -92,7 +92,10 @@ internal static class EfCoreMcpFilterBuilder
 
         if (normalizedOp == "isNull")
         {
-            if (value is null || value.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+            if (
+                value is null
+                || value.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False)
+            )
             {
                 return McpToolOutcome<Expression<Func<TEntity, bool>>>.Fail(
                     "invalid_filter_value",

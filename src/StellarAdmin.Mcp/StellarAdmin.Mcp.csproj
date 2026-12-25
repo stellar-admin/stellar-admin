@@ -12,9 +12,10 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" />
     <ProjectReference Include="../StellarAdmin/StellarAdmin.csproj" />
-    <ProjectReference Include="../StellarAdmin.EntityFrameworkCore/StellarAdmin.EntityFrameworkCore.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="StellarAdmin.Mcp.EntityFrameworkCore" />
+    <InternalsVisibleTo Include="StellarAdmin.Mcp.EntityFrameworkCore.IntegrationTests" />
     <InternalsVisibleTo Include="StellarAdmin.Mcp.IntegrationTests" />
   </ItemGroup>
 </Project>

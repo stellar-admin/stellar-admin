@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Resources;
 
-namespace StellarAdmin.Mcp;
+namespace StellarAdmin.Mcp.EntityFrameworkCore;
 
 internal static class EfCoreMcpWriteBinder
 {
@@ -261,10 +261,11 @@ internal static class EfCoreMcpWriteBinder
         }
 
         var targetClrType = field.TargetEntityType!.ClrType;
-        var task = (Task<(List<object> Entities, List<string> MissingKeys)>)
-            LoadRelatedMethod
-                .MakeGenericMethod(targetClrType)
-                .Invoke(null, [db, keys, cancellationToken])!;
+        var task =
+            (Task<(List<object> Entities, List<string> MissingKeys)>)
+                LoadRelatedMethod
+                    .MakeGenericMethod(targetClrType)
+                    .Invoke(null, [db, keys, cancellationToken])!;
         var (relatedEntities, missingKeys) = await task;
 
         if (missingKeys.Count > 0)
@@ -317,7 +318,10 @@ internal static class EfCoreMcpWriteBinder
         return null;
     }
 
-    private static async Task<(List<object> Entities, List<string> MissingKeys)> LoadRelatedEntitiesAsync<TTarget>(
+    private static async Task<(
+        List<object> Entities,
+        List<string> MissingKeys
+    )> LoadRelatedEntitiesAsync<TTarget>(
         DbContext db,
         IReadOnlyList<string> keys,
         CancellationToken cancellationToken

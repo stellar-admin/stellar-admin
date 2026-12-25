@@ -11,21 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference
-      Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore"
-      Version="10.0.11"
-    />
-    <PackageReference
-      Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore"
-      Version="10.0.11"
-    />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.11" />
-    <PackageReference
-      Include="Microsoft.EntityFrameworkCore.Design"
-      Version="10.0.11"
-      PrivateAssets="all"
-    />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11" PrivateAssets="all" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.11" />
     <PackageReference Include="OpenIddict.AspNetCore" Version="7.10.1" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore" Version="7.10.1" />
@@ -35,6 +25,7 @@
     <ProjectReference Include="..\..\src\StellarAdmin\StellarAdmin.csproj" />
     <ProjectReference Include="..\..\src\StellarAdmin.EntityFrameworkCore\StellarAdmin.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\..\src\StellarAdmin.Mcp\StellarAdmin.Mcp.csproj" />
+    <ProjectReference Include="..\..\src\StellarAdmin.Mcp.EntityFrameworkCore\StellarAdmin.Mcp.EntityFrameworkCore.csproj" />
   </ItemGroup>
 
   <!-- Client -->

@@ -13,8 +13,9 @@ using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Mcp;
+using StellarAdmin.Mcp.EntityFrameworkCore;
 
-namespace StellarAdmin.Mcp.IntegrationTests;
+namespace StellarAdmin.Mcp.EntityFrameworkCore.IntegrationTests;
 
 public partial class McpResourceEventsTests
 {
@@ -118,7 +119,11 @@ public partial class McpResourceEventsTests
             await CallToolAsync(
                 client,
                 "create_record",
-                new { resource = "event-items", values = new { name = "  Staged  ", price = 50.00 } }
+                new
+                {
+                    resource = "event-items",
+                    values = new { name = "  Staged  ", price = 50.00 },
+                }
             ),
             out var createError
         );
@@ -148,9 +153,15 @@ public partial class McpResourceEventsTests
         await Assert.That(createError).IsFalse();
         await Assert.That(updateError).IsFalse();
         await Assert.That(deleteError).IsFalse();
-        await Assert.That(stagedCreate.GetProperty("status").GetString()).IsEqualTo("pending_approval");
-        await Assert.That(stagedUpdate.GetProperty("status").GetString()).IsEqualTo("pending_approval");
-        await Assert.That(stagedDelete.GetProperty("status").GetString()).IsEqualTo("pending_approval");
+        await Assert
+            .That(stagedCreate.GetProperty("status").GetString())
+            .IsEqualTo("pending_approval");
+        await Assert
+            .That(stagedUpdate.GetProperty("status").GetString())
+            .IsEqualTo("pending_approval");
+        await Assert
+            .That(stagedDelete.GetProperty("status").GetString())
+            .IsEqualTo("pending_approval");
         await Assert.That(log).IsEmpty();
 
         // Act - approve the staged create in the Admin Panel
@@ -211,7 +222,9 @@ public partial class McpResourceEventsTests
                     events.OnUpdating = (context, _) =>
                     {
                         log.Add("resource:updating");
-                        var originalPrice = context.Entry.Property(item => item.Price).OriginalValue;
+                        var originalPrice = context
+                            .Entry.Property(item => item.Price)
+                            .OriginalValue;
                         if (originalPrice > 0 && context.Entity.Price < originalPrice / 2m)
                         {
                             context.Fail(item => item.Price, "Price cannot drop by more than 50%.");
@@ -298,7 +311,14 @@ public partial class McpResourceEventsTests
         {
             var db = scope.ServiceProvider.GetRequiredService<EventsTestDbContext>();
             db.Database.EnsureCreated();
-            db.Items.Add(new EventItem { Id = 1, Name = "Seeded", Price = 100.00m });
+            db.Items.Add(
+                new EventItem
+                {
+                    Id = 1,
+                    Name = "Seeded",
+                    Price = 100.00m,
+                }
+            );
             db.SaveChanges();
         }
 

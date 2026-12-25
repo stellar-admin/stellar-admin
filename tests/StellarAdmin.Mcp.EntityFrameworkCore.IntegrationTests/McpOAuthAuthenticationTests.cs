@@ -19,8 +19,9 @@ using ModelContextProtocol.AspNetCore.Authentication;
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Mcp;
+using StellarAdmin.Mcp.EntityFrameworkCore;
 
-namespace StellarAdmin.Mcp.IntegrationTests;
+namespace StellarAdmin.Mcp.EntityFrameworkCore.IntegrationTests;
 
 public class McpOAuthAuthenticationTests
 {
@@ -50,15 +51,11 @@ public class McpOAuthAuthenticationTests
         );
         await Assert.That(wwwAuthenticate).Contains("Bearer");
         await Assert.That(wwwAuthenticate).Contains("resource_metadata=");
-        await Assert
-            .That(wwwAuthenticate)
-            .Contains("/.well-known/oauth-protected-resource");
+        await Assert.That(wwwAuthenticate).Contains("/.well-known/oauth-protected-resource");
 
         // Cookie auth remains unaffected for browser UI endpoints
         await Assert.That(uiResponse.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
-        await Assert
-            .That(uiResponse.Headers.Location?.ToString())
-            .Contains("/Account/Login");
+        await Assert.That(uiResponse.Headers.Location?.ToString()).Contains("/Account/Login");
     }
 
     [Test]
@@ -84,15 +81,13 @@ public class McpOAuthAuthenticationTests
             .That(root.GetProperty("resource").GetString())
             .IsEqualTo("http://localhost/admin/mcp");
 
-        var authServers = root
-            .GetProperty("authorization_servers")
+        var authServers = root.GetProperty("authorization_servers")
             .EnumerateArray()
             .Select(e => e.GetString())
             .ToArray();
         await Assert.That(authServers).Contains("https://idp.example.test");
 
-        var scopes = root
-            .GetProperty("scopes_supported")
+        var scopes = root.GetProperty("scopes_supported")
             .EnumerateArray()
             .Select(e => e.GetString())
             .ToArray();
@@ -156,9 +151,7 @@ public class McpOAuthAuthenticationTests
         );
         builder.WebHost.UseTestServer();
 
-        builder.Services.AddDbContext<OAuthTestDbContext>(options =>
-            options.UseSqlite(connection)
-        );
+        builder.Services.AddDbContext<OAuthTestDbContext>(options => options.UseSqlite(connection));
 
         builder
             .Services.AddAuthentication(options =>
@@ -247,11 +240,9 @@ public class McpOAuthAuthenticationTests
         app.UseAuthentication();
         app.UseAuthorization();
 
-        app.MapGet("/admin/ui-protected", () => Results.Ok("secret-ui"))
-            .RequireAuthorization();
+        app.MapGet("/admin/ui-protected", () => Results.Ok("secret-ui")).RequireAuthorization();
 
-        app.MapStellarAdminMcp("/admin/mcp")
-            .RequireAuthorization(McpAgentPolicy);
+        app.MapStellarAdminMcp("/admin/mcp").RequireAuthorization(McpAgentPolicy);
 
         using (var scope = app.Services.CreateScope())
         {
@@ -307,8 +298,7 @@ public class McpOAuthAuthenticationTests
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
         var rpc = await ParseJsonRpcResultAsync(response);
 
-        return rpc
-            .GetProperty("tools")
+        return rpc.GetProperty("tools")
             .EnumerateArray()
             .Select(t => t.GetProperty("name").GetString()!)
             .ToArray();
@@ -343,8 +333,7 @@ public class McpOAuthAuthenticationTests
         string json;
         if (response.Content.Headers.ContentType?.MediaType == "text/event-stream")
         {
-            var dataLine = body
-                .Split('\n')
+            var dataLine = body.Split('\n')
                 .First(l => l.StartsWith("data:", StringComparison.Ordinal));
             json = dataLine["data:".Length..].Trim();
         }

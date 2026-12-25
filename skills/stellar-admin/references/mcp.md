@@ -1,8 +1,8 @@
-# MCP server (`StellarAdmin.Mcp`)
+# MCP server (`StellarAdmin.Mcp` and `StellarAdmin.Mcp.EntityFrameworkCore`)
 
-`StellarAdmin.Mcp` exposes registered Entity Framework Core resources over a Streamable HTTP Model Context Protocol (MCP) endpoint. Resources are not exposed until you opt them in with `EnableMcp()`, and every opted-in resource is read-only until you explicitly enable `AllowCreate`, `AllowEdit` or `AllowDelete`.
+`StellarAdmin.Mcp` hosts the Streamable HTTP Model Context Protocol (MCP) server and staged Approvals UI, and `StellarAdmin.Mcp.EntityFrameworkCore` exposes registered Entity Framework Core resources over that endpoint. Resources are not exposed until you opt them in with `EnableMcp()`, and every opted-in resource is read-only until you explicitly enable `AllowCreate`, `AllowEdit` or `AllowDelete`.
 
-Install package `StellarAdmin.Mcp` alongside `StellarAdmin` and `StellarAdmin.EntityFrameworkCore`.
+Install package `StellarAdmin.Mcp.EntityFrameworkCore` alongside `StellarAdmin` and `StellarAdmin.EntityFrameworkCore` (it brings in `StellarAdmin.Mcp` transitively). Install `StellarAdmin.Mcp` alone when you do not use Entity Framework Core.
 
 ## Register and map
 
@@ -10,6 +10,7 @@ Install package `StellarAdmin.Mcp` alongside `StellarAdmin` and `StellarAdmin.En
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Mcp;
+using StellarAdmin.Mcp.EntityFrameworkCore;
 
 builder.Services.AddStellarAdmin(admin =>
 {

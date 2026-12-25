@@ -16,7 +16,7 @@ using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Resources;
 using StellarAdmin.Resources.Options;
 
-namespace StellarAdmin.Mcp;
+namespace StellarAdmin.Mcp.EntityFrameworkCore;
 
 internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     IServiceProvider services,
@@ -110,7 +110,11 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
         var canCreate =
             _mcpOptions.Create is { } create
-            && await AuthorizeMetadataAsync(create.AuthorizationMetadata, user, authorizationService);
+            && await AuthorizeMetadataAsync(
+                create.AuthorizationMetadata,
+                user,
+                authorizationService
+            );
 
         var canUpdate =
             _mcpOptions.Edit is { } edit
@@ -118,7 +122,11 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
         var canDelete =
             _mcpOptions.Delete is { } delete
-            && await AuthorizeMetadataAsync(delete.AuthorizationMetadata, user, authorizationService);
+            && await AuthorizeMetadataAsync(
+                delete.AuthorizationMetadata,
+                user,
+                authorizationService
+            );
 
         return new(Read: true, Create: canCreate, Update: canUpdate, Delete: canDelete);
     }
@@ -162,7 +170,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 f.EnumValues,
                 f.ReferenceResourceSlug,
                 f.Filterable,
-                f.Filterable ? EfCoreMcpFilterBuilder.GetAllowedOperators(f.ClrType, f.IsNullable) : [],
+                f.Filterable
+                    ? EfCoreMcpFilterBuilder.GetAllowedOperators(f.ClrType, f.IsNullable)
+                    : [],
                 f.Sortable
             ))
             .ToArray();
@@ -763,7 +773,11 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         catch (DbUpdateException exception)
         {
             Db.ChangeTracker.Clear();
-            logger.LogWarning(exception, "The database refused to create {Entity}.", typeof(TEntity).Name);
+            logger.LogWarning(
+                exception,
+                "The database refused to create {Entity}.",
+                typeof(TEntity).Name
+            );
             return McpToolOutcome<McpMutationResult>.Fail(
                 "database_error",
                 $"The database refused to create the '{SingularLabel}' record. A unique constraint or foreign key may have been violated."
@@ -779,10 +793,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         {
             await RunPostSaveEventAsync(
                 () =>
-                    resourceEvents.CreatedAsync(
-                        new(Db, savedEntity, services),
-                        cancellationToken
-                    ),
+                    resourceEvents.CreatedAsync(new(Db, savedEntity, services), cancellationToken),
                 "created",
                 cancellationToken
             );
@@ -923,7 +934,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 baseQuery = baseQuery.Include(collectionField.PropertyPath);
             }
 
-            var original = await baseQuery.AsNoTracking().FirstOrDefaultAsync(keyPredicate, cancellationToken);
+            var original = await baseQuery
+                .AsNoTracking()
+                .FirstOrDefaultAsync(keyPredicate, cancellationToken);
             if (original is null)
             {
                 return McpToolOutcome<McpMutationResult>.Fail(
@@ -1002,7 +1015,11 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 var beforeDisplay = FormatWriteFieldValue(original, field, forDisplay: true);
                 var afterDisplay = FormatWriteFieldValue(entity, field, forDisplay: true);
                 diffs.Add(new(field.JsonName, beforeDisplay, afterDisplay, field.Label));
-                snapshot[field.JsonName] = FormatWriteFieldValue(original, field, forDisplay: false);
+                snapshot[field.JsonName] = FormatWriteFieldValue(
+                    original,
+                    field,
+                    forDisplay: false
+                );
             }
 
             var recordKey = GetKey(original) ?? key;
@@ -1066,7 +1083,11 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                         ct
                     );
 
-                    foreach (var collectionField in writeFields.Where(f => f.TargetEntityType is not null))
+                    foreach (
+                        var collectionField in writeFields.Where(f =>
+                            f.TargetEntityType is not null
+                        )
+                    )
                     {
                         query = query.Include(collectionField.PropertyPath);
                     }
@@ -1206,10 +1227,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         {
             await RunPostSaveEventAsync(
                 () =>
-                    resourceEvents.UpdatedAsync(
-                        new(Db, savedEntity, services),
-                        cancellationToken
-                    ),
+                    resourceEvents.UpdatedAsync(new(Db, savedEntity, services), cancellationToken),
                 "updated",
                 cancellationToken
             );
@@ -1524,7 +1542,11 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         if (resourceEvents is not null)
         {
             await RunPostSaveEventAsync(
-                () => resourceEvents.DeletedAsync(new(Db, deletedEntity, services), cancellationToken),
+                () =>
+                    resourceEvents.DeletedAsync(
+                        new(Db, deletedEntity, services),
+                        cancellationToken
+                    ),
                 "deleted",
                 cancellationToken
             );
@@ -1676,7 +1698,13 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             return new(false, false, []);
         }
 
-        if (!EfCoreResourceKey.TryCreatePredicate<TEntity>(Db, request.RecordKey, out var keyPredicate))
+        if (
+            !EfCoreResourceKey.TryCreatePredicate<TEntity>(
+                Db,
+                request.RecordKey,
+                out var keyPredicate
+            )
+        )
         {
             return new(true, true, []);
         }
@@ -1825,11 +1853,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         );
     }
 
-    private string? FormatWriteFieldValue(
-        TEntity entity,
-        ResolvedWriteField field,
-        bool forDisplay
-    )
+    private string? FormatWriteFieldValue(TEntity entity, ResolvedWriteField field, bool forDisplay)
     {
         var value = ReadPropertyPath(entity, field.Properties);
         var leaf = field.Properties[^1];
@@ -1863,7 +1887,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             return string.IsNullOrWhiteSpace(title) ? value.ToString() : title;
         }
 
-        if (field.Kind == FieldKind.CollectionReference && value is IEnumerable collection and not string)
+        if (
+            field.Kind == FieldKind.CollectionReference
+            && value is IEnumerable collection and not string
+        )
         {
             var items = new List<string>();
             foreach (var item in collection)
@@ -1874,7 +1901,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 }
 
                 var title = references.FormatTitle(item);
-                items.Add(string.IsNullOrWhiteSpace(title) ? item.ToString() ?? string.Empty : title);
+                items.Add(
+                    string.IsNullOrWhiteSpace(title) ? item.ToString() ?? string.Empty : title
+                );
             }
 
             return items.Count == 0 ? "[]" : string.Join(", ", items);
@@ -2386,8 +2415,8 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             }
 
             if (
-                EfCorePropertyPaths.FindDisplayIncludePath(entityType, field.Properties)
-                is { } includePath
+                EfCorePropertyPaths.FindDisplayIncludePath(entityType, field.Properties) is
+                { } includePath
             )
             {
                 includes.Add(includePath);
@@ -2566,7 +2595,8 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 {
                     Description = opts.Description,
                     Filterable =
-                        existing.Kind == FieldKind.Scalar && (opts.Filterable ?? existing.Filterable),
+                        existing.Kind == FieldKind.Scalar
+                        && (opts.Filterable ?? existing.Filterable),
                     Sortable =
                         existing.Kind == FieldKind.Scalar && (opts.Sortable ?? existing.Sortable),
                 };
@@ -2700,7 +2730,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         var efProp = current.FindProperty(leaf.Name);
         var isPropNullable =
             efProp?.IsNullable
-            ?? (!leaf.PropertyType.IsValueType || Nullable.GetUnderlyingType(leaf.PropertyType) is not null);
+            ?? (
+                !leaf.PropertyType.IsValueType
+                || Nullable.GetUnderlyingType(leaf.PropertyType) is not null
+            );
 
         return CreateScalarField(properties, isPropNullable, configure);
     }
@@ -2790,7 +2823,12 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             return ("boolean", null);
         }
 
-        if (type == typeof(int) || type == typeof(long) || type == typeof(short) || type == typeof(byte))
+        if (
+            type == typeof(int)
+            || type == typeof(long)
+            || type == typeof(short)
+            || type == typeof(byte)
+        )
         {
             return ("integer", null);
         }
@@ -2823,7 +2861,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         return ("string", null);
     }
 
-    private (IReadOnlyList<EfCoreMcpScope<TEntity>> Scopes, string? DefaultScope) GetEffectiveScopes()
+    private (
+        IReadOnlyList<EfCoreMcpScope<TEntity>> Scopes,
+        string? DefaultScope
+    ) GetEffectiveScopes()
     {
         if (_mcpOptions.ScopesDisabled)
         {
