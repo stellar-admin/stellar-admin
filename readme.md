@@ -95,9 +95,9 @@ Published skills live in `stellar-admin/skills` and track released NuGet package
 
 ## Resource and admin packages
 
-This repository also contains `StellarAdmin` (the admin panel: admin shell and resource screens) and `StellarAdmin.EntityFrameworkCore` (EF Core resources). Both are MIT licensed. Register the admin panel with `AddStellarAdmin(admin => ...)` and map it with `MapStellarAdmin()`; it registers StellarAdmin.UI itself, and `admin.ConfigureUI(...)` configures it. The AdminPlayground demonstrates Identity user and role management through ordinary resources. There is no paid tier.
+This repository also contains `StellarAdmin` (the admin panel: admin shell and resource screens), `StellarAdmin.EntityFrameworkCore` (EF Core resources), `StellarAdmin.Mcp` (Streamable HTTP MCP server and staged Approvals UI), and `StellarAdmin.Mcp.EntityFrameworkCore` (exposing EF Core resources over MCP). All packages are MIT licensed. Register the admin panel with `AddStellarAdmin(admin => ...)` and map it with `MapStellarAdmin()`. It registers StellarAdmin.UI itself, and `admin.ConfigureUI(...)` configures it. The AdminPlayground demonstrates Identity user and role management through ordinary resources as well as MCP endpoints and staged approvals. There is no paid tier.
 
-The full solution includes a unified `docs/DocsSamples` app, the website demo exporter, AdminPlayground, and the admin panel and EF Core resource integration tests.
+The full solution includes a unified `docs/DocsSamples` app, the website demo exporter, AdminPlayground, and the admin panel, EF Core, and MCP integration tests.
 
 ## Contributing
 

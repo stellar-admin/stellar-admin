@@ -16,7 +16,7 @@ For TUnit, follow the [official console-project setup](https://tunit.dev/docs/ge
 
 ## Public API changes
 
-The three packaged projects use PublicApiAnalyzers. Each lists its public API in `PublicAPI.Shipped.txt` (what a released package contains) and `PublicAPI.Unshipped.txt` (changes since then). Adding, removing or changing a public member fails the build with RS0016 or RS0017 until the list is updated. Update it from the repository root, with the project whose API changed:
+The five packaged projects use PublicApiAnalyzers. Each lists its public API in `PublicAPI.Shipped.txt` (what a released package contains) and `PublicAPI.Unshipped.txt` (changes since then). Adding, removing or changing a public member fails the build with RS0016 or RS0017 until the list is updated. Update it from the repository root, with the project whose API changed:
 
 ```bash
 dotnet format analyzers src/StellarAdmin/StellarAdmin.csproj --diagnostics RS0016 --severity error

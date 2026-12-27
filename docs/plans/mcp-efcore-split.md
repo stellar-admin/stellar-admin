@@ -1,6 +1,6 @@
 # Split EF Core out of StellarAdmin.Mcp
 
-Status: done (2026-12-23). Extracted the Entity Framework Core MCP resource integration from `StellarAdmin.Mcp` into `StellarAdmin.Mcp.EntityFrameworkCore` under namespace `StellarAdmin.Mcp.EntityFrameworkCore`, split integration tests, and updated release tooling, consumer skills, and website docs. The product-to-product `InternalsVisibleTo` audit remains a follow-up.
+Status: done (2026-12-23, follow-up updated 2026-12-27). Extracted the Entity Framework Core MCP resource integration from `StellarAdmin.Mcp` into `StellarAdmin.Mcp.EntityFrameworkCore` under namespace `StellarAdmin.Mcp.EntityFrameworkCore`, split integration tests, and updated release tooling, consumer skills, and website docs. The product-to-product `InternalsVisibleTo` audit removed 3 of the 6 grants (`45ad99a2`), leaving 3 intentionally kept for now.
 
 ## Goal and motivation
 
@@ -117,13 +117,16 @@ Consumers using EF Core install `StellarAdmin.Mcp.EntityFrameworkCore`, which tr
 - `build/skill-validation` (`npm test`, `npm run check`, `npm run check:export`) — 18/18 tests passed, 4 consumer skills / 105 Markdown files validated.
 - Website (`../website`): `pnpm lint`, `pnpm types:check`, and `pnpm build` — all passed.
 
-## Follow-up: eliminate product-to-product `InternalsVisibleTo`
+## Follow-up: product-to-product `InternalsVisibleTo` audit (completed 2026-12-27)
 
-During this split, product-to-product `InternalsVisibleTo` grants remain temporarily so the package extraction stays small and low-risk. As a dedicated follow-up before v1.0, audit every cross-package `InternalsVisibleTo` between product assemblies so first-party extension packages use the same supported extensibility seams that third-party packages and host applications can use:
+An IL audit of all 6 product-to-product `InternalsVisibleTo` grants (excluding test-project grants) removed 3 grants in commit `45ad99a2` (verified with a Release build at 0 warnings/errors and 2,799/2,799 tests passing):
 
-- `StellarAdmin.UI` → `StellarAdmin`
-- `StellarAdmin` → `StellarAdmin.EntityFrameworkCore`, `StellarAdmin.Mcp`, `StellarAdmin.Mcp.EntityFrameworkCore`
-- `StellarAdmin.EntityFrameworkCore` → `StellarAdmin.Mcp.EntityFrameworkCore`
-- `StellarAdmin.Mcp` → `StellarAdmin.Mcp.EntityFrameworkCore`
+- **Removed `StellarAdmin.UI` → `StellarAdmin`:** Moved `DisplayNames`, `GridTiers`, and `ResponsiveGrid` into `src/Shared/` alongside `ComputedValue` (linked into both projects) and added an internal `FormSectionLayoutExtensions` in `StellarAdmin`. Also removed `StellarAdmin.UI` → `StellarAdmin.Tests` to avoid `CS0433` on `GridTiers`.
+- **Removed `StellarAdmin` → `StellarAdmin.Mcp`:** Promoted `StellarAdminBuilder.AddController(Type, string)` to `public` with `[EditorBrowsable(EditorBrowsableState.Never)]` and moved `EnumMemberLabel` and `ResourcePropertyPath` into `src/Shared/`.
+- **Removed `StellarAdmin` → `StellarAdmin.Mcp.EntityFrameworkCore`:** Added public `ResourceRegistry`, `ResourceDescriptor`, and `ResourceValidator` in `StellarAdmin.Resources`, promoted `ResourceReferences.FormatTitle(object)` to `public`, and promoted `ResourceBuilderBase<TResource, TBuilder>.Services` to `public` with `[EditorBrowsable(EditorBrowsableState.Never)]`. Switching `EfCoreMcpResourceAdapter` to `ResourceRegistry` also fixed panel-wide `admin.RequireAuthorization(...)` propagation to MCP.
 
-Each internal access should be resolved by either promoting a clean public extensibility contract (for example, `IResourceRegistry` / `ResourceDescriptor`, `IMcpResourceAdapter` or its public equivalent, and builder service registration hooks), moving tightly coupled helpers to the owning package, or intentionally keeping only test-project `InternalsVisibleTo` grants.
+Three tightly paired product-to-product grants remain intentionally kept for now:
+
+- `StellarAdmin.Mcp` → `StellarAdmin.Mcp.EntityFrameworkCore` (deferred until generic `ResourceBuilder<TResource>.EnableMcp(...)` validates `IMcpResourceAdapter` before freezing its ~20 internal DTOs).
+- `StellarAdmin` → `StellarAdmin.EntityFrameworkCore` (~57 internal builder, options, and loader hooks intentionally kept internal in [v1-readiness-review.md](v1-readiness-review.md) item 1.2).
+- `StellarAdmin.EntityFrameworkCore` → `StellarAdmin.Mcp.EntityFrameworkCore` (tightly paired first-party EF Core siblings).
