@@ -36,11 +36,12 @@
 
   <ItemGroup>
     <Compile Include="../Shared/ComputedValue.cs" Link="Shared/ComputedValue.cs" />
+    <Compile Include="../Shared/DisplayNames.cs" Link="Shared/DisplayNames.cs" />
+    <Compile Include="../Shared/GridTiers.cs" Link="Shared/GridTiers.cs" />
+    <Compile Include="../Shared/ResponsiveGrid.cs" Link="Shared/ResponsiveGrid.cs" />
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="StellarAdmin" />
-    <InternalsVisibleTo Include="StellarAdmin.Tests" />
     <InternalsVisibleTo Include="StellarAdmin.UI.Tests" />
   </ItemGroup>
 

@@ -57,7 +57,18 @@ public sealed class StellarAdminBuilder
         return this;
     }
 
-    internal StellarAdminBuilder AddController(Type controllerType, string controllerName)
+    /// <summary>
+    ///     Registers a controller and its assembly's views under the admin panel.
+    /// </summary>
+    /// <param name="controllerType">The controller type to register.</param>
+    /// <param name="controllerName">The route segment name for the controller.</param>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="controllerType" /> or <paramref name="controllerName" /> is
+    ///     <see langword="null" />.
+    /// </exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public StellarAdminBuilder AddController(Type controllerType, string controllerName)
     {
         ArgumentNullException.ThrowIfNull(controllerType);
         ArgumentNullException.ThrowIfNull(controllerName);

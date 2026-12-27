@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +32,12 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
     }
 
     /// <summary>
+    ///     Gets the services that the resource is added to.
+    /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public IServiceCollection Services { get; }
+
+    /// <summary>
     ///     Sets the singular resource label.
     /// </summary>
     /// <value>
@@ -43,8 +50,6 @@ public abstract class ResourceBuilderBase<TResource, TBuilder>
                 options.SingularLabel = value
             );
     }
-
-    internal IServiceCollection Services { get; }
 
     internal ResourceBuilderBase(IServiceCollection services) => Services = services;
 

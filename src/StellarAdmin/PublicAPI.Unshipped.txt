@@ -412,6 +412,7 @@ StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.Require
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.RequireAuthorization(System.Action<Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder!>! configurePolicy) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.RequireAuthorization(params Microsoft.AspNetCore.Authorization.IAuthorizeData![]! authorizeData) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.RequireAuthorization(params string![]! policyNames) -> TBuilder!
+StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.SidebarItem(System.Action<StellarAdmin.Resources.Builders.ResourceSidebarItemBuilder!>! configure) -> TBuilder!
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.SingularLabel.set -> void
 StellarAdmin.Resources.Builders.ResourceBuilderBase<TResource, TBuilder>.Summary(System.Action<StellarAdmin.Resources.Builders.ResourceSummaryBuilder<TResource>!>! configure) -> TBuilder!
@@ -1969,6 +1970,10 @@ StellarAdmin.Resources.ResourceDataLayoutModel<TItem>.GetIndexUrl(object? values
 StellarAdmin.Resources.ResourceDataLayoutModel<TItem>.GetViewUrl(TItem item) -> string?
 StellarAdmin.Resources.ResourceDataLayoutModel<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
 StellarAdmin.Resources.ResourceDataLayoutModel<TItem>.Request.get -> StellarAdmin.Resources.ResourceListRequest!
+StellarAdmin.Resources.ResourceDescriptor
+StellarAdmin.Resources.ResourceDescriptor.GetAuthorizationMetadata(System.IServiceProvider! services) -> System.Collections.Generic.IReadOnlyList<object!>!
+StellarAdmin.Resources.ResourceDescriptor.ResourceType.get -> System.Type!
+StellarAdmin.Resources.ResourceDescriptor.Slug.get -> string!
 StellarAdmin.Resources.ResourceLabelContext
 StellarAdmin.Resources.ResourceLabelContext.PluralLabel.get -> string!
 StellarAdmin.Resources.ResourceLabelContext.ResourceLabelContext(string! singularLabel, string! pluralLabel) -> void
@@ -2015,7 +2020,14 @@ StellarAdmin.Resources.ResourcePaging.PageSize.get -> int
 StellarAdmin.Resources.ResourcePaging.PageSize.init -> void
 StellarAdmin.Resources.ResourcePaging.ResourcePaging(int Page, int PageSize) -> void
 StellarAdmin.Resources.ResourceReferences
+StellarAdmin.Resources.ResourceReferences.FormatTitle(object! record) -> string?
 StellarAdmin.Resources.ResourceReferences.GetItems(StellarAdmin.Resources.Editors.ReferencedResource! resource) -> StellarAdmin.Resources.Editors.ResourceReferenceItems?
+StellarAdmin.Resources.ResourceRegistry
+StellarAdmin.Resources.ResourceRegistry.Find(System.Type! resourceType) -> StellarAdmin.Resources.ResourceDescriptor?
+StellarAdmin.Resources.ResourceRegistry.Find<TResource>() -> StellarAdmin.Resources.ResourceDescriptor?
+StellarAdmin.Resources.ResourceRegistry.GetAuthorizationMetadata(System.Type! resourceType, System.IServiceProvider! services) -> System.Collections.Generic.IReadOnlyList<object!>!
+StellarAdmin.Resources.ResourceRegistry.GetAuthorizationMetadata<TResource>(System.IServiceProvider! services) -> System.Collections.Generic.IReadOnlyList<object!>!
+StellarAdmin.Resources.ResourceRegistry.Resources.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.ResourceDescriptor!>!
 StellarAdmin.Resources.ResourceRowDetailAccordionExpandMode
 StellarAdmin.Resources.ResourceRowDetailAccordionExpandMode.Multiple = 1 -> StellarAdmin.Resources.ResourceRowDetailAccordionExpandMode
 StellarAdmin.Resources.ResourceRowDetailAccordionExpandMode.Single = 0 -> StellarAdmin.Resources.ResourceRowDetailAccordionExpandMode
@@ -2059,6 +2071,8 @@ StellarAdmin.Resources.ResourceValidationOperation
 StellarAdmin.Resources.ResourceValidationOperation.Action = 2 -> StellarAdmin.Resources.ResourceValidationOperation
 StellarAdmin.Resources.ResourceValidationOperation.Create = 0 -> StellarAdmin.Resources.ResourceValidationOperation
 StellarAdmin.Resources.ResourceValidationOperation.Edit = 1 -> StellarAdmin.Resources.ResourceValidationOperation
+StellarAdmin.Resources.ResourceValidator
+StellarAdmin.Resources.ResourceValidator.ValidateAsync<TResource>(TResource record, StellarAdmin.Resources.ResourceValidationOperation operation, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.ResourceValidationError!>!>!
 StellarAdmin.Resources.TabsResourceRowDetailPanelLayout
 StellarAdmin.Resources.TabsResourceRowDetailPanelLayout.Style.get -> StellarAdmin.Resources.ResourceRowDetailTabStyle
 StellarAdmin.Sidebar.ActionUserMenuItem
@@ -2174,6 +2188,7 @@ StellarAdmin.Sidebar.WordmarkLayout.Center = 0 -> StellarAdmin.Sidebar.WordmarkL
 StellarAdmin.Sidebar.WordmarkLayout.Fill = 2 -> StellarAdmin.Sidebar.WordmarkLayout
 StellarAdmin.Sidebar.WordmarkLayout.Start = 1 -> StellarAdmin.Sidebar.WordmarkLayout
 StellarAdmin.StellarAdminBuilder
+StellarAdmin.StellarAdminBuilder.AddController(System.Type! controllerType, string! controllerName) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.AddScript(string! path) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.AddStylesheet(string! path) -> StellarAdmin.StellarAdminBuilder!
 StellarAdmin.StellarAdminBuilder.ConfigureBranding(System.Action<StellarAdmin.Sidebar.BrandingBuilder!>! configure) -> StellarAdmin.StellarAdminBuilder!

@@ -14,6 +14,10 @@
     <ProjectReference Include="../StellarAdmin/StellarAdmin.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../Shared/EnumMemberLabel.cs" Link="Shared/EnumMemberLabel.cs" />
+    <Compile Include="../Shared/ResourcePropertyPath.cs" Link="Shared/ResourcePropertyPath.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="StellarAdmin.Mcp.EntityFrameworkCore" />
     <InternalsVisibleTo Include="StellarAdmin.Mcp.EntityFrameworkCore.IntegrationTests" />
     <InternalsVisibleTo Include="StellarAdmin.Mcp.IntegrationTests" />

@@ -21,13 +21,13 @@ namespace StellarAdmin.Mcp.EntityFrameworkCore;
 internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     IServiceProvider services,
     EfCoreContexts contexts,
-    IOptions<StellarAdminOptions> adminOptions,
     IOptions<StellarAdminMcpOptions> mcpGlobalOptions,
     IOptions<ResourceOptions<TEntity>> resourceOptions,
     IOptions<EfCoreResourceOptions<TEntity>> efCoreOptions,
     IOptions<EfCoreResourceMcpOptions<TEntity>> mcpOptions,
     ResourceReferences references,
-    IEnumerable<ResourceRegistration> registrations,
+    ResourceRegistry resourceRegistry,
+    ResourceValidator resourceValidator,
     IAuthorizationPolicyProvider policyProvider,
     IMcpApprovalStore approvalStore,
     ILogger<EfCoreMcpResourceAdapter<TEntity>> logger
@@ -36,12 +36,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 {
     private const string InMemoryProviderName = "Microsoft.EntityFrameworkCore.InMemory";
 
-    private readonly StellarAdminOptions _adminOptions = adminOptions.Value;
     private readonly EfCoreResourceOptions<TEntity> _efCoreOptions = efCoreOptions.Value;
     private readonly StellarAdminMcpOptions _mcpGlobalOptions = mcpGlobalOptions.Value;
     private readonly EfCoreResourceMcpOptions<TEntity> _mcpOptions = mcpOptions.Value;
     private readonly ResourceOptions<TEntity> _resourceOptions = resourceOptions.Value;
-    private readonly IReadOnlyList<ResourceRegistration> _registrations = [.. registrations];
 
     private IReadOnlyList<ResolvedWriteField>? _createFields;
     private DbContext? _db;
@@ -50,11 +48,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     private Func<TEntity, string?>? _titleFormatter;
 
     public string Slug =>
-        field ??=
-            _registrations
-                .FirstOrDefault(r => r.ResourceType == typeof(TEntity))
-                ?.ControllerName.ToLowerInvariant()
-            ?? typeof(TEntity).Name.ToLowerInvariant();
+        field ??= resourceRegistry.Find<TEntity>()?.Slug ?? typeof(TEntity).Name.ToLowerInvariant();
 
     public string SingularLabel => _resourceOptions.SingularLabel;
 
@@ -84,14 +78,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     )
     {
         var metadata = new List<object>();
-        metadata.AddRange(_adminOptions.AuthorizationMetadata);
-
-        var registration = _registrations.FirstOrDefault(r => r.ResourceType == typeof(TEntity));
-        if (registration is not null)
-        {
-            metadata.AddRange(registration.ResolveAuthorizationMetadata(services));
-        }
-
+        metadata.AddRange(resourceRegistry.GetAuthorizationMetadata<TEntity>(services));
         metadata.AddRange(_mcpOptions.AuthorizationMetadata);
 
         return await AuthorizeMetadataAsync(metadata, user, authorizationService);
@@ -2047,14 +2034,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     {
         var allErrors = EfCoreMcpWriteBinder.ValidateDataAnnotations(Db, entity, services);
 
-        var validatorErrors = await ResourceValidatorRunner.ValidateAsync<TEntity, TEntity>(
-            services,
-            entity,
+        var validatorErrors = await resourceValidator.ValidateAsync(
             entity,
             operation,
-            _resourceOptions.ValidatorTypes,
-            [],
-            null,
             cancellationToken
         );
 
@@ -2296,9 +2278,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         var opts = new McpWriteFieldOptions();
         configure?.Invoke(opts);
 
-        var targetSlug = _registrations
-            .FirstOrDefault(r => r.ResourceType == targetEntityType.ClrType)
-            ?.ControllerName.ToLowerInvariant();
+        var targetSlug = resourceRegistry.Find(targetEntityType.ClrType)?.Slug;
         var leaf = properties[^1];
         var path = ResourcePropertyPath.GetName(properties);
 
@@ -2365,9 +2345,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 .FirstOrDefault(f => f.Properties.Count == 1 && f.Properties[0] == efProp);
             if (fk is not null)
             {
-                referenceSlug = _registrations
-                    .FirstOrDefault(r => r.ResourceType == fk.PrincipalEntityType.ClrType)
-                    ?.ControllerName.ToLowerInvariant();
+                referenceSlug = resourceRegistry.Find(fk.PrincipalEntityType.ClrType)?.Slug;
             }
         }
 
@@ -2749,9 +2727,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         var opts = new McpFieldOptions();
         configure?.Invoke(opts);
 
-        var targetSlug = _registrations
-            .FirstOrDefault(r => r.ResourceType == targetClrType)
-            ?.ControllerName.ToLowerInvariant();
+        var targetSlug = resourceRegistry.Find(targetClrType)?.Slug;
 
         var leaf = properties[^1];
         var path = ResourcePropertyPath.GetName(properties);

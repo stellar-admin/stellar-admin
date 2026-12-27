@@ -18,9 +18,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/ComputedValue.cs" Link="Shared/ComputedValue.cs" />
+    <Compile Include="../Shared/DisplayNames.cs" Link="Shared/DisplayNames.cs" />
+    <Compile Include="../Shared/EnumMemberLabel.cs" Link="Shared/EnumMemberLabel.cs" />
+    <Compile Include="../Shared/GridTiers.cs" Link="Shared/GridTiers.cs" />
+    <Compile Include="../Shared/ResourcePropertyPath.cs" Link="Shared/ResourcePropertyPath.cs" />
+    <Compile Include="../Shared/ResponsiveGrid.cs" Link="Shared/ResponsiveGrid.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="StellarAdmin.EntityFrameworkCore" />
-    <InternalsVisibleTo Include="StellarAdmin.Mcp" />
-    <InternalsVisibleTo Include="StellarAdmin.Mcp.EntityFrameworkCore" />
     <InternalsVisibleTo Include="StellarAdmin.IntegrationTests" />
     <InternalsVisibleTo Include="StellarAdmin.Tests" />
   </ItemGroup>

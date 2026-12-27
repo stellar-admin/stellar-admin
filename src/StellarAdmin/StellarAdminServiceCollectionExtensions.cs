@@ -45,6 +45,11 @@ public static class StellarAdminServiceCollectionExtensions
             services.AddStellarAdminUI();
             services.TryAddSingleton<ConfigurationProblems>();
             services.TryAddSingleton(provider => new ResourceReferences(provider));
+            services.TryAddSingleton(provider => new ResourceRegistry(
+                provider.GetServices<ResourceRegistration>(),
+                provider.GetRequiredService<StellarAdminOptions>()
+            ));
+            services.TryAddScoped(provider => new ResourceValidator(provider));
             services.AddHostedService<ConfigurationProblemsLogger>();
             services.TryAddSingleton<BrandingResolver>();
             services.TryAddSingleton<UserMenuResolver>();
