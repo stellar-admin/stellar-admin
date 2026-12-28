@@ -429,5 +429,6 @@ internal sealed record ResolvedWriteField(
     IReadOnlyList<string>? EnumValues,
     string? ReferenceResourceSlug,
     IEntityType? TargetEntityType,
-    McpFieldConstraints? Constraints
+    McpFieldConstraints? Constraints,
+    Func<object, object?> Getter
 );

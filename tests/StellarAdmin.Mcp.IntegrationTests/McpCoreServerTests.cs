@@ -168,6 +168,38 @@ public class McpCoreServerTests
         await Assert.That(expiredList[0].Id).IsEqualTo(expired.Id);
     }
 
+    [Test]
+    public async Task AddMcp_InvokesConfigureOnce_AndHonorsEnableApprovalsUiFalse()
+    {
+        // Arrange
+        var configureCalls = 0;
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Services.AddControllersWithViews();
+        builder.Services.AddStellarAdmin(admin =>
+        {
+            admin.AddMcp(mcp =>
+            {
+                configureCalls++;
+                mcp.EnableApprovalsUi = false;
+            });
+        });
+
+        await using var app = builder.Build();
+        app.UseRouting();
+        app.MapStellarAdmin("/admin");
+        app.MapStellarAdminMcp("/admin/mcp");
+        await app.StartAsync();
+        using var client = app.GetTestClient();
+
+        // Act
+        using var inboxResponse = await client.GetAsync("/admin/approvals");
+
+        // Assert
+        await Assert.That(configureCalls).IsEqualTo(1);
+        await Assert.That(inboxResponse.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+    }
+
     private static async Task<WebApplication> CreateHostAsync()
     {
         var builder = WebApplication.CreateBuilder();

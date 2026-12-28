@@ -22,6 +22,7 @@ public static class EfCoreResourceMcpBuilderExtensions
         )
         {
             ArgumentNullException.ThrowIfNull(resource);
+            resource.Services.TryAddSingleton<EfCoreMcpMetadata<TEntity>>();
             resource.Services.TryAddEnumerable(
                 ServiceDescriptor.Scoped<IMcpResourceAdapter, EfCoreMcpResourceAdapter<TEntity>>()
             );

@@ -31,18 +31,10 @@ public static class StellarAdminMcpBuilderExtensions
             admin.Services.AddHttpContextAccessor();
             admin.Services.TryAddSingleton<IMcpApprovalStore, InMemoryMcpApprovalStore>();
 
-            var previewOptions = new StellarAdminMcpOptions();
-            if (configure is not null)
-            {
-                configure(new(admin.Services));
+            var builder = new StellarAdminMcpBuilder(admin.Services);
+            configure?.Invoke(builder);
 
-                var probe = new ServiceCollection();
-                configure(new(probe));
-                using var provider = probe.BuildServiceProvider();
-                previewOptions = provider.GetRequiredService<IOptions<StellarAdminMcpOptions>>().Value;
-            }
-
-            if (previewOptions.EnableApprovalsUi)
+            if (builder.EnableApprovalsUiValue)
             {
                 admin.AddController(typeof(ApprovalsController), "approvals");
                 admin.ConfigureSidebar(sidebar =>
@@ -52,9 +44,9 @@ public static class StellarAdminMcpBuilderExtensions
                         link =>
                         {
                             link.Icon = "shield-check";
-                            if (!string.IsNullOrWhiteSpace(previewOptions.ApprovalsSidebarGroup))
+                            if (!string.IsNullOrWhiteSpace(builder.ApprovalsSidebarGroupValue))
                             {
-                                link.Group = previewOptions.ApprovalsSidebarGroup;
+                                link.Group = builder.ApprovalsSidebarGroupValue;
                             }
                         }
                     )

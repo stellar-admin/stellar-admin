@@ -25,6 +25,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     IOptions<ResourceOptions<TEntity>> resourceOptions,
     IOptions<EfCoreResourceOptions<TEntity>> efCoreOptions,
     IOptions<EfCoreResourceMcpOptions<TEntity>> mcpOptions,
+    EfCoreMcpMetadata<TEntity> metadata,
     ResourceReferences references,
     ResourceRegistry resourceRegistry,
     ResourceValidator resourceValidator,
@@ -41,14 +42,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     private readonly EfCoreResourceMcpOptions<TEntity> _mcpOptions = mcpOptions.Value;
     private readonly ResourceOptions<TEntity> _resourceOptions = resourceOptions.Value;
 
-    private IReadOnlyList<ResolvedWriteField>? _createFields;
     private DbContext? _db;
-    private IReadOnlyList<ResolvedWriteField>? _editFields;
-    private IReadOnlyList<ResolvedField>? _fields;
-    private Func<TEntity, string?>? _titleFormatter;
 
-    public string Slug =>
-        field ??= resourceRegistry.Find<TEntity>()?.Slug ?? typeof(TEntity).Name.ToLowerInvariant();
+    public string Slug => metadata.Slug;
 
     public string SingularLabel => _resourceOptions.SingularLabel;
 
@@ -243,10 +239,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         var fieldsByName = fields.ToDictionary(f => f.JsonName, StringComparer.OrdinalIgnoreCase);
 
         // Validate projected fields if provided
-        IReadOnlyList<ResolvedField> projectedFields = fields;
+        IReadOnlyList<EfCoreMcpResolvedField> projectedFields = fields;
         if (request.Fields is { Count: > 0 })
         {
-            var selected = new List<ResolvedField>();
+            var selected = new List<EfCoreMcpResolvedField>();
             var unknown = new List<string>();
             foreach (var name in request.Fields)
             {
@@ -428,7 +424,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                     ? ResourceSortDirection.Descending
                     : ResourceSortDirection.Ascending;
 
-            query = EfCoreOrdering.Order(query, sortField.BuildSelector(), direction);
+            query = EfCoreOrdering.Order(query, sortField.Selector, direction);
         }
         else if (_mcpOptions.DefaultSort is { } defaultSort)
         {
@@ -1845,7 +1841,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
     private string? FormatWriteFieldValue(TEntity entity, ResolvedWriteField field, bool forDisplay)
     {
-        var value = ReadPropertyPath(entity, field.Properties);
+        var value = field.Getter(entity);
         var leaf = field.Properties[^1];
         if (value is null)
         {
@@ -1862,23 +1858,27 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             : McpPropertyMetadata.FormatCanonicalScalar(value);
     }
 
-    private string? FormatReadFieldValue(TEntity entity, ResolvedField field, bool forDisplay)
+    private string? FormatReadFieldValue(
+        TEntity entity,
+        EfCoreMcpResolvedField field,
+        bool forDisplay
+    )
     {
-        var value = ReadPropertyPath(entity, field.Properties);
+        var value = field.Getter(entity);
         var leaf = field.Properties[^1];
         if (value is null)
         {
             return forDisplay ? McpPropertyMetadata.FormatDisplayValue(null, leaf) : null;
         }
 
-        if (field.Kind == FieldKind.Reference)
+        if (field.Kind == EfCoreMcpFieldKind.Reference)
         {
             var title = references.FormatTitle(value);
             return string.IsNullOrWhiteSpace(title) ? value.ToString() : title;
         }
 
         if (
-            field.Kind == FieldKind.CollectionReference
+            field.Kind == EfCoreMcpFieldKind.CollectionReference
             && value is IEnumerable collection and not string
         )
         {
@@ -1932,22 +1932,6 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         }
 
         return items.Count == 0 ? "[]" : string.Join(", ", items);
-    }
-
-    private static object? ReadPropertyPath(object instance, PropertyInfo[] properties)
-    {
-        object? current = instance;
-        foreach (var property in properties)
-        {
-            if (current is null)
-            {
-                return null;
-            }
-
-            current = property.GetValue(current);
-        }
-
-        return current;
     }
 
     private async Task<bool> AuthorizeMetadataAsync(
@@ -2099,280 +2083,14 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     }
 
     private IReadOnlyList<ResolvedWriteField> GetCreateFields() =>
-        _createFields ??= ResolveWriteFields(_mcpOptions.Create!.Fields, isCreate: true);
+        metadata.GetCreateFields(Db.Model.FindEntityType(typeof(TEntity))!);
 
     private IReadOnlyList<ResolvedWriteField> GetEditFields() =>
-        _editFields ??= ResolveWriteFields(_mcpOptions.Edit!.Fields, isCreate: false);
-
-    private IReadOnlyList<ResolvedWriteField> ResolveWriteFields(
-        EfCoreMcpWriteFieldSet fieldSet,
-        bool isCreate
-    )
-    {
-        var entityType = Db.Model.FindEntityType(typeof(TEntity))!;
-        var byPath = new Dictionary<string, ResolvedWriteField>(StringComparer.OrdinalIgnoreCase);
-        var ordered = new List<ResolvedWriteField>();
-
-        if (fieldSet.IncludeAllScalarFields)
-        {
-            CollectWritableScalarProperties(entityType, [], fieldSet, isCreate, byPath, ordered);
-        }
-
-        foreach (var explicitField in fieldSet.ExplicitFields)
-        {
-            var props = ResourcePropertyPath.GetProperties(explicitField.Selector);
-            if (props is null || props.Length == 0)
-            {
-                continue;
-            }
-
-            var path = ResourcePropertyPath.GetName(props);
-            var resolved = CreateWriteField(entityType, props, isCreate, explicitField.Configure);
-            if (byPath.TryGetValue(path, out var existing))
-            {
-                var idx = ordered.IndexOf(existing);
-                ordered[idx] = resolved;
-                byPath[path] = resolved;
-            }
-            else
-            {
-                byPath[path] = resolved;
-                ordered.Add(resolved);
-            }
-        }
-
-        foreach (var (path, actions) in fieldSet.FieldConfigurations)
-        {
-            if (byPath.TryGetValue(path, out var existing))
-            {
-                var opts = new McpWriteFieldOptions
-                {
-                    Description = existing.Description,
-                    Required = existing.IsRequired,
-                };
-                foreach (var action in actions)
-                {
-                    action(opts);
-                }
-
-                var updated = existing with
-                {
-                    Description = opts.Description,
-                    IsRequired = opts.Required ?? existing.IsRequired,
-                };
-                var idx = ordered.IndexOf(existing);
-                ordered[idx] = updated;
-                byPath[path] = updated;
-            }
-        }
-
-        return ordered;
-    }
-
-    private void CollectWritableScalarProperties(
-        IEntityType entityType,
-        IReadOnlyList<PropertyInfo> prefix,
-        EfCoreMcpWriteFieldSet fieldSet,
-        bool isCreate,
-        Dictionary<string, ResolvedWriteField> byPath,
-        List<ResolvedWriteField> ordered
-    )
-    {
-        foreach (var property in entityType.GetProperties())
-        {
-            if (property.PropertyInfo is not { } clrProp)
-            {
-                continue;
-            }
-
-            if (
-                clrProp.PropertyType == typeof(byte[])
-                || property.IsPrimaryKey()
-                || property.ValueGenerated != ValueGenerated.Never
-            )
-            {
-                continue;
-            }
-
-            PropertyInfo[] fullPath = [.. prefix, clrProp];
-            var pathName = ResourcePropertyPath.GetName(fullPath);
-
-            if (fieldSet.ExcludedPaths.Contains(pathName) || byPath.ContainsKey(pathName))
-            {
-                continue;
-            }
-
-            var resolved = CreateScalarWriteField(entityType, fullPath, property, isCreate, null);
-            byPath[pathName] = resolved;
-            ordered.Add(resolved);
-        }
-
-        foreach (var navigation in entityType.GetNavigations())
-        {
-            if (
-                !navigation.TargetEntityType.IsOwned()
-                || navigation.IsCollection
-                || navigation.PropertyInfo is not { } navProp
-            )
-            {
-                continue;
-            }
-
-            PropertyInfo[] nextPrefix = [.. prefix, navProp];
-            var prefixPath = ResourcePropertyPath.GetName(nextPrefix);
-            if (fieldSet.ExcludedPaths.Contains(prefixPath))
-            {
-                continue;
-            }
-
-            CollectWritableScalarProperties(
-                navigation.TargetEntityType,
-                nextPrefix,
-                fieldSet,
-                isCreate,
-                byPath,
-                ordered
-            );
-        }
-    }
-
-    private ResolvedWriteField CreateWriteField(
-        IEntityType rootEntityType,
-        PropertyInfo[] properties,
-        bool isCreate,
-        Action<McpWriteFieldOptions>? configure
-    )
-    {
-        var current = rootEntityType;
-        for (var i = 0; i < properties.Length - 1; i++)
-        {
-            var nav = current.FindNavigation(properties[i].Name);
-            if (nav is null)
-            {
-                break;
-            }
-
-            current = nav.TargetEntityType;
-        }
-
-        var leaf = properties[^1];
-        var skipNav = current.FindSkipNavigation(leaf.Name);
-        if (skipNav is not null)
-        {
-            return CreateCollectionWriteField(properties, skipNav.TargetEntityType, configure);
-        }
-
-        var leafNav = current.FindNavigation(leaf.Name);
-        if (leafNav is { IsCollection: true })
-        {
-            return CreateCollectionWriteField(properties, leafNav.TargetEntityType, configure);
-        }
-
-        var efProp = current.FindProperty(leaf.Name);
-        return CreateScalarWriteField(current, properties, efProp, isCreate, configure);
-    }
-
-    private ResolvedWriteField CreateCollectionWriteField(
-        PropertyInfo[] properties,
-        IEntityType targetEntityType,
-        Action<McpWriteFieldOptions>? configure
-    )
-    {
-        var opts = new McpWriteFieldOptions();
-        configure?.Invoke(opts);
-
-        var targetSlug = resourceRegistry.Find(targetEntityType.ClrType)?.Slug;
-        var leaf = properties[^1];
-        var path = ResourcePropertyPath.GetName(properties);
-
-        return new(
-            PropertyPath: path,
-            JsonName: ToCamelPath(path),
-            Label: McpPropertyMetadata.GetLabel(leaf),
-            Properties: properties,
-            ClrType: leaf.PropertyType,
-            SchemaType: "string[]",
-            Format: McpPropertyMetadata.GetFormat(leaf),
-            IsNullable: false,
-            IsRequired: opts.Required ?? false,
-            Description: opts.Description ?? McpPropertyMetadata.GetDescription(leaf),
-            EnumValues: null,
-            ReferenceResourceSlug: targetSlug,
-            TargetEntityType: targetEntityType,
-            Constraints: McpPropertyMetadata.GetConstraints(leaf)
-        );
-    }
-
-    private ResolvedWriteField CreateScalarWriteField(
-        IEntityType declaringEntityType,
-        PropertyInfo[] properties,
-        IProperty? efProp,
-        bool isCreate,
-        Action<McpWriteFieldOptions>? configure
-    )
-    {
-        var opts = new McpWriteFieldOptions();
-        configure?.Invoke(opts);
-
-        var leaf = properties[^1];
-        var clrType = leaf.PropertyType;
-        var underlying = Nullable.GetUnderlyingType(clrType) ?? clrType;
-        var isNullable =
-            efProp?.IsNullable
-            ?? (!clrType.IsValueType || Nullable.GetUnderlyingType(clrType) is not null);
-        var (schemaType, enumValues) = GetSchemaType(underlying);
-        var path = ResourcePropertyPath.GetName(properties);
-
-        var inferredRequired = false;
-        if (isCreate)
-        {
-            var hasRequiredAttr = leaf.GetCustomAttribute<RequiredAttribute>() is not null;
-            var isNonNullableStringWithoutDefault =
-                clrType == typeof(string)
-                && !isNullable
-                && (
-                    efProp is null
-                    || (
-                        efProp.FindAnnotation("Relational:DefaultValue") is null
-                        && efProp.FindAnnotation("Relational:DefaultValueSql") is null
-                    )
-                );
-            inferredRequired = hasRequiredAttr || isNonNullableStringWithoutDefault;
-        }
-
-        string? referenceSlug = null;
-        if (efProp is not null)
-        {
-            var fk = declaringEntityType
-                .GetForeignKeys()
-                .FirstOrDefault(f => f.Properties.Count == 1 && f.Properties[0] == efProp);
-            if (fk is not null)
-            {
-                referenceSlug = resourceRegistry.Find(fk.PrincipalEntityType.ClrType)?.Slug;
-            }
-        }
-
-        return new(
-            PropertyPath: path,
-            JsonName: ToCamelPath(path),
-            Label: McpPropertyMetadata.GetLabel(leaf),
-            Properties: properties,
-            ClrType: clrType,
-            SchemaType: schemaType,
-            Format: McpPropertyMetadata.GetFormat(leaf),
-            IsNullable: isNullable,
-            IsRequired: opts.Required ?? inferredRequired,
-            Description: opts.Description ?? McpPropertyMetadata.GetDescription(leaf),
-            EnumValues: enumValues,
-            ReferenceResourceSlug: referenceSlug,
-            TargetEntityType: null,
-            Constraints: McpPropertyMetadata.GetConstraints(leaf)
-        );
-    }
+        metadata.GetEditFields(Db.Model.FindEntityType(typeof(TEntity))!);
 
     private IQueryable<TEntity> ApplyIncludes(
         IQueryable<TEntity> query,
-        IReadOnlyList<ResolvedField> fields
+        IReadOnlyList<EfCoreMcpResolvedField> fields
     )
     {
         var entityType = Db.Model.FindEntityType(typeof(TEntity))!;
@@ -2390,7 +2108,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
         foreach (var field in fields)
         {
-            if (field.Kind == FieldKind.Scalar)
+            if (field.Kind == EfCoreMcpFieldKind.Scalar)
             {
                 continue;
             }
@@ -2412,7 +2130,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         return query;
     }
 
-    private JsonObject SerializeRecord(TEntity entity, IReadOnlyList<ResolvedField> fields)
+    private JsonObject SerializeRecord(TEntity entity, IReadOnlyList<EfCoreMcpResolvedField> fields)
     {
         var obj = new JsonObject();
 
@@ -2430,12 +2148,12 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
         foreach (var field in fields)
         {
-            var rawValue = ResourcePropertyPath.GetValue(entity, field.Properties);
+            var rawValue = field.Getter(entity);
             obj[field.JsonName] = field.Kind switch
             {
-                FieldKind.Scalar => SerializeScalar(rawValue),
-                FieldKind.Reference => SerializeReference(rawValue),
-                FieldKind.CollectionReference => SerializeCollectionReference(rawValue),
+                EfCoreMcpFieldKind.Scalar => SerializeScalar(rawValue),
+                EfCoreMcpFieldKind.Reference => SerializeReference(rawValue),
+                EfCoreMcpFieldKind.CollectionReference => SerializeCollectionReference(rawValue),
                 _ => null,
             };
         }
@@ -2507,338 +2225,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         return value is null ? null : Convert.ToString(value, CultureInfo.InvariantCulture);
     }
 
-    private string? FormatTitle(TEntity entity)
-    {
-        if (_titleFormatter is null && _resourceOptions.Title is { } expr)
-        {
-            _titleFormatter = expr.Compile();
-        }
+    private string? FormatTitle(TEntity entity) => metadata.FormatTitle(entity);
 
-        return _titleFormatter?.Invoke(entity);
-    }
-
-    private IReadOnlyList<ResolvedField> GetFields()
-    {
-        if (_fields is not null)
-        {
-            return _fields;
-        }
-
-        var entityType = Db.Model.FindEntityType(typeof(TEntity))!;
-        var byPath = new Dictionary<string, ResolvedField>(StringComparer.OrdinalIgnoreCase);
-        var ordered = new List<ResolvedField>();
-
-        if (_mcpOptions.IncludeAllScalarFields)
-        {
-            CollectScalarProperties(entityType, [], byPath, ordered);
-        }
-
-        foreach (var explicitField in _mcpOptions.ExplicitFields)
-        {
-            var props = ResourcePropertyPath.GetProperties(explicitField.Selector);
-            if (props is null || props.Length == 0)
-            {
-                continue;
-            }
-
-            var path = ResourcePropertyPath.GetName(props);
-            var resolved = CreateField(entityType, props, explicitField.Configure);
-
-            if (byPath.TryGetValue(path, out var existing))
-            {
-                var idx = ordered.IndexOf(existing);
-                ordered[idx] = resolved;
-                byPath[path] = resolved;
-            }
-            else
-            {
-                byPath[path] = resolved;
-                ordered.Add(resolved);
-            }
-        }
-
-        foreach (var (path, actions) in _mcpOptions.FieldConfigurations)
-        {
-            if (byPath.TryGetValue(path, out var existing))
-            {
-                var opts = new McpFieldOptions
-                {
-                    Description = existing.Description,
-                    Filterable = existing.Filterable,
-                    Sortable = existing.Sortable,
-                };
-                foreach (var action in actions)
-                {
-                    action(opts);
-                }
-
-                var updated = existing with
-                {
-                    Description = opts.Description,
-                    Filterable =
-                        existing.Kind == FieldKind.Scalar
-                        && (opts.Filterable ?? existing.Filterable),
-                    Sortable =
-                        existing.Kind == FieldKind.Scalar && (opts.Sortable ?? existing.Sortable),
-                };
-
-                var idx = ordered.IndexOf(existing);
-                ordered[idx] = updated;
-                byPath[path] = updated;
-            }
-        }
-
-        _fields = ordered;
-        return _fields;
-    }
-
-    private void CollectScalarProperties(
-        IEntityType entityType,
-        IReadOnlyList<PropertyInfo> prefix,
-        Dictionary<string, ResolvedField> byPath,
-        List<ResolvedField> ordered
-    )
-    {
-        foreach (var property in entityType.GetProperties())
-        {
-            if (property.PropertyInfo is not { } clrProp)
-            {
-                continue;
-            }
-
-            // Skip binary blobs by default
-            if (clrProp.PropertyType == typeof(byte[]))
-            {
-                continue;
-            }
-
-            PropertyInfo[] fullPath = [.. prefix, clrProp];
-            var pathName = ResourcePropertyPath.GetName(fullPath);
-
-            if (_mcpOptions.ExcludedPaths.Contains(pathName))
-            {
-                continue;
-            }
-
-            if (byPath.ContainsKey(pathName))
-            {
-                continue;
-            }
-
-            var resolved = CreateScalarField(fullPath, property.IsNullable, null);
-            byPath[pathName] = resolved;
-            ordered.Add(resolved);
-        }
-
-        foreach (var navigation in entityType.GetNavigations())
-        {
-            if (
-                !navigation.TargetEntityType.IsOwned()
-                || navigation.IsCollection
-                || navigation.PropertyInfo is not { } navProp
-            )
-            {
-                continue;
-            }
-
-            PropertyInfo[] nextPrefix = [.. prefix, navProp];
-            var prefixPath = ResourcePropertyPath.GetName(nextPrefix);
-            if (_mcpOptions.ExcludedPaths.Contains(prefixPath))
-            {
-                continue;
-            }
-
-            CollectScalarProperties(navigation.TargetEntityType, nextPrefix, byPath, ordered);
-        }
-    }
-
-    private ResolvedField CreateField(
-        IEntityType rootEntityType,
-        PropertyInfo[] properties,
-        Action<McpFieldOptions>? configure
-    )
-    {
-        var current = rootEntityType;
-        for (var i = 0; i < properties.Length - 1; i++)
-        {
-            var nav = current.FindNavigation(properties[i].Name);
-            if (nav is null)
-            {
-                break;
-            }
-
-            current = nav.TargetEntityType;
-        }
-
-        var leaf = properties[^1];
-        if (current.FindNavigation(leaf.Name) is { } leafNav)
-        {
-            if (leafNav.IsCollection)
-            {
-                return CreateReferenceField(
-                    properties,
-                    leafNav.TargetEntityType.ClrType,
-                    FieldKind.CollectionReference,
-                    isNullable: false,
-                    configure
-                );
-            }
-
-            if (!leafNav.TargetEntityType.IsOwned())
-            {
-                var isNullable = !leafNav.ForeignKey.IsRequired;
-                return CreateReferenceField(
-                    properties,
-                    leafNav.TargetEntityType.ClrType,
-                    FieldKind.Reference,
-                    isNullable,
-                    configure
-                );
-            }
-        }
-
-        if (current.FindSkipNavigation(leaf.Name) is { } skipNav)
-        {
-            return CreateReferenceField(
-                properties,
-                skipNav.TargetEntityType.ClrType,
-                FieldKind.CollectionReference,
-                isNullable: false,
-                configure
-            );
-        }
-
-        var efProp = current.FindProperty(leaf.Name);
-        var isPropNullable =
-            efProp?.IsNullable
-            ?? (
-                !leaf.PropertyType.IsValueType
-                || Nullable.GetUnderlyingType(leaf.PropertyType) is not null
-            );
-
-        return CreateScalarField(properties, isPropNullable, configure);
-    }
-
-    private ResolvedField CreateReferenceField(
-        PropertyInfo[] properties,
-        Type targetClrType,
-        FieldKind kind,
-        bool isNullable,
-        Action<McpFieldOptions>? configure
-    )
-    {
-        var opts = new McpFieldOptions();
-        configure?.Invoke(opts);
-
-        var targetSlug = resourceRegistry.Find(targetClrType)?.Slug;
-
-        var leaf = properties[^1];
-        var path = ResourcePropertyPath.GetName(properties);
-        return new(
-            PropertyPath: path,
-            JsonName: ToCamelPath(path),
-            Label: McpPropertyMetadata.GetLabel(leaf),
-            Properties: properties,
-            ClrType: leaf.PropertyType,
-            Kind: kind,
-            SchemaType: kind == FieldKind.CollectionReference ? "reference[]" : "reference",
-            Format: McpPropertyMetadata.GetFormat(leaf),
-            IsNullable: isNullable,
-            Description: opts.Description ?? McpPropertyMetadata.GetDescription(leaf),
-            EnumValues: null,
-            ReferenceResourceSlug: targetSlug,
-            Filterable: false,
-            Sortable: false
-        );
-    }
-
-    private ResolvedField CreateScalarField(
-        PropertyInfo[] properties,
-        bool isNullable,
-        Action<McpFieldOptions>? configure
-    )
-    {
-        var opts = new McpFieldOptions();
-        configure?.Invoke(opts);
-
-        var leaf = properties[^1];
-        var clrType = leaf.PropertyType;
-        var underlying = Nullable.GetUnderlyingType(clrType) ?? clrType;
-        var (schemaType, enumValues) = GetSchemaType(underlying);
-        var path = ResourcePropertyPath.GetName(properties);
-
-        return new(
-            PropertyPath: path,
-            JsonName: ToCamelPath(path),
-            Label: McpPropertyMetadata.GetLabel(leaf),
-            Properties: properties,
-            ClrType: clrType,
-            Kind: FieldKind.Scalar,
-            SchemaType: schemaType,
-            Format: McpPropertyMetadata.GetFormat(leaf),
-            IsNullable: isNullable,
-            Description: opts.Description ?? McpPropertyMetadata.GetDescription(leaf),
-            EnumValues: enumValues,
-            ReferenceResourceSlug: null,
-            Filterable: opts.Filterable ?? true,
-            Sortable: opts.Sortable ?? true
-        );
-    }
-
-    private static (string SchemaType, IReadOnlyList<string>? EnumValues) GetSchemaType(Type type)
-    {
-        if (type.IsEnum)
-        {
-            return ("enum", Enum.GetNames(type));
-        }
-
-        if (type == typeof(string))
-        {
-            return ("string", null);
-        }
-
-        if (type == typeof(bool))
-        {
-            return ("boolean", null);
-        }
-
-        if (
-            type == typeof(int)
-            || type == typeof(long)
-            || type == typeof(short)
-            || type == typeof(byte)
-        )
-        {
-            return ("integer", null);
-        }
-
-        if (type == typeof(decimal) || type == typeof(double) || type == typeof(float))
-        {
-            return ("number", null);
-        }
-
-        if (type == typeof(Guid))
-        {
-            return ("uuid", null);
-        }
-
-        if (type == typeof(DateTime) || type == typeof(DateTimeOffset))
-        {
-            return ("datetime", null);
-        }
-
-        if (type == typeof(DateOnly))
-        {
-            return ("date", null);
-        }
-
-        if (type == typeof(TimeOnly))
-        {
-            return ("time", null);
-        }
-
-        return ("string", null);
-    }
+    private IReadOnlyList<EfCoreMcpResolvedField> GetFields() =>
+        metadata.GetFields(Db.Model.FindEntityType(typeof(TEntity))!);
 
     private (
         IReadOnlyList<EfCoreMcpScope<TEntity>> Scopes,
@@ -2896,41 +2286,4 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             '.',
             path.Split('.').Select(segment => JsonNamingPolicy.CamelCase.ConvertName(segment))
         );
-
-    private enum FieldKind
-    {
-        Scalar,
-        Reference,
-        CollectionReference,
-    }
-
-    private sealed record ResolvedField(
-        string PropertyPath,
-        string JsonName,
-        string Label,
-        PropertyInfo[] Properties,
-        Type ClrType,
-        FieldKind Kind,
-        string SchemaType,
-        string? Format,
-        bool IsNullable,
-        string? Description,
-        IReadOnlyList<string>? EnumValues,
-        string? ReferenceResourceSlug,
-        bool Filterable,
-        bool Sortable
-    )
-    {
-        public LambdaExpression BuildSelector()
-        {
-            var parameter = Expression.Parameter(typeof(TEntity), "entity");
-            Expression body = parameter;
-            foreach (var prop in Properties)
-            {
-                body = Expression.Property(body, prop);
-            }
-
-            return Expression.Lambda(body, parameter);
-        }
-    }
 }

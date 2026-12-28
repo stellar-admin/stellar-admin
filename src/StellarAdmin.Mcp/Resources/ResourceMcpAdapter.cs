@@ -17,6 +17,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
     IOptions<StellarAdminMcpOptions> mcpGlobalOptions,
     IOptions<ResourceOptions<TResource>> resourceOptions,
     IOptions<ResourceMcpOptions<TResource>> mcpOptions,
+    ResourceMcpMetadata<TResource> metadata,
     ResourceRegistry resourceRegistry,
     ResourceValidator resourceValidator,
     IAuthorizationPolicyProvider policyProvider,
@@ -27,11 +28,6 @@ internal sealed class ResourceMcpAdapter<TResource>(
     private readonly StellarAdminMcpOptions _mcpGlobalOptions = mcpGlobalOptions.Value;
     private readonly ResourceMcpOptions<TResource> _mcpOptions = mcpOptions.Value;
     private readonly ResourceOptions<TResource> _resourceOptions = resourceOptions.Value;
-
-    private IReadOnlyList<ResourceResolvedWriteField>? _createFields;
-    private IReadOnlyList<ResourceResolvedWriteField>? _editFields;
-    private IReadOnlyList<ResolvedField>? _fields;
-    private Func<TResource, string?>? _titleFormatter;
 
     public string? Description => _mcpOptions.Description;
 
@@ -47,9 +43,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
 
     public string SingularLabel => _resourceOptions.SingularLabel;
 
-    public string Slug =>
-        field ??=
-            resourceRegistry.Find<TResource>()?.Slug ?? typeof(TResource).Name.ToLowerInvariant();
+    public string Slug => metadata.Slug;
 
     private int DefaultPageSize =>
         Math.Min(_mcpOptions.DefaultPageSize ?? _mcpGlobalOptions.DefaultPageSize, MaxPageSize);
@@ -517,10 +511,10 @@ internal sealed class ResourceMcpAdapter<TResource>(
         var fields = GetFields();
         var fieldsByName = fields.ToDictionary(f => f.JsonName, StringComparer.OrdinalIgnoreCase);
 
-        IReadOnlyList<ResolvedField> projectedFields = fields;
+        IReadOnlyList<ResourceMcpResolvedField> projectedFields = fields;
         if (request.Fields is { Count: > 0 })
         {
-            var selected = new List<ResolvedField>();
+            var selected = new List<ResourceMcpResolvedField>();
             var unknown = new List<string>();
             foreach (var name in request.Fields)
             {
@@ -679,7 +673,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
 
             appliedSort = new(sortField.PropertyPath, direction)
             {
-                Selector = sortField.BuildSelector(),
+                Selector = sortField.Selector,
             };
         }
         else if (_mcpOptions.DefaultSort is { } defaultSort)
@@ -696,7 +690,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
         var dataSource = services.GetRequiredService<IResourceDataSource<TResource>>();
         var listRequest = new ResourceListRequest
         {
-            Fields = projectedFields.Select(f => f.BuildSelector()).ToArray(),
+            Fields = projectedFields.Select(f => f.Selector).ToArray(),
             Filters = translatedFilters,
             Paging = new(page, pageSize),
             Scope = appliedScope,
@@ -889,76 +883,6 @@ internal sealed class ResourceMcpAdapter<TResource>(
             CreatedAt = now,
             ExpiresAt = now + expiration,
         };
-    }
-
-    private ResolvedField CreateField(PropertyInfo[] properties, Action<McpFieldOptions>? configure)
-    {
-        var opts = new McpFieldOptions();
-        configure?.Invoke(opts);
-
-        var leaf = properties[^1];
-        var clrType = leaf.PropertyType;
-        var underlying = Nullable.GetUnderlyingType(clrType) ?? clrType;
-        var isNullable = IsPropertyNullable(leaf);
-        var (schemaType, enumValues) = ResourceMcpValueConverter.GetSchemaType(underlying);
-        var path = ResourcePropertyPath.GetName(properties);
-
-        var allowedOperators = opts.AllowedOperators is { Count: > 0 } configuredOps
-            ? configuredOps.Distinct().ToArray()
-            : ResourceMcpValueConverter.GetDefaultOperators(clrType, isNullable);
-
-        return new(
-            PropertyPath: path,
-            JsonName: ResourceMcpValueConverter.ToCamelPath(path),
-            Label: McpPropertyMetadata.GetLabel(leaf),
-            Properties: properties,
-            ClrType: clrType,
-            SchemaType: schemaType,
-            Format: McpPropertyMetadata.GetFormat(leaf),
-            IsNullable: isNullable,
-            Description: opts.Description ?? McpPropertyMetadata.GetDescription(leaf),
-            EnumValues: enumValues,
-            Filterable: opts.Filterable ?? false,
-            AllowedOperators: allowedOperators,
-            Sortable: opts.Sortable ?? false
-        );
-    }
-
-    private static ResourceResolvedWriteField CreateWriteField(
-        PropertyInfo[] properties,
-        bool isCreate,
-        Action<McpWriteFieldOptions>? configure
-    )
-    {
-        var opts = new McpWriteFieldOptions();
-        configure?.Invoke(opts);
-
-        var leaf = properties[^1];
-        var clrType = leaf.PropertyType;
-        var underlying = Nullable.GetUnderlyingType(clrType) ?? clrType;
-        var isNullable = IsPropertyNullable(leaf);
-        var (schemaType, enumValues) = ResourceMcpValueConverter.GetSchemaType(underlying);
-        var path = ResourcePropertyPath.GetName(properties);
-        var hasRequired = leaf.GetCustomAttribute<RequiredAttribute>() is not null;
-
-        var isRequired = isCreate
-            ? opts.Required ?? (hasRequired || (!isNullable && underlying != typeof(bool)))
-            : opts.Required ?? false;
-
-        return new(
-            PropertyPath: path,
-            JsonName: ResourceMcpValueConverter.ToCamelPath(path),
-            Label: McpPropertyMetadata.GetLabel(leaf),
-            Properties: properties,
-            ClrType: clrType,
-            SchemaType: schemaType,
-            Format: McpPropertyMetadata.GetFormat(leaf),
-            IsNullable: isNullable,
-            IsRequired: isRequired,
-            Description: opts.Description ?? McpPropertyMetadata.GetDescription(leaf),
-            EnumValues: enumValues,
-            Constraints: McpPropertyMetadata.GetConstraints(leaf)
-        );
     }
 
     private async Task<McpToolOutcome<McpMutationResult>> ExecuteCreateDirectAsync(
@@ -1178,11 +1102,11 @@ internal sealed class ResourceMcpAdapter<TResource>(
 
     private static string? FormatReadFieldValue(
         TResource resource,
-        ResolvedField field,
+        ResourceMcpResolvedField field,
         bool forDisplay
     )
     {
-        var value = ResourcePropertyPath.GetValue(resource, field.Properties);
+        var value = field.Getter(resource);
         var leaf = field.Properties[^1];
         if (value is null)
         {
@@ -1194,15 +1118,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
             : McpPropertyMetadata.FormatCanonicalScalar(value);
     }
 
-    private string? FormatTitle(TResource resource)
-    {
-        if (_titleFormatter is null && _resourceOptions.Title is { } expr)
-        {
-            _titleFormatter = expr.Compile();
-        }
-
-        return _titleFormatter?.Invoke(resource);
-    }
+    private string? FormatTitle(TResource resource) => metadata.FormatTitle(resource);
 
     private static string? FormatWriteFieldValue(
         TResource resource,
@@ -1210,7 +1126,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
         bool forDisplay
     )
     {
-        var value = ResourcePropertyPath.GetValue(resource, field.Properties);
+        var value = field.Getter(resource);
         var leaf = field.Properties[^1];
         if (value is null)
         {
@@ -1222,11 +1138,9 @@ internal sealed class ResourceMcpAdapter<TResource>(
             : McpPropertyMetadata.FormatCanonicalScalar(value);
     }
 
-    private IReadOnlyList<ResourceResolvedWriteField> GetCreateFields() =>
-        _createFields ??= ResolveWriteFields(_mcpOptions.Create!.Fields, isCreate: true);
+    private IReadOnlyList<ResourceResolvedWriteField> GetCreateFields() => metadata.CreateFields;
 
-    private IReadOnlyList<ResourceResolvedWriteField> GetEditFields() =>
-        _editFields ??= ResolveWriteFields(_mcpOptions.Edit!.Fields, isCreate: false);
+    private IReadOnlyList<ResourceResolvedWriteField> GetEditFields() => metadata.EditFields;
 
     private (IReadOnlyList<ResourceMcpScope> Scopes, string? DefaultScope) GetEffectiveScopes()
     {
@@ -1275,110 +1189,9 @@ internal sealed class ResourceMcpAdapter<TResource>(
         return null;
     }
 
-    private IReadOnlyList<ResolvedField> GetFields()
-    {
-        if (_fields is not null)
-        {
-            return _fields;
-        }
-
-        var result = new List<ResolvedField>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        var includeAll = _mcpOptions.IncludeAllScalarFields || _mcpOptions.ExplicitFields.Count == 0;
-        if (includeAll)
-        {
-            foreach (var property in GetPublicReadableScalarProperties())
-            {
-                if (
-                    _mcpOptions.ExcludedPaths.Contains(property.Name)
-                    || !seen.Add(property.Name)
-                )
-                {
-                    continue;
-                }
-
-                result.Add(
-                    CreateField([property], ComposeFieldConfig(property.Name, inline: null))
-                );
-            }
-        }
-
-        foreach (var explicitField in _mcpOptions.ExplicitFields)
-        {
-            if (
-                _mcpOptions.ExcludedPaths.Contains(explicitField.PropertyPath)
-                || !seen.Add(explicitField.PropertyPath)
-            )
-            {
-                continue;
-            }
-
-            var properties = ResourcePropertyPath.GetProperties(explicitField.Selector);
-            if (properties is null || properties.Length == 0)
-            {
-                continue;
-            }
-
-            result.Add(
-                CreateField(
-                    properties,
-                    ComposeFieldConfig(explicitField.PropertyPath, explicitField.Configure)
-                )
-            );
-        }
-
-        _fields = result;
-        return _fields;
-    }
-
-    private Action<McpFieldOptions>? ComposeFieldConfig(
-        string path,
-        Action<McpFieldOptions>? inline
-    )
-    {
-        _mcpOptions.FieldConfigurations.TryGetValue(path, out var overrides);
-        if (inline is null && overrides is null)
-        {
-            return null;
-        }
-
-        return options =>
-        {
-            inline?.Invoke(options);
-            if (overrides is not null)
-            {
-                foreach (var action in overrides)
-                {
-                    action(options);
-                }
-            }
-        };
-    }
+    private IReadOnlyList<ResourceMcpResolvedField> GetFields() => metadata.Fields;
 
     private string? GetKey(TResource resource) => _resourceOptions.KeySelector?.Invoke(resource);
-
-    private static IEnumerable<PropertyInfo> GetPublicReadableScalarProperties() =>
-        typeof(TResource)
-            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(prop =>
-                prop.GetMethod is { IsPublic: true, IsStatic: false }
-                && prop.GetIndexParameters().Length == 0
-                && ResourceMcpValueConverter.IsSupportedScalarType(prop.PropertyType)
-            );
-
-    private static bool IsPropertyNullable(PropertyInfo property)
-    {
-        if (property.PropertyType.IsValueType)
-        {
-            return Nullable.GetUnderlyingType(property.PropertyType) is not null;
-        }
-
-        var context = new NullabilityInfoContext();
-        var info = context.Create(property);
-        return info.WriteState == NullabilityState.Nullable
-            || info.ReadState == NullabilityState.Nullable;
-    }
 
     private IResourceCreateHandler<TResource>? ResolveCreateHandler(
         ResourceMcpCreateOptions<TResource> options
@@ -1419,110 +1232,10 @@ internal sealed class ResourceMcpAdapter<TResource>(
             as IResourceEditHandler<TResource>;
     }
 
-    private IReadOnlyList<ResourceResolvedWriteField> ResolveWriteFields(
-        ResourceMcpWriteFieldSet fieldSet,
-        bool isCreate
+    private JsonObject SerializeRecord(
+        TResource resource,
+        IReadOnlyList<ResourceMcpResolvedField> fields
     )
-    {
-        var result = new List<ResourceResolvedWriteField>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        if (fieldSet.IncludeAllScalarFields)
-        {
-            foreach (var property in GetPublicReadableScalarProperties())
-            {
-                if (
-                    !property.CanWrite
-                    || property.SetMethod is not { IsPublic: true, IsStatic: false }
-                )
-                {
-                    continue;
-                }
-
-                if (
-                    string.Equals(
-                        property.Name,
-                        _resourceOptions.KeyPropertyName,
-                        StringComparison.OrdinalIgnoreCase
-                    )
-                )
-                {
-                    continue;
-                }
-
-                if (fieldSet.ExcludedPaths.Contains(property.Name) || !seen.Add(property.Name))
-                {
-                    continue;
-                }
-
-                result.Add(
-                    CreateWriteField(
-                        [property],
-                        isCreate,
-                        ComposeWriteFieldConfig(fieldSet, property.Name, inline: null)
-                    )
-                );
-            }
-        }
-
-        foreach (var explicitField in fieldSet.ExplicitFields)
-        {
-            if (
-                fieldSet.ExcludedPaths.Contains(explicitField.PropertyPath)
-                || !seen.Add(explicitField.PropertyPath)
-            )
-            {
-                continue;
-            }
-
-            var properties = ResourcePropertyPath.GetProperties(explicitField.Selector);
-            if (properties is null || properties.Length == 0)
-            {
-                continue;
-            }
-
-            result.Add(
-                CreateWriteField(
-                    properties,
-                    isCreate,
-                    ComposeWriteFieldConfig(
-                        fieldSet,
-                        explicitField.PropertyPath,
-                        explicitField.Configure
-                    )
-                )
-            );
-        }
-
-        return result;
-    }
-
-    private static Action<McpWriteFieldOptions>? ComposeWriteFieldConfig(
-        ResourceMcpWriteFieldSet fieldSet,
-        string path,
-        Action<McpWriteFieldOptions>? inline
-    )
-    {
-        fieldSet.FieldConfigurations.TryGetValue(path, out var overrides);
-        if (inline is null && overrides is null)
-        {
-            return null;
-        }
-
-        return options =>
-        {
-            inline?.Invoke(options);
-            if (overrides is not null)
-            {
-                foreach (var action in overrides)
-                {
-                    action(options);
-                }
-            }
-        };
-    }
-
-    private JsonObject SerializeRecord(TResource resource, IReadOnlyList<ResolvedField> fields)
     {
         var obj = new JsonObject();
 
@@ -1540,7 +1253,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
 
         foreach (var field in fields)
         {
-            var rawValue = ResourcePropertyPath.GetValue(resource, field.Properties);
+            var rawValue = field.Getter(resource);
             obj[field.JsonName] = SerializeScalar(rawValue);
         }
 
@@ -1563,7 +1276,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
     }
 
     private static McpToolOutcome<ResourceFilter> TranslateFilter(
-        ResolvedField field,
+        ResourceMcpResolvedField field,
         McpFilterCriterion criterion
     )
     {
@@ -2020,34 +1733,5 @@ internal sealed class ResourceMcpAdapter<TResource>(
         }
 
         return allErrors.Count > 0 ? BuildValidationError(allErrors) : null;
-    }
-
-    private sealed record ResolvedField(
-        string PropertyPath,
-        string JsonName,
-        string Label,
-        PropertyInfo[] Properties,
-        Type ClrType,
-        string SchemaType,
-        string? Format,
-        bool IsNullable,
-        string? Description,
-        IReadOnlyList<string>? EnumValues,
-        bool Filterable,
-        IReadOnlyList<ResourceFilterOperator> AllowedOperators,
-        bool Sortable
-    )
-    {
-        public LambdaExpression BuildSelector()
-        {
-            var parameter = Expression.Parameter(typeof(TResource), "resource");
-            Expression body = parameter;
-            foreach (var prop in Properties)
-            {
-                body = Expression.Property(body, prop);
-            }
-
-            return Expression.Lambda(body, parameter);
-        }
     }
 }

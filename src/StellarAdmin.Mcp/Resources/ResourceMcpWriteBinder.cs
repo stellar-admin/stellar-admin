@@ -254,5 +254,6 @@ internal sealed record ResourceResolvedWriteField(
     bool IsRequired,
     string? Description,
     IReadOnlyList<string>? EnumValues,
-    McpFieldConstraints? Constraints
+    McpFieldConstraints? Constraints,
+    Func<object, object?> Getter
 );

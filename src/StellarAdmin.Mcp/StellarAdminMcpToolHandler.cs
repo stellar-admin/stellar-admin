@@ -52,6 +52,73 @@ internal static class StellarAdminMcpToolHandler
         OpenWorldHint = false,
     };
 
+    private static readonly Tool ListResourcesTool = new()
+    {
+        Name = "list_resources",
+        Title = "List admin resources",
+        Description =
+            "Lists all StellarAdmin resources available to the current user, with their slugs, labels, descriptions, and capabilities. Call this first to discover which resources exist.",
+        Annotations = ReadOnlyAnnotations,
+        InputSchema = ToJsonElement(
+            new JsonObject
+            {
+                ["type"] = "object",
+                ["properties"] = new JsonObject(),
+                ["additionalProperties"] = false,
+            }
+        ),
+    };
+
+    private static readonly Tool GetChangeRequestTool = new()
+    {
+        Name = "get_change_request",
+        Title = "Get a staged change request",
+        Description =
+            "Checks the current status and review outcome of a staged change request returned by create_record, update_record, or delete_record. Change requests can only be approved or declined by a human reviewer in the admin panel.",
+        Annotations = ReadOnlyAnnotations,
+        InputSchema = ToJsonElement(
+            new JsonObject
+            {
+                ["type"] = "object",
+                ["properties"] = new JsonObject
+                {
+                    ["id"] = new JsonObject
+                    {
+                        ["type"] = "string",
+                        ["description"] = "The changeRequestId returned when the mutation was staged.",
+                    },
+                },
+                ["required"] = new JsonArray("id"),
+                ["additionalProperties"] = false,
+            }
+        ),
+    };
+
+    private static readonly Tool CancelChangeRequestTool = new()
+    {
+        Name = "cancel_change_request",
+        Title = "Cancel a pending change request",
+        Description =
+            "Cancels a pending staged change request before a human reviewer acts on it.",
+        Annotations = CancelAnnotations,
+        InputSchema = ToJsonElement(
+            new JsonObject
+            {
+                ["type"] = "object",
+                ["properties"] = new JsonObject
+                {
+                    ["id"] = new JsonObject
+                    {
+                        ["type"] = "string",
+                        ["description"] = "The changeRequestId of the pending change request to cancel.",
+                    },
+                },
+                ["required"] = new JsonArray("id"),
+                ["additionalProperties"] = false,
+            }
+        ),
+    };
+
     internal static async ValueTask<ListToolsResult> ListToolsAsync(
         RequestContext<ListToolsRequestParams> context,
         CancellationToken cancellationToken
@@ -81,22 +148,7 @@ internal static class StellarAdminMcpToolHandler
 
         var tools = new List<Tool>
         {
-            new()
-            {
-                Name = "list_resources",
-                Title = "List admin resources",
-                Description =
-                    "Lists all StellarAdmin resources available to the current user, with their slugs, labels, descriptions, and capabilities. Call this first to discover which resources exist.",
-                Annotations = ReadOnlyAnnotations,
-                InputSchema = ToJsonElement(
-                    new JsonObject
-                    {
-                        ["type"] = "object",
-                        ["properties"] = new JsonObject(),
-                        ["additionalProperties"] = false,
-                    }
-                ),
-            },
+            ListResourcesTool,
             new()
             {
                 Name = "describe_resource",
@@ -241,59 +293,8 @@ internal static class StellarAdminMcpToolHandler
 
         if (authorized.Any(a => a.Adapter.HasApprovals))
         {
-            tools.Add(
-                new()
-                {
-                    Name = "get_change_request",
-                    Title = "Get a staged change request",
-                    Description =
-                        "Checks the current status and review outcome of a staged change request returned by create_record, update_record, or delete_record. Change requests can only be approved or declined by a human reviewer in the admin panel.",
-                    Annotations = ReadOnlyAnnotations,
-                    InputSchema = ToJsonElement(
-                        new JsonObject
-                        {
-                            ["type"] = "object",
-                            ["properties"] = new JsonObject
-                            {
-                                ["id"] = new JsonObject
-                                {
-                                    ["type"] = "string",
-                                    ["description"] = "The changeRequestId returned when the mutation was staged.",
-                                },
-                            },
-                            ["required"] = new JsonArray("id"),
-                            ["additionalProperties"] = false,
-                        }
-                    ),
-                }
-            );
-
-            tools.Add(
-                new()
-                {
-                    Name = "cancel_change_request",
-                    Title = "Cancel a pending change request",
-                    Description =
-                        "Cancels a pending staged change request before a human reviewer acts on it.",
-                    Annotations = CancelAnnotations,
-                    InputSchema = ToJsonElement(
-                        new JsonObject
-                        {
-                            ["type"] = "object",
-                            ["properties"] = new JsonObject
-                            {
-                                ["id"] = new JsonObject
-                                {
-                                    ["type"] = "string",
-                                    ["description"] = "The changeRequestId of the pending change request to cancel.",
-                                },
-                            },
-                            ["required"] = new JsonArray("id"),
-                            ["additionalProperties"] = false,
-                        }
-                    ),
-                }
-            );
+            tools.Add(GetChangeRequestTool);
+            tools.Add(CancelChangeRequestTool);
         }
 
         return new ListToolsResult { Tools = tools };

@@ -13,6 +13,10 @@ public sealed class StellarAdminMcpBuilder
 
     internal StellarAdminMcpBuilder(IServiceCollection services) => _services = services;
 
+    internal string? ApprovalsSidebarGroupValue { get; private set; }
+
+    internal bool EnableApprovalsUiValue { get; private set; } = true;
+
     /// <summary>
     ///     Gets the service collection used to register MCP services.
     /// </summary>
@@ -24,10 +28,13 @@ public sealed class StellarAdminMcpBuilder
     /// </summary>
     public string? ApprovalsSidebarGroup
     {
-        set =>
+        set
+        {
+            ApprovalsSidebarGroupValue = value;
             _services.Configure<StellarAdminMcpOptions>(options =>
                 options.ApprovalsSidebarGroup = value
             );
+        }
     }
 
     /// <summary>
@@ -71,10 +78,13 @@ public sealed class StellarAdminMcpBuilder
     /// </value>
     public bool EnableApprovalsUi
     {
-        set =>
+        set
+        {
+            EnableApprovalsUiValue = value;
             _services.Configure<StellarAdminMcpOptions>(options =>
                 options.EnableApprovalsUi = value
             );
+        }
     }
 
     /// <summary>

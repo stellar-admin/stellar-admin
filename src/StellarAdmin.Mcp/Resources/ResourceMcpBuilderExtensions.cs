@@ -22,6 +22,7 @@ public static class ResourceMcpBuilderExtensions
         )
         {
             ArgumentNullException.ThrowIfNull(resource);
+            resource.Services.TryAddSingleton<ResourceMcpMetadata<TResource>>();
             resource.Services.TryAddEnumerable(
                 ServiceDescriptor.Scoped<IMcpResourceAdapter, ResourceMcpAdapter<TResource>>()
             );
