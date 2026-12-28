@@ -73,7 +73,7 @@ public class ResourceSearchTests
                 .IsTrue();
             await Assert
                 .That(commands.Any(sql => sql.Contains("LIMIT") && sql.Contains("instr(")))
-                .IsTrue();
+                .IsEqualTo(key is not null);
         }
     }
 

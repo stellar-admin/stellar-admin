@@ -84,7 +84,7 @@ public class ResourceScopesTests
                         sql.Contains("LIMIT") && (sql.Contains("< 30") || sql.Contains(">= 30"))
                     )
                 )
-                .IsTrue();
+                .IsEqualTo(key is not null);
         }
     }
 

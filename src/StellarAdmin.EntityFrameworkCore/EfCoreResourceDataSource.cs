@@ -53,7 +53,22 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     )
     {
         var query = await NarrowAsync(request, cancellationToken);
+        if (request.Paging is not { } paging)
+        {
+            var items = await Arrange(query, request).ToListAsync(cancellationToken);
+
+            return new(items, items.Count);
+        }
+
+        var skip = checked((paging.Page - 1) * paging.PageSize);
+        ValidateArrangeRequest(request);
+
         var totalCount = await query.LongCountAsync(cancellationToken);
+        if (totalCount == 0 || skip >= totalCount)
+        {
+            return new([], totalCount);
+        }
+
         query = Arrange(query, request);
 
         return new(await query.ToListAsync(cancellationToken), totalCount);
@@ -477,6 +492,24 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         return query;
     }
 
+    private static void ValidateArrangeRequest(ResourceListRequest request)
+    {
+        foreach (var field in request.Fields)
+        {
+            CheckParameter(field, nameof(request.Fields));
+        }
+
+        if (request.Sort is { } sort)
+        {
+            var selector =
+                sort.Selector
+                ?? throw new InvalidOperationException(
+                    $"The list of {typeof(TEntity).Name} can't be sorted by `{sort.Field}` because the sort has no selector."
+                );
+            CheckParameter(selector, nameof(request.Sort));
+        }
+    }
+
     // A request's expression must read the entity, since only lists of entities reach the data source
     private static LambdaExpression CheckParameter(LambdaExpression expression, string paramName) =>
         expression.Parameters is [var parameter] && parameter.Type == typeof(TEntity)
@@ -553,16 +586,35 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         }
     }
 
+    private async Task<bool> ExistsByKeyAsync(string id, CancellationToken cancellationToken)
+    {
+        if (!EfCoreResourceKey.TryCreatePredicate<TEntity>(Db, id, out var predicate))
+        {
+            return false;
+        }
+
+        IQueryable<TEntity> query = Db.Set<TEntity>().AsNoTracking();
+        query = await efCoreOptions.Value.QueryAsync(
+            Db,
+            services,
+            query,
+            EfCoreQueryKind.Read,
+            cancellationToken
+        );
+
+        return await query.AnyAsync(predicate, cancellationToken);
+    }
+
     private async Task<ResourceOperationResult> GetConcurrencyFailureResultAsync(
         string id,
         CancellationToken cancellationToken
     ) =>
-        await FindEntityByKeyAsync(id, cancellationToken, noTracking: true) is null
-            ? ResourceOperationResult.NotFound()
-            : ResourceOperationResult.ValidationFailed(
+        await ExistsByKeyAsync(id, cancellationToken)
+            ? ResourceOperationResult.ValidationFailed(
                 null,
                 "This record changed while you were working. Reload it and try again."
-            );
+            )
+            : ResourceOperationResult.NotFound();
 
     private async Task<TEntity?> FindEntityByKeyAsync(
         string id,
