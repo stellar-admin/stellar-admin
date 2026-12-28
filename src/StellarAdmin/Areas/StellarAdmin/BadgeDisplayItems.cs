@@ -17,24 +17,32 @@ internal static class BadgeDisplayItems
         }
 
         var itemMetadata = metadata.ElementMetadata ?? metadata;
-        var keyMetadata = model is IDictionary ? itemMetadata.Properties["Key"] : null;
-        var valueMetadata = model is IDictionary ? itemMetadata.Properties["Value"] : null;
+        if (
+            model is IDictionary dictionary
+            && view.Display.Text is null
+            && itemMetadata.Properties["Key"] is { } keyMetadata
+            && itemMetadata.Properties["Value"] is { } valueMetadata
+        )
+        {
+            var items = new List<string>(dictionary.Count);
+            foreach (DictionaryEntry entry in dictionary)
+            {
+                items.Add(
+                    $"{view.FormatValue(entry.Key, keyMetadata)}: {view.FormatValue(entry.Value, valueMetadata)}"
+                );
+            }
 
-        return values
-            .Cast<object?>()
-            .Select(item =>
-                keyMetadata is not null
-                && valueMetadata is not null
-                && item is not null
-                && view.Display.Text is null
-                    ? $"{view.FormatValue(Read(item, "Key"), keyMetadata)}: {view.FormatValue(Read(item, "Value"), valueMetadata)}"
-                    : Text(view, item, itemMetadata)
-            )
-            .ToList();
+            return items;
+        }
+
+        var texts = new List<string>();
+        foreach (var item in values)
+        {
+            texts.Add(Text(view, item, itemMetadata));
+        }
+
+        return texts;
     }
-
-    private static object? Read(object entry, string property) =>
-        entry.GetType().GetProperty(property)?.GetValue(entry);
 
     private static string Text(
         FieldDisplayView<BadgeDisplay> view,

@@ -233,8 +233,9 @@ public sealed class ResourceOptions<TResource>
             return;
         }
 
+        var getKey = ResourcePropertyPath.CompileGetter<TResource>(property);
         KeySelector = resource =>
-            Convert.ToString(property.GetValue(resource), CultureInfo.InvariantCulture)!;
+            Convert.ToString(getKey(resource), CultureInfo.InvariantCulture)!;
         KeyPropertyName = property.Name;
     }
 

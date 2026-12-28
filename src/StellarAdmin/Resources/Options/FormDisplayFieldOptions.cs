@@ -68,8 +68,7 @@ public sealed class FormDisplayFieldOptions : FormItemOptions
     /// </value>
     public string? Title { get; internal set; }
 
-    // Computes the value of a field whose expression isn't a property path
-    internal Func<object, object?>? ComputedValue { get; }
+    private readonly Func<object, object?> _valueGetter;
 
     internal Type? HandlerType { get; set; }
 
@@ -94,13 +93,10 @@ public sealed class FormDisplayFieldOptions : FormItemOptions
         FieldExpression = fieldExpression;
         FieldName = fieldName;
         PropertyPath = Array.AsReadOnly((PropertyInfo[])propertyPath.Clone());
-        ComputedValue = fieldName is null
-            ? StellarAdmin.ComputedValue.Compile(fieldExpression)
-            : null;
+        _valueGetter = fieldName is null
+            ? ComputedValue.Compile(fieldExpression)
+            : ResourcePropertyPath.CompileGetter(fieldExpression.Parameters[0].Type, PropertyPath);
     }
 
-    internal object? GetValue(object model) =>
-        ComputedValue is { } computedValue
-            ? computedValue(model)
-            : ResourcePropertyPath.GetValue(model, PropertyPath);
+    internal object? GetValue(object model) => _valueGetter(model);
 }

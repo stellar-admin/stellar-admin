@@ -11,6 +11,11 @@ namespace StellarAdmin.Areas.StellarAdmin;
 public abstract class FieldEditorView<TEditor> : RazorPage<object?>
     where TEditor : FieldEditor
 {
+    private static readonly Lazy<TEditor> DefaultEditor = new(
+        // The built-in editors that take items have no public constructor
+        static () => (TEditor)Activator.CreateInstance(typeof(TEditor), nonPublic: true)!
+    );
+
     /// <summary>
     ///     Gets the field's help text, or <see langword="null" /> to use the property's
     ///     description.
@@ -94,8 +99,7 @@ public abstract class FieldEditorView<TEditor> : RazorPage<object?>
         return Field?.Editor switch
         {
             TEditor editor => editor,
-            // The built-in editors that take items have no public constructor
-            null => (TEditor)Activator.CreateInstance(typeof(TEditor), nonPublic: true)!,
+            null => DefaultEditor.Value,
             var other => throw new ConfigurationException(
                 ConfigurationProblemKind.TemplateMismatch,
                 $"its editor is a `{other.TypeName}`, but it renders with the template for `{typeof(TEditor).Name}`",

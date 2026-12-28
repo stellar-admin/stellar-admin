@@ -12,6 +12,17 @@ namespace StellarAdmin.Resources.Displays;
 // and types have none, so the display field renders them itself.
 internal static class FieldDisplayDefaults
 {
+    private static readonly BadgeDisplay DefaultBadge = new();
+    private static readonly BooleanDisplay DefaultBoolean = new();
+    private static readonly DateDisplay DefaultDate = new();
+    private static readonly EmailDisplay DefaultEmail = new();
+    private static readonly EnumDisplay DefaultEnum = new();
+    private static readonly HtmlDisplay DefaultHtml = new();
+    private static readonly LinkDisplay DefaultLink = new();
+    private static readonly NumberDisplay DefaultNumber = new();
+    private static readonly PhoneDisplay DefaultPhone = new();
+    private static readonly TextDisplay DefaultText = new();
+
     // The display a column's cells render, or null to let the grid render a [UIHint] template or
     // the value itself. Its metadata resolves as the grid resolves it, property by property.
     public static FieldDisplay? Resolve(
@@ -46,13 +57,13 @@ internal static class FieldDisplayDefaults
         switch (metadata.DataTypeName)
         {
             case nameof(DataType.EmailAddress):
-                return new EmailDisplay();
+                return DefaultEmail;
             case nameof(DataType.Url):
-                return new LinkDisplay();
+                return DefaultLink;
             case nameof(DataType.PhoneNumber):
-                return new PhoneDisplay();
+                return DefaultPhone;
             case nameof(DataType.Html):
-                return new HtmlDisplay();
+                return DefaultHtml;
         }
 
         if (
@@ -60,7 +71,7 @@ internal static class FieldDisplayDefaults
             || CollectionEditorTypes.DictionaryTypes(metadata.ModelType) is not null
         )
         {
-            return new BadgeDisplay();
+            return DefaultBadge;
         }
 
         var type = metadata.UnderlyingOrModelType;
@@ -71,25 +82,25 @@ internal static class FieldDisplayDefaults
             || type == typeof(TimeOnly)
         )
         {
-            return new DateDisplay();
+            return DefaultDate;
         }
 
         if (type == typeof(bool))
         {
-            return new BooleanDisplay();
+            return DefaultBoolean;
         }
 
         if (metadata.IsEnum)
         {
-            return metadata.IsFlagsEnum ? null : new EnumDisplay();
+            return metadata.IsFlagsEnum ? null : DefaultEnum;
         }
 
         if (IsNumber(type))
         {
-            return new NumberDisplay();
+            return DefaultNumber;
         }
 
-        return type == typeof(string) || IsRecord(type) ? new TextDisplay() : null;
+        return type == typeof(string) || IsRecord(type) ? DefaultText : null;
     }
 
     // A related record, such as a product's category: a class without text of its own, which shows its resource's title

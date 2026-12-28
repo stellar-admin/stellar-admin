@@ -10,6 +10,8 @@ namespace StellarAdmin.Resources.Options;
 /// </summary>
 public sealed class FormFieldOptions : FormItemOptions
 {
+    private readonly Func<object, object?> _propertyGetter;
+
     // The binder that reads and binds the field, or null to bind its property
     internal FieldBinder? Binder { get; private set; }
 
@@ -89,6 +91,10 @@ public sealed class FormFieldOptions : FormItemOptions
         FieldExpression = fieldExpression;
         FieldName = fieldName;
         PropertyPath = Array.AsReadOnly((PropertyInfo[])propertyPath.Clone());
+        _propertyGetter = ResourcePropertyPath.CompileGetter(
+            fieldExpression.Parameters[0].Type,
+            PropertyPath
+        );
     }
 
     internal void InferResource(Type resourceType)
@@ -143,5 +149,7 @@ public sealed class FormFieldOptions : FormItemOptions
     internal object? GetValue(object model, IServiceProvider services) =>
         Binder is { } binder
             ? binder.GetValue(new FieldBindingContext(this, model, StringValues.Empty, services))
-            : ResourcePropertyPath.GetValue(model, PropertyPath);
+            : _propertyGetter(model);
+
+    internal object? GetPropertyValue(object model) => _propertyGetter(model);
 }

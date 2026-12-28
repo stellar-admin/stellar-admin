@@ -20,7 +20,7 @@ internal sealed class ConvertedFieldBinder<TValue, TConverted>(
 
     public override object? GetValue(FieldBindingContext context)
     {
-        var raw = ResourcePropertyPath.GetValue(context.Model, context.Field.PropertyPath);
+        var raw = context.Field.GetPropertyValue(context.Model);
         var typed = raw is null ? default! : (TValue)raw;
 
         return convert(typed);

@@ -40,7 +40,7 @@ internal sealed class DataSourceReferenceItems<TResource> : ResourceReferenceIte
             }.OfType<LambdaExpression>(),
         ];
         _key = options.KeySelector!;
-        _rawKey = record => keyProperty.GetValue(record);
+        _rawKey = ResourcePropertyPath.CompileGetter<TResource>(keyProperty);
         _title = title;
         _description = description;
         _media =

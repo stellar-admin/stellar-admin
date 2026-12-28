@@ -115,6 +115,20 @@ public class FieldDisplayDefaultsTests
     }
 
     [Test]
+    public async Task Resolve_CalledRepeatedlyForSameType_ReturnsCachedSingleton()
+    {
+        // Arrange
+        var metadata = GetMetadata(nameof(Model.Name));
+
+        // Act
+        var first = FieldDisplayDefaults.Resolve(metadata);
+        var second = FieldDisplayDefaults.Resolve(metadata);
+
+        // Assert
+        await Assert.That(first).IsSameReferenceAs(second);
+    }
+
+    [Test]
     public async Task Resolve_WithColumnPropertyHavingUIHint_ReturnsNull()
     {
         // Arrange

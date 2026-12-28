@@ -158,9 +158,7 @@ internal sealed partial class ResourceController<TResource>
         // An icon field's stored value, which saves unchanged even when it isn't an icon the field offers
         var iconFields = formFields
             .Where(field => field is { Editor: IconEditor } && fields.Contains(field.FieldName))
-            .Select(field =>
-                (field, ResourcePropertyPath.GetValue(model, field.PropertyPath) as string)
-            )
+            .Select(field => (field, field.GetPropertyValue(model) as string))
             .ToArray();
 
         var source = await CompositeValueProvider.CreateAsync(ControllerContext);
@@ -286,8 +284,7 @@ internal sealed partial class ResourceController<TResource>
             var key = ModelNames.CreatePropertyModelName(prefix, field.FieldName);
             if (
                 ModelState.GetFieldValidationState(key) == ModelValidationState.Invalid
-                || ResourcePropertyPath.GetValue(model, field.PropertyPath)
-                    is not string { Length: > 0 } value
+                || field.GetPropertyValue(model) is not string { Length: > 0 } value
                 || value == stored
             )
             {
