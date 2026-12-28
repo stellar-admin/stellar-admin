@@ -16,7 +16,10 @@ internal sealed record ConfigurationSource(string FilePath, int Line)
 
     // The app's code that called into the admin panel. Only a caller right outside the admin panel's own code
     // counts: when that is framework code, such as the options framework running a deferred callback, nothing on
-    // the stack configured it.
+    // the stack configured it. Uses StackTrace rather than [CallerFilePath]/[CallerLineNumber] to avoid adding
+    // diagnostic-only optional parameters to ~45+ public builder methods (and clashing with params overloads), and
+    // is not gated on IHostEnvironment because builders run during IServiceCollection registration before DI is
+    // built. Runs only once per builder call at startup.
     public static ConfigurationSource? Capture()
     {
         foreach (var frame in new StackTrace(1, fNeedFileInfo: true).GetFrames())
