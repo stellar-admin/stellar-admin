@@ -14,8 +14,7 @@ public abstract class StellarAdminTagHelperBase : TagHelper
 {
     private const string ParentTagHelperKey = "stellar-admin-parent-tag-helper";
 
-    private readonly Dictionary<string, TagHelperContent> _namedSlots =
-        new Dictionary<string, TagHelperContent>();
+    private Dictionary<string, TagHelperContent>? _namedSlots;
 
     /// <summary>
     ///     Gets the closest StellarAdmin tag helper that contains this one.
@@ -56,6 +55,8 @@ public abstract class StellarAdminTagHelperBase : TagHelper
 
     internal bool TryAddNamedSlot(string name, TagHelperContent childContent)
     {
+        _namedSlots ??= new Dictionary<string, TagHelperContent>();
+
         return _namedSlots.TryAdd(name, childContent);
     }
 
@@ -76,7 +77,56 @@ public abstract class StellarAdminTagHelperBase : TagHelper
         [NotNullWhen(true)] out TagHelperContent? content
     )
     {
+        if (_namedSlots is null)
+        {
+            content = null;
+
+            return false;
+        }
+
         return _namedSlots.TryGetValue(name, out content);
+    }
+
+    internal static string JoinCssClasses(string? first)
+    {
+        return string.IsNullOrWhiteSpace(first) ? string.Empty : first;
+    }
+
+    internal static string JoinCssClasses(string? first, string? second)
+    {
+        var hasFirst = !string.IsNullOrWhiteSpace(first);
+        var hasSecond = !string.IsNullOrWhiteSpace(second);
+
+        if (hasFirst && hasSecond)
+        {
+            return string.Concat(first, " ", second);
+        }
+
+        if (hasFirst)
+        {
+            return first!;
+        }
+
+        return hasSecond ? second! : string.Empty;
+    }
+
+    internal static string JoinCssClasses(string? first, string? second, string? third)
+    {
+        var hasFirst = !string.IsNullOrWhiteSpace(first);
+        var hasSecond = !string.IsNullOrWhiteSpace(second);
+        var hasThird = !string.IsNullOrWhiteSpace(third);
+
+        return (hasFirst, hasSecond, hasThird) switch
+        {
+            (true, true, true) => $"{first} {second} {third}",
+            (true, true, false) => string.Concat(first, " ", second),
+            (true, false, true) => string.Concat(first, " ", third),
+            (false, true, true) => string.Concat(second, " ", third),
+            (true, false, false) => first!,
+            (false, true, false) => second!,
+            (false, false, true) => third!,
+            _ => string.Empty,
+        };
     }
 
     /// <summary>
@@ -89,7 +139,61 @@ public abstract class StellarAdminTagHelperBase : TagHelper
     /// <returns>The class names, separated by spaces.</returns>
     protected internal static string JoinCssClasses(params string?[] classes)
     {
-        return string.Join(' ', classes.Where(c => !string.IsNullOrWhiteSpace(c)));
+        ArgumentNullException.ThrowIfNull(classes);
+
+        string? single = null;
+        var count = 0;
+        var totalLength = 0;
+
+        foreach (var cssClass in classes)
+        {
+            if (string.IsNullOrWhiteSpace(cssClass))
+            {
+                continue;
+            }
+
+            if (count == 0)
+            {
+                single = cssClass;
+            }
+
+            count++;
+            totalLength += cssClass.Length;
+        }
+
+        if (count == 0)
+        {
+            return string.Empty;
+        }
+
+        if (count == 1)
+        {
+            return single!;
+        }
+
+        return string.Create(
+            totalLength + count - 1,
+            classes,
+            static (span, items) =>
+            {
+                var position = 0;
+                foreach (var item in items)
+                {
+                    if (string.IsNullOrWhiteSpace(item))
+                    {
+                        continue;
+                    }
+
+                    if (position > 0)
+                    {
+                        span[position++] = ' ';
+                    }
+
+                    item.CopyTo(span[position..]);
+                    position += item.Length;
+                }
+            }
+        );
     }
 
     /// <summary>
