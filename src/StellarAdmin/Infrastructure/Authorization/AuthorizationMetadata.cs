@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,6 +9,11 @@ namespace StellarAdmin.Infrastructure.Authorization;
 // RequireAuthorization extension adds, so the authorization middleware evaluates both alike.
 internal static class AuthorizationMetadata
 {
+    private static readonly ConditionalWeakTable<
+        IAuthorizationPolicyProvider,
+        ConditionalWeakTable<IReadOnlyList<object>, CachedPolicy>
+    > PolicyCache = [];
+
     // Evaluates metadata the way the authorization middleware does, for UI that should only
     // offer pages the current user can open. It uses the request's current user and does not
     // authenticate policy-specific schemes, since that would replace the rendering page's user.
@@ -22,11 +28,8 @@ internal static class AuthorizationMetadata
         }
 
         var services = httpContext.RequestServices;
-        var policy = await AuthorizationPolicy.CombineAsync(
-            services.GetRequiredService<IAuthorizationPolicyProvider>(),
-            metadata.OfType<IAuthorizeData>(),
-            metadata.OfType<AuthorizationPolicy>()
-        );
+        var policyProvider = services.GetRequiredService<IAuthorizationPolicyProvider>();
+        var policy = await GetCombinedPolicyAsync(policyProvider, metadata);
         if (policy is null)
         {
             return true;
@@ -70,5 +73,43 @@ internal static class AuthorizationMetadata
         return Create(
             policyNames.Select(IAuthorizeData (name) => new AuthorizeAttribute(name)).ToArray()
         );
+    }
+
+    private static async Task<AuthorizationPolicy?> GetCombinedPolicyAsync(
+        IAuthorizationPolicyProvider policyProvider,
+        IReadOnlyList<object> metadata
+    )
+    {
+        if (!policyProvider.AllowsCachingPolicies)
+        {
+            return await CombinePolicyAsync(policyProvider, metadata);
+        }
+
+        var providerCache = PolicyCache.GetOrCreateValue(policyProvider);
+        if (providerCache.TryGetValue(metadata, out var cached) && cached.Count == metadata.Count)
+        {
+            return cached.Policy;
+        }
+
+        var policy = await CombinePolicyAsync(policyProvider, metadata);
+        providerCache.AddOrUpdate(metadata, new CachedPolicy(policy, metadata.Count));
+        return policy;
+    }
+
+    private static Task<AuthorizationPolicy?> CombinePolicyAsync(
+        IAuthorizationPolicyProvider policyProvider,
+        IReadOnlyList<object> metadata
+    ) =>
+        AuthorizationPolicy.CombineAsync(
+            policyProvider,
+            metadata.OfType<IAuthorizeData>(),
+            metadata.OfType<AuthorizationPolicy>()
+        );
+
+    private sealed class CachedPolicy(AuthorizationPolicy? policy, int count)
+    {
+        public AuthorizationPolicy? Policy { get; } = policy;
+
+        public int Count { get; } = count;
     }
 }

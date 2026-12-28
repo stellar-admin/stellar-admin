@@ -1,12 +1,10 @@
 @using StellarAdmin.Sidebar
 @model List<SidebarItem>
-@inject LinkChecker Links
 @{
-    // Links without a route are left out; the sidebar shows them as errors in development
-    var ungroupedItems = Model.OfType<SidebarLinkItemBase>().Where(Resolves).ToList();
+    // Model contains links already validated by the sidebar view.
+    var ungroupedItems = Model.OfType<SidebarLinkItemBase>().ToList();
     var groups = Model
         .OfType<SidebarGroupItem>()
-        .Select(group => (group.Label, Items: group.Items.Where(Resolves).ToList()))
         .Where(group => group.Items.Count > 0)
         .ToList();
 }
@@ -90,8 +88,6 @@
                 break;
         }
     }
-
-    bool Resolves(SidebarLinkItemBase item) => Links.FindProblem(Url, item) is null;
 
     string? Target(SidebarLinkItemBase linkItem) => linkItem.OpenInNewTab ? "_blank" : null;
 

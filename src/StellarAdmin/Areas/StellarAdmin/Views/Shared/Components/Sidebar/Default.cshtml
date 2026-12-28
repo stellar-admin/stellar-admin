@@ -3,6 +3,9 @@
 @inject BrandingResolver Branding
 @inject UserMenuResolver UserMenus
 @inject LinkChecker Links
+@{
+    var validItems = new List<SidebarItem>(Model.Count);
+}
 
 <sa-sidebar>
     <sa-sidebar-header>
@@ -45,7 +48,7 @@
                     <sa-sidebar-menu>
                         @foreach (var linkItem in linkItems)
                         {
-                            await RenderSidebarItem(linkItem);
+                            await RenderSidebarItem(linkItem, validItems);
                         }
                     </sa-sidebar-menu>
                 </sa-sidebar-group-content>
@@ -61,10 +64,10 @@
     }
 </sa-sidebar>
 
-<partial name="/Areas/StellarAdmin/Views/Shared/_CommandPalette.cshtml" model="Model"/>
+<partial name="/Areas/StellarAdmin/Views/Shared/_CommandPalette.cshtml" model="validItems"/>
 
 @{
-    async Task RenderSidebarItem(SidebarItem sidebarItem)
+    async Task RenderSidebarItem(SidebarItem sidebarItem, ICollection<SidebarItem>? validCollector = null)
     {
         if (sidebarItem is SidebarLinkItemBase checkedItem && Links.FindProblem(Url, checkedItem) is { } problem)
         {
@@ -74,6 +77,11 @@
             }
 
             return;
+        }
+
+        if (sidebarItem is SidebarLinkItemBase validLink && validCollector is not null)
+        {
+            validCollector.Add(validLink);
         }
 
         switch (sidebarItem)
@@ -87,17 +95,39 @@
 
     async Task RenderSidebarGroupItem(SidebarGroupItem sidebarGroupItem)
     {
+        var validGroupItems = new List<SidebarLinkItemBase>(sidebarGroupItem.Items.Count);
         <sa-sidebar-group>
             <sa-sidebar-group-label>@sidebarGroupItem.Label</sa-sidebar-group-label>
             <sa-sidebar-group-content>
                 <sa-sidebar-menu>
                     @foreach (var subItem in sidebarGroupItem.Items)
                     {
-                        await RenderSidebarItem(subItem);
+                        if (Links.FindProblem(Url, subItem) is { } problem)
+                        {
+                            if (Links.ShowsProblems)
+                            {
+                                await RenderSidebarProblemItem(subItem, problem);
+                            }
+
+                            continue;
+                        }
+
+                        validGroupItems.Add(subItem);
+                        switch (subItem)
+                        {
+                            case SidebarLinkItem linkItem: await RenderSidebarLinkItem(linkItem); break;
+                            case SidebarActionLinkItem actionLinkItem: await RenderSidebarActionLinkItem(actionLinkItem); break;
+                            case SidebarPageLinkItem pageLinkItem: await RenderSidebarPageLinkItem(pageLinkItem); break;
+                        }
                     }
                 </sa-sidebar-menu>
             </sa-sidebar-group-content>
         </sa-sidebar-group>
+
+        if (validGroupItems.Count > 0)
+        {
+            validItems.Add(new SidebarGroupItem(sidebarGroupItem.Label, validGroupItems));
+        }
     }
 
     async Task RenderSidebarLinkItem(SidebarLinkItem linkItem)
