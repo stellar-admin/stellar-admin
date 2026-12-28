@@ -516,22 +516,70 @@ internal sealed partial class ResourceController<TResource>
             return await IndexResultAsync([], null, layoutModel);
         }
 
-        var result = await ListRowsAsync(request, cancellationToken);
-        ResourceIndexPagingViewModel? pagingModel = null;
-        if (request.Paging is { } paging)
+        // A table's or cards' handler loads items of its own, which link to another resource's view page when the user
+        // may open it
+        if (IndexLoader is { } tableLoader)
         {
+            var (handlerResult, handlerPaging, handlerRedirect) = await ListPagedAsync(
+                pagedRequest =>
+                    tableLoader(HttpContext.RequestServices, pagedRequest, cancellationToken)
+            );
+            if (handlerRedirect is not null)
+            {
+                return handlerRedirect;
+            }
+
+            return await IndexResultAsync(
+                [],
+                handlerPaging,
+                null,
+                handlerResult.Items,
+                await CreateLinkUrlAsync(IndexLayout!)
+            );
+        }
+
+        var (result, pagingModel, redirect) = await ListPagedAsync(
+            pagedRequest => dataSource.ListAsync(pagedRequest, cancellationToken)
+        );
+        if (redirect is not null)
+        {
+            return redirect;
+        }
+
+        loaded?.Invoke(result.Items);
+
+        return await IndexResultAsync(result.Items, pagingModel, null);
+
+        async Task<(
+            ResourceListResult<TItem> Result,
+            ResourceIndexPagingViewModel? Paging,
+            IActionResult? Redirect
+        )> ListPagedAsync<TItem>(
+            Func<ResourceListRequest, Task<ResourceListResult<TItem>>> listAsync
+        )
+        {
+            var listResult = await listAsync(request);
+            if (request.Paging is not { } paging)
+            {
+                return (listResult, null, null);
+            }
+
             var totalPages = Math.Max(
                 1,
-                result.TotalCount / paging.PageSize
-                    + (result.TotalCount % paging.PageSize == 0 ? 0 : 1)
+                listResult.TotalCount / paging.PageSize
+                    + (listResult.TotalCount % paging.PageSize == 0 ? 0 : 1)
             );
             if (paging.Page > totalPages)
             {
                 if (redirectOutOfRange)
                 {
-                    return RedirectToAction(
-                        nameof(Index),
-                        query.ToRouteValues(page: (int)totalPages, overridePage: true)
+                    return (
+                        listResult,
+                        null,
+                        RedirectToAction(
+                            nameof(Index),
+                            query.ToRouteValues(page: (int)totalPages, overridePage: true)
+                        )
                     );
                 }
 
@@ -540,40 +588,26 @@ internal sealed partial class ResourceController<TResource>
                 {
                     Page = (int)totalPages,
                 };
-                result = await ListRowsAsync(request with { Paging = paging }, cancellationToken);
+                listResult = await listAsync(request with { Paging = paging });
                 totalPages = Math.Max(
                     1,
-                    result.TotalCount / paging.PageSize
-                        + (result.TotalCount % paging.PageSize == 0 ? 0 : 1)
+                    listResult.TotalCount / paging.PageSize
+                        + (listResult.TotalCount % paging.PageSize == 0 ? 0 : 1)
                 );
             }
 
-            pagingModel = new(
-                paging.Page,
-                paging.PageSize,
-                result.TotalCount,
-                totalPages,
-                IndexPaging!.PageSizes
+            return (
+                listResult,
+                new(
+                    paging.Page,
+                    paging.PageSize,
+                    listResult.TotalCount,
+                    totalPages,
+                    IndexPaging!.PageSizes
+                ),
+                null
             );
         }
-
-        // A table's or cards' handler loads items of its own, which link to another resource's view page when the user
-        // may open it
-        if (IndexLoader is not null)
-        {
-            return await IndexResultAsync(
-                [],
-                pagingModel,
-                null,
-                result.Items,
-                await CreateLinkUrlAsync(IndexLayout!)
-            );
-        }
-
-        var items = result.Items.Cast<TResource>().ToArray();
-        loaded?.Invoke(items);
-
-        return await IndexResultAsync(items, pagingModel, null);
 
         async Task<IActionResult> IndexResultAsync(
             IReadOnlyList<TResource> items,
@@ -587,7 +621,7 @@ internal sealed partial class ResourceController<TResource>
             ViewData[ViewDataKeys.IndexWithoutDataLayouts] = IndexLayout is null;
             ViewData[ViewDataKeys.Widgets] = await RenderWidgetsAsync(
                 _resourceOptions.Index.Widgets,
-                new IndexWidgetContext<TResource>(HttpContext, request.Scope, request.Search),
+                () => new IndexWidgetContext<TResource>(HttpContext, request.Scope, request.Search),
                 null,
                 cancellationToken,
                 renderWidgets
@@ -607,17 +641,6 @@ internal sealed partial class ResourceController<TResource>
             );
         }
     }
-
-    // The rows of the shown table or cards: the resources from the data source, or the items their handler loads
-    private async Task<ResourceListResult<object>> ListRowsAsync(
-        ResourceListRequest request,
-        CancellationToken cancellationToken
-    ) =>
-        IndexLoader is { } loader
-            ? await loader(HttpContext.RequestServices, request, cancellationToken)
-            : await HandlerDataLayoutLoader.ListRowsAsync(
-                dataSource.ListAsync(request, cancellationToken)
-            );
 
     // A partial handler's items link to the resource's pages when they're its records, or to another resource's view
     // page when the user may open it

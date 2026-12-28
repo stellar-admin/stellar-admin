@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Collections.Frozen;
 using System.Globalization;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -21,6 +23,8 @@ internal sealed class WidgetParameters(
     ParameterBinder parameterBinder
 )
 {
+    private static readonly ConcurrentDictionary<Type, FrozenSet<string>> InputNamesCache = new();
+
     public const string QueryName = "p";
 
     public async Task<(bool Bound, object? Value)> BindAsync(
@@ -133,19 +137,25 @@ internal sealed class WidgetParameters(
     }
 
     // The [WidgetInput] properties, marked on the property or, for a record, on its constructor's parameter
-    private static HashSet<string> GetInputNames(Type type)
-    {
-        var parameters = type.GetConstructors()
-            .SelectMany(constructor => constructor.GetParameters())
-            .Where(parameter => parameter.IsDefined(typeof(WidgetInputAttribute)))
-            .Select(parameter => parameter.Name!);
+    private static FrozenSet<string> GetInputNames(Type type) =>
+        InputNamesCache.GetOrAdd(
+            type,
+            static target =>
+            {
+                var parameters = target
+                    .GetConstructors()
+                    .SelectMany(constructor => constructor.GetParameters())
+                    .Where(parameter => parameter.IsDefined(typeof(WidgetInputAttribute)))
+                    .Select(parameter => parameter.Name!);
 
-        return type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(property => property.IsDefined(typeof(WidgetInputAttribute)))
-            .Select(property => property.Name)
-            .Concat(parameters)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-    }
+                return target
+                    .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                    .Where(property => property.IsDefined(typeof(WidgetInputAttribute)))
+                    .Select(property => property.Name)
+                    .Concat(parameters)
+                    .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+            }
+        );
 
     // "Range.From" and "Ids[0]" belong to the Range and Ids properties
     private static string TopLevelName(string key)

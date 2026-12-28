@@ -362,7 +362,7 @@ internal sealed partial class ResourceController<TResource>
         );
         ViewData[ViewDataKeys.Widgets] = await RenderWidgetsAsync(
             view.Widgets,
-            CreateWidgetContext(typeof(RecordWidgetContext<>), view.ModelType, id, resource),
+            () => CreateRecordWidgetContext(view.ModelType, id, resource),
             WidgetPageView,
             cancellationToken
         );
@@ -499,7 +499,7 @@ internal sealed partial class ResourceController<TResource>
         model.FocusFirstField = focusFirstField;
         ViewData[ViewDataKeys.Widgets] = await RenderWidgetsAsync(
             _resourceOptions.Create.Widgets,
-            CreateWidgetContext(typeof(CreateWidgetContext<>), _resourceOptions.Create.ModelType),
+            () => CreateCreateWidgetContext(_resourceOptions.Create.ModelType),
             WidgetPageCreate,
             cancellationToken
         );
@@ -526,7 +526,7 @@ internal sealed partial class ResourceController<TResource>
         );
         ViewData[ViewDataKeys.Widgets] = await RenderWidgetsAsync(
             edit.Widgets,
-            CreateWidgetContext(typeof(RecordWidgetContext<>), edit.ModelType, id, resource),
+            () => CreateRecordWidgetContext(edit.ModelType, id, resource),
             WidgetPageEdit,
             cancellationToken
         );

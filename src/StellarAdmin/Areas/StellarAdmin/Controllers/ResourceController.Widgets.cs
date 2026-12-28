@@ -1,4 +1,7 @@
+using System.Collections.Concurrent;
+using System.Linq.Expressions;
 using System.Reflection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using StellarAdmin.Areas.StellarAdmin.ViewModels.Internal;
 using StellarAdmin.Widgets;
@@ -63,12 +66,19 @@ internal sealed partial class ResourceController<TResource>
     // the search box it renders replaces them on a search.
     private async Task<PageWidgetsViewModel> RenderWidgetsAsync(
         IReadOnlyList<WidgetOptions> configured,
-        WidgetContext context,
+        Func<WidgetContext> createContext,
         string? page,
         CancellationToken cancellationToken,
         bool render = true
     )
     {
+        if (configured.Count == 0)
+        {
+            return PageWidgetsViewModel.Empty;
+        }
+
+        var context = render ? createContext() : null;
+
         return new(
             await RenderAsync(WidgetPlacement.Top),
             await RenderAsync(WidgetPlacement.Aside),
@@ -88,7 +98,7 @@ internal sealed partial class ResourceController<TResource>
                 ? []
                 : await widgets.RenderAsync(
                     placed,
-                    context,
+                    context!,
                     GetWidgetPage(page),
                     (name, parameters) => CreateWidgetUrl(page, name, parameters),
                     cancellationToken
@@ -96,14 +106,78 @@ internal sealed partial class ResourceController<TResource>
         }
     }
 
-    // The context of a create, view or edit page's widgets, whose type is closed over the page's model
-    private WidgetContext CreateWidgetContext(Type context, Type modelType, params object[] args) =>
-        (WidgetContext)
-            Activator.CreateInstance(
-                context.MakeGenericType(modelType),
+    // The context of a create page's widgets, whose type is closed over the page's model
+    private WidgetContext CreateCreateWidgetContext(Type modelType) =>
+        modelType == typeof(TResource)
+            ? new CreateWidgetContext<TResource>(HttpContext)
+            : WidgetContextFactories.CreateCreate(modelType, HttpContext);
+
+    // The context of a view or edit page's widgets, whose type is closed over the page's model
+    private WidgetContext CreateRecordWidgetContext(Type modelType, string id, object resource) =>
+        modelType == typeof(TResource)
+            ? new RecordWidgetContext<TResource>(HttpContext, id, (TResource)resource)
+            : WidgetContextFactories.CreateRecord(modelType, HttpContext, id, resource);
+}
+
+internal static class WidgetContextFactories
+{
+    private static readonly ConcurrentDictionary<Type, Func<HttpContext, WidgetContext>> CreateCache = new();
+    private static readonly ConcurrentDictionary<
+        Type,
+        Func<HttpContext, string, object, WidgetContext>
+    > RecordCache = new();
+
+    public static WidgetContext CreateCreate(Type modelType, HttpContext httpContext) =>
+        CreateCache.GetOrAdd(modelType, CompileCreate)(httpContext);
+
+    public static WidgetContext CreateRecord(
+        Type modelType,
+        HttpContext httpContext,
+        string id,
+        object resource
+    ) => RecordCache.GetOrAdd(modelType, CompileRecord)(httpContext, id, resource);
+
+    private static Func<HttpContext, WidgetContext> CompileCreate(Type modelType)
+    {
+        var ctor = typeof(CreateWidgetContext<>)
+            .MakeGenericType(modelType)
+            .GetConstructor(
                 BindingFlags.Instance | BindingFlags.NonPublic,
                 null,
-                [HttpContext, .. args],
+                [typeof(HttpContext)],
                 null
             )!;
+        var httpContext = Expression.Parameter(typeof(HttpContext), "httpContext");
+        var body = Expression.Convert(Expression.New(ctor, httpContext), typeof(WidgetContext));
+
+        return Expression.Lambda<Func<HttpContext, WidgetContext>>(body, httpContext).Compile();
+    }
+
+    private static Func<HttpContext, string, object, WidgetContext> CompileRecord(Type modelType)
+    {
+        var ctor = typeof(RecordWidgetContext<>)
+            .MakeGenericType(modelType)
+            .GetConstructor(
+                BindingFlags.Instance | BindingFlags.NonPublic,
+                null,
+                [typeof(HttpContext), typeof(string), modelType],
+                null
+            )!;
+        var httpContext = Expression.Parameter(typeof(HttpContext), "httpContext");
+        var id = Expression.Parameter(typeof(string), "id");
+        var resource = Expression.Parameter(typeof(object), "resource");
+        var body = Expression.Convert(
+            Expression.New(ctor, httpContext, id, Expression.Convert(resource, modelType)),
+            typeof(WidgetContext)
+        );
+
+        return Expression
+            .Lambda<Func<HttpContext, string, object, WidgetContext>>(
+                body,
+                httpContext,
+                id,
+                resource
+            )
+            .Compile();
+    }
 }

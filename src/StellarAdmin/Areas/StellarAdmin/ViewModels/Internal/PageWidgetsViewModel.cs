@@ -6,4 +6,7 @@ internal sealed record PageWidgetsViewModel(
     IReadOnlyList<WidgetViewModel>? Top,
     IReadOnlyList<WidgetViewModel>? Aside,
     IReadOnlyList<WidgetViewModel>? Bottom
-);
+)
+{
+    public static PageWidgetsViewModel Empty { get; } = new(null, null, null);
+}

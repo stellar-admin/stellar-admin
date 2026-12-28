@@ -49,6 +49,11 @@ internal static class HandlerDataLayoutLoader
     {
         var result = await list;
 
-        return new(result.Items.Cast<object>().ToArray(), result.TotalCount);
+        return new(
+            result.Items is IReadOnlyList<object> items
+                ? items
+                : result.Items.Cast<object>().ToArray(),
+            result.TotalCount
+        );
     }
 }
