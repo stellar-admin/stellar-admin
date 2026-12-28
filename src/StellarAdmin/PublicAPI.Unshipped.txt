@@ -2530,3 +2530,34 @@ StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceIndexPageViewModel<TResource>
 StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceViewPageViewModel.Actions.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Areas.StellarAdmin.ViewModels.ResourceActionViewModel!>!
 StellarAdmin.Resources.Builders.ResourceRowActionsBuilder.CustomActions.set -> void
 StellarAdmin.Resources.Options.ResourceRowActionsOptions.CustomActions.get -> bool
+override StellarAdmin.Resources.ResourceFilter.Equals(object? obj) -> bool
+override StellarAdmin.Resources.ResourceFilter.GetHashCode() -> int
+override StellarAdmin.Resources.ResourceFilter.ToString() -> string!
+static StellarAdmin.Resources.ResourceFilter.operator !=(StellarAdmin.Resources.ResourceFilter? left, StellarAdmin.Resources.ResourceFilter? right) -> bool
+static StellarAdmin.Resources.ResourceFilter.operator ==(StellarAdmin.Resources.ResourceFilter? left, StellarAdmin.Resources.ResourceFilter? right) -> bool
+StellarAdmin.Resources.ResourceFilter
+StellarAdmin.Resources.ResourceFilter.<Clone>$() -> StellarAdmin.Resources.ResourceFilter!
+StellarAdmin.Resources.ResourceFilter.Deconstruct(out string! Field, out StellarAdmin.Resources.ResourceFilterOperator Operator, out object? Value) -> void
+StellarAdmin.Resources.ResourceFilter.Equals(StellarAdmin.Resources.ResourceFilter? other) -> bool
+StellarAdmin.Resources.ResourceFilter.Field.get -> string!
+StellarAdmin.Resources.ResourceFilter.Field.init -> void
+StellarAdmin.Resources.ResourceFilter.Operator.get -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilter.Operator.init -> void
+StellarAdmin.Resources.ResourceFilter.ResourceFilter(string! Field, StellarAdmin.Resources.ResourceFilterOperator Operator, object? Value = null) -> void
+StellarAdmin.Resources.ResourceFilter.Value.get -> object?
+StellarAdmin.Resources.ResourceFilter.Value.init -> void
+StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilterOperator.Contains = 2 -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilterOperator.EndsWith = 4 -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilterOperator.Eq = 0 -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilterOperator.Gt = 5 -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilterOperator.Gte = 6 -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilterOperator.In = 9 -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilterOperator.IsNull = 10 -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilterOperator.Lt = 7 -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilterOperator.Lte = 8 -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilterOperator.Neq = 1 -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceFilterOperator.StartsWith = 3 -> StellarAdmin.Resources.ResourceFilterOperator
+StellarAdmin.Resources.ResourceListRequest.Filters.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.ResourceFilter!>!
+StellarAdmin.Resources.ResourceListRequest.Filters.init -> void
+StellarAdmin.Resources.Options.ResourceOptions<TResource>.KeyPropertyName.get -> string?

@@ -2,25 +2,81 @@ using Microsoft.AspNetCore.Http;
 
 namespace StellarAdmin.Mcp;
 
-internal sealed class StellarAdminMcpOptions
+/// <summary>
+///     Holds global configuration options for the StellarAdmin MCP server.
+/// </summary>
+public sealed class StellarAdminMcpOptions
 {
-    internal string ServerName { get; set; } = "StellarAdmin";
+    /// <summary>
+    ///     Gets the optional sidebar group label for the built-in Approvals page.
+    /// </summary>
+    public string? ApprovalsSidebarGroup { get; internal set; }
 
-    internal string ServerVersion { get; set; } = "1.0.0";
+    /// <summary>
+    ///     Gets the default expiration duration for staged change requests.
+    /// </summary>
+    /// <value>
+    ///     The default expiration duration. The default is 24 hours.
+    /// </value>
+    public TimeSpan DefaultApprovalExpiration { get; internal set; } = TimeSpan.FromHours(24);
 
-    internal string? Instructions { get; set; }
+    /// <summary>
+    ///     Gets the default number of records returned by <c>list_records</c>.
+    /// </summary>
+    /// <value>
+    ///     The default page size. The default is <c>25</c>.
+    /// </value>
+    public int DefaultPageSize { get; internal set; } = 25;
 
-    internal int DefaultPageSize { get; set; } = 25;
+    /// <summary>
+    ///     Gets a value that indicates whether the built-in Approvals page and sidebar link are enabled.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> when the Approvals UI is enabled; otherwise, <see langword="false" />.
+    ///     The default is <see langword="true" />.
+    /// </value>
+    public bool EnableApprovalsUi { get; internal set; } = true;
 
-    internal int MaxPageSize { get; set; } = 100;
+    /// <summary>
+    ///     Gets optional instructions sent to MCP clients during server initialization.
+    /// </summary>
+    public string? Instructions { get; internal set; }
 
-    internal bool ReadOnly { get; set; }
+    /// <summary>
+    ///     Gets the maximum number of records returned by <c>list_records</c> in a single call.
+    /// </summary>
+    /// <value>
+    ///     The maximum page size. The default is <c>100</c>.
+    /// </value>
+    public int MaxPageSize { get; internal set; } = 100;
 
-    internal bool EnableApprovalsUi { get; set; } = true;
+    /// <summary>
+    ///     Gets a value that indicates whether the MCP server runs in global read-only mode.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> when mutations are globally disabled; otherwise, <see langword="false" />.
+    ///     The default is <see langword="false" />.
+    /// </value>
+    public bool ReadOnly { get; internal set; }
 
-    internal string? ApprovalsSidebarGroup { get; set; }
+    /// <summary>
+    ///     Gets an optional callback that resolves the MCP client name from the current HTTP request.
+    /// </summary>
+    public Func<HttpContext, string?>? ResolveClient { get; internal set; }
 
-    internal TimeSpan DefaultApprovalExpiration { get; set; } = TimeSpan.FromHours(24);
+    /// <summary>
+    ///     Gets the server name advertised to MCP clients.
+    /// </summary>
+    /// <value>
+    ///     The server name. The default is <c>"StellarAdmin"</c>.
+    /// </value>
+    public string ServerName { get; internal set; } = "StellarAdmin";
 
-    internal Func<HttpContext, string?>? ResolveClient { get; set; }
+    /// <summary>
+    ///     Gets the server version advertised to MCP clients.
+    /// </summary>
+    /// <value>
+    ///     The server version. The default is <c>"1.0.0"</c>.
+    /// </value>
+    public string ServerVersion { get; internal set; } = "1.0.0";
 }

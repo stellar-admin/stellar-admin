@@ -82,17 +82,104 @@ public sealed class CustomerDataSource
         cancellationToken.ThrowIfCancellationRequested();
         lock (_lock)
         {
-            IEnumerable<Customer> items = _customers.OrderBy(item => item.Id);
-            if (request.Paging is { } paging)
+            IEnumerable<Customer> query = _customers;
+
+            if (request.Keys is { Count: > 0 })
             {
-                items = items.Skip((paging.Page - 1) * paging.PageSize).Take(paging.PageSize);
+                var keys = new HashSet<string>(request.Keys, StringComparer.Ordinal);
+                var matched = query
+                    .Where(c =>
+                        keys.Contains(
+                            c.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                        )
+                    )
+                    .Select(Copy)
+                    .ToArray();
+                return Task.FromResult(new ResourceListResult<Customer>(matched, matched.Length));
             }
 
-            return Task.FromResult(
-                new ResourceListResult<Customer>(items.ToArray(), _customers.Count)
-            );
+            if (!string.IsNullOrWhiteSpace(request.Search))
+            {
+                var term = request.Search.Trim();
+                query = query.Where(c =>
+                    c.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
+                    || c.Email.Contains(term, StringComparison.OrdinalIgnoreCase)
+                );
+            }
+
+            foreach (var filter in request.Filters)
+            {
+                query = ApplyFilter(query, filter);
+            }
+
+            query = (request.Sort?.Field, request.Sort?.Direction) switch
+            {
+                (nameof(Customer.Name), ResourceSortDirection.Descending) =>
+                    query.OrderByDescending(c => c.Name, StringComparer.OrdinalIgnoreCase),
+                (nameof(Customer.Name), _) => query.OrderBy(
+                    c => c.Name,
+                    StringComparer.OrdinalIgnoreCase
+                ),
+                (nameof(Customer.Email), ResourceSortDirection.Descending) =>
+                    query.OrderByDescending(c => c.Email, StringComparer.OrdinalIgnoreCase),
+                (nameof(Customer.Email), _) => query.OrderBy(
+                    c => c.Email,
+                    StringComparer.OrdinalIgnoreCase
+                ),
+                _ => query.OrderBy(c => c.Id),
+            };
+
+            var all = query.Select(Copy).ToArray();
+            var total = all.LongLength;
+
+            if (request.Paging is { } paging)
+            {
+                all = all.Skip((paging.Page - 1) * paging.PageSize).Take(paging.PageSize).ToArray();
+            }
+
+            return Task.FromResult(new ResourceListResult<Customer>(all, total));
         }
     }
+
+    private static IEnumerable<Customer> ApplyFilter(
+        IEnumerable<Customer> query,
+        ResourceFilter filter
+    ) =>
+        filter.Field switch
+        {
+            nameof(Customer.Name) => ApplyStringFilter(query, c => c.Name, filter),
+            nameof(Customer.Email) => ApplyStringFilter(query, c => c.Email, filter),
+            _ => query,
+        };
+
+    private static IEnumerable<Customer> ApplyStringFilter(
+        IEnumerable<Customer> query,
+        Func<Customer, string> selector,
+        ResourceFilter filter
+    ) =>
+        filter.Operator switch
+        {
+            ResourceFilterOperator.Eq => query.Where(c =>
+                string.Equals(selector(c), (string?)filter.Value, StringComparison.OrdinalIgnoreCase)
+            ),
+            ResourceFilterOperator.Neq => query.Where(c =>
+                !string.Equals(selector(c), (string?)filter.Value, StringComparison.OrdinalIgnoreCase)
+            ),
+            ResourceFilterOperator.Contains when filter.Value is string s => query.Where(c =>
+                selector(c).Contains(s, StringComparison.OrdinalIgnoreCase)
+            ),
+            ResourceFilterOperator.StartsWith when filter.Value is string s => query.Where(c =>
+                selector(c).StartsWith(s, StringComparison.OrdinalIgnoreCase)
+            ),
+            ResourceFilterOperator.EndsWith when filter.Value is string s => query.Where(c =>
+                selector(c).EndsWith(s, StringComparison.OrdinalIgnoreCase)
+            ),
+            ResourceFilterOperator.In when filter.Value is IReadOnlyList<object?> values =>
+                query.Where(c =>
+                    values.OfType<string>().Contains(selector(c), StringComparer.OrdinalIgnoreCase)
+                ),
+            _ => query,
+        };
 
     public Task<ResourceOperationResult> UpdateAsync(
         string id,

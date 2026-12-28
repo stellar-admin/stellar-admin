@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,7 +13,11 @@ public sealed class StellarAdminMcpBuilder
 
     internal StellarAdminMcpBuilder(IServiceCollection services) => _services = services;
 
-    internal IServiceCollection Services => _services;
+    /// <summary>
+    ///     Gets the service collection used to register MCP services.
+    /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public IServiceCollection Services => _services;
 
     /// <summary>
     ///     Sets the optional sidebar group label for the built-in Approvals page.

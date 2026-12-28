@@ -34,6 +34,7 @@ This index lists the live plans: proposed, open, deferred or in progress. Comple
 - [v1-readiness-review](v1-readiness-review.md) (open): pre-v1.0 codebase review covering public API lock-in, bugs and performance traps, packaging and release readiness, and internal simplifications.
 - [admin-mcp](admin-mcp.md) (in progress): positioning StellarAdmin as an Admin MCP server (`StellarAdmin.Mcp`). Tier 1 read/write tools, staged approvals, `<sa-diff>`, shared resource model slices, OAuth 2.1 tests, release packaging, docs, and skills are complete; Tier 2 insights, Tier 3 domain actions, approvals hardening, and pair-aware diffs remain.
 - [mcp-efcore-split](mcp-efcore-split.md) (done): extract the Entity Framework Core MCP resource integration from `StellarAdmin.Mcp` into a separate `StellarAdmin.Mcp.EntityFrameworkCore` package, clearing the way for EF Core approval storage and EF-free MCP hosting.
+- [mcp-non-efcore-resources](mcp-non-efcore-resources.md) (approved): add full Tier 1 MCP parity (reads, opt-in writes, staged approvals) for non-EF Core `AddResource<T>` resources in `StellarAdmin.Mcp`, add transport-neutral `Filters` to `ResourceListRequest`, promote `IMcpResourceAdapter` to public, and add `AdminPlayground` samples, tests, and docs.
 
 ## Maintaining these records
 

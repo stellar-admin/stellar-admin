@@ -145,3 +145,566 @@ StellarAdmin.Mcp.StellarAdminMcpBuilder.EnableApprovalsUi.set -> void
 StellarAdmin.Mcp.McpChangeRequest.ClientName.get -> string?
 StellarAdmin.Mcp.McpChangeRequest.ClientName.init -> void
 StellarAdmin.Mcp.StellarAdminMcpBuilder.ResolveClient.set -> void
+override StellarAdmin.Mcp.McpCapabilities.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpCapabilities.GetHashCode() -> int
+override StellarAdmin.Mcp.McpCapabilities.ToString() -> string!
+override StellarAdmin.Mcp.McpChangeRequestResult.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpChangeRequestResult.GetHashCode() -> int
+override StellarAdmin.Mcp.McpChangeRequestResult.ToString() -> string!
+override StellarAdmin.Mcp.McpDeleteOperationDescription.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpDeleteOperationDescription.GetHashCode() -> int
+override StellarAdmin.Mcp.McpDeleteOperationDescription.ToString() -> string!
+override StellarAdmin.Mcp.McpError.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpError.GetHashCode() -> int
+override StellarAdmin.Mcp.McpError.ToString() -> string!
+override StellarAdmin.Mcp.McpFieldConstraints.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpFieldConstraints.GetHashCode() -> int
+override StellarAdmin.Mcp.McpFieldConstraints.ToString() -> string!
+override StellarAdmin.Mcp.McpFieldDescription.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpFieldDescription.GetHashCode() -> int
+override StellarAdmin.Mcp.McpFieldDescription.ToString() -> string!
+override StellarAdmin.Mcp.McpFilterCriterion.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpFilterCriterion.GetHashCode() -> int
+override StellarAdmin.Mcp.McpFilterCriterion.ToString() -> string!
+override StellarAdmin.Mcp.McpListRequest.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpListRequest.GetHashCode() -> int
+override StellarAdmin.Mcp.McpListRequest.ToString() -> string!
+override StellarAdmin.Mcp.McpListResult.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpListResult.GetHashCode() -> int
+override StellarAdmin.Mcp.McpListResult.ToString() -> string!
+override StellarAdmin.Mcp.McpMutationResult.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpMutationResult.GetHashCode() -> int
+override StellarAdmin.Mcp.McpMutationResult.ToString() -> string!
+override StellarAdmin.Mcp.McpRecordResult.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpRecordResult.GetHashCode() -> int
+override StellarAdmin.Mcp.McpRecordResult.ToString() -> string!
+override StellarAdmin.Mcp.McpResourceDescription.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpResourceDescription.GetHashCode() -> int
+override StellarAdmin.Mcp.McpResourceDescription.ToString() -> string!
+override StellarAdmin.Mcp.McpResourceSummary.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpResourceSummary.GetHashCode() -> int
+override StellarAdmin.Mcp.McpResourceSummary.ToString() -> string!
+override StellarAdmin.Mcp.McpScopeDescription.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpScopeDescription.GetHashCode() -> int
+override StellarAdmin.Mcp.McpScopeDescription.ToString() -> string!
+override StellarAdmin.Mcp.McpSearchDescription.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpSearchDescription.GetHashCode() -> int
+override StellarAdmin.Mcp.McpSearchDescription.ToString() -> string!
+override StellarAdmin.Mcp.McpSortDescription.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpSortDescription.GetHashCode() -> int
+override StellarAdmin.Mcp.McpSortDescription.ToString() -> string!
+override StellarAdmin.Mcp.McpSortRequest.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpSortRequest.GetHashCode() -> int
+override StellarAdmin.Mcp.McpSortRequest.ToString() -> string!
+override StellarAdmin.Mcp.McpStaleCheckResult.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpStaleCheckResult.GetHashCode() -> int
+override StellarAdmin.Mcp.McpStaleCheckResult.ToString() -> string!
+override StellarAdmin.Mcp.McpToolOutcome<T>.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpToolOutcome<T>.GetHashCode() -> int
+override StellarAdmin.Mcp.McpToolOutcome<T>.ToString() -> string!
+override StellarAdmin.Mcp.McpValidationError.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpValidationError.GetHashCode() -> int
+override StellarAdmin.Mcp.McpValidationError.ToString() -> string!
+override StellarAdmin.Mcp.McpWriteFieldDescription.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpWriteFieldDescription.GetHashCode() -> int
+override StellarAdmin.Mcp.McpWriteFieldDescription.ToString() -> string!
+override StellarAdmin.Mcp.McpWriteOperationDescription.Equals(object? obj) -> bool
+override StellarAdmin.Mcp.McpWriteOperationDescription.GetHashCode() -> int
+override StellarAdmin.Mcp.McpWriteOperationDescription.ToString() -> string!
+static StellarAdmin.Mcp.McpCapabilities.operator !=(StellarAdmin.Mcp.McpCapabilities? left, StellarAdmin.Mcp.McpCapabilities? right) -> bool
+static StellarAdmin.Mcp.McpCapabilities.operator ==(StellarAdmin.Mcp.McpCapabilities? left, StellarAdmin.Mcp.McpCapabilities? right) -> bool
+static StellarAdmin.Mcp.McpChangeRequestResult.operator !=(StellarAdmin.Mcp.McpChangeRequestResult? left, StellarAdmin.Mcp.McpChangeRequestResult? right) -> bool
+static StellarAdmin.Mcp.McpChangeRequestResult.operator ==(StellarAdmin.Mcp.McpChangeRequestResult? left, StellarAdmin.Mcp.McpChangeRequestResult? right) -> bool
+static StellarAdmin.Mcp.McpDeleteOperationDescription.operator !=(StellarAdmin.Mcp.McpDeleteOperationDescription? left, StellarAdmin.Mcp.McpDeleteOperationDescription? right) -> bool
+static StellarAdmin.Mcp.McpDeleteOperationDescription.operator ==(StellarAdmin.Mcp.McpDeleteOperationDescription? left, StellarAdmin.Mcp.McpDeleteOperationDescription? right) -> bool
+static StellarAdmin.Mcp.McpError.operator !=(StellarAdmin.Mcp.McpError? left, StellarAdmin.Mcp.McpError? right) -> bool
+static StellarAdmin.Mcp.McpError.operator ==(StellarAdmin.Mcp.McpError? left, StellarAdmin.Mcp.McpError? right) -> bool
+static StellarAdmin.Mcp.McpFieldConstraints.operator !=(StellarAdmin.Mcp.McpFieldConstraints? left, StellarAdmin.Mcp.McpFieldConstraints? right) -> bool
+static StellarAdmin.Mcp.McpFieldConstraints.operator ==(StellarAdmin.Mcp.McpFieldConstraints? left, StellarAdmin.Mcp.McpFieldConstraints? right) -> bool
+static StellarAdmin.Mcp.McpFieldDescription.operator !=(StellarAdmin.Mcp.McpFieldDescription? left, StellarAdmin.Mcp.McpFieldDescription? right) -> bool
+static StellarAdmin.Mcp.McpFieldDescription.operator ==(StellarAdmin.Mcp.McpFieldDescription? left, StellarAdmin.Mcp.McpFieldDescription? right) -> bool
+static StellarAdmin.Mcp.McpFilterCriterion.operator !=(StellarAdmin.Mcp.McpFilterCriterion? left, StellarAdmin.Mcp.McpFilterCriterion? right) -> bool
+static StellarAdmin.Mcp.McpFilterCriterion.operator ==(StellarAdmin.Mcp.McpFilterCriterion? left, StellarAdmin.Mcp.McpFilterCriterion? right) -> bool
+static StellarAdmin.Mcp.McpListRequest.operator !=(StellarAdmin.Mcp.McpListRequest? left, StellarAdmin.Mcp.McpListRequest? right) -> bool
+static StellarAdmin.Mcp.McpListRequest.operator ==(StellarAdmin.Mcp.McpListRequest? left, StellarAdmin.Mcp.McpListRequest? right) -> bool
+static StellarAdmin.Mcp.McpListResult.operator !=(StellarAdmin.Mcp.McpListResult? left, StellarAdmin.Mcp.McpListResult? right) -> bool
+static StellarAdmin.Mcp.McpListResult.operator ==(StellarAdmin.Mcp.McpListResult? left, StellarAdmin.Mcp.McpListResult? right) -> bool
+static StellarAdmin.Mcp.McpMutationResult.operator !=(StellarAdmin.Mcp.McpMutationResult? left, StellarAdmin.Mcp.McpMutationResult? right) -> bool
+static StellarAdmin.Mcp.McpMutationResult.operator ==(StellarAdmin.Mcp.McpMutationResult? left, StellarAdmin.Mcp.McpMutationResult? right) -> bool
+static StellarAdmin.Mcp.McpRecordResult.operator !=(StellarAdmin.Mcp.McpRecordResult? left, StellarAdmin.Mcp.McpRecordResult? right) -> bool
+static StellarAdmin.Mcp.McpRecordResult.operator ==(StellarAdmin.Mcp.McpRecordResult? left, StellarAdmin.Mcp.McpRecordResult? right) -> bool
+static StellarAdmin.Mcp.McpResourceDescription.operator !=(StellarAdmin.Mcp.McpResourceDescription? left, StellarAdmin.Mcp.McpResourceDescription? right) -> bool
+static StellarAdmin.Mcp.McpResourceDescription.operator ==(StellarAdmin.Mcp.McpResourceDescription? left, StellarAdmin.Mcp.McpResourceDescription? right) -> bool
+static StellarAdmin.Mcp.McpResourceSummary.operator !=(StellarAdmin.Mcp.McpResourceSummary? left, StellarAdmin.Mcp.McpResourceSummary? right) -> bool
+static StellarAdmin.Mcp.McpResourceSummary.operator ==(StellarAdmin.Mcp.McpResourceSummary? left, StellarAdmin.Mcp.McpResourceSummary? right) -> bool
+static StellarAdmin.Mcp.McpScopeDescription.operator !=(StellarAdmin.Mcp.McpScopeDescription? left, StellarAdmin.Mcp.McpScopeDescription? right) -> bool
+static StellarAdmin.Mcp.McpScopeDescription.operator ==(StellarAdmin.Mcp.McpScopeDescription? left, StellarAdmin.Mcp.McpScopeDescription? right) -> bool
+static StellarAdmin.Mcp.McpSearchDescription.operator !=(StellarAdmin.Mcp.McpSearchDescription? left, StellarAdmin.Mcp.McpSearchDescription? right) -> bool
+static StellarAdmin.Mcp.McpSearchDescription.operator ==(StellarAdmin.Mcp.McpSearchDescription? left, StellarAdmin.Mcp.McpSearchDescription? right) -> bool
+static StellarAdmin.Mcp.McpSortDescription.operator !=(StellarAdmin.Mcp.McpSortDescription? left, StellarAdmin.Mcp.McpSortDescription? right) -> bool
+static StellarAdmin.Mcp.McpSortDescription.operator ==(StellarAdmin.Mcp.McpSortDescription? left, StellarAdmin.Mcp.McpSortDescription? right) -> bool
+static StellarAdmin.Mcp.McpSortRequest.operator !=(StellarAdmin.Mcp.McpSortRequest? left, StellarAdmin.Mcp.McpSortRequest? right) -> bool
+static StellarAdmin.Mcp.McpSortRequest.operator ==(StellarAdmin.Mcp.McpSortRequest? left, StellarAdmin.Mcp.McpSortRequest? right) -> bool
+static StellarAdmin.Mcp.McpStaleCheckResult.operator !=(StellarAdmin.Mcp.McpStaleCheckResult? left, StellarAdmin.Mcp.McpStaleCheckResult? right) -> bool
+static StellarAdmin.Mcp.McpStaleCheckResult.operator ==(StellarAdmin.Mcp.McpStaleCheckResult? left, StellarAdmin.Mcp.McpStaleCheckResult? right) -> bool
+static StellarAdmin.Mcp.McpToolOutcome<T>.Fail(string! code, string! message, string? hint = null, System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpValidationError!>? validationErrors = null) -> StellarAdmin.Mcp.McpToolOutcome<T>!
+static StellarAdmin.Mcp.McpToolOutcome<T>.Ok(T value) -> StellarAdmin.Mcp.McpToolOutcome<T>!
+static StellarAdmin.Mcp.McpToolOutcome<T>.operator !=(StellarAdmin.Mcp.McpToolOutcome<T>? left, StellarAdmin.Mcp.McpToolOutcome<T>? right) -> bool
+static StellarAdmin.Mcp.McpToolOutcome<T>.operator ==(StellarAdmin.Mcp.McpToolOutcome<T>? left, StellarAdmin.Mcp.McpToolOutcome<T>? right) -> bool
+static StellarAdmin.Mcp.McpValidationError.operator !=(StellarAdmin.Mcp.McpValidationError? left, StellarAdmin.Mcp.McpValidationError? right) -> bool
+static StellarAdmin.Mcp.McpValidationError.operator ==(StellarAdmin.Mcp.McpValidationError? left, StellarAdmin.Mcp.McpValidationError? right) -> bool
+static StellarAdmin.Mcp.McpWriteFieldDescription.operator !=(StellarAdmin.Mcp.McpWriteFieldDescription? left, StellarAdmin.Mcp.McpWriteFieldDescription? right) -> bool
+static StellarAdmin.Mcp.McpWriteFieldDescription.operator ==(StellarAdmin.Mcp.McpWriteFieldDescription? left, StellarAdmin.Mcp.McpWriteFieldDescription? right) -> bool
+static StellarAdmin.Mcp.McpWriteOperationDescription.operator !=(StellarAdmin.Mcp.McpWriteOperationDescription? left, StellarAdmin.Mcp.McpWriteOperationDescription? right) -> bool
+static StellarAdmin.Mcp.McpWriteOperationDescription.operator ==(StellarAdmin.Mcp.McpWriteOperationDescription? left, StellarAdmin.Mcp.McpWriteOperationDescription? right) -> bool
+StellarAdmin.Mcp.IMcpResourceAdapter
+StellarAdmin.Mcp.IMcpResourceAdapter.ApplyApprovedAsync(StellarAdmin.Mcp.McpChangeRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Mcp.McpToolOutcome<StellarAdmin.Mcp.McpMutationResult!>!>!
+StellarAdmin.Mcp.IMcpResourceAdapter.AuthorizeAsync(System.Security.Claims.ClaimsPrincipal! user, Microsoft.AspNetCore.Authorization.IAuthorizationService! authorizationService, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+StellarAdmin.Mcp.IMcpResourceAdapter.CheckStaleAsync(StellarAdmin.Mcp.McpChangeRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Mcp.McpStaleCheckResult!>!
+StellarAdmin.Mcp.IMcpResourceAdapter.CreateAsync(System.Text.Json.JsonElement values, string? reason, System.Security.Claims.ClaimsPrincipal! user, string? clientName, string? reviewBaseUrl, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Mcp.McpToolOutcome<StellarAdmin.Mcp.McpMutationResult!>!>!
+StellarAdmin.Mcp.IMcpResourceAdapter.DeleteAsync(string! key, string? reason, System.Security.Claims.ClaimsPrincipal! user, string? clientName, string? reviewBaseUrl, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Mcp.McpToolOutcome<StellarAdmin.Mcp.McpMutationResult!>!>!
+StellarAdmin.Mcp.IMcpResourceAdapter.Describe(StellarAdmin.Mcp.McpCapabilities! capabilities) -> StellarAdmin.Mcp.McpResourceDescription!
+StellarAdmin.Mcp.IMcpResourceAdapter.Description.get -> string?
+StellarAdmin.Mcp.IMcpResourceAdapter.GetAsync(string! key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Mcp.McpToolOutcome<StellarAdmin.Mcp.McpRecordResult!>!>!
+StellarAdmin.Mcp.IMcpResourceAdapter.GetCapabilitiesAsync(System.Security.Claims.ClaimsPrincipal! user, Microsoft.AspNetCore.Authorization.IAuthorizationService? authorizationService, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Mcp.McpCapabilities!>!
+StellarAdmin.Mcp.IMcpResourceAdapter.HasApprovals.get -> bool
+StellarAdmin.Mcp.IMcpResourceAdapter.ListAsync(StellarAdmin.Mcp.McpListRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Mcp.McpToolOutcome<StellarAdmin.Mcp.McpListResult!>!>!
+StellarAdmin.Mcp.IMcpResourceAdapter.PluralLabel.get -> string!
+StellarAdmin.Mcp.IMcpResourceAdapter.SingularLabel.get -> string!
+StellarAdmin.Mcp.IMcpResourceAdapter.Slug.get -> string!
+StellarAdmin.Mcp.IMcpResourceAdapter.UpdateAsync(string! key, System.Text.Json.JsonElement values, string? reason, System.Security.Claims.ClaimsPrincipal! user, string? clientName, string? reviewBaseUrl, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<StellarAdmin.Mcp.McpToolOutcome<StellarAdmin.Mcp.McpMutationResult!>!>!
+StellarAdmin.Mcp.McpCapabilities
+StellarAdmin.Mcp.McpCapabilities.<Clone>$() -> StellarAdmin.Mcp.McpCapabilities!
+StellarAdmin.Mcp.McpCapabilities.Create.get -> bool
+StellarAdmin.Mcp.McpCapabilities.Create.init -> void
+StellarAdmin.Mcp.McpCapabilities.Deconstruct(out bool Read, out bool Create, out bool Update, out bool Delete) -> void
+StellarAdmin.Mcp.McpCapabilities.Delete.get -> bool
+StellarAdmin.Mcp.McpCapabilities.Delete.init -> void
+StellarAdmin.Mcp.McpCapabilities.Equals(StellarAdmin.Mcp.McpCapabilities? other) -> bool
+StellarAdmin.Mcp.McpCapabilities.McpCapabilities(bool Read, bool Create, bool Update, bool Delete) -> void
+StellarAdmin.Mcp.McpCapabilities.Read.get -> bool
+StellarAdmin.Mcp.McpCapabilities.Read.init -> void
+StellarAdmin.Mcp.McpCapabilities.Update.get -> bool
+StellarAdmin.Mcp.McpCapabilities.Update.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult
+StellarAdmin.Mcp.McpChangeRequestResult.AppliedRecordKey.get -> string?
+StellarAdmin.Mcp.McpChangeRequestResult.AppliedRecordKey.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.ClientName.get -> string?
+StellarAdmin.Mcp.McpChangeRequestResult.ClientName.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.<Clone>$() -> StellarAdmin.Mcp.McpChangeRequestResult!
+StellarAdmin.Mcp.McpChangeRequestResult.CreatedAt.get -> System.DateTimeOffset
+StellarAdmin.Mcp.McpChangeRequestResult.CreatedAt.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.Deconstruct(out string! Id, out string! Resource, out string! Operation, out string! Status, out string! Summary, out string? RecordKey, out string? RecordTitle, out string? Reason, out string? RequestedBy, out string? ClientName, out System.DateTimeOffset CreatedAt, out System.DateTimeOffset? ExpiresAt, out System.DateTimeOffset? ReviewedAt, out string? ReviewedBy, out string? ReviewComment, out string? AppliedRecordKey, out string? ReviewUrl, out System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpFieldDiff!>! FieldDiffs) -> void
+StellarAdmin.Mcp.McpChangeRequestResult.Equals(StellarAdmin.Mcp.McpChangeRequestResult? other) -> bool
+StellarAdmin.Mcp.McpChangeRequestResult.ExpiresAt.get -> System.DateTimeOffset?
+StellarAdmin.Mcp.McpChangeRequestResult.ExpiresAt.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.FieldDiffs.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpFieldDiff!>!
+StellarAdmin.Mcp.McpChangeRequestResult.FieldDiffs.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.Id.get -> string!
+StellarAdmin.Mcp.McpChangeRequestResult.Id.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.McpChangeRequestResult(string! Id, string! Resource, string! Operation, string! Status, string! Summary, string? RecordKey, string? RecordTitle, string? Reason, string? RequestedBy, string? ClientName, System.DateTimeOffset CreatedAt, System.DateTimeOffset? ExpiresAt, System.DateTimeOffset? ReviewedAt, string? ReviewedBy, string? ReviewComment, string? AppliedRecordKey, string? ReviewUrl, System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpFieldDiff!>! FieldDiffs) -> void
+StellarAdmin.Mcp.McpChangeRequestResult.Operation.get -> string!
+StellarAdmin.Mcp.McpChangeRequestResult.Operation.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.Reason.get -> string?
+StellarAdmin.Mcp.McpChangeRequestResult.Reason.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.RecordKey.get -> string?
+StellarAdmin.Mcp.McpChangeRequestResult.RecordKey.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.RecordTitle.get -> string?
+StellarAdmin.Mcp.McpChangeRequestResult.RecordTitle.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.RequestedBy.get -> string?
+StellarAdmin.Mcp.McpChangeRequestResult.RequestedBy.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.Resource.get -> string!
+StellarAdmin.Mcp.McpChangeRequestResult.Resource.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.ReviewComment.get -> string?
+StellarAdmin.Mcp.McpChangeRequestResult.ReviewComment.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.ReviewedAt.get -> System.DateTimeOffset?
+StellarAdmin.Mcp.McpChangeRequestResult.ReviewedAt.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.ReviewedBy.get -> string?
+StellarAdmin.Mcp.McpChangeRequestResult.ReviewedBy.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.ReviewUrl.get -> string?
+StellarAdmin.Mcp.McpChangeRequestResult.ReviewUrl.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.Status.get -> string!
+StellarAdmin.Mcp.McpChangeRequestResult.Status.init -> void
+StellarAdmin.Mcp.McpChangeRequestResult.Summary.get -> string!
+StellarAdmin.Mcp.McpChangeRequestResult.Summary.init -> void
+StellarAdmin.Mcp.McpCreateApprovalContext<TEntity>.McpCreateApprovalContext(System.Security.Claims.ClaimsPrincipal! user, TEntity! proposed, System.Collections.Generic.IReadOnlySet<string!>! providedFields, string? reason) -> void
+StellarAdmin.Mcp.McpDeleteApprovalContext<TEntity>.McpDeleteApprovalContext(System.Security.Claims.ClaimsPrincipal! user, TEntity! entity, string? reason) -> void
+StellarAdmin.Mcp.McpDeleteOperationDescription
+StellarAdmin.Mcp.McpDeleteOperationDescription.ApprovalMode.get -> string!
+StellarAdmin.Mcp.McpDeleteOperationDescription.ApprovalMode.init -> void
+StellarAdmin.Mcp.McpDeleteOperationDescription.<Clone>$() -> StellarAdmin.Mcp.McpDeleteOperationDescription!
+StellarAdmin.Mcp.McpDeleteOperationDescription.Deconstruct(out string! ApprovalMode, out bool RequireReason) -> void
+StellarAdmin.Mcp.McpDeleteOperationDescription.Equals(StellarAdmin.Mcp.McpDeleteOperationDescription? other) -> bool
+StellarAdmin.Mcp.McpDeleteOperationDescription.McpDeleteOperationDescription(string! ApprovalMode = "never", bool RequireReason = false) -> void
+StellarAdmin.Mcp.McpDeleteOperationDescription.RequireReason.get -> bool
+StellarAdmin.Mcp.McpDeleteOperationDescription.RequireReason.init -> void
+StellarAdmin.Mcp.McpEditApprovalContext<TEntity>.McpEditApprovalContext(System.Security.Claims.ClaimsPrincipal! user, TEntity! original, TEntity! proposed, System.Collections.Generic.IReadOnlySet<string!>! modifiedFields, string? reason) -> void
+StellarAdmin.Mcp.McpError
+StellarAdmin.Mcp.McpError.<Clone>$() -> StellarAdmin.Mcp.McpError!
+StellarAdmin.Mcp.McpError.Deconstruct(out string! Error, out string! Message, out string? Hint, out System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpValidationError!>? ValidationErrors) -> void
+StellarAdmin.Mcp.McpError.Equals(StellarAdmin.Mcp.McpError? other) -> bool
+StellarAdmin.Mcp.McpError.Error.get -> string!
+StellarAdmin.Mcp.McpError.Error.init -> void
+StellarAdmin.Mcp.McpError.Hint.get -> string?
+StellarAdmin.Mcp.McpError.Hint.init -> void
+StellarAdmin.Mcp.McpError.McpError(string! Error, string! Message, string? Hint = null, System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpValidationError!>? ValidationErrors = null) -> void
+StellarAdmin.Mcp.McpError.Message.get -> string!
+StellarAdmin.Mcp.McpError.Message.init -> void
+StellarAdmin.Mcp.McpError.ValidationErrors.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpValidationError!>?
+StellarAdmin.Mcp.McpError.ValidationErrors.init -> void
+StellarAdmin.Mcp.McpFieldConstraints
+StellarAdmin.Mcp.McpFieldConstraints.<Clone>$() -> StellarAdmin.Mcp.McpFieldConstraints!
+StellarAdmin.Mcp.McpFieldConstraints.Deconstruct(out int? MinLength, out int? MaxLength, out object? Minimum, out object? Maximum, out string? Pattern) -> void
+StellarAdmin.Mcp.McpFieldConstraints.Equals(StellarAdmin.Mcp.McpFieldConstraints? other) -> bool
+StellarAdmin.Mcp.McpFieldConstraints.Maximum.get -> object?
+StellarAdmin.Mcp.McpFieldConstraints.Maximum.init -> void
+StellarAdmin.Mcp.McpFieldConstraints.MaxLength.get -> int?
+StellarAdmin.Mcp.McpFieldConstraints.MaxLength.init -> void
+StellarAdmin.Mcp.McpFieldConstraints.McpFieldConstraints(int? MinLength = null, int? MaxLength = null, object? Minimum = null, object? Maximum = null, string? Pattern = null) -> void
+StellarAdmin.Mcp.McpFieldConstraints.Minimum.get -> object?
+StellarAdmin.Mcp.McpFieldConstraints.Minimum.init -> void
+StellarAdmin.Mcp.McpFieldConstraints.MinLength.get -> int?
+StellarAdmin.Mcp.McpFieldConstraints.MinLength.init -> void
+StellarAdmin.Mcp.McpFieldConstraints.Pattern.get -> string?
+StellarAdmin.Mcp.McpFieldConstraints.Pattern.init -> void
+StellarAdmin.Mcp.McpFieldDescription
+StellarAdmin.Mcp.McpFieldDescription.<Clone>$() -> StellarAdmin.Mcp.McpFieldDescription!
+StellarAdmin.Mcp.McpFieldDescription.Deconstruct(out string! Name, out string! Label, out string! Type, out string? Format, out bool Nullable, out string? Description, out System.Collections.Generic.IReadOnlyList<string!>? EnumValues, out string? ReferenceResource, out bool Filterable, out System.Collections.Generic.IReadOnlyList<string!>! FilterOperators, out bool Sortable) -> void
+StellarAdmin.Mcp.McpFieldDescription.Description.get -> string?
+StellarAdmin.Mcp.McpFieldDescription.Description.init -> void
+StellarAdmin.Mcp.McpFieldDescription.EnumValues.get -> System.Collections.Generic.IReadOnlyList<string!>?
+StellarAdmin.Mcp.McpFieldDescription.EnumValues.init -> void
+StellarAdmin.Mcp.McpFieldDescription.Equals(StellarAdmin.Mcp.McpFieldDescription? other) -> bool
+StellarAdmin.Mcp.McpFieldDescription.Filterable.get -> bool
+StellarAdmin.Mcp.McpFieldDescription.Filterable.init -> void
+StellarAdmin.Mcp.McpFieldDescription.FilterOperators.get -> System.Collections.Generic.IReadOnlyList<string!>!
+StellarAdmin.Mcp.McpFieldDescription.FilterOperators.init -> void
+StellarAdmin.Mcp.McpFieldDescription.Format.get -> string?
+StellarAdmin.Mcp.McpFieldDescription.Format.init -> void
+StellarAdmin.Mcp.McpFieldDescription.Label.get -> string!
+StellarAdmin.Mcp.McpFieldDescription.Label.init -> void
+StellarAdmin.Mcp.McpFieldDescription.McpFieldDescription(string! Name, string! Label, string! Type, string? Format, bool Nullable, string? Description, System.Collections.Generic.IReadOnlyList<string!>? EnumValues, string? ReferenceResource, bool Filterable, System.Collections.Generic.IReadOnlyList<string!>! FilterOperators, bool Sortable) -> void
+StellarAdmin.Mcp.McpFieldDescription.Name.get -> string!
+StellarAdmin.Mcp.McpFieldDescription.Name.init -> void
+StellarAdmin.Mcp.McpFieldDescription.Nullable.get -> bool
+StellarAdmin.Mcp.McpFieldDescription.Nullable.init -> void
+StellarAdmin.Mcp.McpFieldDescription.ReferenceResource.get -> string?
+StellarAdmin.Mcp.McpFieldDescription.ReferenceResource.init -> void
+StellarAdmin.Mcp.McpFieldDescription.Sortable.get -> bool
+StellarAdmin.Mcp.McpFieldDescription.Sortable.init -> void
+StellarAdmin.Mcp.McpFieldDescription.Type.get -> string!
+StellarAdmin.Mcp.McpFieldDescription.Type.init -> void
+StellarAdmin.Mcp.McpFieldOptions.AllowedOperators.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Resources.ResourceFilterOperator>?
+StellarAdmin.Mcp.McpFieldOptions.AllowedOperators.set -> void
+StellarAdmin.Mcp.McpFilterCriterion
+StellarAdmin.Mcp.McpFilterCriterion.<Clone>$() -> StellarAdmin.Mcp.McpFilterCriterion!
+StellarAdmin.Mcp.McpFilterCriterion.Deconstruct(out string! Field, out string! Op, out System.Text.Json.JsonElement? Value) -> void
+StellarAdmin.Mcp.McpFilterCriterion.Equals(StellarAdmin.Mcp.McpFilterCriterion? other) -> bool
+StellarAdmin.Mcp.McpFilterCriterion.Field.get -> string!
+StellarAdmin.Mcp.McpFilterCriterion.Field.init -> void
+StellarAdmin.Mcp.McpFilterCriterion.McpFilterCriterion(string! Field, string! Op, System.Text.Json.JsonElement? Value) -> void
+StellarAdmin.Mcp.McpFilterCriterion.Op.get -> string!
+StellarAdmin.Mcp.McpFilterCriterion.Op.init -> void
+StellarAdmin.Mcp.McpFilterCriterion.Value.get -> System.Text.Json.JsonElement?
+StellarAdmin.Mcp.McpFilterCriterion.Value.init -> void
+StellarAdmin.Mcp.McpListRequest
+StellarAdmin.Mcp.McpListRequest.<Clone>$() -> StellarAdmin.Mcp.McpListRequest!
+StellarAdmin.Mcp.McpListRequest.Deconstruct(out string? Scope, out string? Search, out System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpFilterCriterion!>? Filters, out StellarAdmin.Mcp.McpSortRequest? Sort, out System.Collections.Generic.IReadOnlyList<string!>? Fields, out int? Page, out int? PageSize) -> void
+StellarAdmin.Mcp.McpListRequest.Equals(StellarAdmin.Mcp.McpListRequest? other) -> bool
+StellarAdmin.Mcp.McpListRequest.Fields.get -> System.Collections.Generic.IReadOnlyList<string!>?
+StellarAdmin.Mcp.McpListRequest.Fields.init -> void
+StellarAdmin.Mcp.McpListRequest.Filters.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpFilterCriterion!>?
+StellarAdmin.Mcp.McpListRequest.Filters.init -> void
+StellarAdmin.Mcp.McpListRequest.McpListRequest(string? Scope, string? Search, System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpFilterCriterion!>? Filters, StellarAdmin.Mcp.McpSortRequest? Sort, System.Collections.Generic.IReadOnlyList<string!>? Fields, int? Page, int? PageSize) -> void
+StellarAdmin.Mcp.McpListRequest.Page.get -> int?
+StellarAdmin.Mcp.McpListRequest.Page.init -> void
+StellarAdmin.Mcp.McpListRequest.PageSize.get -> int?
+StellarAdmin.Mcp.McpListRequest.PageSize.init -> void
+StellarAdmin.Mcp.McpListRequest.Scope.get -> string?
+StellarAdmin.Mcp.McpListRequest.Scope.init -> void
+StellarAdmin.Mcp.McpListRequest.Search.get -> string?
+StellarAdmin.Mcp.McpListRequest.Search.init -> void
+StellarAdmin.Mcp.McpListRequest.Sort.get -> StellarAdmin.Mcp.McpSortRequest?
+StellarAdmin.Mcp.McpListRequest.Sort.init -> void
+StellarAdmin.Mcp.McpListResult
+StellarAdmin.Mcp.McpListResult.<Clone>$() -> StellarAdmin.Mcp.McpListResult!
+StellarAdmin.Mcp.McpListResult.Deconstruct(out string! Resource, out string? Scope, out int Page, out int PageSize, out long TotalCount, out bool HasMore, out System.Collections.Generic.IReadOnlyList<System.Text.Json.Nodes.JsonObject!>! Records) -> void
+StellarAdmin.Mcp.McpListResult.Equals(StellarAdmin.Mcp.McpListResult? other) -> bool
+StellarAdmin.Mcp.McpListResult.HasMore.get -> bool
+StellarAdmin.Mcp.McpListResult.HasMore.init -> void
+StellarAdmin.Mcp.McpListResult.McpListResult(string! Resource, string? Scope, int Page, int PageSize, long TotalCount, bool HasMore, System.Collections.Generic.IReadOnlyList<System.Text.Json.Nodes.JsonObject!>! Records) -> void
+StellarAdmin.Mcp.McpListResult.Page.get -> int
+StellarAdmin.Mcp.McpListResult.Page.init -> void
+StellarAdmin.Mcp.McpListResult.PageSize.get -> int
+StellarAdmin.Mcp.McpListResult.PageSize.init -> void
+StellarAdmin.Mcp.McpListResult.Records.get -> System.Collections.Generic.IReadOnlyList<System.Text.Json.Nodes.JsonObject!>!
+StellarAdmin.Mcp.McpListResult.Records.init -> void
+StellarAdmin.Mcp.McpListResult.Resource.get -> string!
+StellarAdmin.Mcp.McpListResult.Resource.init -> void
+StellarAdmin.Mcp.McpListResult.Scope.get -> string?
+StellarAdmin.Mcp.McpListResult.Scope.init -> void
+StellarAdmin.Mcp.McpListResult.TotalCount.get -> long
+StellarAdmin.Mcp.McpListResult.TotalCount.init -> void
+StellarAdmin.Mcp.McpMutationResult
+StellarAdmin.Mcp.McpMutationResult.ChangeRequestId.get -> string?
+StellarAdmin.Mcp.McpMutationResult.ChangeRequestId.init -> void
+StellarAdmin.Mcp.McpMutationResult.<Clone>$() -> StellarAdmin.Mcp.McpMutationResult!
+StellarAdmin.Mcp.McpMutationResult.Deconstruct(out string! Resource, out string! Status, out string? Key, out string? Title, out System.Text.Json.Nodes.JsonObject? Record, out string? ChangeRequestId, out string? ReviewUrl, out string? Summary, out System.DateTimeOffset? ExpiresAt) -> void
+StellarAdmin.Mcp.McpMutationResult.Equals(StellarAdmin.Mcp.McpMutationResult? other) -> bool
+StellarAdmin.Mcp.McpMutationResult.ExpiresAt.get -> System.DateTimeOffset?
+StellarAdmin.Mcp.McpMutationResult.ExpiresAt.init -> void
+StellarAdmin.Mcp.McpMutationResult.Key.get -> string?
+StellarAdmin.Mcp.McpMutationResult.Key.init -> void
+StellarAdmin.Mcp.McpMutationResult.McpMutationResult(string! Resource, string! Status, string? Key = null, string? Title = null, System.Text.Json.Nodes.JsonObject? Record = null, string? ChangeRequestId = null, string? ReviewUrl = null, string? Summary = null, System.DateTimeOffset? ExpiresAt = null) -> void
+StellarAdmin.Mcp.McpMutationResult.Record.get -> System.Text.Json.Nodes.JsonObject?
+StellarAdmin.Mcp.McpMutationResult.Record.init -> void
+StellarAdmin.Mcp.McpMutationResult.Resource.get -> string!
+StellarAdmin.Mcp.McpMutationResult.Resource.init -> void
+StellarAdmin.Mcp.McpMutationResult.ReviewUrl.get -> string?
+StellarAdmin.Mcp.McpMutationResult.ReviewUrl.init -> void
+StellarAdmin.Mcp.McpMutationResult.Status.get -> string!
+StellarAdmin.Mcp.McpMutationResult.Status.init -> void
+StellarAdmin.Mcp.McpMutationResult.Summary.get -> string?
+StellarAdmin.Mcp.McpMutationResult.Summary.init -> void
+StellarAdmin.Mcp.McpMutationResult.Title.get -> string?
+StellarAdmin.Mcp.McpMutationResult.Title.init -> void
+StellarAdmin.Mcp.McpRecordResult
+StellarAdmin.Mcp.McpRecordResult.<Clone>$() -> StellarAdmin.Mcp.McpRecordResult!
+StellarAdmin.Mcp.McpRecordResult.Deconstruct(out string! Resource, out string! Key, out string? Title, out System.Text.Json.Nodes.JsonObject! Record) -> void
+StellarAdmin.Mcp.McpRecordResult.Equals(StellarAdmin.Mcp.McpRecordResult? other) -> bool
+StellarAdmin.Mcp.McpRecordResult.Key.get -> string!
+StellarAdmin.Mcp.McpRecordResult.Key.init -> void
+StellarAdmin.Mcp.McpRecordResult.McpRecordResult(string! Resource, string! Key, string? Title, System.Text.Json.Nodes.JsonObject! Record) -> void
+StellarAdmin.Mcp.McpRecordResult.Record.get -> System.Text.Json.Nodes.JsonObject!
+StellarAdmin.Mcp.McpRecordResult.Record.init -> void
+StellarAdmin.Mcp.McpRecordResult.Resource.get -> string!
+StellarAdmin.Mcp.McpRecordResult.Resource.init -> void
+StellarAdmin.Mcp.McpRecordResult.Title.get -> string?
+StellarAdmin.Mcp.McpRecordResult.Title.init -> void
+StellarAdmin.Mcp.McpResourceDescription
+StellarAdmin.Mcp.McpResourceDescription.Capabilities.get -> StellarAdmin.Mcp.McpCapabilities!
+StellarAdmin.Mcp.McpResourceDescription.Capabilities.init -> void
+StellarAdmin.Mcp.McpResourceDescription.<Clone>$() -> StellarAdmin.Mcp.McpResourceDescription!
+StellarAdmin.Mcp.McpResourceDescription.Create.get -> StellarAdmin.Mcp.McpWriteOperationDescription?
+StellarAdmin.Mcp.McpResourceDescription.Create.init -> void
+StellarAdmin.Mcp.McpResourceDescription.Deconstruct(out string! Resource, out string! SingularLabel, out string! PluralLabel, out string? Description, out StellarAdmin.Mcp.McpCapabilities! Capabilities, out System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpScopeDescription!>! Scopes, out StellarAdmin.Mcp.McpSearchDescription! Search, out StellarAdmin.Mcp.McpSortDescription? DefaultSort, out int DefaultPageSize, out int MaxPageSize, out System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpFieldDescription!>! Fields, out StellarAdmin.Mcp.McpWriteOperationDescription? Create, out StellarAdmin.Mcp.McpWriteOperationDescription? Update, out StellarAdmin.Mcp.McpDeleteOperationDescription? Delete) -> void
+StellarAdmin.Mcp.McpResourceDescription.DefaultPageSize.get -> int
+StellarAdmin.Mcp.McpResourceDescription.DefaultPageSize.init -> void
+StellarAdmin.Mcp.McpResourceDescription.DefaultSort.get -> StellarAdmin.Mcp.McpSortDescription?
+StellarAdmin.Mcp.McpResourceDescription.DefaultSort.init -> void
+StellarAdmin.Mcp.McpResourceDescription.Delete.get -> StellarAdmin.Mcp.McpDeleteOperationDescription?
+StellarAdmin.Mcp.McpResourceDescription.Delete.init -> void
+StellarAdmin.Mcp.McpResourceDescription.Description.get -> string?
+StellarAdmin.Mcp.McpResourceDescription.Description.init -> void
+StellarAdmin.Mcp.McpResourceDescription.Equals(StellarAdmin.Mcp.McpResourceDescription? other) -> bool
+StellarAdmin.Mcp.McpResourceDescription.Fields.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpFieldDescription!>!
+StellarAdmin.Mcp.McpResourceDescription.Fields.init -> void
+StellarAdmin.Mcp.McpResourceDescription.MaxPageSize.get -> int
+StellarAdmin.Mcp.McpResourceDescription.MaxPageSize.init -> void
+StellarAdmin.Mcp.McpResourceDescription.McpResourceDescription(string! Resource, string! SingularLabel, string! PluralLabel, string? Description, StellarAdmin.Mcp.McpCapabilities! Capabilities, System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpScopeDescription!>! Scopes, StellarAdmin.Mcp.McpSearchDescription! Search, StellarAdmin.Mcp.McpSortDescription? DefaultSort, int DefaultPageSize, int MaxPageSize, System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpFieldDescription!>! Fields, StellarAdmin.Mcp.McpWriteOperationDescription? Create = null, StellarAdmin.Mcp.McpWriteOperationDescription? Update = null, StellarAdmin.Mcp.McpDeleteOperationDescription? Delete = null) -> void
+StellarAdmin.Mcp.McpResourceDescription.PluralLabel.get -> string!
+StellarAdmin.Mcp.McpResourceDescription.PluralLabel.init -> void
+StellarAdmin.Mcp.McpResourceDescription.Resource.get -> string!
+StellarAdmin.Mcp.McpResourceDescription.Resource.init -> void
+StellarAdmin.Mcp.McpResourceDescription.Scopes.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpScopeDescription!>!
+StellarAdmin.Mcp.McpResourceDescription.Scopes.init -> void
+StellarAdmin.Mcp.McpResourceDescription.Search.get -> StellarAdmin.Mcp.McpSearchDescription!
+StellarAdmin.Mcp.McpResourceDescription.Search.init -> void
+StellarAdmin.Mcp.McpResourceDescription.SingularLabel.get -> string!
+StellarAdmin.Mcp.McpResourceDescription.SingularLabel.init -> void
+StellarAdmin.Mcp.McpResourceDescription.Update.get -> StellarAdmin.Mcp.McpWriteOperationDescription?
+StellarAdmin.Mcp.McpResourceDescription.Update.init -> void
+StellarAdmin.Mcp.McpResourceSummary
+StellarAdmin.Mcp.McpResourceSummary.Capabilities.get -> StellarAdmin.Mcp.McpCapabilities!
+StellarAdmin.Mcp.McpResourceSummary.Capabilities.init -> void
+StellarAdmin.Mcp.McpResourceSummary.<Clone>$() -> StellarAdmin.Mcp.McpResourceSummary!
+StellarAdmin.Mcp.McpResourceSummary.Deconstruct(out string! Resource, out string! SingularLabel, out string! PluralLabel, out string? Description, out StellarAdmin.Mcp.McpCapabilities! Capabilities) -> void
+StellarAdmin.Mcp.McpResourceSummary.Description.get -> string?
+StellarAdmin.Mcp.McpResourceSummary.Description.init -> void
+StellarAdmin.Mcp.McpResourceSummary.Equals(StellarAdmin.Mcp.McpResourceSummary? other) -> bool
+StellarAdmin.Mcp.McpResourceSummary.McpResourceSummary(string! Resource, string! SingularLabel, string! PluralLabel, string? Description, StellarAdmin.Mcp.McpCapabilities! Capabilities) -> void
+StellarAdmin.Mcp.McpResourceSummary.PluralLabel.get -> string!
+StellarAdmin.Mcp.McpResourceSummary.PluralLabel.init -> void
+StellarAdmin.Mcp.McpResourceSummary.Resource.get -> string!
+StellarAdmin.Mcp.McpResourceSummary.Resource.init -> void
+StellarAdmin.Mcp.McpResourceSummary.SingularLabel.get -> string!
+StellarAdmin.Mcp.McpResourceSummary.SingularLabel.init -> void
+StellarAdmin.Mcp.McpScopeDescription
+StellarAdmin.Mcp.McpScopeDescription.<Clone>$() -> StellarAdmin.Mcp.McpScopeDescription!
+StellarAdmin.Mcp.McpScopeDescription.Deconstruct(out string! Key, out string! Label, out string? Description, out bool IsDefault) -> void
+StellarAdmin.Mcp.McpScopeDescription.Description.get -> string?
+StellarAdmin.Mcp.McpScopeDescription.Description.init -> void
+StellarAdmin.Mcp.McpScopeDescription.Equals(StellarAdmin.Mcp.McpScopeDescription? other) -> bool
+StellarAdmin.Mcp.McpScopeDescription.IsDefault.get -> bool
+StellarAdmin.Mcp.McpScopeDescription.IsDefault.init -> void
+StellarAdmin.Mcp.McpScopeDescription.Key.get -> string!
+StellarAdmin.Mcp.McpScopeDescription.Key.init -> void
+StellarAdmin.Mcp.McpScopeDescription.Label.get -> string!
+StellarAdmin.Mcp.McpScopeDescription.Label.init -> void
+StellarAdmin.Mcp.McpScopeDescription.McpScopeDescription(string! Key, string! Label, string? Description, bool IsDefault) -> void
+StellarAdmin.Mcp.McpSearchDescription
+StellarAdmin.Mcp.McpSearchDescription.<Clone>$() -> StellarAdmin.Mcp.McpSearchDescription!
+StellarAdmin.Mcp.McpSearchDescription.Deconstruct(out bool Enabled, out string? Description) -> void
+StellarAdmin.Mcp.McpSearchDescription.Description.get -> string?
+StellarAdmin.Mcp.McpSearchDescription.Description.init -> void
+StellarAdmin.Mcp.McpSearchDescription.Enabled.get -> bool
+StellarAdmin.Mcp.McpSearchDescription.Enabled.init -> void
+StellarAdmin.Mcp.McpSearchDescription.Equals(StellarAdmin.Mcp.McpSearchDescription? other) -> bool
+StellarAdmin.Mcp.McpSearchDescription.McpSearchDescription(bool Enabled, string? Description) -> void
+StellarAdmin.Mcp.McpSortDescription
+StellarAdmin.Mcp.McpSortDescription.<Clone>$() -> StellarAdmin.Mcp.McpSortDescription!
+StellarAdmin.Mcp.McpSortDescription.Deconstruct(out string! Field, out string! Direction) -> void
+StellarAdmin.Mcp.McpSortDescription.Direction.get -> string!
+StellarAdmin.Mcp.McpSortDescription.Direction.init -> void
+StellarAdmin.Mcp.McpSortDescription.Equals(StellarAdmin.Mcp.McpSortDescription? other) -> bool
+StellarAdmin.Mcp.McpSortDescription.Field.get -> string!
+StellarAdmin.Mcp.McpSortDescription.Field.init -> void
+StellarAdmin.Mcp.McpSortDescription.McpSortDescription(string! Field, string! Direction) -> void
+StellarAdmin.Mcp.McpSortRequest
+StellarAdmin.Mcp.McpSortRequest.<Clone>$() -> StellarAdmin.Mcp.McpSortRequest!
+StellarAdmin.Mcp.McpSortRequest.Deconstruct(out string! Field, out string? Direction) -> void
+StellarAdmin.Mcp.McpSortRequest.Direction.get -> string?
+StellarAdmin.Mcp.McpSortRequest.Direction.init -> void
+StellarAdmin.Mcp.McpSortRequest.Equals(StellarAdmin.Mcp.McpSortRequest? other) -> bool
+StellarAdmin.Mcp.McpSortRequest.Field.get -> string!
+StellarAdmin.Mcp.McpSortRequest.Field.init -> void
+StellarAdmin.Mcp.McpSortRequest.McpSortRequest(string! Field, string? Direction) -> void
+StellarAdmin.Mcp.McpStaleCheckResult
+StellarAdmin.Mcp.McpStaleCheckResult.ChangedFields.get -> System.Collections.Generic.IReadOnlyList<string!>!
+StellarAdmin.Mcp.McpStaleCheckResult.ChangedFields.init -> void
+StellarAdmin.Mcp.McpStaleCheckResult.<Clone>$() -> StellarAdmin.Mcp.McpStaleCheckResult!
+StellarAdmin.Mcp.McpStaleCheckResult.Deconstruct(out bool IsStale, out bool RecordMissing, out System.Collections.Generic.IReadOnlyList<string!>! ChangedFields) -> void
+StellarAdmin.Mcp.McpStaleCheckResult.Equals(StellarAdmin.Mcp.McpStaleCheckResult? other) -> bool
+StellarAdmin.Mcp.McpStaleCheckResult.IsStale.get -> bool
+StellarAdmin.Mcp.McpStaleCheckResult.IsStale.init -> void
+StellarAdmin.Mcp.McpStaleCheckResult.McpStaleCheckResult(bool IsStale, bool RecordMissing, System.Collections.Generic.IReadOnlyList<string!>! ChangedFields) -> void
+StellarAdmin.Mcp.McpStaleCheckResult.RecordMissing.get -> bool
+StellarAdmin.Mcp.McpStaleCheckResult.RecordMissing.init -> void
+StellarAdmin.Mcp.McpToolOutcome<T>
+StellarAdmin.Mcp.McpToolOutcome<T>.<Clone>$() -> StellarAdmin.Mcp.McpToolOutcome<T>!
+StellarAdmin.Mcp.McpToolOutcome<T>.Deconstruct(out T? Value, out StellarAdmin.Mcp.McpError? Error) -> void
+StellarAdmin.Mcp.McpToolOutcome<T>.Equals(StellarAdmin.Mcp.McpToolOutcome<T>? other) -> bool
+StellarAdmin.Mcp.McpToolOutcome<T>.Error.get -> StellarAdmin.Mcp.McpError?
+StellarAdmin.Mcp.McpToolOutcome<T>.Error.init -> void
+StellarAdmin.Mcp.McpToolOutcome<T>.IsSuccess.get -> bool
+StellarAdmin.Mcp.McpToolOutcome<T>.McpToolOutcome(T? Value, StellarAdmin.Mcp.McpError? Error) -> void
+StellarAdmin.Mcp.McpToolOutcome<T>.Value.get -> T?
+StellarAdmin.Mcp.McpToolOutcome<T>.Value.init -> void
+StellarAdmin.Mcp.McpValidationError
+StellarAdmin.Mcp.McpValidationError.<Clone>$() -> StellarAdmin.Mcp.McpValidationError!
+StellarAdmin.Mcp.McpValidationError.Deconstruct(out string? Field, out string! Message) -> void
+StellarAdmin.Mcp.McpValidationError.Equals(StellarAdmin.Mcp.McpValidationError? other) -> bool
+StellarAdmin.Mcp.McpValidationError.Field.get -> string?
+StellarAdmin.Mcp.McpValidationError.Field.init -> void
+StellarAdmin.Mcp.McpValidationError.McpValidationError(string? Field, string! Message) -> void
+StellarAdmin.Mcp.McpValidationError.Message.get -> string!
+StellarAdmin.Mcp.McpValidationError.Message.init -> void
+StellarAdmin.Mcp.McpWriteFieldDescription
+StellarAdmin.Mcp.McpWriteFieldDescription.<Clone>$() -> StellarAdmin.Mcp.McpWriteFieldDescription!
+StellarAdmin.Mcp.McpWriteFieldDescription.Constraints.get -> StellarAdmin.Mcp.McpFieldConstraints?
+StellarAdmin.Mcp.McpWriteFieldDescription.Constraints.init -> void
+StellarAdmin.Mcp.McpWriteFieldDescription.Deconstruct(out string! Name, out string! Label, out string! Type, out string? Format, out bool Nullable, out bool Required, out string? Description, out System.Collections.Generic.IReadOnlyList<string!>? EnumValues, out string? ReferenceResource, out StellarAdmin.Mcp.McpFieldConstraints? Constraints) -> void
+StellarAdmin.Mcp.McpWriteFieldDescription.Description.get -> string?
+StellarAdmin.Mcp.McpWriteFieldDescription.Description.init -> void
+StellarAdmin.Mcp.McpWriteFieldDescription.EnumValues.get -> System.Collections.Generic.IReadOnlyList<string!>?
+StellarAdmin.Mcp.McpWriteFieldDescription.EnumValues.init -> void
+StellarAdmin.Mcp.McpWriteFieldDescription.Equals(StellarAdmin.Mcp.McpWriteFieldDescription? other) -> bool
+StellarAdmin.Mcp.McpWriteFieldDescription.Format.get -> string?
+StellarAdmin.Mcp.McpWriteFieldDescription.Format.init -> void
+StellarAdmin.Mcp.McpWriteFieldDescription.Label.get -> string!
+StellarAdmin.Mcp.McpWriteFieldDescription.Label.init -> void
+StellarAdmin.Mcp.McpWriteFieldDescription.McpWriteFieldDescription(string! Name, string! Label, string! Type, string? Format, bool Nullable, bool Required, string? Description, System.Collections.Generic.IReadOnlyList<string!>? EnumValues, string? ReferenceResource, StellarAdmin.Mcp.McpFieldConstraints? Constraints = null) -> void
+StellarAdmin.Mcp.McpWriteFieldDescription.Name.get -> string!
+StellarAdmin.Mcp.McpWriteFieldDescription.Name.init -> void
+StellarAdmin.Mcp.McpWriteFieldDescription.Nullable.get -> bool
+StellarAdmin.Mcp.McpWriteFieldDescription.Nullable.init -> void
+StellarAdmin.Mcp.McpWriteFieldDescription.ReferenceResource.get -> string?
+StellarAdmin.Mcp.McpWriteFieldDescription.ReferenceResource.init -> void
+StellarAdmin.Mcp.McpWriteFieldDescription.Required.get -> bool
+StellarAdmin.Mcp.McpWriteFieldDescription.Required.init -> void
+StellarAdmin.Mcp.McpWriteFieldDescription.Type.get -> string!
+StellarAdmin.Mcp.McpWriteFieldDescription.Type.init -> void
+StellarAdmin.Mcp.McpWriteOperationDescription
+StellarAdmin.Mcp.McpWriteOperationDescription.ApprovalMode.get -> string!
+StellarAdmin.Mcp.McpWriteOperationDescription.ApprovalMode.init -> void
+StellarAdmin.Mcp.McpWriteOperationDescription.<Clone>$() -> StellarAdmin.Mcp.McpWriteOperationDescription!
+StellarAdmin.Mcp.McpWriteOperationDescription.Deconstruct(out System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpWriteFieldDescription!>! Fields, out string! ApprovalMode, out bool RequireReason) -> void
+StellarAdmin.Mcp.McpWriteOperationDescription.Equals(StellarAdmin.Mcp.McpWriteOperationDescription? other) -> bool
+StellarAdmin.Mcp.McpWriteOperationDescription.Fields.get -> System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpWriteFieldDescription!>!
+StellarAdmin.Mcp.McpWriteOperationDescription.Fields.init -> void
+StellarAdmin.Mcp.McpWriteOperationDescription.McpWriteOperationDescription(System.Collections.Generic.IReadOnlyList<StellarAdmin.Mcp.McpWriteFieldDescription!>! Fields, string! ApprovalMode = "never", bool RequireReason = false) -> void
+StellarAdmin.Mcp.McpWriteOperationDescription.RequireReason.get -> bool
+StellarAdmin.Mcp.McpWriteOperationDescription.RequireReason.init -> void
+StellarAdmin.Mcp.StellarAdminMcpBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+StellarAdmin.Mcp.StellarAdminMcpOptions
+StellarAdmin.Mcp.StellarAdminMcpOptions.ApprovalsSidebarGroup.get -> string?
+StellarAdmin.Mcp.StellarAdminMcpOptions.DefaultApprovalExpiration.get -> System.TimeSpan
+StellarAdmin.Mcp.StellarAdminMcpOptions.DefaultPageSize.get -> int
+StellarAdmin.Mcp.StellarAdminMcpOptions.EnableApprovalsUi.get -> bool
+StellarAdmin.Mcp.StellarAdminMcpOptions.Instructions.get -> string?
+StellarAdmin.Mcp.StellarAdminMcpOptions.MaxPageSize.get -> int
+StellarAdmin.Mcp.StellarAdminMcpOptions.ReadOnly.get -> bool
+StellarAdmin.Mcp.StellarAdminMcpOptions.ResolveClient.get -> System.Func<Microsoft.AspNetCore.Http.HttpContext!, string?>?
+StellarAdmin.Mcp.StellarAdminMcpOptions.ServerName.get -> string!
+StellarAdmin.Mcp.StellarAdminMcpOptions.ServerVersion.get -> string!
+StellarAdmin.Mcp.StellarAdminMcpOptions.StellarAdminMcpOptions() -> void
+static StellarAdmin.Mcp.ResourceMcpBuilderExtensions.EnableMcp<TResource>(this StellarAdmin.Resources.Builders.ResourceBuilder<TResource!>! resource, System.Action<StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!>? configure = null) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpAllFieldsBuilder<TResource>
+StellarAdmin.Mcp.ResourceMcpAllFieldsBuilder<TResource>.Exclude<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource!, TProperty>!>! property) -> StellarAdmin.Mcp.ResourceMcpAllFieldsBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpAllWriteFieldsBuilder<TResource>
+StellarAdmin.Mcp.ResourceMcpAllWriteFieldsBuilder<TResource>.Exclude<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource!, TProperty>!>! selector) -> StellarAdmin.Mcp.ResourceMcpAllWriteFieldsBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilderExtensions
+StellarAdmin.Mcp.ResourceMcpBuilderExtensions.extension<TResource>(StellarAdmin.Resources.Builders.ResourceBuilder<TResource!>!)
+StellarAdmin.Mcp.ResourceMcpBuilderExtensions.extension<TResource>(StellarAdmin.Resources.Builders.ResourceBuilder<TResource!>!).EnableMcp(System.Action<StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!>? configure = null) -> StellarAdmin.Resources.Builders.ResourceBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.AllowCreate(System.Action<StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource!>!>! configure) -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.AllowCreate<THandler>(System.Action<StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource!>!>! configure) -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.AllowDelete(System.Action<StellarAdmin.Mcp.ResourceMcpDeleteBuilder<TResource!>!>? configure = null) -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.AllowDelete<THandler>(System.Action<StellarAdmin.Mcp.ResourceMcpDeleteBuilder<TResource!>!>? configure = null) -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.AllowEdit(System.Action<StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource!>!>! configure) -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.AllowEdit<THandler>(System.Action<StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource!>!>! configure) -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.DefaultPageSize.set -> void
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.DefaultSortBy<TKey>(System.Linq.Expressions.Expression<System.Func<TResource!, TKey>!>! selector, StellarAdmin.Resources.ResourceSortDirection direction = StellarAdmin.Resources.ResourceSortDirection.Ascending) -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.Description.set -> void
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.DisableScopes() -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.DisableSearch() -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.EnableScopes(System.Action<StellarAdmin.Mcp.ResourceMcpScopesBuilder!>! configure) -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.EnableSearch(System.Action<StellarAdmin.Mcp.McpSearchOptions!>? configure = null) -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.Fields(System.Action<StellarAdmin.Mcp.ResourceMcpFieldsBuilder<TResource!>!>! configure) -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.MaxPageSize.set -> void
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.RequireAuthorization(params string![]! policyNames) -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpBuilder<TResource>.UseViewHandler<THandler>() -> StellarAdmin.Mcp.ResourceMcpBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource>
+StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource>.ApprovalExpiration.set -> void
+StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource>.ApprovalSummary.set -> void
+StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource>.Fields(System.Action<StellarAdmin.Mcp.ResourceMcpWriteFieldsBuilder<TResource!>!>! configure) -> StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource>.RequireApproval.set -> void
+StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource>.RequireApprovalWhen(System.Func<StellarAdmin.Mcp.McpCreateApprovalContext<TResource!>!, bool>! predicate) -> StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource>.RequireAuthorization(params string![]! policyNames) -> StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpCreateBuilder<TResource>.RequireReason.set -> void
+StellarAdmin.Mcp.ResourceMcpDeleteBuilder<TResource>
+StellarAdmin.Mcp.ResourceMcpDeleteBuilder<TResource>.ApprovalExpiration.set -> void
+StellarAdmin.Mcp.ResourceMcpDeleteBuilder<TResource>.ApprovalSummary.set -> void
+StellarAdmin.Mcp.ResourceMcpDeleteBuilder<TResource>.RequireApproval.set -> void
+StellarAdmin.Mcp.ResourceMcpDeleteBuilder<TResource>.RequireApprovalWhen(System.Func<StellarAdmin.Mcp.McpDeleteApprovalContext<TResource!>!, bool>! predicate) -> StellarAdmin.Mcp.ResourceMcpDeleteBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpDeleteBuilder<TResource>.RequireAuthorization(params string![]! policyNames) -> StellarAdmin.Mcp.ResourceMcpDeleteBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpDeleteBuilder<TResource>.RequireReason.set -> void
+StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource>
+StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource>.ApprovalExpiration.set -> void
+StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource>.ApprovalSummary.set -> void
+StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource>.Fields(System.Action<StellarAdmin.Mcp.ResourceMcpWriteFieldsBuilder<TResource!>!>! configure) -> StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource>.RequireApproval.set -> void
+StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource>.RequireApprovalWhen(System.Func<StellarAdmin.Mcp.McpEditApprovalContext<TResource!>!, bool>! predicate) -> StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource>.RequireAuthorization(params string![]! policyNames) -> StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpEditBuilder<TResource>.RequireReason.set -> void
+StellarAdmin.Mcp.ResourceMcpFieldsBuilder<TResource>
+StellarAdmin.Mcp.ResourceMcpFieldsBuilder<TResource>.AddAll() -> StellarAdmin.Mcp.ResourceMcpAllFieldsBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpFieldsBuilder<TResource>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource!, TProperty>!>! property, System.Action<StellarAdmin.Mcp.McpFieldOptions!>? configure = null) -> StellarAdmin.Mcp.ResourceMcpFieldsBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpFieldsBuilder<TResource>.Configure<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource!, TProperty>!>! property, System.Action<StellarAdmin.Mcp.McpFieldOptions!>! configure) -> StellarAdmin.Mcp.ResourceMcpFieldsBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpScopesBuilder
+StellarAdmin.Mcp.ResourceMcpScopesBuilder.Add(string! key, string! label, System.Action<StellarAdmin.Mcp.McpScopeOptions!>? configure = null) -> StellarAdmin.Mcp.ResourceMcpScopesBuilder!
+StellarAdmin.Mcp.ResourceMcpScopesBuilder.DefaultScope.set -> void
+StellarAdmin.Mcp.ResourceMcpWriteFieldsBuilder<TResource>
+StellarAdmin.Mcp.ResourceMcpWriteFieldsBuilder<TResource>.AddAll() -> StellarAdmin.Mcp.ResourceMcpAllWriteFieldsBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpWriteFieldsBuilder<TResource>.Add<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource!, TProperty>!>! selector, System.Action<StellarAdmin.Mcp.McpWriteFieldOptions!>? configure = null) -> StellarAdmin.Mcp.ResourceMcpWriteFieldsBuilder<TResource!>!
+StellarAdmin.Mcp.ResourceMcpWriteFieldsBuilder<TResource>.Configure<TProperty>(System.Linq.Expressions.Expression<System.Func<TResource!, TProperty>!>! selector, System.Action<StellarAdmin.Mcp.McpWriteFieldOptions!>! configure) -> StellarAdmin.Mcp.ResourceMcpWriteFieldsBuilder<TResource!>!

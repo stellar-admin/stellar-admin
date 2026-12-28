@@ -1,8 +1,8 @@
 # MCP server (`StellarAdmin.Mcp` and `StellarAdmin.Mcp.EntityFrameworkCore`)
 
-`StellarAdmin.Mcp` hosts the Streamable HTTP Model Context Protocol (MCP) server and staged Approvals UI, and `StellarAdmin.Mcp.EntityFrameworkCore` exposes registered Entity Framework Core resources over that endpoint. Resources are not exposed until you opt them in with `EnableMcp()`, and every opted-in resource is read-only until you explicitly enable `AllowCreate`, `AllowEdit` or `AllowDelete`.
+`StellarAdmin.Mcp` hosts the Streamable HTTP Model Context Protocol (MCP) server, staged Approvals UI, and built-in MCP support for custom `AddResource<T>` resources backed by `IResourceDataSource<T>`. `StellarAdmin.Mcp.EntityFrameworkCore` extends it for Entity Framework Core resources registered with `AddEfCoreResource<T>`. Resources are not exposed until you opt them in with `EnableMcp()`, and every opted-in resource is read-only until you explicitly enable `AllowCreate`, `AllowEdit` or `AllowDelete`.
 
-Install package `StellarAdmin.Mcp.EntityFrameworkCore` alongside `StellarAdmin` and `StellarAdmin.EntityFrameworkCore` (it brings in `StellarAdmin.Mcp` transitively). Install `StellarAdmin.Mcp` alone when you do not use Entity Framework Core.
+Install `StellarAdmin.Mcp` alone when your host application uses custom data sources without Entity Framework Core. Install `StellarAdmin.Mcp.EntityFrameworkCore` alongside `StellarAdmin` and `StellarAdmin.EntityFrameworkCore` when exposing EF Core resources (it brings in `StellarAdmin.Mcp` transitively).
 
 ## Register and map
 
@@ -28,6 +28,7 @@ builder.Services.AddStellarAdmin(admin =>
         mcp.ResolveClient = ctx => ctx.User.FindFirst("client_id")?.Value;
     });
 
+    // EF Core resource (requires StellarAdmin.Mcp.EntityFrameworkCore)
     admin.AddEfCoreResource<Accommodation>(resource =>
     {
         resource.UseTitle(a => a.Name);
@@ -43,6 +44,30 @@ builder.Services.AddStellarAdmin(admin =>
             });
         });
     });
+
+    // Non-EF Core resource (requires only StellarAdmin.Mcp)
+    admin.AddResource<Destination>(resource =>
+    {
+        resource.UseDataSource<DestinationDataSource>();
+        resource.UseKey(d => d.Id);
+        resource.EnableMcp(mcp =>
+        {
+            mcp.Description = "Curated travel destinations.";
+            mcp.DefaultSortBy(d => d.Name);
+            mcp.EnableSearch(s => s.Description = "Searches destination name and country.");
+            mcp.Fields(f =>
+            {
+                f.AddAll().Exclude(d => d.Photo);
+                f.Configure(d => d.Name, o => { o.Filterable = true; o.Sortable = true; });
+                f.Configure(d => d.Country, o =>
+                {
+                    o.Filterable = true;
+                    o.AllowedOperators = [ResourceFilterOperator.Eq, ResourceFilterOperator.In];
+                    o.Sortable = true;
+                });
+            });
+        });
+    });
 });
 
 var app = builder.Build();
@@ -53,11 +78,13 @@ app.MapStellarAdminMcp("/admin/mcp")       // default pattern is "/admin/mcp"
 
 ## Exposing resources, search, scopes and writes
 
-- Calling `resource.EnableMcp()` with no callback exposes all scalar properties as read-only, filterable and sortable.
-- **Filter operators** are derived automatically from CLR types: `string` (`eq`, `neq`, `contains`, `startsWith`, `endsWith`, `in`); numeric/date/time (`eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`); enum/`Guid` (`eq`, `neq`, `in`); `bool` (`eq`, `neq`); nullable types also allow `isNull`.
+- Calling `resource.EnableMcp()` with no callback exposes all scalar properties as read-only. On EF Core resources, scalar fields default to `Filterable = true` and `Sortable = true`. On non-EF Core `AddResource<T>` resources, fields default to `Filterable = false` and `Sortable = false` so you opt in only to fields your `IResourceDataSource<T>` handles.
+- **Filter operators** are derived automatically from CLR types: `string` (`eq`, `neq`, `contains`, `startsWith`, `endsWith`, `in`); numeric/date/time (`eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`); enum/`Guid` (`eq`, `neq`, `in`); `bool` (`eq`, `neq`); nullable types also allow `isNull`. Narrow a field's operators with `McpFieldOptions.AllowedOperators`.
+- **Structured filters on custom data sources**: `StellarAdmin.Mcp` validates filter fields, operators and JSON types, then passes typed CLR `ResourceFilter` entries in `ResourceListRequest.Filters` (`Field`, `Operator`, `Value`) alongside `Scope`, `Search`, `Sort` and `Paging`.
+- **Single-record lookup (`get_record`)**: On non-EF resources, `StellarAdmin.Mcp` calls `IResourceViewHandler<T>.FindAsync(key)` when `mcp.UseViewHandler<THandler>()` is configured or the data source implements `IResourceViewHandler<T>` (including `IResourceEditHandler<T>` and `IResourceCrudDataSource<T>`). Otherwise it falls back to `IResourceDataSource<T>.ListAsync(new ResourceListRequest { Keys = [key] })` matched by `KeySelector`.
 - **Search and scopes** configured at the resource level (`resource.EnableSearch`, `resource.EnableScopes`) are inherited automatically by MCP. Override them with `mcp.EnableSearch(...)` / `mcp.EnableScopes(...)` or turn them off with `mcp.DisableSearch()` / `mcp.DisableScopes()`.
-- **Write operations** are opt-in per operation (`mcp.AllowCreate(...)`, `mcp.AllowEdit(...)`, `mcp.AllowDelete(...)`). `AllowCreate` and `AllowEdit` require a writable field allow-list via `Fields(...)` (`Add`, `AddAll().Exclude(...)`, `Configure` with `Description` and `Required`). `update_record` uses JSON patch semantics (omitted fields stay unchanged).
-- **DataAnnotations, validation and lifecycle events** are shared: DataAnnotations inform `describe_resource` schemas, validation and approval diffs; registered `IResourceValidator<T>` runs on every create/update; resource lifecycle events (`OnCreating`/`OnCreated`/`OnUpdating`/`OnUpdated`/`OnDeleting`/`OnDeleted`) and operation-level `Events(...)` run when mutations apply (not during approval staging dry-runs).
+- **Write operations** are opt-in per operation (`mcp.AllowCreate(...)`, `mcp.AllowEdit(...)`, `mcp.AllowDelete(...)`). On non-EF resources, writes bind directly to `TResource` and use the data source when it implements the matching handler interface, or a dedicated handler via `AllowCreate<THandler>(...)`, `AllowEdit<THandler>(...)` or `AllowDelete<THandler>(...)`. `AllowCreate` and `AllowEdit` require a writable field allow-list via `Fields(...)` (`Add`, `AddAll().Exclude(...)`, `Configure` with `Description` and `Required`). `update_record` uses JSON patch semantics (omitted fields stay unchanged).
+- **DataAnnotations, validation and lifecycle events** are shared: DataAnnotations inform `describe_resource` schemas, validation and approval diffs; registered `IResourceValidator<T>` runs on every create/update; on EF Core resources, lifecycle events (`OnCreating`/`OnCreated`/`OnUpdating`/`OnUpdated`/`OnDeleting`/`OnDeleted`) and operation-level `Events(...)` run when mutations apply (not during approval staging dry-runs).
 
 ## Staged approvals
 

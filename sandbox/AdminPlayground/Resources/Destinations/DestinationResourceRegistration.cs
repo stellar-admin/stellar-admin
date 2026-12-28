@@ -1,4 +1,5 @@
 using StellarAdmin;
+using StellarAdmin.Mcp;
 using StellarAdmin.Resources;
 using StellarAdmin.Resources.Builders;
 using StellarAdmin.Resources.Displays;
@@ -146,6 +147,54 @@ internal static class DestinationResourceRegistration
             resource.AllowEdit(edit =>
             {
                 edit.Fields(ConfigureFields);
+            });
+            resource.EnableMcp(mcp =>
+            {
+                mcp.Description =
+                    "Travel destinations backed by a custom in-memory CRUD data source (non-EF Core).";
+                mcp.DefaultSortBy(destination => destination.Name);
+                mcp.EnableSearch(search =>
+                    search.Description = "Searches destination name and country."
+                );
+                mcp.Fields(fields =>
+                {
+                    fields.AddAll().Exclude(destination => destination.Photo);
+                    fields.Configure(
+                        destination => destination.Name,
+                        field =>
+                        {
+                            field.Filterable = true;
+                            field.Sortable = true;
+                        }
+                    );
+                    fields.Configure(
+                        destination => destination.Country,
+                        field =>
+                        {
+                            field.Filterable = true;
+                            field.Sortable = true;
+                        }
+                    );
+                });
+                mcp.AllowCreate(create =>
+                    create.Fields(fields =>
+                    {
+                        fields.Add(destination => destination.Name);
+                        fields.Add(destination => destination.Country);
+                    })
+                );
+                mcp.AllowEdit(edit =>
+                    edit.Fields(fields =>
+                    {
+                        fields.Add(destination => destination.Name);
+                        fields.Add(destination => destination.Country);
+                    })
+                );
+                mcp.AllowDelete(delete =>
+                {
+                    delete.RequireApproval = true;
+                    delete.RequireReason = true;
+                });
             });
         });
     }

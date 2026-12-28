@@ -1,3 +1,5 @@
+using StellarAdmin.Resources;
+
 namespace StellarAdmin.Mcp;
 
 /// <summary>
@@ -5,6 +7,14 @@ namespace StellarAdmin.Mcp;
 /// </summary>
 public sealed class McpFieldOptions
 {
+    /// <summary>
+    ///     Gets or sets the subset of filter operators allowed when <see cref="Filterable" /> is enabled.
+    /// </summary>
+    /// <value>
+    ///     The allowed operators, or <see langword="null" /> to allow the default operators for the field's type.
+    /// </value>
+    public IReadOnlyList<ResourceFilterOperator>? AllowedOperators { get; set; }
+
     /// <summary>
     ///     Gets or sets a short description of the field shown to MCP agents in <c>describe_resource</c>.
     /// </summary>

@@ -21,6 +21,17 @@ public sealed record ResourceListRequest
     public IReadOnlyList<LambdaExpression> Fields { get; init; } = [];
 
     /// <summary>
+    ///     Gets the structured field filters to apply to the returned records.
+    /// </summary>
+    /// <value>
+    ///     The structured filters with typed CLR values. The default is empty.
+    /// </value>
+    /// <remarks>
+    ///     A data source that does not support structured filtering may ignore this collection.
+    /// </remarks>
+    public IReadOnlyList<ResourceFilter> Filters { get; init; } = [];
+
+    /// <summary>
     ///     Gets the keys of the only records to return, or <see langword="null" /> to return all
     ///     matching records.
     /// </summary>

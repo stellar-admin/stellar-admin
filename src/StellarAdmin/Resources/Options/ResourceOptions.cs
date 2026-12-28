@@ -49,6 +49,12 @@ public sealed class ResourceOptions<TResource>
     public ResourceIndexOptions Index { get; internal set; } = new();
 
     /// <summary>
+    ///     Gets the name of the property selected by <c>UseKey</c>, or <see langword="null" /> when
+    ///     no key property is configured.
+    /// </summary>
+    public string? KeyPropertyName { get; internal set; }
+
+    /// <summary>
     ///     Gets the delegate that returns a record's key as a URL value.
     /// </summary>
     /// <value>
@@ -190,7 +196,6 @@ public sealed class ResourceOptions<TResource>
     internal ResourceScopesOptions? EffectiveIndexScopes => Index.Scopes ?? Scopes;
     internal ResourceSearchOptions? EffectiveIndexSearch => Index.Search ?? Search;
     internal bool IsUnavailable => Problems.Any(problem => problem.MakesResourceUnavailable);
-    internal string? KeyPropertyName { get; set; }
     internal List<ResourceActionOptions> MutableActions { get; } = [];
     internal Func<
         IReadOnlyList<LambdaExpression>,
