@@ -30,6 +30,7 @@ public static class StellarAdminMcpBuilderExtensions
             ArgumentNullException.ThrowIfNull(admin);
             admin.Services.AddHttpContextAccessor();
             admin.Services.TryAddSingleton<IMcpApprovalStore, InMemoryMcpApprovalStore>();
+            admin.Services.TryAddSingleton<McpResourceAdapterRegistry>();
 
             var builder = new StellarAdminMcpBuilder(admin.Services);
             configure?.Invoke(builder);

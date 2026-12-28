@@ -19,6 +19,7 @@
     <Compile Include="../Shared/ResourcePropertyPath.cs" Link="Shared/ResourcePropertyPath.cs" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="StellarAdmin.Mcp.EntityFrameworkCore" />
     <InternalsVisibleTo Include="StellarAdmin.Mcp.EntityFrameworkCore.IntegrationTests" />
     <InternalsVisibleTo Include="StellarAdmin.Mcp.IntegrationTests" />
   </ItemGroup>

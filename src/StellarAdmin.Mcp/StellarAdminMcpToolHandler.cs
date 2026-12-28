@@ -308,53 +308,58 @@ internal static class StellarAdminMcpToolHandler
         var toolName = context.Params?.Name;
         var arguments = context.Params?.Arguments;
         var services = context.Services;
-
-        var authorized = await GetAuthorizedAdaptersAsync(services, cancellationToken);
         var clientName = ResolveClientName(context);
 
         return toolName switch
         {
-            "list_resources" => HandleListResources(authorized),
-            "describe_resource" => HandleDescribeResource(authorized, arguments),
-            "list_records" => await HandleListRecordsAsync(authorized, arguments, cancellationToken),
-            "get_record" => await HandleGetRecordAsync(authorized, arguments, cancellationToken),
+            "list_resources" => HandleListResources(
+                await GetAuthorizedAdaptersAsync(services, cancellationToken)
+            ),
+            "describe_resource" => await HandleDescribeResourceAsync(
+                services,
+                arguments,
+                cancellationToken
+            ),
+            "list_records" => await HandleListRecordsAsync(
+                services,
+                arguments,
+                cancellationToken
+            ),
+            "get_record" => await HandleGetRecordAsync(services, arguments, cancellationToken),
             "create_record" => await HandleCreateRecordAsync(
                 services,
-                authorized,
                 arguments,
                 clientName,
                 cancellationToken
             ),
             "update_record" => await HandleUpdateRecordAsync(
                 services,
-                authorized,
                 arguments,
                 clientName,
                 cancellationToken
             ),
             "delete_record" => await HandleDeleteRecordAsync(
                 services,
-                authorized,
                 arguments,
                 clientName,
                 cancellationToken
             ),
             "get_change_request" => await HandleGetChangeRequestAsync(
                 services,
-                authorized,
                 arguments,
                 cancellationToken
             ),
             "cancel_change_request" => await HandleCancelChangeRequestAsync(
                 services,
-                authorized,
                 arguments,
                 cancellationToken
             ),
             _ => ErrorResult(
                 "unknown_tool",
                 $"Unknown tool '{toolName}'.",
-                BuildAvailableToolsHint(authorized)
+                BuildAvailableToolsHint(
+                    await GetAuthorizedAdaptersAsync(services, cancellationToken)
+                )
             ),
         };
     }
@@ -408,28 +413,43 @@ internal static class StellarAdminMcpToolHandler
         return SuccessResult(new { resources = summaries });
     }
 
-    private static CallToolResult HandleDescribeResource(
-        IReadOnlyList<AuthorizedAdapter> authorized,
-        IDictionary<string, JsonElement>? arguments
+    private static async Task<CallToolResult> HandleDescribeResourceAsync(
+        IServiceProvider? services,
+        IDictionary<string, JsonElement>? arguments,
+        CancellationToken cancellationToken
     )
     {
-        var adapterOutcome = ResolveAdapter(authorized, arguments);
+        var adapterOutcome = await ResolveAuthorizedAdapterAsync(
+            services,
+            arguments,
+            cancellationToken
+        );
         if (!adapterOutcome.IsSuccess)
         {
             return ErrorResult(adapterOutcome.Error!);
         }
 
-        var entry = adapterOutcome.Value!;
-        return SuccessResult(entry.Adapter.Describe(entry.Capabilities));
+        var adapter = adapterOutcome.Value!;
+        var (user, authorizationService) = GetAuthContext(services);
+        var capabilities = await adapter.GetCapabilitiesAsync(
+            user,
+            authorizationService,
+            cancellationToken
+        );
+        return SuccessResult(adapter.Describe(capabilities));
     }
 
     private static async Task<CallToolResult> HandleListRecordsAsync(
-        IReadOnlyList<AuthorizedAdapter> authorized,
+        IServiceProvider? services,
         IDictionary<string, JsonElement>? arguments,
         CancellationToken cancellationToken
     )
     {
-        var adapterOutcome = ResolveAdapter(authorized, arguments);
+        var adapterOutcome = await ResolveAuthorizedAdapterAsync(
+            services,
+            arguments,
+            cancellationToken
+        );
         if (!adapterOutcome.IsSuccess)
         {
             return ErrorResult(adapterOutcome.Error!);
@@ -457,18 +477,22 @@ internal static class StellarAdminMcpToolHandler
             page,
             pageSize
         );
-        var outcome = await adapterOutcome.Value!.Adapter.ListAsync(request, cancellationToken);
+        var outcome = await adapterOutcome.Value!.ListAsync(request, cancellationToken);
 
         return outcome.IsSuccess ? SuccessResult(outcome.Value!) : ErrorResult(outcome.Error!);
     }
 
     private static async Task<CallToolResult> HandleGetRecordAsync(
-        IReadOnlyList<AuthorizedAdapter> authorized,
+        IServiceProvider? services,
         IDictionary<string, JsonElement>? arguments,
         CancellationToken cancellationToken
     )
     {
-        var adapterOutcome = ResolveAdapter(authorized, arguments);
+        var adapterOutcome = await ResolveAuthorizedAdapterAsync(
+            services,
+            arguments,
+            cancellationToken
+        );
         if (!adapterOutcome.IsSuccess)
         {
             return ErrorResult(adapterOutcome.Error!);
@@ -484,28 +508,39 @@ internal static class StellarAdminMcpToolHandler
             );
         }
 
-        var outcome = await adapterOutcome.Value!.Adapter.GetAsync(key, cancellationToken);
+        var outcome = await adapterOutcome.Value!.GetAsync(key, cancellationToken);
 
         return outcome.IsSuccess ? SuccessResult(outcome.Value!) : ErrorResult(outcome.Error!);
     }
 
     private static async Task<CallToolResult> HandleCreateRecordAsync(
         IServiceProvider? services,
-        IReadOnlyList<AuthorizedAdapter> authorized,
         IDictionary<string, JsonElement>? arguments,
         string? clientName,
         CancellationToken cancellationToken
     )
     {
-        var adapterOutcome = ResolveAdapter(authorized, arguments);
+        var adapterOutcome = await ResolveAuthorizedAdapterAsync(
+            services,
+            arguments,
+            cancellationToken
+        );
         if (!adapterOutcome.IsSuccess)
         {
             return ErrorResult(adapterOutcome.Error!);
         }
 
-        var entry = adapterOutcome.Value!;
-        if (!entry.Capabilities.Create)
+        var adapter = adapterOutcome.Value!;
+        if (
+            !await AuthorizeOperationAsync(
+                adapter,
+                McpMutationOperation.Create,
+                services,
+                cancellationToken
+            )
+        )
         {
+            var authorized = await GetAuthorizedAdaptersAsync(services, cancellationToken);
             var creatable = authorized
                 .Where(a => a.Capabilities.Create)
                 .Select(a => a.Adapter.Slug)
@@ -517,7 +552,7 @@ internal static class StellarAdminMcpToolHandler
                     : "No resources allow create_record for the current user.";
             return ErrorResult(
                 "operation_not_allowed",
-                $"Creating '{entry.Adapter.Slug}' records is not allowed through MCP.",
+                $"Creating '{adapter.Slug}' records is not allowed through MCP.",
                 hint
             );
         }
@@ -527,7 +562,7 @@ internal static class StellarAdminMcpToolHandler
             return ErrorResult(
                 "missing_values",
                 "The 'values' argument is required for create_record.",
-                $"Call describe_resource for '{entry.Adapter.Slug}' to inspect create.fields."
+                $"Call describe_resource for '{adapter.Slug}' to inspect create.fields."
             );
         }
 
@@ -535,7 +570,7 @@ internal static class StellarAdminMcpToolHandler
         var user = GetCurrentUser(services);
         var reviewBaseUrl = ResolveReviewBaseUrl(services);
 
-        var outcome = await entry.Adapter.CreateAsync(
+        var outcome = await adapter.CreateAsync(
             values,
             reason,
             user,
@@ -548,21 +583,32 @@ internal static class StellarAdminMcpToolHandler
 
     private static async Task<CallToolResult> HandleUpdateRecordAsync(
         IServiceProvider? services,
-        IReadOnlyList<AuthorizedAdapter> authorized,
         IDictionary<string, JsonElement>? arguments,
         string? clientName,
         CancellationToken cancellationToken
     )
     {
-        var adapterOutcome = ResolveAdapter(authorized, arguments);
+        var adapterOutcome = await ResolveAuthorizedAdapterAsync(
+            services,
+            arguments,
+            cancellationToken
+        );
         if (!adapterOutcome.IsSuccess)
         {
             return ErrorResult(adapterOutcome.Error!);
         }
 
-        var entry = adapterOutcome.Value!;
-        if (!entry.Capabilities.Update)
+        var adapter = adapterOutcome.Value!;
+        if (
+            !await AuthorizeOperationAsync(
+                adapter,
+                McpMutationOperation.Update,
+                services,
+                cancellationToken
+            )
+        )
         {
+            var authorized = await GetAuthorizedAdaptersAsync(services, cancellationToken);
             var updatable = authorized
                 .Where(a => a.Capabilities.Update)
                 .Select(a => a.Adapter.Slug)
@@ -574,7 +620,7 @@ internal static class StellarAdminMcpToolHandler
                     : "No resources allow update_record for the current user.";
             return ErrorResult(
                 "operation_not_allowed",
-                $"Updating '{entry.Adapter.Slug}' records is not allowed through MCP.",
+                $"Updating '{adapter.Slug}' records is not allowed through MCP.",
                 hint
             );
         }
@@ -594,7 +640,7 @@ internal static class StellarAdminMcpToolHandler
             return ErrorResult(
                 "missing_values",
                 "The 'values' argument is required for update_record.",
-                $"Call describe_resource for '{entry.Adapter.Slug}' to inspect update.fields."
+                $"Call describe_resource for '{adapter.Slug}' to inspect update.fields."
             );
         }
 
@@ -602,7 +648,7 @@ internal static class StellarAdminMcpToolHandler
         var user = GetCurrentUser(services);
         var reviewBaseUrl = ResolveReviewBaseUrl(services);
 
-        var outcome = await entry.Adapter.UpdateAsync(
+        var outcome = await adapter.UpdateAsync(
             key,
             values,
             reason,
@@ -616,21 +662,32 @@ internal static class StellarAdminMcpToolHandler
 
     private static async Task<CallToolResult> HandleDeleteRecordAsync(
         IServiceProvider? services,
-        IReadOnlyList<AuthorizedAdapter> authorized,
         IDictionary<string, JsonElement>? arguments,
         string? clientName,
         CancellationToken cancellationToken
     )
     {
-        var adapterOutcome = ResolveAdapter(authorized, arguments);
+        var adapterOutcome = await ResolveAuthorizedAdapterAsync(
+            services,
+            arguments,
+            cancellationToken
+        );
         if (!adapterOutcome.IsSuccess)
         {
             return ErrorResult(adapterOutcome.Error!);
         }
 
-        var entry = adapterOutcome.Value!;
-        if (!entry.Capabilities.Delete)
+        var adapter = adapterOutcome.Value!;
+        if (
+            !await AuthorizeOperationAsync(
+                adapter,
+                McpMutationOperation.Delete,
+                services,
+                cancellationToken
+            )
+        )
         {
+            var authorized = await GetAuthorizedAdaptersAsync(services, cancellationToken);
             var deletable = authorized
                 .Where(a => a.Capabilities.Delete)
                 .Select(a => a.Adapter.Slug)
@@ -642,7 +699,7 @@ internal static class StellarAdminMcpToolHandler
                     : "No resources allow delete_record for the current user.";
             return ErrorResult(
                 "operation_not_allowed",
-                $"Deleting '{entry.Adapter.Slug}' records is not allowed through MCP.",
+                $"Deleting '{adapter.Slug}' records is not allowed through MCP.",
                 hint
             );
         }
@@ -661,7 +718,7 @@ internal static class StellarAdminMcpToolHandler
         var user = GetCurrentUser(services);
         var reviewBaseUrl = ResolveReviewBaseUrl(services);
 
-        var outcome = await entry.Adapter.DeleteAsync(
+        var outcome = await adapter.DeleteAsync(
             key,
             reason,
             user,
@@ -674,7 +731,6 @@ internal static class StellarAdminMcpToolHandler
 
     private static async Task<CallToolResult> HandleGetChangeRequestAsync(
         IServiceProvider? services,
-        IReadOnlyList<AuthorizedAdapter> authorized,
         IDictionary<string, JsonElement>? arguments,
         CancellationToken cancellationToken
     )
@@ -700,9 +756,7 @@ internal static class StellarAdminMcpToolHandler
         var request = await store.GetAsync(id.Trim(), cancellationToken);
         if (
             request is null
-            || !authorized.Any(a =>
-                string.Equals(a.Adapter.Slug, request.Resource, StringComparison.OrdinalIgnoreCase)
-            )
+            || !await IsAuthorizedForSlugAsync(services, request.Resource, cancellationToken)
         )
         {
             return ErrorResult(
@@ -716,7 +770,6 @@ internal static class StellarAdminMcpToolHandler
 
     private static async Task<CallToolResult> HandleCancelChangeRequestAsync(
         IServiceProvider? services,
-        IReadOnlyList<AuthorizedAdapter> authorized,
         IDictionary<string, JsonElement>? arguments,
         CancellationToken cancellationToken
     )
@@ -742,9 +795,7 @@ internal static class StellarAdminMcpToolHandler
         var request = await store.GetAsync(id.Trim(), cancellationToken);
         if (
             request is null
-            || !authorized.Any(a =>
-                string.Equals(a.Adapter.Slug, request.Resource, StringComparison.OrdinalIgnoreCase)
-            )
+            || !await IsAuthorizedForSlugAsync(services, request.Resource, cancellationToken)
         )
         {
             return ErrorResult(
@@ -864,40 +915,140 @@ internal static class StellarAdminMcpToolHandler
         return null;
     }
 
-    private static McpToolOutcome<AuthorizedAdapter> ResolveAdapter(
-        IReadOnlyList<AuthorizedAdapter> authorized,
-        IDictionary<string, JsonElement>? arguments
+    private static (ClaimsPrincipal User, IAuthorizationService? AuthorizationService) GetAuthContext(
+        IServiceProvider? services
+    )
+    {
+        var httpContext = services?.GetService<IHttpContextAccessor>()?.HttpContext;
+        var user = httpContext?.User ?? new ClaimsPrincipal(new ClaimsIdentity());
+        var authorizationService = services?.GetService<IAuthorizationService>();
+        return (user, authorizationService);
+    }
+
+    private static async Task<bool> AuthorizeOperationAsync(
+        IMcpResourceAdapter adapter,
+        McpMutationOperation operation,
+        IServiceProvider? services,
+        CancellationToken cancellationToken
+    )
+    {
+        var (user, authorizationService) = GetAuthContext(services);
+        if (adapter is IMcpOperationAuthorizer operationAuthorizer)
+        {
+            return await operationAuthorizer.AuthorizeOperationAsync(
+                operation,
+                user,
+                authorizationService,
+                cancellationToken
+            );
+        }
+
+        var capabilities = await adapter.GetCapabilitiesAsync(
+            user,
+            authorizationService,
+            cancellationToken
+        );
+        return operation switch
+        {
+            McpMutationOperation.Create => capabilities.Create,
+            McpMutationOperation.Update => capabilities.Update,
+            McpMutationOperation.Delete => capabilities.Delete,
+            _ => false,
+        };
+    }
+
+    private static async Task<bool> IsAuthorizedForSlugAsync(
+        IServiceProvider? services,
+        string slug,
+        CancellationToken cancellationToken
+    )
+    {
+        if (services is null)
+        {
+            return false;
+        }
+
+        var registry = services.GetService<McpResourceAdapterRegistry>();
+        var adapter = registry?.TryResolve(slug, services);
+        if (adapter is not null)
+        {
+            var (user, authorizationService) = GetAuthContext(services);
+            return authorizationService is null
+                || await adapter.AuthorizeAsync(user, authorizationService, cancellationToken);
+        }
+
+        var authorized = await GetAuthorizedAdaptersAsync(services, cancellationToken);
+        return authorized.Any(a =>
+            string.Equals(a.Adapter.Slug, slug, StringComparison.OrdinalIgnoreCase)
+        );
+    }
+
+    private static async Task<McpToolOutcome<IMcpResourceAdapter>> ResolveAuthorizedAdapterAsync(
+        IServiceProvider? services,
+        IDictionary<string, JsonElement>? arguments,
+        CancellationToken cancellationToken
     )
     {
         var resource = GetString(arguments, "resource");
         if (string.IsNullOrWhiteSpace(resource))
         {
+            var authorized = await GetAuthorizedAdaptersAsync(services, cancellationToken);
             var slugs = authorized
                 .Select(a => a.Adapter.Slug)
                 .OrderBy(s => s, StringComparer.Ordinal);
-            return McpToolOutcome<AuthorizedAdapter>.Fail(
+            return McpToolOutcome<IMcpResourceAdapter>.Fail(
                 "missing_resource",
                 "The 'resource' argument is required.",
                 $"Available resources: {string.Join(", ", slugs)}."
             );
         }
 
-        var entry = authorized.FirstOrDefault(a =>
-            string.Equals(a.Adapter.Slug, resource.Trim(), StringComparison.OrdinalIgnoreCase)
-        );
-        if (entry is null)
+        var trimmed = resource.Trim();
+        if (services is not null)
         {
-            var slugs = authorized
-                .Select(a => a.Adapter.Slug)
-                .OrderBy(s => s, StringComparer.Ordinal);
-            return McpToolOutcome<AuthorizedAdapter>.Fail(
-                "unknown_resource",
-                $"Unknown or unauthorized resource '{resource}'.",
-                $"Available resources: {string.Join(", ", slugs)}."
-            );
+            var registry = services.GetService<McpResourceAdapterRegistry>();
+            var adapter = registry?.TryResolve(trimmed, services);
+            if (adapter is not null)
+            {
+                var (user, authorizationService) = GetAuthContext(services);
+                if (
+                    authorizationService is null
+                    || await adapter.AuthorizeAsync(user, authorizationService, cancellationToken)
+                )
+                {
+                    return McpToolOutcome<IMcpResourceAdapter>.Ok(adapter);
+                }
+
+                var authorized = await GetAuthorizedAdaptersAsync(services, cancellationToken);
+                return BuildUnknownResourceOutcome(authorized, resource);
+            }
         }
 
-        return McpToolOutcome<AuthorizedAdapter>.Ok(entry);
+        var allAuthorized = await GetAuthorizedAdaptersAsync(services, cancellationToken);
+        var match = allAuthorized.FirstOrDefault(a =>
+            string.Equals(a.Adapter.Slug, trimmed, StringComparison.OrdinalIgnoreCase)
+        );
+        if (match is not null)
+        {
+            return McpToolOutcome<IMcpResourceAdapter>.Ok(match.Adapter);
+        }
+
+        return BuildUnknownResourceOutcome(allAuthorized, resource);
+    }
+
+    private static McpToolOutcome<IMcpResourceAdapter> BuildUnknownResourceOutcome(
+        IReadOnlyList<AuthorizedAdapter> authorized,
+        string resource
+    )
+    {
+        var slugs = authorized
+            .Select(a => a.Adapter.Slug)
+            .OrderBy(s => s, StringComparer.Ordinal);
+        return McpToolOutcome<IMcpResourceAdapter>.Fail(
+            "unknown_resource",
+            $"Unknown or unauthorized resource '{resource}'.",
+            $"Available resources: {string.Join(", ", slugs)}."
+        );
     }
 
     private static async Task<IReadOnlyList<AuthorizedAdapter>> GetAuthorizedAdaptersAsync(
@@ -910,9 +1061,7 @@ internal static class StellarAdminMcpToolHandler
             return [];
         }
 
-        var httpContext = services.GetService<IHttpContextAccessor>()?.HttpContext;
-        var user = httpContext?.User ?? new ClaimsPrincipal(new ClaimsIdentity());
-        var authorizationService = services.GetService<IAuthorizationService>();
+        var (user, authorizationService) = GetAuthContext(services);
         var adapters = services.GetServices<IMcpResourceAdapter>();
 
         var authorized = new List<AuthorizedAdapter>();

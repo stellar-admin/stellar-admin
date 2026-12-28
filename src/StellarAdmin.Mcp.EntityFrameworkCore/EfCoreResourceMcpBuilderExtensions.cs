@@ -23,8 +23,15 @@ public static class EfCoreResourceMcpBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(resource);
             resource.Services.TryAddSingleton<EfCoreMcpMetadata<TEntity>>();
+            resource.Services.TryAddScoped<EfCoreMcpResourceAdapter<TEntity>>();
             resource.Services.TryAddEnumerable(
                 ServiceDescriptor.Scoped<IMcpResourceAdapter, EfCoreMcpResourceAdapter<TEntity>>()
+            );
+            resource.Services.TryAddEnumerable(
+                ServiceDescriptor.Singleton<
+                    IMcpResourceAdapterDescriptor,
+                    EfCoreMcpAdapterDescriptor<TEntity>
+                >()
             );
 
             if (configure is not null)

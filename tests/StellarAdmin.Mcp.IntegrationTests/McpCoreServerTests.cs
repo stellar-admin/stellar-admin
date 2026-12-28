@@ -2,12 +2,14 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin;
 using StellarAdmin.Mcp;
+using StellarAdmin.Mcp.IntegrationTests.Fixtures;
 
 namespace StellarAdmin.Mcp.IntegrationTests;
 
@@ -198,6 +200,161 @@ public class McpCoreServerTests
         // Assert
         await Assert.That(configureCalls).IsEqualTo(1);
         await Assert.That(inboxResponse.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+    }
+
+    [Test]
+    public async Task CallToolAsync_SingleResourceTools_AuthorizeOnlyTargetResourceAndOperation()
+    {
+        // Arrange
+        var evaluatedPolicies = new List<string>();
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Services.AddControllersWithViews();
+        builder.Services.AddAuthorization(options =>
+        {
+            foreach (
+                var name in new[]
+                {
+                    "widgets.read",
+                    "widgets.create",
+                    "widgets.edit",
+                    "widgets.delete",
+                    "catalog.read",
+                }
+            )
+            {
+                var policyName = name;
+                options.AddPolicy(
+                    policyName,
+                    policy =>
+                        policy.RequireAssertion(_ =>
+                        {
+                            evaluatedPolicies.Add(policyName);
+                            return true;
+                        })
+                );
+            }
+        });
+        builder.Services.AddSingleton<InMemoryWidgetStore>();
+        builder.Services.AddSingleton<ReadOnlyCatalogDataSource>();
+        builder.Services.AddStellarAdmin(admin =>
+        {
+            admin.AddMcp();
+            admin.AddResource<Widget>(
+                "widgets",
+                resource =>
+                {
+                    resource.UseDataSource<WidgetCrudDataSource>();
+                    resource.UseKey(w => w.Id);
+                    resource.UseTitle(w => w.Name);
+                    resource.EnableMcp(mcp =>
+                    {
+                        mcp.RequireAuthorization("widgets.read");
+                        mcp.AllowCreate(c =>
+                        {
+                            c.RequireAuthorization("widgets.create");
+                            c.Fields(f =>
+                            {
+                                f.Add(w => w.Name);
+                                f.Add(w => w.Category);
+                                f.Add(w => w.Price);
+                            });
+                        });
+                        mcp.AllowEdit(e => e.RequireAuthorization("widgets.edit"));
+                        mcp.AllowDelete(d => d.RequireAuthorization("widgets.delete"));
+                    });
+                }
+            );
+            admin.AddResource<CatalogItem>(
+                "catalog",
+                resource =>
+                {
+                    resource.UseDataSource<ReadOnlyCatalogDataSource>();
+                    resource.UseKey(c => c.Code);
+                    resource.UseTitle(c => c.Title);
+                    resource.EnableMcp(mcp => mcp.RequireAuthorization("catalog.read"));
+                }
+            );
+        });
+
+        await using var app = builder.Build();
+        app.UseRouting();
+        app.MapStellarAdmin("/admin");
+        app.MapStellarAdminMcp("/admin/mcp");
+        await app.StartAsync();
+
+        var store = app.Services.GetRequiredService<IMcpApprovalStore>();
+        await store.AddAsync(
+            new McpChangeRequest
+            {
+                Id = "cr_targeted001",
+                Resource = "widgets",
+                ResourceSingularLabel = "Widget",
+                Operation = McpMutationOperation.Update,
+                Summary = "Update Widget",
+                CreatedAt = DateTimeOffset.UtcNow,
+                ExpiresAt = DateTimeOffset.UtcNow.AddHours(1),
+            }
+        );
+
+        using var client = app.GetTestClient();
+
+        // Act & Assert 1: list_records checks only widgets.read
+        evaluatedPolicies.Clear();
+        using var listResponse = await SendMcpRequestAsync(
+            client,
+            new
+            {
+                jsonrpc = "2.0",
+                id = 1,
+                method = "tools/call",
+                @params = new { name = "list_records", arguments = new { resource = "widgets" } },
+            }
+        );
+        await Assert.That(listResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(evaluatedPolicies).IsEquivalentTo(["widgets.read"]);
+
+        // Act & Assert 2: create_record checks only widgets.read + widgets.create
+        evaluatedPolicies.Clear();
+        using var createResponse = await SendMcpRequestAsync(
+            client,
+            new
+            {
+                jsonrpc = "2.0",
+                id = 2,
+                method = "tools/call",
+                @params = new
+                {
+                    name = "create_record",
+                    arguments = new
+                    {
+                        resource = "widgets",
+                        values = new { name = "Targeted", category = "Test", price = 9.99 },
+                    },
+                },
+            }
+        );
+        await Assert.That(createResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(evaluatedPolicies).IsEquivalentTo(["widgets.read", "widgets.create"]);
+
+        // Act & Assert 3: get_change_request checks only widgets.read
+        evaluatedPolicies.Clear();
+        using var crResponse = await SendMcpRequestAsync(
+            client,
+            new
+            {
+                jsonrpc = "2.0",
+                id = 3,
+                method = "tools/call",
+                @params = new
+                {
+                    name = "get_change_request",
+                    arguments = new { id = "cr_targeted001" },
+                },
+            }
+        );
+        await Assert.That(crResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(evaluatedPolicies).IsEquivalentTo(["widgets.read"]);
     }
 
     private static async Task<WebApplication> CreateHostAsync()

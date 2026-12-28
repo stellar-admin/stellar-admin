@@ -32,7 +32,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     IAuthorizationPolicyProvider policyProvider,
     IMcpApprovalStore approvalStore,
     ILogger<EfCoreMcpResourceAdapter<TEntity>> logger
-) : IMcpResourceAdapter
+) : IMcpResourceAdapter, IMcpOperationAuthorizer
     where TEntity : class
 {
     private const string InMemoryProviderName = "Microsoft.EntityFrameworkCore.InMemory";
@@ -78,6 +78,31 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         metadata.AddRange(_mcpOptions.AuthorizationMetadata);
 
         return await AuthorizeMetadataAsync(metadata, user, authorizationService);
+    }
+
+    public Task<bool> AuthorizeOperationAsync(
+        McpMutationOperation operation,
+        ClaimsPrincipal user,
+        IAuthorizationService? authorizationService,
+        CancellationToken cancellationToken
+    )
+    {
+        if (_mcpGlobalOptions.ReadOnly)
+        {
+            return Task.FromResult(false);
+        }
+
+        var authMetadata = operation switch
+        {
+            McpMutationOperation.Create => _mcpOptions.Create?.AuthorizationMetadata,
+            McpMutationOperation.Update => _mcpOptions.Edit?.AuthorizationMetadata,
+            McpMutationOperation.Delete => _mcpOptions.Delete?.AuthorizationMetadata,
+            _ => null,
+        };
+
+        return authMetadata is null
+            ? Task.FromResult(false)
+            : AuthorizeMetadataAsync(authMetadata, user, authorizationService);
     }
 
     public async Task<McpCapabilities> GetCapabilitiesAsync(
