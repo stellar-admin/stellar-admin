@@ -17,6 +17,7 @@
     "prosemirror-tables": "^1.8.5"
   },
   "devDependencies": {
+    "lightningcss": "^1.33.0",
     "oxfmt": "^0.36.0",
     "rolldown": "^1.2.14",
     "typescript": "^5.9.3"

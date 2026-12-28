@@ -1,5 +1,6 @@
-// Builds the stylesheets into ../wwwroot, without a CSS compiler: the sources are plain CSS, and
-// native nesting and the colour functions stay as written (see the browser baseline in the readme).
+// Builds the stylesheets into ../wwwroot. The sources are plain CSS, and native nesting and colour
+// functions stay as written (see the browser baseline in the readme); lightningcss minifies the
+// concatenated bundle without downleveling.
 //
 //   stellar-admin.css                   the layer order, reset.css, tokens.css, structure.css and
 //                                       every components/*.css file in name order, so a component
@@ -14,6 +15,7 @@
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { transform } from "lightningcss";
 
 const css = resolve(import.meta.dirname, "../css");
 const wwwroot = resolve(import.meta.dirname, "../../wwwroot");
@@ -36,10 +38,16 @@ function write(path, content) {
 }
 
 const header =
-  "/* StellarAdmin.UI. Built from Client/css by scripts/build-css.mjs. */\n" +
   "@layer ui-sdk, theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;\n";
 const sources = ["reset.css", "tokens.css", "structure.css", ...cssFiles("components").map((file) => `components/${file}`)];
-write("stellar-admin.css", header + sources.map((path) => `\n/* ${path} */\n${read(path).trim()}\n`).join(""));
+const combined = header + sources.map((path) => `\n/* ${path} */\n${read(path).trim()}\n`).join("");
+const { code, warnings } = transform({
+  filename: "stellar-admin.css",
+  code: Buffer.from(combined),
+  minify: true,
+});
+for (const warning of warnings) console.warn(`css warning: ${warning.message}`);
+write("stellar-admin.css", code.toString("utf8"));
 
 write("stellar-admin.tailwind.css", read("tailwind-adapter.css"));
 
