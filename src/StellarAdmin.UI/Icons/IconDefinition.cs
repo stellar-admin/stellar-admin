@@ -1,3 +1,10 @@
+using System.Collections.Frozen;
+using System.Collections.ObjectModel;
+using System.Net;
+using System.Text;
+using System.Xml.Linq;
+using Microsoft.AspNetCore.Html;
+
 namespace StellarAdmin.UI.Icons;
 
 /// <summary>
@@ -5,6 +12,10 @@ namespace StellarAdmin.UI.Icons;
 /// </summary>
 public sealed class IconDefinition
 {
+    private HtmlString? _innerHtml;
+    private string? _innerSvg;
+    private ReadOnlyCollection<SvgShape>? _shapes;
+
     /// <summary>
     ///     Initializes a new instance of the <see cref="IconDefinition" /> class.
     /// </summary>
@@ -48,8 +59,26 @@ public sealed class IconDefinition
         ArgumentNullException.ThrowIfNull(keywords);
 
         Attributes = new Dictionary<string, string>(attributes).AsReadOnly();
-        Shapes = shapes.ToArray().AsReadOnly();
-        Keywords = keywords.ToArray().AsReadOnly();
+        _shapes =
+            shapes.Count > 0 ? shapes.ToArray().AsReadOnly() : ReadOnlyCollection<SvgShape>.Empty;
+        Keywords =
+            keywords.Count > 0
+                ? keywords.ToArray().AsReadOnly()
+                : ReadOnlyCollection<string>.Empty;
+    }
+
+    internal IconDefinition(
+        FrozenDictionary<string, string> attributes,
+        string innerSvg,
+        string[]? keywords = null
+    )
+    {
+        Attributes = attributes;
+        _innerSvg = innerSvg;
+        Keywords =
+            keywords is { Length: > 0 }
+                ? Array.AsReadOnly(keywords)
+                : ReadOnlyCollection<string>.Empty;
     }
 
     /// <summary>
@@ -76,5 +105,57 @@ public sealed class IconDefinition
     /// <value>
     ///     The shapes, in the order they're drawn.
     /// </value>
-    public IReadOnlyList<SvgShape> Shapes { get; }
+    public IReadOnlyList<SvgShape> Shapes => _shapes ??= ParseShapes(_innerSvg!);
+
+    internal HtmlString InnerHtml =>
+        _innerHtml ??= new HtmlString(_innerSvg ??= RenderInnerSvg(_shapes!));
+
+    private static ReadOnlyCollection<SvgShape> ParseShapes(string innerSvg)
+    {
+        if (string.IsNullOrEmpty(innerSvg))
+        {
+            return ReadOnlyCollection<SvgShape>.Empty;
+        }
+
+        var root = XElement.Parse($"<svg>{innerSvg}</svg>");
+        var shapes = new List<SvgShape>();
+        foreach (var element in root.Elements())
+        {
+            var attributes = new Dictionary<string, string>();
+            foreach (var attribute in element.Attributes())
+            {
+                attributes[attribute.Name.LocalName] = attribute.Value;
+            }
+
+            shapes.Add(SvgShape.CreateFromOwned(element.Name.LocalName, attributes));
+        }
+
+        return shapes.AsReadOnly();
+    }
+
+    private static string RenderInnerSvg(IReadOnlyList<SvgShape> shapes)
+    {
+        if (shapes.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var svg = new StringBuilder();
+        foreach (var shape in shapes)
+        {
+            svg.Append('<').Append(shape.Name);
+            foreach (var (attributeName, attributeValue) in shape.Attributes)
+            {
+                svg.Append(' ')
+                    .Append(attributeName)
+                    .Append("=\"")
+                    .Append(WebUtility.HtmlEncode(attributeValue))
+                    .Append('"');
+            }
+
+            svg.Append("/>");
+        }
+
+        return svg.ToString();
+    }
 }

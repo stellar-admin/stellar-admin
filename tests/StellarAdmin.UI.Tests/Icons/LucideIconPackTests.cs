@@ -18,4 +18,34 @@ public class LucideIconPackTests
         // Assert
         await Assert.That(icons[name].Keywords).Contains(keyword);
     }
+
+    [Test]
+    public async Task GetIcons_SharesSingleSvgAttributesInstanceAcrossIcons()
+    {
+        // Arrange
+        var sut = new LucideIconPack();
+
+        // Act
+        var icons = sut.GetIcons();
+
+        // Assert
+        await Assert.That(ReferenceEquals(icons["check"].Attributes, icons["wifi"].Attributes)).IsTrue();
+    }
+
+    [Test]
+    public async Task GetIcons_ParsesShapesLazilyFromPreRenderedMarkup()
+    {
+        // Arrange
+        var sut = new LucideIconPack();
+        var icon = sut.GetIcons()["check"];
+
+        // Act
+        var shapes = icon.Shapes;
+
+        // Assert
+        await Assert.That(shapes.Count).IsGreaterThan(0);
+        await Assert.That(shapes[0].Name).IsEqualTo("path");
+        await Assert.That(shapes[0].Attributes.ContainsKey("d")).IsTrue();
+        await Assert.That(((ICollection<SvgShape>)shapes).IsReadOnly).IsTrue();
+    }
 }

@@ -29,6 +29,15 @@ public sealed class SvgShape
         Attributes = new Dictionary<string, string>(attributes).AsReadOnly();
     }
 
+    private SvgShape(string name, Dictionary<string, string> attributes, bool _)
+    {
+        Name = name;
+        Attributes = attributes.AsReadOnly();
+    }
+
+    internal static SvgShape CreateFromOwned(string name, Dictionary<string, string> attributes) =>
+        new(name, attributes, false);
+
     /// <summary>
     ///     Gets the element name of the shape, such as <c>path</c>.
     /// </summary>

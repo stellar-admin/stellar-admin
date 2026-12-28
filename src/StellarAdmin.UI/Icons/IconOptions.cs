@@ -168,8 +168,9 @@ public sealed class IconOptions
     /// </returns>
     public string? GetSemanticIconName(SemanticIconRole role)
     {
-        return _frozenSemanticIcons?.GetValueOrDefault(role)
-            ?? _semanticIcons.GetValueOrDefault(role);
+        return _frozenSemanticIcons != null
+            ? _frozenSemanticIcons.GetValueOrDefault(role)
+            : _semanticIcons.GetValueOrDefault(role);
     }
 
     /// <summary>
@@ -261,8 +262,17 @@ public sealed class IconOptions
     // Called once the options are configured, so renders share a registry nothing can change
     internal void Freeze()
     {
-        _frozenIcons ??= _icons.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
-        _frozenSemanticIcons ??= _semanticIcons.ToFrozenDictionary();
+        if (_frozenIcons != null)
+        {
+            return;
+        }
+
+        _frozenIcons = _icons.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+        _frozenSemanticIcons = _semanticIcons.ToFrozenDictionary();
+        _icons.Clear();
+        _icons.TrimExcess();
+        _semanticIcons.Clear();
+        _semanticIcons.TrimExcess();
     }
 
     private void ThrowIfFrozen()

@@ -1,8 +1,10 @@
-﻿namespace StellarAdmin.UI.Icons;
+﻿using System.Collections.Frozen;
+
+namespace StellarAdmin.UI.Icons;
 
 internal static partial class TablerOutlineIcons
 {
-    private static readonly Dictionary<string, string> SvgAttributes = new Dictionary<
+    private static readonly FrozenDictionary<string, string> SvgAttributes = new Dictionary<
         string,
         string
     >
@@ -16,5 +18,5 @@ internal static partial class TablerOutlineIcons
         ["stroke-width"] = "2",
         ["stroke-linecap"] = "round",
         ["stroke-linejoin"] = "round",
-    };
+    }.ToFrozenDictionary();
 }

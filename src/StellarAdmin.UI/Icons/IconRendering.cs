@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace StellarAdmin.UI.Icons;
@@ -8,18 +7,7 @@ internal static class IconRendering
 {
     private static readonly IconDefinition NotFoundIcon = new(
         LucideIcons.SvgAttributes,
-        [
-            new SvgShape(
-                "path",
-                new Dictionary<string, string>
-                {
-                    ["d"] =
-                        "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
-                }
-            ),
-            new SvgShape("path", new Dictionary<string, string> { ["d"] = "M12 9v4" }),
-            new SvgShape("path", new Dictionary<string, string> { ["d"] = "M12 17h.01" }),
-        ]
+        "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>"
     );
 
     // The icon mapped to the role, with the attributes before the icon's own
@@ -78,15 +66,6 @@ internal static class IconRendering
             }
         }
 
-        foreach (var shape in iconDefinition.Shapes)
-        {
-            var shapeBuilder = new TagBuilder(shape.Name);
-            foreach (var (attributeName, attributeValue) in shape.Attributes)
-            {
-                shapeBuilder.Attributes.Add(attributeName, attributeValue);
-            }
-
-            output.Content.AppendHtml(shapeBuilder);
-        }
+        output.Content.AppendHtml(iconDefinition.InnerHtml);
     }
 }

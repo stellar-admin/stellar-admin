@@ -60,4 +60,24 @@ public partial class IconOptionsTests
         await Assert.That(sut.TryGetIcon("check", out var icon)).IsFalse();
         await Assert.That(icon).IsNull();
     }
+
+    [Test]
+    public async Task Freeze_PreservesLookupsAndIsIdempotent()
+    {
+        // Arrange
+        var sut = new IconOptions();
+        var expectedSemantic = sut.GetSemanticIconName(SemanticIconRole.BreadcrumbSeparator);
+
+        // Act
+        sut.Freeze();
+        sut.Freeze();
+
+        // Assert
+        await Assert.That(sut.TryGetIcon("CHECK", out var icon)).IsTrue();
+        await Assert.That(icon).IsNotNull();
+        await Assert.That(sut.GetIconNames()).Contains("check");
+        await Assert
+            .That(sut.GetSemanticIconName(SemanticIconRole.BreadcrumbSeparator))
+            .IsEqualTo(expectedSemantic);
+    }
 }
