@@ -14,7 +14,7 @@
   <Target
     Name="Client"
     DependsOnTargets="ClientItems"
-    BeforeTargets="ResolveProjectStaticWebAssets"
+    BeforeTargets="ResolveProjectStaticWebAssets;PrepareResources"
     Inputs="@(ClientInput)"
     Outputs="@(ClientOutput)"
   >

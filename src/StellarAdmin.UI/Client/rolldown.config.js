@@ -3,6 +3,7 @@ import path from "node:path";
 import { defineConfig } from "rolldown";
 
 const outDir = path.resolve("../wwwroot/js");
+const manifestPath = path.resolve("module-manifest.json");
 
 // One shared ES-module build emits a small entry per interactive component under wwwroot/js/
 // plus content-hashed shared chunks under wwwroot/js/chunks/. Each component's tag helper renders
@@ -68,6 +69,45 @@ export default defineConfig({
         }
       },
     },
+    {
+      name: "emit-module-manifest",
+      generateBundle(_, bundle) {
+        const chunksByFile = new Map();
+        for (const item of Object.values(bundle)) {
+          if (item.type === "chunk") {
+            chunksByFile.set(item.fileName, item);
+          }
+        }
+
+        const collectTransitiveChunks = (entryFile) => {
+          const visited = new Set();
+          const queue = [...(chunksByFile.get(entryFile)?.imports ?? [])];
+          while (queue.length > 0) {
+            const current = queue.shift();
+            if (visited.has(current) || !chunksByFile.has(current)) continue;
+            visited.add(current);
+            for (const dep of chunksByFile.get(current).imports) {
+              if (!visited.has(dep)) queue.push(dep);
+            }
+          }
+          return [...visited].sort();
+        };
+
+        const manifest = {};
+        const entries = [...chunksByFile.values()]
+          .filter((item) => item.isEntry)
+          .sort((a, b) => a.fileName.localeCompare(b.fileName));
+
+        for (const entry of entries) {
+          const deps = collectTransitiveChunks(entry.fileName);
+          if (deps.length > 0) {
+            manifest[entry.fileName] = deps;
+          }
+        }
+
+        fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+      },
+    },
   ],
   output: {
     dir: outDir,
@@ -77,25 +117,38 @@ export default defineConfig({
     entryFileNames: "[name].js",
     chunkFileNames: "chunks/[name]-[hash].js",
     codeSplitting: {
-      // Keep chunk groups non-recursive so higher-priority popup/sheet chunks don't pull the
-      // shared ui-sdk runtime into themselves and force non-popup components (like sidebar) to
-      // download popup positioning code.
+      // Keep chunk groups non-recursive so higher-priority popup/sheet/list chunks don't pull the
+      // shared ui-sdk runtime into themselves, and keep ui-sdk-runtime strictly free of popups,
+      // lists, sheets, motion physics, and components so minimal pages stay lean.
+      // See src/StellarAdmin.UI/docs/adr/0001-client-js-chunking-and-modulepreload.md.
       includeDependenciesRecursively: false,
       groups: [
-        { name: "ui-sdk-sheet", test: /sheet-presentation/, priority: 50 },
+        {
+          name: "ui-sdk-sheet",
+          test: /@ui-sdk\/core\/dist\/foundation\/(popups\/(sheet|theme-color)|motion\/(handoff|content-scroll|snap-points|curves))/,
+          priority: 50,
+        },
         {
           name: "ui-sdk-popups",
-          test: /@ui-sdk\/(core\/dist\/foundation\/popups\/(?!layers)|web\/dist\/popup)/,
+          test: /@ui-sdk\/(core\/dist\/foundation\/(popups\/(?!layers|sheet|theme-color)|shortcuts\/|platform\/(sides|anchoring|moves|position)|text\/accessible-name)|web\/dist\/popup)/,
           minShareCount: 2,
           priority: 40,
         },
         {
           name: "ui-sdk-lists",
-          test: /@ui-sdk\/core\/dist\/foundation\/lists/,
+          test: /@ui-sdk\/(core\/dist\/foundation\/(lists\/|text\/(match|typeahead)|focus\/roving-focus)|web\/dist\/list\.js)/,
           minShareCount: 2,
           priority: 35,
         },
-        { name: "ui-sdk-runtime", minShareCount: 10, priority: 30 },
+        {
+          name: "ui-sdk-runtime",
+          test: (id) =>
+            !/@ui-sdk\/(core\/dist\/components\/|web\/dist\/(dialog|menu|menubar|popover|tooltip|entries\/)|core\/dist\/foundation\/motion\/(?!panel|presence))/.test(
+              id,
+            ) && !/\/js\/(lib|components|workarounds|image)/.test(id),
+          minShareCount: 2,
+          priority: 30,
+        },
       ],
     },
   },

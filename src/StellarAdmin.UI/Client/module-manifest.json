@@ -1,0 +1,154 @@
+{
+  "accordion.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "alert-dialog.js": [
+    "chunks/dialog-8AvFEWez.js",
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-popups-F2gC9OdG.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "avatar.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "carousel.js": [
+    "chunks/physics-BMlvFfPy.js",
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "collapsible.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "collection-editor.js": [
+    "chunks/list-helpers-BW9OT1xg.js",
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "command.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-popups-F2gC9OdG.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "dialog.js": [
+    "chunks/dialog-8AvFEWez.js",
+    "chunks/dialog-CyPJKXFl.js",
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-popups-F2gC9OdG.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "icon-picker.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-popups-F2gC9OdG.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "image-upload.js": [
+    "chunks/antiforgery-CPOmXvpm.js",
+    "chunks/image-BC0mivsO.js",
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "image.js": [
+    "chunks/image-BC0mivsO.js"
+  ],
+  "menu.js": [
+    "chunks/menu-DA1iaUuI.js",
+    "chunks/menubar-DBteEPyP.js",
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-popups-F2gC9OdG.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "menubar.js": [
+    "chunks/menubar-DBteEPyP.js",
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-popups-F2gC9OdG.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "message-scroller.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "otp-input.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "popover.js": [
+    "chunks/popover-nsKYcH6G.js",
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-popups-F2gC9OdG.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "progress.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "questionnaire.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "repeater.js": [
+    "chunks/list-helpers-BW9OT1xg.js",
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "rich-text-editor.js": [
+    "chunks/antiforgery-CPOmXvpm.js",
+    "chunks/menu-DA1iaUuI.js",
+    "chunks/menubar-DBteEPyP.js",
+    "chunks/popover-nsKYcH6G.js",
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/tooltip-DpIFvypW.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-popups-F2gC9OdG.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "segmented-control.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "select.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-popups-F2gC9OdG.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "sidebar.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "slider.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "table.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "tabs.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "toast.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-popups-F2gC9OdG.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ],
+  "tooltip.js": [
+    "chunks/rolldown-runtime-DK3Fl9T5.js",
+    "chunks/tooltip-DpIFvypW.js",
+    "chunks/ui-sdk-lists-CHT4b2Su.js",
+    "chunks/ui-sdk-popups-F2gC9OdG.js",
+    "chunks/ui-sdk-runtime-DPjXtX-7.js"
+  ]
+}
