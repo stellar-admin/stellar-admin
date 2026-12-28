@@ -12,6 +12,22 @@ namespace StellarAdmin.EntityFrameworkCore;
 public class EfCoreResourceEvents<TEntity>
     where TEntity : class
 {
+    private EfCoreResourceEventHooks _configuredHooks;
+
+    internal bool HasCreated => HasHook(EfCoreResourceEventHooks.Created);
+
+    internal bool HasCreating => HasHook(EfCoreResourceEventHooks.Creating);
+
+    internal bool HasDeleted => HasHook(EfCoreResourceEventHooks.Deleted);
+
+    internal bool HasDeleting => HasHook(EfCoreResourceEventHooks.Deleting);
+
+    internal bool HasQuerying => HasHook(EfCoreResourceEventHooks.Querying);
+
+    internal bool HasUpdated => HasHook(EfCoreResourceEventHooks.Updated);
+
+    internal bool HasUpdating => HasHook(EfCoreResourceEventHooks.Updating);
+
     /// <summary>
     ///     Gets or sets the delegate that runs after a new record is saved.
     /// </summary>
@@ -28,6 +44,7 @@ public class EfCoreResourceEvents<TEntity>
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            _configuredHooks |= EfCoreResourceEventHooks.Created;
             field = value;
         }
     } = (_, _) => Task.CompletedTask;
@@ -50,6 +67,7 @@ public class EfCoreResourceEvents<TEntity>
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            _configuredHooks |= EfCoreResourceEventHooks.Creating;
             field = value;
         }
     } = (_, _) => Task.CompletedTask;
@@ -70,6 +88,7 @@ public class EfCoreResourceEvents<TEntity>
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            _configuredHooks |= EfCoreResourceEventHooks.Deleted;
             field = value;
         }
     } = (_, _) => Task.CompletedTask;
@@ -92,6 +111,7 @@ public class EfCoreResourceEvents<TEntity>
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            _configuredHooks |= EfCoreResourceEventHooks.Deleting;
             field = value;
         }
     } = (_, _) => Task.CompletedTask;
@@ -113,6 +133,7 @@ public class EfCoreResourceEvents<TEntity>
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            _configuredHooks |= EfCoreResourceEventHooks.Querying;
             field = value;
         }
     } = (_, _) => Task.CompletedTask;
@@ -133,6 +154,7 @@ public class EfCoreResourceEvents<TEntity>
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            _configuredHooks |= EfCoreResourceEventHooks.Updated;
             field = value;
         }
     } = (_, _) => Task.CompletedTask;
@@ -155,6 +177,7 @@ public class EfCoreResourceEvents<TEntity>
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            _configuredHooks |= EfCoreResourceEventHooks.Updating;
             field = value;
         }
     } = (_, _) => Task.CompletedTask;
@@ -235,4 +258,12 @@ public class EfCoreResourceEvents<TEntity>
         EfCoreSaveContext<TEntity> context,
         CancellationToken cancellationToken
     ) => OnUpdating(context, cancellationToken);
+
+    private bool HasHook(EfCoreResourceEventHooks hook) =>
+        (
+            (
+                _configuredHooks
+                | EfCoreResourceEventHookDetector.GetOverriddenHooks<TEntity>(GetType())
+            ) & hook
+        ) != 0;
 }

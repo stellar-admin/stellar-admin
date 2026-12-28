@@ -662,12 +662,13 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         var writeFields = GetCreateFields();
         var events = createOptions.Events;
         var resourceEvents = _efCoreOptions.Events.GetEvents(services);
+        var hasResourceCreating = resourceEvents is { HasCreating: true };
 
         TEntity savedEntity;
         try
         {
             var (context, error) = await ExecuteWriteAsync(
-                events is not null || resourceEvents is not null,
+                events is not null || hasResourceCreating,
                 async ct =>
                 {
                     var entity = Activator.CreateInstance<TEntity>();
@@ -706,14 +707,14 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                         }
                     }
 
-                    if (resourceEvents is not null && !saveContext.IsHandled)
+                    if (hasResourceCreating && !saveContext.IsHandled)
                     {
                         var resourceSaveContext = new EfCoreSaveContext<TEntity>(
                             Db,
                             saveContext.SavedEntity,
                             services
                         );
-                        await resourceEvents.CreatingAsync(resourceSaveContext, ct);
+                        await resourceEvents!.CreatingAsync(resourceSaveContext, ct);
                         if (resourceSaveContext.Replacement is { } replacement)
                         {
                             saveContext.ReplaceWith(replacement);
@@ -776,7 +777,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             throw;
         }
 
-        if (resourceEvents is not null)
+        if (resourceEvents is { HasCreated: true })
         {
             await RunPostSaveEventAsync(
                 () =>
@@ -1053,12 +1054,13 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         var writeFields = GetEditFields();
         var events = editOptions.Events;
         var resourceEvents = _efCoreOptions.Events.GetEvents(services);
+        var hasResourceUpdating = resourceEvents is { HasUpdating: true };
 
         TEntity savedEntity;
         try
         {
             var (context, error) = await ExecuteWriteAsync(
-                events is not null || resourceEvents is not null,
+                events is not null || hasResourceUpdating,
                 async ct =>
                 {
                     IQueryable<TEntity> query = Db.Set<TEntity>();
@@ -1125,14 +1127,14 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                         }
                     }
 
-                    if (resourceEvents is not null && !saveContext.IsHandled)
+                    if (hasResourceUpdating && !saveContext.IsHandled)
                     {
                         var resourceSaveContext = new EfCoreSaveContext<TEntity>(
                             Db,
                             saveContext.SavedEntity,
                             services
                         );
-                        await resourceEvents.UpdatingAsync(resourceSaveContext, ct);
+                        await resourceEvents!.UpdatingAsync(resourceSaveContext, ct);
                         if (resourceSaveContext.Replacement is { } replacement)
                         {
                             saveContext.ReplaceWith(replacement);
@@ -1210,7 +1212,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             throw;
         }
 
-        if (resourceEvents is not null)
+        if (resourceEvents is { HasUpdated: true })
         {
             await RunPostSaveEventAsync(
                 () =>
@@ -1410,6 +1412,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     {
         var events = deleteOptions.Events;
         var resourceEvents = _efCoreOptions.Events.GetEvents(services);
+        var hasResourceDeleting = resourceEvents is { HasDeleting: true };
         TEntity deletedEntity;
         string deletedKey;
         string? deletedTitle;
@@ -1417,7 +1420,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         try
         {
             var (entityResult, error) = await ExecuteWriteAsync(
-                events is not null || resourceEvents is not null,
+                events is not null || hasResourceDeleting,
                 async ct =>
                 {
                     IQueryable<TEntity> query = Db.Set<TEntity>();
@@ -1441,7 +1444,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                         );
                     }
 
-                    if (events is not null || resourceEvents is not null)
+                    if (events is not null || hasResourceDeleting)
                     {
                         var deletingContext = new EfCoreDeletingContext<TEntity>(
                             Db,
@@ -1457,9 +1460,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                             }
                         }
 
-                        if (resourceEvents is not null && !deletingContext.IsHandled)
+                        if (hasResourceDeleting && !deletingContext.IsHandled)
                         {
-                            await resourceEvents.DeletingAsync(deletingContext, ct);
+                            await resourceEvents!.DeletingAsync(deletingContext, ct);
                             if (deletingContext.Errors.Count > 0)
                             {
                                 return (entity, BuildValidationError(deletingContext.Errors));
@@ -1526,7 +1529,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             throw;
         }
 
-        if (resourceEvents is not null)
+        if (resourceEvents is { HasDeleted: true })
         {
             await RunPostSaveEventAsync(
                 () =>

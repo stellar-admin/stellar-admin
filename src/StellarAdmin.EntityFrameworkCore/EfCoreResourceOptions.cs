@@ -25,7 +25,7 @@ internal sealed class EfCoreResourceOptions<TEntity>
         CancellationToken cancellationToken
     )
     {
-        if (Events.GetEvents(services) is not { } events)
+        if (Events.GetEvents(services) is not { HasQuerying: true } events)
         {
             return query;
         }
