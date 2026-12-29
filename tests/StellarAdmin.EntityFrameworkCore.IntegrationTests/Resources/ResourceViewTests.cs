@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin.EntityFrameworkCore.IntegrationTests.Fixtures;
 using StellarAdmin.EntityFrameworkCore.IntegrationTests.Infrastructure;
 using StellarAdmin.Resources.Displays;
+using StellarAdmin.Resources.Editors;
 using StellarAdmin.Testing;
 using TUnit.Assertions.Enums;
 
@@ -222,5 +223,84 @@ public class ResourceViewTests
                     .Select(value => value.TextContent.Trim())
             )
             .IsEquivalentTo(["Sale, Seasonal", "Technology / Apple"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task View_DoesNotIncludeEditOnlyLookupsOrCollections()
+    {
+        // Arrange
+        var commands = new ConcurrentQueue<string>();
+        await using var sut = await EfCoreTestHost.CreateAsync(
+            resource =>
+            {
+                resource.AllowView(view =>
+                    view.Fields(fields => fields.Add(product => product.Name))
+                );
+                resource.AllowEdit(edit =>
+                    edit.Fields(fields =>
+                    {
+                        fields
+                            .Add(product => product.CategoryId)
+                            .UseLookupSelectEditor(lookup =>
+                                lookup.UseItems<Category>(
+                                    category => category.Id,
+                                    category => category.Name
+                                )
+                            );
+                        fields
+                            .Add(product => product.Tags)
+                            .UseCheckboxGroupEditor(group =>
+                                group.UseItems<Tag>(tag => tag.Id, tag => tag.Name)
+                            );
+                    })
+                );
+            },
+            commands
+        );
+        using var client = sut.GetTestClient();
+
+        // Act
+        using var response = await client.GetAsync("/stellaradmin/products/view/2");
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(commands.Count).IsEqualTo(1);
+        await Assert.That(commands.Single()).DoesNotContain("JOIN \"Category\"");
+        await Assert.That(commands.Single()).DoesNotContain("\"Tag\"");
+    }
+
+    [Test]
+    public async Task Edit_DoesNotIncludeViewOnlyDisplayIncludes()
+    {
+        // Arrange
+        var commands = new ConcurrentQueue<string>();
+        await using var sut = await EfCoreTestHost.CreateAsync(
+            resource =>
+            {
+                resource.AllowView(view =>
+                    view.Fields(fields =>
+                    {
+                        fields.Add(product => product.Category!.Name);
+                        fields
+                            .Add(product => product.Tags)
+                            .UseDisplay<BadgeDisplay>(badge => badge.UseText<Tag>(tag => tag.Name));
+                    })
+                );
+                resource.AllowEdit(edit =>
+                    edit.Fields(fields => fields.Add(product => product.Name))
+                );
+            },
+            commands
+        );
+        using var client = sut.GetTestClient();
+
+        // Act
+        using var response = await client.GetAsync("/stellaradmin/products/edit/2");
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(commands.Count).IsEqualTo(1);
+        await Assert.That(commands.Single()).DoesNotContain("JOIN \"Category\"");
+        await Assert.That(commands.Single()).DoesNotContain("\"Tag\"");
     }
 }

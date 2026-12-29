@@ -21,7 +21,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     EfCoreResourceTitles titles,
     IOptions<EfCoreResourceOptions<TEntity>> efCoreOptions,
     ILogger<EfCoreResourceDataSource<TEntity>> logger
-) : IResourceCrudDataSource<TEntity>
+) : IResourceCrudDataSource<TEntity>, IResourceSurfaceFinder<TEntity>
     where TEntity : class
 {
     private const string InMemoryProviderName = "Microsoft.EntityFrameworkCore.InMemory";
@@ -51,7 +51,28 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     ) => DeleteAsync(id, null, cancellationToken);
 
     public Task<TEntity?> FindAsync(string id, CancellationToken cancellationToken) =>
-        FindEntityByKeyAsync(id, cancellationToken, noTracking: true, includeLookups: true);
+        FindEntityByKeyAsync(
+            id,
+            cancellationToken,
+            noTracking: true,
+            includeScope: FindIncludeScope.Combined
+        );
+
+    public Task<TEntity?> FindForViewAsync(string id, CancellationToken cancellationToken) =>
+        FindEntityByKeyAsync(
+            id,
+            cancellationToken,
+            noTracking: true,
+            includeScope: FindIncludeScope.View
+        );
+
+    public Task<TEntity?> FindForEditAsync(string id, CancellationToken cancellationToken) =>
+        FindEntityByKeyAsync(
+            id,
+            cancellationToken,
+            noTracking: true,
+            includeScope: FindIncludeScope.Edit
+        );
 
     public async Task<ResourceListResult<TEntity>> ListAsync(
         ResourceListRequest request,
@@ -292,7 +313,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         CancellationToken cancellationToken
     )
     {
-        var entity = await FindAsync(id, cancellationToken);
+        var entity = await FindForEditAsync(id, cancellationToken);
         if (entity is null)
         {
             return default;
@@ -578,7 +599,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         string id,
         CancellationToken cancellationToken,
         bool noTracking = false,
-        bool includeLookups = false,
+        FindIncludeScope includeScope = FindIncludeScope.None,
         IncludePlan? includePlan = null
     )
     {
@@ -604,10 +625,18 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
 
         // Lookup editors display the selected item from the reference loaded with the entity, with
         // the references its text reads through, many-to-many fields show the related entities' keys,
-        // and display fields and record summaries read through the references on their paths and load the collections they
-        // show, or those their computed values read, and what the title of related records they show reads. The edit and view pages load through the same method, so the entity carries the
-        // navigations either page needs
-        var plan = includePlan ?? (includeLookups ? GetFindIncludePlan(entityType) : null);
+        // and display fields and record summaries read through the references on their paths and load
+        // the collections they show, or those their computed values read, and what the title of related
+        // records they show reads. View and edit pages load only the navigations their surface needs.
+        var plan =
+            includePlan
+            ?? includeScope switch
+            {
+                FindIncludeScope.Combined => GetFindIncludePlans(entityType).Combined,
+                FindIncludeScope.View => GetFindIncludePlans(entityType).View,
+                FindIncludeScope.Edit => GetFindIncludePlans(entityType).Edit,
+                _ => null,
+            };
         if (plan is { Paths.Length: > 0 })
         {
             query = ApplyIncludePlan(query, plan);
@@ -921,21 +950,21 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             ))
             .ToArray();
 
-    private IncludePlan GetFindIncludePlan(IEntityType entityType)
+    private FindIncludePlans GetFindIncludePlans(IEntityType entityType)
     {
         var cache = GetEntityTypeCache(entityType);
-        if (cache.FindIncludePlans.TryGetValue(_resourceOptions, out var plan))
+        if (cache.FindIncludePlans.TryGetValue(_resourceOptions, out var plans))
         {
-            return plan;
+            return plans;
         }
 
-        plan = BuildFindIncludePlan(entityType);
-        cache.FindIncludePlans.AddOrUpdate(_resourceOptions, plan);
+        plans = BuildFindIncludePlans(entityType);
+        cache.FindIncludePlans.AddOrUpdate(_resourceOptions, plans);
 
-        return plan;
+        return plans;
     }
 
-    private IncludePlan BuildFindIncludePlan(IEntityType entityType)
+    private FindIncludePlans BuildFindIncludePlans(IEntityType entityType)
     {
         // A model that wraps the entity names its fields and reads its display fields through the entity's property
         var edit = _resourceOptions.Edit;
@@ -958,33 +987,52 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                 ? reference.FindIncludePaths(entityType, fieldName)
                 : []
         );
-        var displayExpressions = (
+        var editDisplayExpressions = (
             editEntity is null ? [] : edit!.DisplayFields.Concat(edit.Summary?.Fields ?? [])
         )
             .Select(field => editEntity!.FindEntityExpression(field.FieldExpression))
-            .Concat(
-                (
-                    view?.ModelType == typeof(TEntity)
-                        ? view.Fields.Concat(view.Summary?.Fields ?? [])
-                        : []
-                ).Select(field => field.FieldExpression)
-            )
             .OfType<LambdaExpression>();
         var collections = editFields.Select(field =>
             (field.Binder as IManyToManyFieldBinder)?.NavigationName
         );
+        var viewDisplayExpressions = (
+            view?.ModelType == typeof(TEntity)
+                ? view.Fields.Concat(view.Summary?.Fields ?? [])
+                : []
+        )
+            .Select(field => field.FieldExpression)
+            .OfType<LambdaExpression>();
 
-        var paths = lookupIncludes
-            .Concat(collections)
-            .Concat(
-                displayExpressions.SelectMany(expression =>
-                    FindDisplayIncludePaths(entityType, expression)
-                )
+        var viewPlan = CreateIncludePlan(
+            entityType,
+            viewDisplayExpressions.SelectMany(expression =>
+                FindDisplayIncludePaths(entityType, expression)
             )
-            .OfType<string>()
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
+        );
+        var editPlan = CreateIncludePlan(
+            entityType,
+            lookupIncludes
+                .Concat(collections)
+                .Concat(
+                    editDisplayExpressions.SelectMany(expression =>
+                        FindDisplayIncludePaths(entityType, expression)
+                    )
+                )
+        );
+        var combinedPlan =
+            viewPlan.Paths.Length == 0 ? editPlan
+            : editPlan.Paths.Length == 0 ? viewPlan
+            : CreateIncludePlan(entityType, viewPlan.Paths.Concat(editPlan.Paths));
 
+        return new(combinedPlan, viewPlan, editPlan);
+    }
+
+    private static IncludePlan CreateIncludePlan(
+        IEntityType entityType,
+        IEnumerable<string?> rawPaths
+    )
+    {
+        var paths = rawPaths.OfType<string>().Distinct(StringComparer.Ordinal).ToArray();
         var collectionIncludes = 0;
         foreach (var path in paths)
         {
@@ -1286,9 +1334,23 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         string method
     ) => EfCoreOrdering.Order(query, selector, method);
 
+    private enum FindIncludeScope
+    {
+        None,
+        Combined,
+        View,
+        Edit,
+    }
+
     private readonly record struct IncludePathEntry(string Path, bool IsCollection);
 
     private sealed record IncludePlan(string[] Paths, bool HasMultipleCollections);
+
+    private sealed record FindIncludePlans(
+        IncludePlan Combined,
+        IncludePlan View,
+        IncludePlan Edit
+    );
 
     private sealed record CopyPlan(
         Action<TEntity, TEntity>[] ScalarCopiers,
@@ -1305,8 +1367,10 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             ConditionalWeakTable<LambdaExpression, IncludePathEntry[]>
         > DisplayIncludesByTitles { get; } = [];
 
-        public ConditionalWeakTable<ResourceOptions<TEntity>, IncludePlan> FindIncludePlans { get; } =
-        [];
+        public ConditionalWeakTable<
+            ResourceOptions<TEntity>,
+            FindIncludePlans
+        > FindIncludePlans { get; } = [];
 
         public ConditionalWeakTable<
             ResourceEditOptions,

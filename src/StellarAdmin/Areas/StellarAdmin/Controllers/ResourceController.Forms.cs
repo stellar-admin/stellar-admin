@@ -345,7 +345,12 @@ internal sealed partial class ResourceController<TResource>
 
         var resource = _resourceOptions.ViewLoader is { } loader
             ? await loader(HttpContext.RequestServices, id, cancellationToken)
-            : await ((IResourceViewHandler<TResource>)dataSource).FindAsync(id, cancellationToken);
+            : dataSource is IResourceSurfaceFinder<TResource> surfaceFinder
+                ? await surfaceFinder.FindForViewAsync(id, cancellationToken)
+                : await ((IResourceViewHandler<TResource>)dataSource).FindAsync(
+                    id,
+                    cancellationToken
+                );
         if (resource is null)
         {
             return NotFound();
@@ -703,7 +708,12 @@ internal sealed partial class ResourceController<TResource>
     ) =>
         _resourceOptions.EditLoader is { } loader
             ? await loader(HttpContext.RequestServices, id, cancellationToken)
-            : await ((IResourceEditHandler<TResource>)dataSource).FindAsync(id, cancellationToken);
+            : dataSource is IResourceSurfaceFinder<TResource> surfaceFinder
+                ? await surfaceFinder.FindForEditAsync(id, cancellationToken)
+                : await ((IResourceEditHandler<TResource>)dataSource).FindAsync(
+                    id,
+                    cancellationToken
+                );
 
     // Binds and saves the create form; the result is null when binding failed
     private async Task<(object Resource, ResourceOperationResult? Result)> SubmitCreateAsync(
