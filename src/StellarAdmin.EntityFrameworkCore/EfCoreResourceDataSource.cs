@@ -379,6 +379,8 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             );
         var resourceEvents = efCoreOptions.Value.Events.GetEvents(services);
         var submitted = (TEntity)form.GetEntity(model!);
+        var entityType = Db.Model.FindEntityType(typeof(TEntity))!;
+        var copyPlan = GetCopyPlan(entityType, edit, form);
         EfCoreSaveContext<TEntity, TModel>? context = null;
         ResourceOperationResult? failed;
         try
@@ -386,13 +388,17 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             (context, failed) = await SaveAsync(
                 async ct =>
                 {
-                    var entity = await FindEntityByKeyAsync(id, ct);
+                    var entity = await FindEntityByKeyAsync(
+                        id,
+                        ct,
+                        includePlan: copyPlan.ManyToManyIncludePlan
+                    );
                     if (entity is null)
                     {
                         return null;
                     }
 
-                    await CopyFieldsAsync(edit, form, entity, submitted, ct);
+                    await CopyFieldsAsync(copyPlan, entity, submitted, ct);
                     form.SetEntity(model!, entity);
 
                     return new EfCoreSaveContext<TEntity, TModel>(Db, entity, model, services);
@@ -521,15 +527,12 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     private static TModel CreateModel<TModel>() => Activator.CreateInstance<TModel>();
 
     private async Task CopyFieldsAsync(
-        ResourceEditOptions edit,
-        EfCoreFormEntity form,
+        CopyPlan plan,
         TEntity target,
         TEntity source,
         CancellationToken cancellationToken
     )
     {
-        var entityType = Db.Model.FindEntityType(typeof(TEntity))!;
-        var plan = GetCopyPlan(entityType, edit, form);
         foreach (var copy in plan.ScalarCopiers)
         {
             copy(target, source);
@@ -575,7 +578,8 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         string id,
         CancellationToken cancellationToken,
         bool noTracking = false,
-        bool includeLookups = false
+        bool includeLookups = false,
+        IncludePlan? includePlan = null
     )
     {
         if (!EfCoreResourceKey.TryCreatePredicate<TEntity>(Db, id, out var predicate))
@@ -603,9 +607,10 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         // and display fields and record summaries read through the references on their paths and load the collections they
         // show, or those their computed values read, and what the title of related records they show reads. The edit and view pages load through the same method, so the entity carries the
         // navigations either page needs
-        if (includeLookups)
+        var plan = includePlan ?? (includeLookups ? GetFindIncludePlan(entityType) : null);
+        if (plan is { Paths.Length: > 0 })
         {
-            query = ApplyIncludePlan(query, GetFindIncludePlan(entityType));
+            query = ApplyIncludePlan(query, plan);
         }
 
         return await query.SingleOrDefaultAsync(predicate, cancellationToken);
@@ -1061,7 +1066,16 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             scalarCopiers.Add(CompileFieldCopier(properties, leafProperty, field.FieldName));
         }
 
-        return new([.. scalarCopiers], [.. manyToManyBinders]);
+        var manyToManyPaths = manyToManyBinders
+            .Select(binder => binder.NavigationName)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+        return new(
+            [.. scalarCopiers],
+            [.. manyToManyBinders],
+            manyToManyPaths.Length > 0 ? new(manyToManyPaths, manyToManyPaths.Length > 1) : null
+        );
     }
 
     private static Action<TEntity, TEntity> CompileFieldCopier(
@@ -1278,7 +1292,8 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
 
     private sealed record CopyPlan(
         Action<TEntity, TEntity>[] ScalarCopiers,
-        IManyToManyFieldBinder[] ManyToManyBinders
+        IManyToManyFieldBinder[] ManyToManyBinders,
+        IncludePlan? ManyToManyIncludePlan
     );
 
     private sealed class EntityTypeCache(LambdaExpression keySortExpression)

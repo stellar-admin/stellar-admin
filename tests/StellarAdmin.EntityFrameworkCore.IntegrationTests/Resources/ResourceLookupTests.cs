@@ -421,6 +421,44 @@ public class ResourceLookupTests
             .IsEqualTo("Garden");
     }
 
+    [Test]
+    public async Task Edit_WrappedModel_DisplaysSelectionFromReferenceLoadedWithEntity()
+    {
+        // Arrange
+        var commands = new ConcurrentQueue<string>();
+        await using var sut = await EfCoreTestHost.CreateAsync(
+            resource =>
+                resource.AllowEdit<WrappedLookupEditModel>(
+                    model => model.Entity,
+                    edit =>
+                        edit.Fields(fields =>
+                        {
+                            fields.Add(model => model.Entity.Price);
+                            fields
+                                .Add(model => model.Entity.CategoryId)
+                                .UseLookupSelectEditor(options => ConfigureItems(options, _ => { }));
+                        })
+                ),
+            commands
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        using var response = await client.GetAsync("/stellaradmin/products/edit/1");
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That(DisplayText(document)).IsEqualTo("Office");
+        await Assert.That(commands.Count).IsEqualTo(1);
+        await Assert.That(commands.Single()).Contains("JOIN \"Category\"");
+    }
+
+    private sealed class WrappedLookupEditModel
+    {
+        public Product Entity { get; set; } = new();
+    }
+
     private static void ConfigureLookupEdit(
         EfCoreResourceBuilder<Product> resource,
         Action<EfCoreLookupItemsBuilder<Category>> configure,

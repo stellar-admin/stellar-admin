@@ -102,28 +102,52 @@ internal sealed class ManyToManyFieldBinder<TRelated, TKey>(
         }
 
         var collection = GetCollection(target);
-        var selected = GetCollection(source).Select(_key).ToHashSet();
+        var selectedByKey = new Dictionary<TKey, TRelated>();
+        foreach (var related in GetCollection(source))
+        {
+            selectedByKey.TryAdd(_key(related), related);
+        }
+
         foreach (
-            var related in collection.Where(related => !selected.Contains(_key(related))).ToList()
+            var related in collection
+                .Where(related => !selectedByKey.ContainsKey(_key(related)))
+                .ToList()
         )
         {
             collection.Remove(related);
         }
 
         var current = collection.Select(_key).ToHashSet();
-        var added = selected.Where(value => !current.Contains(value)).ToList();
-        if (added.Count == 0)
+        var toLoad = new List<TKey>();
+        foreach (var (selectedKey, sourceRelated) in selectedByKey)
+        {
+            if (current.Contains(selectedKey))
+            {
+                continue;
+            }
+
+            if (db.Entry(sourceRelated).State is not (EntityState.Detached or EntityState.Deleted))
+            {
+                collection.Add(sourceRelated);
+            }
+            else
+            {
+                toLoad.Add(selectedKey);
+            }
+        }
+
+        if (toLoad.Count == 0)
         {
             return;
         }
 
         var loaded = await db.Set<TRelated>()
-            .Where(related => added.Contains(EF.Property<TKey>(related, key.Name)))
+            .Where(related => toLoad.Contains(EF.Property<TKey>(related, key.Name)))
             .ToListAsync(cancellationToken);
-        if (loaded.Count < added.Count)
+        if (loaded.Count < toLoad.Count)
         {
             var found = loaded.Select(_key).ToHashSet();
-            var missing = added.First(value => !found.Contains(value));
+            var missing = toLoad.First(value => !found.Contains(value));
             throw new InvalidOperationException(
                 $"{typeof(TRelated).Name} '{missing}' was not found."
             );

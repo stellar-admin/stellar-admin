@@ -68,23 +68,51 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
 
         var db = GetContext(services);
 
-        // An edit page loads the reference with the entity; a changed selection no longer matches it
+        // An edit page loads the reference or many-to-many collection with the entity; a changed
+        // selection no longer matches it
         if (
-            values is [var current]
-            && db.Model.FindEntityType(context.Model.GetType()) is { } model
-            && FindLoadedNavigation(model, context.FieldName)?.PropertyInfo?.GetValue(context.Model)
-                is TEntity reference
-            && EqualityComparer<TValue>.Default.Equals(_value(reference), current)
+            TryResolveEntity(
+                db.Model,
+                context.Model,
+                context.FieldName,
+                out var model,
+                out var entity,
+                out var fieldName
+            )
+            && FindLoadedNavigation(model, fieldName) is { } navigation
         )
         {
-            return
-            [
-                new ChoiceItem(FormatValue(current), FormatTitle(_title(reference), current))
+            if (
+                !navigation.IsCollection
+                && values is [var current]
+                && navigation.PropertyInfo?.GetValue(entity) is TEntity reference
+                && EqualityComparer<TValue>.Default.Equals(_value(reference), current)
+            )
+            {
+                return [CreateItem(reference, current)];
+            }
+
+            if (
+                navigation.IsCollection
+                && navigation.PropertyInfo?.GetValue(entity) is IEnumerable<TEntity> loaded
+            )
+            {
+                var byValue = new Dictionary<object, TEntity>();
+                foreach (var item in loaded)
                 {
-                    Description = _description?.Invoke(reference),
-                    Media = CreateMedia(_media?.Invoke(reference)),
-                },
-            ];
+                    if (_value(item) is { } key)
+                    {
+                        byValue.TryAdd(key, item);
+                    }
+                }
+
+                if (values.All(selected => selected is not null && byValue.ContainsKey(selected)))
+                {
+                    return values
+                        .Select(selected => CreateItem(byValue[selected!], selected))
+                        .ToArray();
+                }
+            }
         }
 
         IQueryable<TEntity> entities = db.Set<TEntity>().AsNoTracking();
@@ -236,6 +264,53 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
     private static string FormatValue(TValue value) =>
         Convert.ToString(value, CultureInfo.CurrentCulture) ?? "";
 
+    private static bool TryResolveEntity(
+        IModel efModel,
+        object rootModel,
+        string fieldName,
+        out IEntityType entityType,
+        out object entity,
+        out string entityFieldName
+    )
+    {
+        if (efModel.FindEntityType(rootModel.GetType()) is { } direct)
+        {
+            entityType = direct;
+            entity = rootModel;
+            entityFieldName = fieldName;
+            return true;
+        }
+
+        var current = rootModel;
+        var remaining = fieldName;
+        while (remaining.IndexOf('.') is >= 0 and var dot)
+        {
+            var segment = remaining[..dot];
+            var property = current
+                .GetType()
+                .GetProperty(segment, BindingFlags.Public | BindingFlags.Instance);
+            if (property?.GetValue(current) is not { } next)
+            {
+                break;
+            }
+
+            current = next;
+            remaining = remaining[(dot + 1)..];
+            if (efModel.FindEntityType(current.GetType()) is { } wrapped)
+            {
+                entityType = wrapped;
+                entity = current;
+                entityFieldName = remaining;
+                return true;
+            }
+        }
+
+        entityType = null!;
+        entity = null!;
+        entityFieldName = fieldName;
+        return false;
+    }
+
     private ChoiceItem CreateItem(LookupProjection row) =>
         new(FormatValue(row.Value), FormatTitle(row.Title, row.Value))
         {
@@ -243,18 +318,25 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
             Media = CreateMedia(row.Media),
         };
 
+    private ChoiceItem CreateItem(TEntity reference, TValue value) =>
+        new(FormatValue(value), FormatTitle(_title(reference), value))
+        {
+            Description = _description?.Invoke(reference),
+            Media = CreateMedia(_media?.Invoke(reference)),
+        };
+
     private ItemMedia? CreateMedia(string? value) => _options.Media?.Create(value);
 
-    // The reference that loads the selected item with the model, or null when the item's text reads
+    // The navigation that loads the selected item(s) with the model, or null when the item's text reads
     // something an include can't load, so FindAsync queries the item instead
-    private INavigation? FindLoadedNavigation(IEntityType model, string fieldName) =>
+    private INavigationBase? FindLoadedNavigation(IEntityType model, string fieldName) =>
         _readPaths is not null
         && FindNavigation(model, fieldName) is { } navigation
         && _readPaths.All(path => EfCorePropertyPaths.CanInclude(navigation.TargetEntityType, path))
             ? navigation
             : null;
 
-    private INavigation? FindNavigation(IEntityType model, string fieldName)
+    private INavigationBase? FindNavigation(IEntityType model, string fieldName)
     {
         if (_options.Reference is { } reference)
         {
@@ -276,7 +358,15 @@ internal sealed class EfCoreLookupItems<TEntity, TValue>
             )
             .ToArray();
 
-        return foreignKeys is [var single] ? single.DependentToPrincipal : null;
+        if (foreignKeys is [var single])
+        {
+            return single.DependentToPrincipal;
+        }
+
+        return model.FindSkipNavigation(fieldName) is { } skipNavigation
+            && skipNavigation.TargetEntityType.ClrType == typeof(TEntity)
+            ? skipNavigation
+            : null;
     }
 
     private string FormatTitle(string? title, TValue value) =>

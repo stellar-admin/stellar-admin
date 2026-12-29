@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
@@ -599,6 +600,63 @@ public class ResourceManyToManyTests
         await Assert.That(replacedTags).IsEquivalentTo([2, 3]);
         await Assert.That(clearResponse.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
         await Assert.That(clearedTags).IsEmpty();
+    }
+
+    [Test]
+    public async Task LookupSelect_ManyToManyEditGet_DisplaysSelectionsFromCollectionLoadedWithEntity()
+    {
+        // Arrange
+        var commands = new ConcurrentQueue<string>();
+        await using var sut = await EfCoreTestHost.CreateAsync(
+            resource => resource.AllowEdit(edit => edit.Fields(UseLookupSelect)),
+            commands
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        using var response = await client.GetAsync("/stellaradmin/products/edit/2");
+        var document = await response.ReadDocumentAsync();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        var editor = document.QuerySelector("admin-lookup-select")!;
+        await Assert.That(editor.TextContent).Contains("Sale");
+        await Assert.That(editor.TextContent).Contains("Seasonal");
+        await Assert.That(commands.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ManyToManyEditPost_ReusesBoundRelatedEntitiesAndPreloadsCollection()
+    {
+        // Arrange
+        var commands = new ConcurrentQueue<string>();
+        await using var sut = await EfCoreTestHost.CreateAsync(
+            resource => resource.AllowEdit(edit => edit.Fields(UseLookupSelect)),
+            commands
+        );
+        using var client = sut.CreateClient();
+        var values = (await PrepareForm(client, "/stellaradmin/products/edit/2")).ToList();
+        values.Add(new("Entity.Tags", "3"));
+        commands.Clear();
+
+        // Act
+        using var response = await client.PostAsync(
+            "/stellaradmin/products/edit/2",
+            new FormUrlEncodedContent(values)
+        );
+        var selectCommands = commands
+            .Where(command => command.Contains("SELECT ", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+
+        // Assert
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Redirect);
+        await Assert.That(await ReadTagIds(sut, 2)).IsEquivalentTo([3]);
+        // Three SELECTs total: EditPost FindAsync, BindAsync for the added tag, and UpdateAsync
+        // loading the product with its Tags collection included — no separate LoadAsync or duplicate Tag query
+        await Assert.That(selectCommands.Length).IsEqualTo(3);
+        await Assert
+            .That(selectCommands.Count(command => command.Contains("FROM \"Tag\"")))
+            .IsEqualTo(1);
     }
 
     private static void UseCheckboxGroup(ResourceFieldsBuilder<Product> fields) =>
