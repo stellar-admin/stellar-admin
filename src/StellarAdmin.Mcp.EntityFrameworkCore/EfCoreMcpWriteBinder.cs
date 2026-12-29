@@ -1,13 +1,11 @@
 using System.Collections;
 using System.Collections.Concurrent;
-using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using StellarAdmin.EntityFrameworkCore;
-using StellarAdmin.Resources;
 
 namespace StellarAdmin.Mcp.EntityFrameworkCore;
 
@@ -39,55 +37,21 @@ internal static class EfCoreMcpWriteBinder
     )
         where TEntity : class
     {
-        if (values.ValueKind != JsonValueKind.Object)
+        if (
+            !ResourceMcpWriteBinder.TryFlattenAndResolveFields(
+                values,
+                resourceSlug,
+                allowedFields,
+                out var resolvedEntries,
+                out var error
+            )
+        )
         {
-            return new(
-                "invalid_values",
-                "The 'values' argument must be a JSON object mapping field names to values.",
-                $"Writable fields for '{resourceSlug}': {string.Join(", ", allowedFields.Select(f => f.JsonName))}."
-            );
+            return error;
         }
 
-        var fieldsByName = allowedFields.ToDictionary(
-            f => f.JsonName,
-            StringComparer.OrdinalIgnoreCase
-        );
-        var ownedPrefixes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var field in allowedFields)
+        foreach (var (field, rawValue) in resolvedEntries)
         {
-            var dotIndex = field.JsonName.IndexOf('.');
-            while (dotIndex > 0)
-            {
-                ownedPrefixes.Add(field.JsonName[..dotIndex]);
-                dotIndex = field.JsonName.IndexOf('.', dotIndex + 1);
-            }
-        }
-
-        var flattened = new List<(string Name, JsonElement Value)>();
-        FlattenObject(values, prefix: null, fieldsByName, ownedPrefixes, flattened);
-
-        var unknownFields = new List<string>();
-        foreach (var (name, _) in flattened)
-        {
-            if (!fieldsByName.ContainsKey(name))
-            {
-                unknownFields.Add(name);
-            }
-        }
-
-        if (unknownFields.Count > 0)
-        {
-            var allowedNames = allowedFields.Select(f => f.JsonName);
-            return new(
-                "field_not_writable",
-                $"Field(s) not writable on '{resourceSlug}': {string.Join(", ", unknownFields)}.",
-                $"Writable fields for '{resourceSlug}': {string.Join(", ", allowedNames)}."
-            );
-        }
-
-        foreach (var (name, rawValue) in flattened)
-        {
-            var field = fieldsByName[name];
             appliedFields?.Add(field);
 
             if (field.TargetEntityType is not null)
@@ -107,7 +71,7 @@ internal static class EfCoreMcpWriteBinder
                 continue;
             }
 
-            var scalarError = BindScalarField(entity, field, rawValue);
+            var scalarError = ResourceMcpWriteBinder.BindScalarField(entity, field, rawValue);
             if (scalarError is not null)
             {
                 return scalarError;
@@ -129,102 +93,6 @@ internal static class EfCoreMcpWriteBinder
         ValidateObjectRecursive(entity, entityType, prefix: null, services, errors);
 
         return errors;
-    }
-
-    internal static string ToCamelPath(string path) =>
-        string.Join(
-            '.',
-            path.Split('.').Select(segment => JsonNamingPolicy.CamelCase.ConvertName(segment))
-        );
-
-    private static void FlattenObject(
-        JsonElement obj,
-        string? prefix,
-        Dictionary<string, ResolvedWriteField> fieldsByName,
-        HashSet<string> ownedPrefixes,
-        List<(string Name, JsonElement Value)> output
-    )
-    {
-        foreach (var prop in obj.EnumerateObject())
-        {
-            var fullName = prefix is null ? prop.Name : $"{prefix}.{prop.Name}";
-            if (
-                prop.Value.ValueKind == JsonValueKind.Object
-                && !fieldsByName.ContainsKey(fullName)
-                && ownedPrefixes.Contains(fullName)
-            )
-            {
-                FlattenObject(prop.Value, fullName, fieldsByName, ownedPrefixes, output);
-            }
-            else
-            {
-                output.Add((fullName, prop.Value));
-            }
-        }
-    }
-
-    private static McpError? BindScalarField<TEntity>(
-        TEntity entity,
-        ResolvedWriteField field,
-        JsonElement rawValue
-    )
-        where TEntity : class
-    {
-        var underlying = Nullable.GetUnderlyingType(field.ClrType) ?? field.ClrType;
-        object? converted;
-
-        if (rawValue.ValueKind == JsonValueKind.Null)
-        {
-            if (!field.IsNullable)
-            {
-                return new(
-                    "invalid_field_value",
-                    $"Field '{field.JsonName}' cannot be null.",
-                    $"Expected a non-null {field.SchemaType} value."
-                );
-            }
-
-            converted = null;
-        }
-        else if (
-            !EfCoreMcpFilterBuilder.TryConvertValue(
-                rawValue,
-                underlying,
-                out converted,
-                out var conversionError
-            )
-        )
-        {
-            var hint = field.EnumValues is { Count: > 0 }
-                ? $"Valid values for '{field.JsonName}': {string.Join(", ", field.EnumValues)}."
-                : $"Expected a {field.SchemaType} value.";
-            return new(
-                "invalid_field_value",
-                $"Invalid value for field '{field.JsonName}': {conversionError}",
-                hint
-            );
-        }
-
-        object target = entity;
-        for (var i = 0; i < field.Properties.Length - 1; i++)
-        {
-            var segment = field.Properties[i];
-            var next = segment.GetValue(target);
-            if (next is null)
-            {
-                next =
-                    Activator.CreateInstance(segment.PropertyType)
-                    ?? throw new InvalidOperationException(
-                        $"Cannot instantiate owned type '{segment.PropertyType.Name}' for '{field.JsonName}'."
-                    );
-                segment.SetValue(target, next);
-            }
-
-            target = next;
-        }
-
-        field.Properties[^1].SetValue(target, converted);
-        return null;
     }
 
     private static async Task<McpError?> BindCollectionReferenceAsync<TEntity>(
@@ -453,27 +321,7 @@ internal static class EfCoreMcpWriteBinder
         List<McpValidationError> errors
     )
     {
-        var results = new List<ValidationResult>();
-        var context = new ValidationContext(instance, services, items: null);
-        Validator.TryValidateObject(instance, context, results, validateAllProperties: true);
-
-        foreach (var result in results)
-        {
-            var message = result.ErrorMessage ?? "Validation failed.";
-            var memberNames = result.MemberNames.ToArray();
-            if (memberNames.Length == 0)
-            {
-                errors.Add(new(prefix is null ? null : ToCamelPath(prefix), message));
-            }
-            else
-            {
-                foreach (var member in memberNames)
-                {
-                    var fullPath = prefix is null ? member : $"{prefix}.{member}";
-                    errors.Add(new(ToCamelPath(fullPath), message));
-                }
-            }
-        }
+        ResourceMcpWriteBinder.ValidateObject(instance, prefix, services, errors);
 
         if (entityType is null)
         {
@@ -523,4 +371,4 @@ internal sealed record ResolvedWriteField(
     IEntityType? TargetEntityType,
     McpFieldConstraints? Constraints,
     Func<object, object?> Getter
-);
+) : IMcpWriteField;

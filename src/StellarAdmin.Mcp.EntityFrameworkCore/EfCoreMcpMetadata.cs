@@ -289,7 +289,7 @@ internal sealed class EfCoreMcpMetadata<TEntity>
         var path = ResourcePropertyPath.GetName(properties);
         return new(
             PropertyPath: path,
-            JsonName: ToCamelPath(path),
+            JsonName: ResourceMcpValueConverter.ToCamelPath(path),
             Label: McpPropertyMetadata.GetLabel(leaf),
             Properties: properties,
             RootType: typeof(TEntity),
@@ -327,7 +327,7 @@ internal sealed class EfCoreMcpMetadata<TEntity>
 
         return new(
             PropertyPath: path,
-            JsonName: ToCamelPath(path),
+            JsonName: ResourceMcpValueConverter.ToCamelPath(path),
             Label: McpPropertyMetadata.GetLabel(leaf),
             Properties: properties,
             RootType: typeof(TEntity),
@@ -533,7 +533,7 @@ internal sealed class EfCoreMcpMetadata<TEntity>
 
         return new(
             PropertyPath: path,
-            JsonName: ToCamelPath(path),
+            JsonName: ResourceMcpValueConverter.ToCamelPath(path),
             Label: McpPropertyMetadata.GetLabel(leaf),
             Properties: properties,
             ClrType: leaf.PropertyType,
@@ -601,7 +601,7 @@ internal sealed class EfCoreMcpMetadata<TEntity>
 
         return new(
             PropertyPath: path,
-            JsonName: ToCamelPath(path),
+            JsonName: ResourceMcpValueConverter.ToCamelPath(path),
             Label: McpPropertyMetadata.GetLabel(leaf),
             Properties: properties,
             ClrType: clrType,
@@ -672,12 +672,6 @@ internal sealed class EfCoreMcpMetadata<TEntity>
 
         return ("string", null);
     }
-
-    private static string ToCamelPath(string path) =>
-        string.Join(
-            '.',
-            path.Split('.').Select(segment => JsonNamingPolicy.CamelCase.ConvertName(segment))
-        );
 
     private sealed record ModelCache(
         Lazy<IReadOnlyList<EfCoreMcpResolvedField>> Fields,

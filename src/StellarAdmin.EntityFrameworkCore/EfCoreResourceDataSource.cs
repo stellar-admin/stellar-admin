@@ -24,11 +24,6 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
 ) : IResourceCrudDataSource<TEntity>, IResourceSurfaceFinder<TEntity>
     where TEntity : class
 {
-    private const string InMemoryProviderName = "Microsoft.EntityFrameworkCore.InMemory";
-
-    private static readonly Func<IQueryable<TEntity>, IQueryable<TEntity>>? AsSplitQueryDelegate =
-        CreateAsSplitQuery();
-    private static readonly Func<DatabaseFacade, bool>? IsRelationalDatabase = CreateIsRelational();
     private static readonly EfCoreFormEntity SelfForm = EfCoreFormEntity.Self(typeof(TEntity));
     private static readonly MethodInfo CreateParentMethod = typeof(EfCoreResourceDataSource<TEntity>)
         .GetMethod(nameof(CreateParent), BindingFlags.NonPublic | BindingFlags.Static)!;
@@ -646,29 +641,18 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     }
 
     // An after-save event can't undo the save, so its exception is logged, and the form continues as saved
-    private async Task RunSavedEventAsync(
+    private Task RunSavedEventAsync(
         Func<Task> saved,
         string operation,
         CancellationToken cancellationToken
-    )
-    {
-        try
-        {
-            await saved();
-        }
-        catch (Exception exception)
-            when (exception is not OperationCanceledException
-                || !cancellationToken.IsCancellationRequested
-            )
-        {
-            logger.LogError(
-                exception,
-                "The {Operation} event of {Entity} failed after the record was saved.",
-                operation,
-                typeof(TEntity).Name
-            );
-        }
-    }
+    ) =>
+        EfCorePersistenceHelpers.RunPostSaveEventAsync<TEntity>(
+            logger,
+            saved,
+            operation,
+            "The {Operation} event of {Entity} failed after the record was saved.",
+            cancellationToken
+        );
 
     // Runs the saving event and validators, then saves unless the event saved the record itself. With an event, both
     // run in one transaction, through the context's execution strategy, so a failed event or validator rolls back what
@@ -926,13 +910,9 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             }
         }
 
-        if (
-            collectionIncludes > 1
-            && AsSplitQueryDelegate is not null
-            && IsRelationalDatabase?.Invoke(Db.Database) == true
-        )
+        if (collectionIncludes > 1)
         {
-            query = AsSplitQueryDelegate(query);
+            query = EfCorePersistenceHelpers.ApplySplitQueryIfRelational(query, Db.Database);
         }
 
         return query;
@@ -946,7 +926,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             .Distinct(StringComparer.Ordinal)
             .Select(path => new IncludePathEntry(
                 path,
-                ContainsCollectionNavigation(entityType, path)
+                EfCorePersistenceHelpers.ContainsCollectionNavigation(entityType, path)
             ))
             .ToArray();
 
@@ -1036,7 +1016,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         var collectionIncludes = 0;
         foreach (var path in paths)
         {
-            if (ContainsCollectionNavigation(entityType, path))
+            if (EfCorePersistenceHelpers.ContainsCollectionNavigation(entityType, path))
             {
                 collectionIncludes++;
             }
@@ -1052,13 +1032,9 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             query = query.Include(path);
         }
 
-        if (
-            plan.HasMultipleCollections
-            && AsSplitQueryDelegate is not null
-            && IsRelationalDatabase?.Invoke(Db.Database) == true
-        )
+        if (plan.HasMultipleCollections)
         {
-            query = AsSplitQueryDelegate(query);
+            query = EfCorePersistenceHelpers.ApplySplitQueryIfRelational(query, Db.Database);
         }
 
         return query;
@@ -1244,89 +1220,13 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                 )
             );
 
-    private static bool ContainsCollectionNavigation(IEntityType entityType, string path)
-    {
-        var current = entityType;
-        foreach (var segment in path.Split('.'))
-        {
-            var navigation =
-                (INavigationBase?)current.FindNavigation(segment)
-                ?? current.FindSkipNavigation(segment);
-            if (navigation is null)
-            {
-                return false;
-            }
-
-            if (navigation.IsCollection)
-            {
-                return true;
-            }
-
-            current = navigation.TargetEntityType;
-        }
-
-        return false;
-    }
-
-    private static Func<IQueryable<TEntity>, IQueryable<TEntity>>? CreateAsSplitQuery() =>
-        Type.GetType(
-                "Microsoft.EntityFrameworkCore.RelationalQueryableExtensions, Microsoft.EntityFrameworkCore.Relational"
-            )
-            ?.GetMethod("AsSplitQuery", BindingFlags.Public | BindingFlags.Static)
-            ?.MakeGenericMethod(typeof(TEntity))
-            .CreateDelegate<Func<IQueryable<TEntity>, IQueryable<TEntity>>>();
-
-    private static Func<DatabaseFacade, bool>? CreateIsRelational() =>
-        Type.GetType(
-                "Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions, Microsoft.EntityFrameworkCore.Relational"
-            )
-            ?.GetMethod("IsRelational", BindingFlags.Public | BindingFlags.Static)
-            ?.CreateDelegate<Func<DatabaseFacade, bool>>();
-
-    private async Task<(
+    private Task<(
         TState? State,
         ResourceOperationResult? Failed
     )> ExecuteInTransactionAsync<TState>(
         Func<CancellationToken, Task<(TState? State, ResourceOperationResult? Failed)>> operation,
         CancellationToken cancellationToken
-    )
-    {
-        var attempt = 0;
-        return await Db
-            .Database.CreateExecutionStrategy()
-            .ExecuteAsync<(TState? State, ResourceOperationResult? Failed)>(
-                async ct =>
-                {
-                    if (attempt++ > 0)
-                    {
-                        Db.ChangeTracker.Clear();
-                    }
-
-                    // The in-memory provider has no transactions, and a transaction the app started includes the operation
-                    await using var transaction =
-                        Db.Database.CurrentTransaction is null
-                        && Db.Database.ProviderName != InMemoryProviderName
-                            ? await Db.Database.BeginTransactionAsync(ct)
-                            : null;
-
-                    var (state, failed) = await operation(ct);
-                    if (failed is not null)
-                    {
-                        Db.ChangeTracker.Clear();
-
-                        return (state, failed);
-                    }
-
-                    if (transaction is not null)
-                    {
-                        await transaction.CommitAsync(ct);
-                    }
-
-                    return (state, null);
-                },
-                cancellationToken
-            );
-    }
+    ) => EfCorePersistenceHelpers.ExecuteInTransactionAsync(Db, operation, cancellationToken);
 
     private static IQueryable<TEntity> Order(
         IQueryable<TEntity> query,

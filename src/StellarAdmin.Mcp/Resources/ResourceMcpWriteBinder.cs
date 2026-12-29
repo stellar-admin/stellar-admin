@@ -15,13 +15,53 @@ internal static class ResourceMcpWriteBinder
     )
         where TResource : class
     {
+        if (
+            !TryFlattenAndResolveFields(
+                values,
+                resourceSlug,
+                allowedFields,
+                out var resolvedEntries,
+                out var error
+            )
+        )
+        {
+            return error;
+        }
+
+        foreach (var (field, rawValue) in resolvedEntries)
+        {
+            appliedFields?.Add(field);
+
+            var scalarError = BindScalarField(resource, field, rawValue);
+            if (scalarError is not null)
+            {
+                return scalarError;
+            }
+        }
+
+        return null;
+    }
+
+    internal static bool TryFlattenAndResolveFields<TField>(
+        JsonElement values,
+        string resourceSlug,
+        IReadOnlyList<TField> allowedFields,
+        out List<(TField Field, JsonElement Value)> resolvedEntries,
+        out McpError? error
+    )
+        where TField : IMcpWriteField
+    {
+        resolvedEntries = [];
+        error = null;
+
         if (values.ValueKind != JsonValueKind.Object)
         {
-            return new(
+            error = new(
                 "invalid_values",
                 "The 'values' argument must be a JSON object mapping field names to values.",
                 $"Writable fields for '{resourceSlug}': {string.Join(", ", allowedFields.Select(f => f.JsonName))}."
             );
+            return false;
         }
 
         var fieldsByName = allowedFields.ToDictionary(
@@ -54,26 +94,21 @@ internal static class ResourceMcpWriteBinder
         if (unknownFields.Count > 0)
         {
             var allowedNames = allowedFields.Select(f => f.JsonName);
-            return new(
+            error = new(
                 "field_not_writable",
                 $"Field(s) not writable on '{resourceSlug}': {string.Join(", ", unknownFields)}.",
                 $"Writable fields for '{resourceSlug}': {string.Join(", ", allowedNames)}."
             );
+            return false;
         }
 
+        resolvedEntries = new List<(TField Field, JsonElement Value)>(flattened.Count);
         foreach (var (name, rawValue) in flattened)
         {
-            var field = fieldsByName[name];
-            appliedFields?.Add(field);
-
-            var scalarError = BindScalarField(resource, field, rawValue);
-            if (scalarError is not null)
-            {
-                return scalarError;
-            }
+            resolvedEntries.Add((fieldsByName[name], rawValue));
         }
 
-        return null;
+        return true;
     }
 
     internal static List<McpValidationError> ValidateDataAnnotations<TResource>(
@@ -116,9 +151,9 @@ internal static class ResourceMcpWriteBinder
         return errors;
     }
 
-    private static McpError? BindScalarField<TResource>(
+    internal static McpError? BindScalarField<TResource>(
         TResource resource,
-        ResourceResolvedWriteField field,
+        IMcpWriteField field,
         JsonElement rawValue
     )
         where TResource : class
@@ -180,10 +215,10 @@ internal static class ResourceMcpWriteBinder
         return null;
     }
 
-    private static void FlattenObject(
+    private static void FlattenObject<TField>(
         JsonElement obj,
         string? prefix,
-        Dictionary<string, ResourceResolvedWriteField> fieldsByName,
+        Dictionary<string, TField> fieldsByName,
         HashSet<string> nestedPrefixes,
         List<(string Name, JsonElement Value)> output
     )
@@ -206,7 +241,7 @@ internal static class ResourceMcpWriteBinder
         }
     }
 
-    private static void ValidateObject(
+    internal static void ValidateObject(
         object instance,
         string? prefix,
         IServiceProvider services,
@@ -242,6 +277,21 @@ internal static class ResourceMcpWriteBinder
     }
 }
 
+internal interface IMcpWriteField
+{
+    string JsonName { get; }
+
+    PropertyInfo[] Properties { get; }
+
+    Type ClrType { get; }
+
+    string SchemaType { get; }
+
+    bool IsNullable { get; }
+
+    IReadOnlyList<string>? EnumValues { get; }
+}
+
 internal sealed record ResourceResolvedWriteField(
     string PropertyPath,
     string JsonName,
@@ -256,4 +306,4 @@ internal sealed record ResourceResolvedWriteField(
     IReadOnlyList<string>? EnumValues,
     McpFieldConstraints? Constraints,
     Func<object, object?> Getter
-);
+) : IMcpWriteField;

@@ -520,7 +520,7 @@ internal static class ResourceMcpValueConverter
         return false;
     }
 
-    private static bool IsNumeric(Type type) =>
+    internal static bool IsNumeric(Type type) =>
         type == typeof(int)
         || type == typeof(long)
         || type == typeof(short)

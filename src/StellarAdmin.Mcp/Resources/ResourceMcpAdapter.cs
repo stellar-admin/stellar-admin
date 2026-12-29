@@ -143,18 +143,19 @@ internal sealed class ResourceMcpAdapter<TResource>(
         }
     }
 
-    public async Task<bool> AuthorizeAsync(
+    public Task<bool> AuthorizeAsync(
         ClaimsPrincipal user,
         IAuthorizationService authorizationService,
         CancellationToken cancellationToken
-    )
-    {
-        var metadata = new List<object>();
-        metadata.AddRange(resourceRegistry.GetAuthorizationMetadata<TResource>(services));
-        metadata.AddRange(_mcpOptions.AuthorizationMetadata);
-
-        return await AuthorizeMetadataAsync(metadata, user, authorizationService);
-    }
+    ) =>
+        McpAdapterHelpers.AuthorizeResourceAsync<TResource>(
+            resourceRegistry,
+            services,
+            policyProvider,
+            _mcpOptions.AuthorizationMetadata,
+            user,
+            authorizationService
+        );
 
     public Task<bool> AuthorizeOperationAsync(
         McpMutationOperation operation,
@@ -163,11 +164,6 @@ internal sealed class ResourceMcpAdapter<TResource>(
         CancellationToken cancellationToken
     )
     {
-        if (_mcpGlobalOptions.ReadOnly)
-        {
-            return Task.FromResult(false);
-        }
-
         var authMetadata = operation switch
         {
             McpMutationOperation.Create => _mcpOptions.Create?.AuthorizationMetadata,
@@ -176,9 +172,13 @@ internal sealed class ResourceMcpAdapter<TResource>(
             _ => null,
         };
 
-        return authMetadata is null
-            ? Task.FromResult(false)
-            : AuthorizeMetadataAsync(authMetadata, user, authorizationService);
+        return McpAdapterHelpers.AuthorizeOperationAsync(
+            _mcpGlobalOptions.ReadOnly,
+            authMetadata,
+            policyProvider,
+            user,
+            authorizationService
+        );
     }
 
     public async Task<McpStaleCheckResult> CheckStaleAsync(
@@ -490,39 +490,20 @@ internal sealed class ResourceMcpAdapter<TResource>(
         return McpToolOutcome<McpRecordResult>.Ok(new(Slug, recordKey, title, json));
     }
 
-    public async Task<McpCapabilities> GetCapabilitiesAsync(
+    public Task<McpCapabilities> GetCapabilitiesAsync(
         ClaimsPrincipal user,
         IAuthorizationService? authorizationService,
         CancellationToken cancellationToken
-    )
-    {
-        if (_mcpGlobalOptions.ReadOnly)
-        {
-            return new(Read: true, Create: false, Update: false, Delete: false);
-        }
-
-        var canCreate =
-            _mcpOptions.Create is { } create
-            && await AuthorizeMetadataAsync(
-                create.AuthorizationMetadata,
-                user,
-                authorizationService
-            );
-
-        var canUpdate =
-            _mcpOptions.Edit is { } edit
-            && await AuthorizeMetadataAsync(edit.AuthorizationMetadata, user, authorizationService);
-
-        var canDelete =
-            _mcpOptions.Delete is { } delete
-            && await AuthorizeMetadataAsync(
-                delete.AuthorizationMetadata,
-                user,
-                authorizationService
-            );
-
-        return new(Read: true, Create: canCreate, Update: canUpdate, Delete: canDelete);
-    }
+    ) =>
+        McpAdapterHelpers.GetCapabilitiesAsync(
+            _mcpGlobalOptions.ReadOnly,
+            _mcpOptions.Create?.AuthorizationMetadata,
+            _mcpOptions.Edit?.AuthorizationMetadata,
+            _mcpOptions.Delete?.AuthorizationMetadata,
+            policyProvider,
+            user,
+            authorizationService
+        );
 
     public async Task<McpToolOutcome<McpListResult>> ListAsync(
         McpListRequest request,
@@ -788,76 +769,16 @@ internal sealed class ResourceMcpAdapter<TResource>(
         return await ExecuteUpdateDirectAsync(editOptions, key, values, cancellationToken);
     }
 
-    private async Task<bool> AuthorizeMetadataAsync(
-        IReadOnlyList<object> metadata,
-        ClaimsPrincipal user,
-        IAuthorizationService? authorizationService
-    )
-    {
-        if (authorizationService is null)
-        {
-            return true;
-        }
-
-        var authorizeData = metadata.OfType<IAuthorizeData>().ToArray();
-        if (authorizeData.Length == 0)
-        {
-            return true;
-        }
-
-        var policy = await AuthorizationPolicy.CombineAsync(policyProvider, authorizeData);
-        if (policy is null)
-        {
-            return true;
-        }
-
-        var result = await authorizationService.AuthorizeAsync(user, resource: null, policy);
-        return result.Succeeded;
-    }
-
     private McpToolOutcome<McpMutationResult> BuildPendingOutcome(
         McpChangeRequest changeRequest,
         string? reviewBaseUrl
-    )
-    {
-        var reviewUrl = string.IsNullOrWhiteSpace(reviewBaseUrl)
-            ? null
-            : $"{reviewBaseUrl.TrimEnd('/')}/{changeRequest.Id}";
-
-        return McpToolOutcome<McpMutationResult>.Ok(
-            new(
-                Slug,
-                "pending_approval",
-                Key: changeRequest.RecordKey,
-                Title: changeRequest.RecordTitle,
-                Record: null,
-                ChangeRequestId: changeRequest.Id,
-                ReviewUrl: reviewUrl,
-                Summary: changeRequest.Summary,
-                ExpiresAt: changeRequest.ExpiresAt
-            )
-        );
-    }
+    ) => McpAdapterHelpers.BuildPendingOutcome(Slug, changeRequest, reviewBaseUrl);
 
     private static McpError BuildValidationError(IReadOnlyList<ResourceValidationError> errors) =>
-        BuildValidationError(
-            errors
-                .Select(e => new McpValidationError(
-                    string.IsNullOrWhiteSpace(e.FieldName)
-                        ? null
-                        : ResourceMcpValueConverter.ToCamelPath(e.FieldName),
-                    e.Message
-                ))
-                .ToArray()
-        );
+        McpAdapterHelpers.BuildValidationError(errors);
 
     private static McpError BuildValidationError(IReadOnlyList<McpValidationError> errors) =>
-        new(
-            "validation_failed",
-            "One or more validation errors occurred.",
-            "Fix the invalid field values reported in 'validationErrors' and retry.",
-            errors
-        );
+        McpAdapterHelpers.BuildValidationError(errors);
 
     private McpChangeRequest CreatePendingChangeRequest(
         McpMutationOperation operation,
@@ -871,36 +792,23 @@ internal sealed class ResourceMcpAdapter<TResource>(
         IReadOnlyList<McpFieldDiff> diffs,
         IReadOnlyDictionary<string, string?> originalSnapshot,
         TimeSpan? operationExpiration
-    )
-    {
-        var now = DateTimeOffset.UtcNow;
-        var expiration = operationExpiration ?? _mcpGlobalOptions.DefaultApprovalExpiration;
-        var id = $"cr_{Guid.NewGuid():N}"[..15];
-        var requestedBy =
-            user.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(user.Identity.Name)
-                ? user.Identity.Name
-                : "MCP Agent";
-
-        return new()
-        {
-            Id = id,
-            Resource = Slug,
-            ResourceSingularLabel = SingularLabel,
-            Operation = operation,
-            RecordKey = recordKey,
-            RecordTitle = recordTitle,
-            Summary = summary,
-            Reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim(),
-            RequestedBy = requestedBy,
-            ClientName = string.IsNullOrWhiteSpace(clientName) ? null : clientName.Trim(),
-            PayloadJson = payloadJson,
-            FieldDiffs = diffs,
-            OriginalFieldSnapshot = originalSnapshot,
-            Status = McpApprovalStatus.Pending,
-            CreatedAt = now,
-            ExpiresAt = now + expiration,
-        };
-    }
+    ) =>
+        McpAdapterHelpers.CreatePendingChangeRequest(
+            Slug,
+            SingularLabel,
+            operation,
+            recordKey,
+            recordTitle,
+            summary,
+            reason,
+            user,
+            clientName,
+            payloadJson,
+            diffs,
+            originalSnapshot,
+            operationExpiration,
+            _mcpGlobalOptions.DefaultApprovalExpiration
+        );
 
     private async Task<McpToolOutcome<McpMutationResult>> ExecuteCreateDirectAsync(
         ResourceMcpCreateOptions<TResource> createOptions,
@@ -1310,25 +1218,10 @@ internal sealed class ResourceMcpAdapter<TResource>(
         foreach (var field in fields)
         {
             var rawValue = field.Getter(resource);
-            obj[field.JsonName] = SerializeScalar(rawValue);
+            obj[field.JsonName] = McpAdapterHelpers.SerializeScalar(rawValue);
         }
 
         return obj;
-    }
-
-    private static JsonNode? SerializeScalar(object? value)
-    {
-        if (value is null)
-        {
-            return null;
-        }
-
-        if (value is Enum e)
-        {
-            return JsonValue.Create(e.ToString());
-        }
-
-        return JsonSerializer.SerializeToNode(value);
     }
 
     private static McpToolOutcome<ResourceFilter> TranslateFilter(

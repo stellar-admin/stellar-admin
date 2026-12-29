@@ -36,13 +36,6 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 ) : IMcpResourceAdapter, IMcpOperationAuthorizer
     where TEntity : class
 {
-    private const string InMemoryProviderName = "Microsoft.EntityFrameworkCore.InMemory";
-
-    private static readonly Func<IQueryable<TEntity>, IQueryable<TEntity>>? AsSplitQueryDelegate =
-        CreateAsSplitQuery();
-
-    private static readonly Func<DatabaseFacade, bool>? IsRelationalDatabase = CreateIsRelational();
-
     private readonly EfCoreResourceOptions<TEntity> _efCoreOptions = efCoreOptions.Value;
     private readonly StellarAdminMcpOptions _mcpGlobalOptions = mcpGlobalOptions.Value;
     private readonly EfCoreResourceMcpOptions<TEntity> _mcpOptions = mcpOptions.Value;
@@ -73,18 +66,19 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
     private int MaxPageSize => _mcpOptions.MaxPageSize ?? _mcpGlobalOptions.MaxPageSize;
 
-    public async Task<bool> AuthorizeAsync(
+    public Task<bool> AuthorizeAsync(
         ClaimsPrincipal user,
         IAuthorizationService authorizationService,
         CancellationToken cancellationToken
-    )
-    {
-        var metadata = new List<object>();
-        metadata.AddRange(resourceRegistry.GetAuthorizationMetadata<TEntity>(services));
-        metadata.AddRange(_mcpOptions.AuthorizationMetadata);
-
-        return await AuthorizeMetadataAsync(metadata, user, authorizationService);
-    }
+    ) =>
+        McpAdapterHelpers.AuthorizeResourceAsync<TEntity>(
+            resourceRegistry,
+            services,
+            policyProvider,
+            _mcpOptions.AuthorizationMetadata,
+            user,
+            authorizationService
+        );
 
     public Task<bool> AuthorizeOperationAsync(
         McpMutationOperation operation,
@@ -93,11 +87,6 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         CancellationToken cancellationToken
     )
     {
-        if (_mcpGlobalOptions.ReadOnly)
-        {
-            return Task.FromResult(false);
-        }
-
         var authMetadata = operation switch
         {
             McpMutationOperation.Create => _mcpOptions.Create?.AuthorizationMetadata,
@@ -106,44 +95,29 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             _ => null,
         };
 
-        return authMetadata is null
-            ? Task.FromResult(false)
-            : AuthorizeMetadataAsync(authMetadata, user, authorizationService);
+        return McpAdapterHelpers.AuthorizeOperationAsync(
+            _mcpGlobalOptions.ReadOnly,
+            authMetadata,
+            policyProvider,
+            user,
+            authorizationService
+        );
     }
 
-    public async Task<McpCapabilities> GetCapabilitiesAsync(
+    public Task<McpCapabilities> GetCapabilitiesAsync(
         ClaimsPrincipal user,
         IAuthorizationService? authorizationService,
         CancellationToken cancellationToken
-    )
-    {
-        if (_mcpGlobalOptions.ReadOnly)
-        {
-            return new(Read: true, Create: false, Update: false, Delete: false);
-        }
-
-        var canCreate =
-            _mcpOptions.Create is { } create
-            && await AuthorizeMetadataAsync(
-                create.AuthorizationMetadata,
-                user,
-                authorizationService
-            );
-
-        var canUpdate =
-            _mcpOptions.Edit is { } edit
-            && await AuthorizeMetadataAsync(edit.AuthorizationMetadata, user, authorizationService);
-
-        var canDelete =
-            _mcpOptions.Delete is { } delete
-            && await AuthorizeMetadataAsync(
-                delete.AuthorizationMetadata,
-                user,
-                authorizationService
-            );
-
-        return new(Read: true, Create: canCreate, Update: canUpdate, Delete: canDelete);
-    }
+    ) =>
+        McpAdapterHelpers.GetCapabilitiesAsync(
+            _mcpGlobalOptions.ReadOnly,
+            _mcpOptions.Create?.AuthorizationMetadata,
+            _mcpOptions.Edit?.AuthorizationMetadata,
+            _mcpOptions.Delete?.AuthorizationMetadata,
+            policyProvider,
+            user,
+            authorizationService
+        );
 
     public McpResourceDescription Describe(McpCapabilities capabilities)
     {
@@ -168,7 +142,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         if (_mcpOptions.DefaultSort is { } configuredSort)
         {
             defaultSort = new(
-                ToCamelPath(configuredSort.PropertyPath),
+                ResourceMcpValueConverter.ToCamelPath(configuredSort.PropertyPath),
                 configuredSort.Direction == ResourceSortDirection.Descending ? "desc" : "asc"
             );
         }
@@ -2085,60 +2059,28 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         IReadOnlyList<McpFieldDiff> diffs,
         IReadOnlyDictionary<string, string?> originalSnapshot,
         TimeSpan? operationExpiration
-    )
-    {
-        var now = DateTimeOffset.UtcNow;
-        var expiration = operationExpiration ?? _mcpGlobalOptions.DefaultApprovalExpiration;
-        var id = $"cr_{Guid.NewGuid():N}"[..15];
-        var requestedBy =
-            user.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(user.Identity.Name)
-                ? user.Identity.Name
-                : "MCP Agent";
-
-        return new()
-        {
-            Id = id,
-            Resource = Slug,
-            ResourceSingularLabel = SingularLabel,
-            Operation = operation,
-            RecordKey = recordKey,
-            RecordTitle = recordTitle,
-            Summary = summary,
-            Reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim(),
-            RequestedBy = requestedBy,
-            ClientName = string.IsNullOrWhiteSpace(clientName) ? null : clientName.Trim(),
-            PayloadJson = payloadJson,
-            FieldDiffs = diffs,
-            OriginalFieldSnapshot = originalSnapshot,
-            Status = McpApprovalStatus.Pending,
-            CreatedAt = now,
-            ExpiresAt = now + expiration,
-        };
-    }
+    ) =>
+        McpAdapterHelpers.CreatePendingChangeRequest(
+            Slug,
+            SingularLabel,
+            operation,
+            recordKey,
+            recordTitle,
+            summary,
+            reason,
+            user,
+            clientName,
+            payloadJson,
+            diffs,
+            originalSnapshot,
+            operationExpiration,
+            _mcpGlobalOptions.DefaultApprovalExpiration
+        );
 
     private McpToolOutcome<McpMutationResult> BuildPendingOutcome(
         McpChangeRequest changeRequest,
         string? reviewBaseUrl
-    )
-    {
-        var reviewUrl = string.IsNullOrWhiteSpace(reviewBaseUrl)
-            ? null
-            : $"{reviewBaseUrl.TrimEnd('/')}/{changeRequest.Id}";
-
-        return McpToolOutcome<McpMutationResult>.Ok(
-            new(
-                Slug,
-                "pending_approval",
-                Key: changeRequest.RecordKey,
-                Title: changeRequest.RecordTitle,
-                Record: null,
-                ChangeRequestId: changeRequest.Id,
-                ReviewUrl: reviewUrl,
-                Summary: changeRequest.Summary,
-                ExpiresAt: changeRequest.ExpiresAt
-            )
-        );
-    }
+    ) => McpAdapterHelpers.BuildPendingOutcome(Slug, changeRequest, reviewBaseUrl);
 
     private string? FormatWriteFieldValue(TEntity entity, ResolvedWriteField field, bool forDisplay)
     {
@@ -2234,33 +2176,6 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         return items.Count == 0 ? "[]" : string.Join(", ", items);
     }
 
-    private async Task<bool> AuthorizeMetadataAsync(
-        IReadOnlyList<object> metadata,
-        ClaimsPrincipal user,
-        IAuthorizationService? authorizationService
-    )
-    {
-        if (authorizationService is null)
-        {
-            return true;
-        }
-
-        var authorizeData = metadata.OfType<IAuthorizeData>().ToArray();
-        if (authorizeData.Length == 0)
-        {
-            return true;
-        }
-
-        var policy = await AuthorizationPolicy.CombineAsync(policyProvider, authorizeData);
-        if (policy is null)
-        {
-            return true;
-        }
-
-        var result = await authorizationService.AuthorizeAsync(user, resource: null, policy);
-        return result.Succeeded;
-    }
-
     private async Task<(TState? State, McpError? Error)> ExecuteWriteAsync<TState>(
         bool useTransaction,
         Func<CancellationToken, Task<(TState? State, McpError? Error)>> operation,
@@ -2278,39 +2193,11 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             return (state, error);
         }
 
-        var attempt = 0;
-        return await Db
-            .Database.CreateExecutionStrategy()
-            .ExecuteAsync<(TState? State, McpError? Error)>(
-                async ct =>
-                {
-                    if (attempt++ > 0)
-                    {
-                        Db.ChangeTracker.Clear();
-                    }
-
-                    await using var transaction =
-                        Db.Database.CurrentTransaction is null
-                        && Db.Database.ProviderName != InMemoryProviderName
-                            ? await Db.Database.BeginTransactionAsync(ct)
-                            : null;
-
-                    var (state, error) = await operation(ct);
-                    if (error is not null)
-                    {
-                        Db.ChangeTracker.Clear();
-                        return (state, error);
-                    }
-
-                    if (transaction is not null)
-                    {
-                        await transaction.CommitAsync(ct);
-                    }
-
-                    return (state, null);
-                },
-                cancellationToken
-            );
+        return await EfCorePersistenceHelpers.ExecuteInTransactionAsync(
+            Db,
+            operation,
+            cancellationToken
+        );
     }
 
     private async Task<McpError?> ValidateEntityAsync(
@@ -2331,7 +2218,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         {
             allErrors.Add(
                 new(
-                    string.IsNullOrWhiteSpace(err.FieldName) ? null : ToCamelPath(err.FieldName),
+                    string.IsNullOrWhiteSpace(err.FieldName)
+                        ? null
+                        : ResourceMcpValueConverter.ToCamelPath(err.FieldName),
                     err.Message
                 )
             );
@@ -2341,46 +2230,23 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     }
 
     private static McpError BuildValidationError(IReadOnlyList<ResourceValidationError> errors) =>
-        BuildValidationError(
-            errors
-                .Select(e => new McpValidationError(
-                    string.IsNullOrWhiteSpace(e.FieldName) ? null : ToCamelPath(e.FieldName),
-                    e.Message
-                ))
-                .ToArray()
-        );
+        McpAdapterHelpers.BuildValidationError(errors);
 
     private static McpError BuildValidationError(IReadOnlyList<McpValidationError> errors) =>
-        new(
-            "validation_failed",
-            "One or more validation errors occurred.",
-            "Fix the invalid field values reported in 'validationErrors' and retry.",
-            errors
-        );
+        McpAdapterHelpers.BuildValidationError(errors);
 
-    private async Task RunPostSaveEventAsync(
+    private Task RunPostSaveEventAsync(
         Func<Task> action,
         string operation,
         CancellationToken cancellationToken
-    )
-    {
-        try
-        {
-            await action();
-        }
-        catch (Exception exception)
-            when (exception is not OperationCanceledException
-                || !cancellationToken.IsCancellationRequested
-            )
-        {
-            logger.LogError(
-                exception,
-                "The MCP {Operation} event of {Entity} failed after the change was saved.",
-                operation,
-                typeof(TEntity).Name
-            );
-        }
-    }
+    ) =>
+        EfCorePersistenceHelpers.RunPostSaveEventAsync<TEntity>(
+            logger,
+            action,
+            operation,
+            "The MCP {Operation} event of {Entity} failed after the change was saved.",
+            cancellationToken
+        );
 
     private IReadOnlyList<ResolvedWriteField> GetCreateFields() =>
         metadata.GetCreateFields(Db.Model.FindEntityType(typeof(TEntity))!);
@@ -2426,7 +2292,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         foreach (var include in includes)
         {
             query = query.Include(include);
-            if (ContainsCollectionNavigation(entityType, include))
+            if (EfCorePersistenceHelpers.ContainsCollectionNavigation(entityType, include))
             {
                 collectionIncludes++;
             }
@@ -2458,58 +2324,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     private IQueryable<TEntity> ApplySplitQueryIfNeeded(
         IQueryable<TEntity> query,
         int collectionIncludes
-    )
-    {
-        if (
-            collectionIncludes > 1
-            && AsSplitQueryDelegate is not null
-            && IsRelationalDatabase?.Invoke(Db.Database) == true
-        )
-        {
-            query = AsSplitQueryDelegate(query);
-        }
-
-        return query;
-    }
-
-    private static bool ContainsCollectionNavigation(IEntityType entityType, string path)
-    {
-        var current = entityType;
-        foreach (var segment in path.Split('.'))
-        {
-            var navigation =
-                (INavigationBase?)current.FindNavigation(segment)
-                ?? current.FindSkipNavigation(segment);
-            if (navigation is null)
-            {
-                return false;
-            }
-
-            if (navigation.IsCollection)
-            {
-                return true;
-            }
-
-            current = navigation.TargetEntityType;
-        }
-
-        return false;
-    }
-
-    private static Func<IQueryable<TEntity>, IQueryable<TEntity>>? CreateAsSplitQuery() =>
-        Type.GetType(
-                "Microsoft.EntityFrameworkCore.RelationalQueryableExtensions, Microsoft.EntityFrameworkCore.Relational"
-            )
-            ?.GetMethod("AsSplitQuery", BindingFlags.Public | BindingFlags.Static)
-            ?.MakeGenericMethod(typeof(TEntity))
-            .CreateDelegate<Func<IQueryable<TEntity>, IQueryable<TEntity>>>();
-
-    private static Func<DatabaseFacade, bool>? CreateIsRelational() =>
-        Type.GetType(
-                "Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions, Microsoft.EntityFrameworkCore.Relational"
-            )
-            ?.GetMethod("IsRelational", BindingFlags.Public | BindingFlags.Static)
-            ?.CreateDelegate<Func<DatabaseFacade, bool>>();
+    ) =>
+        collectionIncludes > 1
+            ? EfCorePersistenceHelpers.ApplySplitQueryIfRelational(query, Db.Database)
+            : query;
 
     private JsonObject SerializeRecord(TEntity entity, IReadOnlyList<EfCoreMcpResolvedField> fields)
     {
@@ -2572,20 +2390,8 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         return array;
     }
 
-    private static JsonNode? SerializeScalar(object? value)
-    {
-        if (value is null)
-        {
-            return null;
-        }
-
-        if (value is Enum e)
-        {
-            return JsonValue.Create(e.ToString());
-        }
-
-        return JsonSerializer.SerializeToNode(value);
-    }
+    private static JsonNode? SerializeScalar(object? value) =>
+        McpAdapterHelpers.SerializeScalar(value);
 
     private string? GetKey(TEntity entity)
     {
@@ -2655,10 +2461,4 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
         return null;
     }
-
-    private static string ToCamelPath(string path) =>
-        string.Join(
-            '.',
-            path.Split('.').Select(segment => JsonNamingPolicy.CamelCase.ConvertName(segment))
-        );
 }
