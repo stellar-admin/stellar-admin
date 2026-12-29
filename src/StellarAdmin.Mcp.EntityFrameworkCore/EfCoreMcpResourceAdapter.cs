@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -36,6 +37,11 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     where TEntity : class
 {
     private const string InMemoryProviderName = "Microsoft.EntityFrameworkCore.InMemory";
+
+    private static readonly Func<IQueryable<TEntity>, IQueryable<TEntity>>? AsSplitQueryDelegate =
+        CreateAsSplitQuery();
+
+    private static readonly Func<DatabaseFacade, bool>? IsRelationalDatabase = CreateIsRelational();
 
     private readonly EfCoreResourceOptions<TEntity> _efCoreOptions = efCoreOptions.Value;
     private readonly StellarAdminMcpOptions _mcpGlobalOptions = mcpGlobalOptions.Value;
@@ -409,9 +415,9 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             }
         }
 
-        var totalCount = await query.LongCountAsync(cancellationToken);
-
-        // Sort
+        // Validate sort before querying the database
+        LambdaExpression? sortSelector = null;
+        var sortDirection = ResourceSortDirection.Ascending;
         if (request.Sort is { Field: not null and not "" })
         {
             if (!fieldsByName.TryGetValue(request.Sort.Field, out var sortField))
@@ -444,25 +450,39 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 );
             }
 
-            var direction =
+            sortSelector = sortField.Selector;
+            sortDirection =
                 directionText == "desc"
                     ? ResourceSortDirection.Descending
                     : ResourceSortDirection.Ascending;
-
-            query = EfCoreOrdering.Order(query, sortField.Selector, direction);
         }
         else if (_mcpOptions.DefaultSort is { } defaultSort)
         {
-            query = EfCoreOrdering.Order(query, defaultSort.Selector, defaultSort.Direction);
+            sortSelector = defaultSort.Selector;
+            sortDirection = defaultSort.Direction;
         }
-
-        // Includes for projected references and title expression
-        query = ApplyIncludes(query, projectedFields);
 
         // Paging
         var page = Math.Max(1, request.Page ?? 1);
         var pageSize = Math.Clamp(request.PageSize ?? DefaultPageSize, 1, MaxPageSize);
         var skip = (page - 1) * pageSize;
+
+        var totalCount = await query.LongCountAsync(cancellationToken);
+        if (totalCount == 0 || skip >= totalCount)
+        {
+            return McpToolOutcome<McpListResult>.Ok(
+                new(Slug, appliedScopeKey, page, pageSize, totalCount, false, [])
+            );
+        }
+
+        // Sort
+        if (sortSelector is not null)
+        {
+            query = EfCoreOrdering.Order(query, sortSelector, sortDirection);
+        }
+
+        // Includes for projected references and title expression
+        query = ApplyIncludes(query, projectedFields);
 
         var entities = await query.Skip(skip).Take(pageSize).ToListAsync(cancellationToken);
         var records = entities.Select(e => SerializeRecord(e, projectedFields)).ToArray();
@@ -578,7 +598,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     {
         var writeFields = GetCreateFields();
         var events = createOptions.Events;
+        var resourceEvents = _efCoreOptions.Events.GetEvents(services);
+        var hasResourceCreating = resourceEvents is { HasCreating: true };
         var appliedFields = new List<ResolvedWriteField>();
+        var keepTracked = false;
 
         try
         {
@@ -629,6 +652,12 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
             if (!requiresApproval)
             {
+                if (events is null && !hasResourceCreating)
+                {
+                    keepTracked = true;
+                    return await SavePreparedCreateAsync(entity, resourceEvents, cancellationToken);
+                }
+
                 return null;
             }
 
@@ -670,8 +699,44 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         }
         finally
         {
-            Db.ChangeTracker.Clear();
+            if (!keepTracked)
+            {
+                Db.ChangeTracker.Clear();
+            }
         }
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>> SavePreparedCreateAsync(
+        TEntity entity,
+        EfCoreResourceEvents<TEntity>? resourceEvents,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            Db.Set<TEntity>().Add(entity);
+            await Db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception)
+        {
+            Db.ChangeTracker.Clear();
+            logger.LogWarning(
+                exception,
+                "The database refused to create {Entity}.",
+                typeof(TEntity).Name
+            );
+            return McpToolOutcome<McpMutationResult>.Fail(
+                "database_error",
+                $"The database refused to create the '{SingularLabel}' record. A unique constraint or foreign key may have been violated."
+            );
+        }
+        catch
+        {
+            Db.ChangeTracker.Clear();
+            throw;
+        }
+
+        return await FinalizeCreateAsync(entity, resourceEvents, events: null, cancellationToken);
     }
 
     private async Task<McpToolOutcome<McpMutationResult>> ExecuteCreateDirectAsync(
@@ -798,6 +863,16 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             throw;
         }
 
+        return await FinalizeCreateAsync(savedEntity, resourceEvents, events, cancellationToken);
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>> FinalizeCreateAsync(
+        TEntity savedEntity,
+        EfCoreResourceEvents<TEntity>? resourceEvents,
+        EfCoreCreateEvents<TEntity, TEntity>? events,
+        CancellationToken cancellationToken
+    )
+    {
         if (resourceEvents is { HasCreated: true })
         {
             await RunPostSaveEventAsync(
@@ -925,7 +1000,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     {
         var writeFields = GetEditFields();
         var events = editOptions.Events;
+        var resourceEvents = _efCoreOptions.Events.GetEvents(services);
+        var hasResourceUpdating = resourceEvents is { HasUpdating: true };
         var appliedFields = new List<ResolvedWriteField>();
+        var keepTracked = false;
 
         try
         {
@@ -938,21 +1016,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 cancellationToken
             );
 
-            foreach (var collectionField in writeFields.Where(f => f.TargetEntityType is not null))
-            {
-                baseQuery = baseQuery.Include(collectionField.PropertyPath);
-            }
-
-            var original = await baseQuery
-                .AsNoTracking()
-                .FirstOrDefaultAsync(keyPredicate, cancellationToken);
-            if (original is null)
-            {
-                return McpToolOutcome<McpMutationResult>.Fail(
-                    "not_found",
-                    $"No '{SingularLabel}' record was found with key '{key}'."
-                );
-            }
+            baseQuery = IncludeWritableCollections(baseQuery, writeFields);
 
             var entity = await baseQuery.FirstOrDefaultAsync(keyPredicate, cancellationToken);
             if (entity is null)
@@ -961,6 +1025,46 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                     "not_found",
                     $"No '{SingularLabel}' record was found with key '{key}'."
                 );
+            }
+
+            // Snapshot original values before mutating the tracked entity
+            var beforeDisplayByField = new Dictionary<string, string?>(
+                StringComparer.OrdinalIgnoreCase
+            );
+            var beforeCanonicalByField = new Dictionary<string, string?>(
+                StringComparer.OrdinalIgnoreCase
+            );
+            foreach (var field in writeFields)
+            {
+                beforeDisplayByField[field.JsonName] = FormatWriteFieldValue(
+                    entity,
+                    field,
+                    forDisplay: true
+                );
+                beforeCanonicalByField[field.JsonName] = FormatWriteFieldValue(
+                    entity,
+                    field,
+                    forDisplay: false
+                );
+            }
+
+            var originalRecordKey = GetKey(entity) ?? key;
+            var originalRecordTitle = FormatTitle(entity);
+
+            // Only fetch a separate untracked Original instance when a delegate needs it
+            TEntity? original = null;
+            if (editOptions.ApprovalPredicate is not null || editOptions.ApprovalSummary is not null)
+            {
+                original = await baseQuery
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(keyPredicate, cancellationToken);
+                if (original is null)
+                {
+                    return McpToolOutcome<McpMutationResult>.Fail(
+                        "not_found",
+                        $"No '{SingularLabel}' record was found with key '{key}'."
+                    );
+                }
             }
 
             if (events is not null)
@@ -996,20 +1100,31 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 appliedFields.Select(f => f.PropertyPath),
                 StringComparer.OrdinalIgnoreCase
             );
-            var approvalContext = new McpEditApprovalContext<TEntity>(
-                user,
-                original,
-                entity,
-                modifiedPaths,
-                reason
-            );
+            McpEditApprovalContext<TEntity>? approvalContext =
+                original is not null
+                    ? new(user, original, entity, modifiedPaths, reason)
+                    : null;
 
             var requiresApproval =
                 editOptions.RequireApproval
-                || (editOptions.ApprovalPredicate?.Invoke(approvalContext) ?? false);
+                || (
+                    approvalContext is not null
+                    && (editOptions.ApprovalPredicate?.Invoke(approvalContext) ?? false)
+                );
 
             if (!requiresApproval)
             {
+                if (events is null && !hasResourceUpdating)
+                {
+                    keepTracked = true;
+                    return await SavePreparedUpdateAsync(
+                        entity,
+                        key,
+                        resourceEvents,
+                        cancellationToken
+                    );
+                }
+
                 return null;
             }
 
@@ -1021,30 +1136,24 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             var snapshot = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
             foreach (var field in distinctFields)
             {
-                var beforeDisplay = FormatWriteFieldValue(original, field, forDisplay: true);
+                var beforeDisplay = beforeDisplayByField.GetValueOrDefault(field.JsonName);
                 var afterDisplay = FormatWriteFieldValue(entity, field, forDisplay: true);
                 diffs.Add(new(field.JsonName, beforeDisplay, afterDisplay, field.Label));
-                snapshot[field.JsonName] = FormatWriteFieldValue(
-                    original,
-                    field,
-                    forDisplay: false
-                );
+                snapshot[field.JsonName] = beforeCanonicalByField.GetValueOrDefault(field.JsonName);
             }
 
-            var recordKey = GetKey(original) ?? key;
-            var recordTitle = FormatTitle(original);
             var summary =
-                editOptions.ApprovalSummary?.Invoke(approvalContext)
+                (approvalContext is not null ? editOptions.ApprovalSummary?.Invoke(approvalContext) : null)
                 ?? (
-                    string.IsNullOrWhiteSpace(recordTitle)
-                        ? $"Update {SingularLabel} #{recordKey}"
-                        : $"Update {SingularLabel} #{recordKey} ({recordTitle})"
+                    string.IsNullOrWhiteSpace(originalRecordTitle)
+                        ? $"Update {SingularLabel} #{originalRecordKey}"
+                        : $"Update {SingularLabel} #{originalRecordKey} ({originalRecordTitle})"
                 );
 
             var changeRequest = CreatePendingChangeRequest(
                 McpMutationOperation.Update,
-                recordKey,
-                recordTitle,
+                originalRecordKey,
+                originalRecordTitle,
                 summary,
                 reason,
                 user,
@@ -1060,8 +1169,65 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         }
         finally
         {
-            Db.ChangeTracker.Clear();
+            if (!keepTracked)
+            {
+                Db.ChangeTracker.Clear();
+            }
         }
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>> SavePreparedUpdateAsync(
+        TEntity entity,
+        string key,
+        EfCoreResourceEvents<TEntity>? resourceEvents,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            await Db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            Db.ChangeTracker.Clear();
+            var existing = await GetAsync(key, cancellationToken);
+            return existing.IsSuccess
+                ? McpToolOutcome<McpMutationResult>.Fail(
+                    "concurrency_conflict",
+                    $"Record '{key}' on '{Slug}' changed concurrently. Reload it with get_record and try again."
+                )
+                : McpToolOutcome<McpMutationResult>.Fail(
+                    "not_found",
+                    $"No '{SingularLabel}' record was found with key '{key}'."
+                );
+        }
+        catch (DbUpdateException exception)
+        {
+            Db.ChangeTracker.Clear();
+            logger.LogWarning(
+                exception,
+                "The database refused to update {Entity} {Key}.",
+                typeof(TEntity).Name,
+                key
+            );
+            return McpToolOutcome<McpMutationResult>.Fail(
+                "database_error",
+                $"The database refused to update '{SingularLabel}' record '{key}'. A unique constraint or foreign key may have been violated."
+            );
+        }
+        catch
+        {
+            Db.ChangeTracker.Clear();
+            throw;
+        }
+
+        return await FinalizeUpdateAsync(
+            entity,
+            key,
+            resourceEvents,
+            events: null,
+            cancellationToken
+        );
     }
 
     private async Task<McpToolOutcome<McpMutationResult>> ExecuteUpdateDirectAsync(
@@ -1093,14 +1259,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                         ct
                     );
 
-                    foreach (
-                        var collectionField in writeFields.Where(f =>
-                            f.TargetEntityType is not null
-                        )
-                    )
-                    {
-                        query = query.Include(collectionField.PropertyPath);
-                    }
+                    query = IncludeWritableCollections(query, writeFields);
 
                     var entity = await query.FirstOrDefaultAsync(keyPredicate, ct);
                     if (entity is null)
@@ -1233,6 +1392,23 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             throw;
         }
 
+        return await FinalizeUpdateAsync(
+            savedEntity,
+            key,
+            resourceEvents,
+            events,
+            cancellationToken
+        );
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>> FinalizeUpdateAsync(
+        TEntity savedEntity,
+        string key,
+        EfCoreResourceEvents<TEntity>? resourceEvents,
+        EfCoreEditEvents<TEntity, TEntity>? events,
+        CancellationToken cancellationToken
+    )
+    {
         if (resourceEvents is { HasUpdated: true })
         {
             await RunPostSaveEventAsync(
@@ -1350,6 +1526,10 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     )
     {
         var readFields = GetFields();
+        var events = deleteOptions.Events;
+        var resourceEvents = _efCoreOptions.Events.GetEvents(services);
+        var hasResourceDeleting = resourceEvents is { HasDeleting: true };
+        var keepTracked = false;
 
         try
         {
@@ -1379,6 +1559,17 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
             if (!requiresApproval)
             {
+                if (events is null && !hasResourceDeleting)
+                {
+                    keepTracked = true;
+                    return await SavePreparedDeleteAsync(
+                        entity,
+                        key,
+                        resourceEvents,
+                        cancellationToken
+                    );
+                }
+
                 return null;
             }
 
@@ -1420,8 +1611,70 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         }
         finally
         {
-            Db.ChangeTracker.Clear();
+            if (!keepTracked)
+            {
+                Db.ChangeTracker.Clear();
+            }
         }
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>> SavePreparedDeleteAsync(
+        TEntity entity,
+        string key,
+        EfCoreResourceEvents<TEntity>? resourceEvents,
+        CancellationToken cancellationToken
+    )
+    {
+        var deletedKey = GetKey(entity) ?? key;
+        var deletedTitle = FormatTitle(entity);
+
+        try
+        {
+            Db.Set<TEntity>().Remove(entity);
+            await Db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            Db.ChangeTracker.Clear();
+            var existing = await GetAsync(key, cancellationToken);
+            return existing.IsSuccess
+                ? McpToolOutcome<McpMutationResult>.Fail(
+                    "concurrency_conflict",
+                    $"Record '{key}' on '{Slug}' changed concurrently. Reload it with get_record and try again."
+                )
+                : McpToolOutcome<McpMutationResult>.Fail(
+                    "not_found",
+                    $"No '{SingularLabel}' record was found with key '{key}'."
+                );
+        }
+        catch (DbUpdateException exception)
+        {
+            Db.ChangeTracker.Clear();
+            logger.LogWarning(
+                exception,
+                "The database refused to delete {Entity} {Key}.",
+                typeof(TEntity).Name,
+                key
+            );
+            return McpToolOutcome<McpMutationResult>.Fail(
+                "delete_blocked",
+                $"Record '{key}' on '{Slug}' couldn't be deleted because other records still refer to it."
+            );
+        }
+        catch
+        {
+            Db.ChangeTracker.Clear();
+            throw;
+        }
+
+        return await FinalizeDeleteAsync(
+            entity,
+            deletedKey,
+            deletedTitle,
+            resourceEvents,
+            events: null,
+            cancellationToken
+        );
     }
 
     private async Task<McpToolOutcome<McpMutationResult>> ExecuteDeleteDirectAsync(
@@ -1550,6 +1803,25 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             throw;
         }
 
+        return await FinalizeDeleteAsync(
+            deletedEntity,
+            deletedKey,
+            deletedTitle,
+            resourceEvents,
+            events,
+            cancellationToken
+        );
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>> FinalizeDeleteAsync(
+        TEntity deletedEntity,
+        string deletedKey,
+        string? deletedTitle,
+        EfCoreResourceEvents<TEntity>? resourceEvents,
+        EfCoreDeleteEvents<TEntity>? events,
+        CancellationToken cancellationToken
+    )
+    {
         if (resourceEvents is { HasDeleted: true })
         {
             await RunPostSaveEventAsync(
@@ -1732,10 +2004,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         if (request.Operation == McpMutationOperation.Update)
         {
             var writeFields = GetEditFields();
-            foreach (var collectionField in writeFields.Where(f => f.TargetEntityType is not null))
-            {
-                query = query.Include(collectionField.PropertyPath);
-            }
+            query = IncludeWritableCollections(query, writeFields);
 
             var entity = await query.FirstOrDefaultAsync(keyPredicate, cancellationToken);
             if (entity is null)
@@ -1931,7 +2200,6 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
 
     private string FormatRelatedCollection(IEnumerable collection, IEntityType targetEntityType)
     {
-        var keyProp = targetEntityType.FindPrimaryKey()?.Properties.FirstOrDefault()?.PropertyInfo;
         var items = new List<string>();
         foreach (var item in collection)
         {
@@ -1941,7 +2209,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             }
 
             var title = references.FormatTitle(item);
-            var key = keyProp?.GetValue(item)?.ToString();
+            var key = GetRelatedKey(item);
             if (!string.IsNullOrWhiteSpace(title) && !string.IsNullOrWhiteSpace(key))
             {
                 items.Add($"{title} (#{key})");
@@ -2147,13 +2415,94 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
             }
         }
 
+        var collectionIncludes = 0;
         foreach (var include in includes)
         {
             query = query.Include(include);
+            if (ContainsCollectionNavigation(entityType, include))
+            {
+                collectionIncludes++;
+            }
+        }
+
+        return ApplySplitQueryIfNeeded(query, collectionIncludes);
+    }
+
+    private IQueryable<TEntity> IncludeWritableCollections(
+        IQueryable<TEntity> query,
+        IReadOnlyList<ResolvedWriteField> writeFields
+    )
+    {
+        var collectionIncludes = 0;
+        foreach (var collectionField in writeFields)
+        {
+            if (collectionField.TargetEntityType is null)
+            {
+                continue;
+            }
+
+            query = query.Include(collectionField.PropertyPath);
+            collectionIncludes++;
+        }
+
+        return ApplySplitQueryIfNeeded(query, collectionIncludes);
+    }
+
+    private IQueryable<TEntity> ApplySplitQueryIfNeeded(
+        IQueryable<TEntity> query,
+        int collectionIncludes
+    )
+    {
+        if (
+            collectionIncludes > 1
+            && AsSplitQueryDelegate is not null
+            && IsRelationalDatabase?.Invoke(Db.Database) == true
+        )
+        {
+            query = AsSplitQueryDelegate(query);
         }
 
         return query;
     }
+
+    private static bool ContainsCollectionNavigation(IEntityType entityType, string path)
+    {
+        var current = entityType;
+        foreach (var segment in path.Split('.'))
+        {
+            var navigation =
+                (INavigationBase?)current.FindNavigation(segment)
+                ?? current.FindSkipNavigation(segment);
+            if (navigation is null)
+            {
+                return false;
+            }
+
+            if (navigation.IsCollection)
+            {
+                return true;
+            }
+
+            current = navigation.TargetEntityType;
+        }
+
+        return false;
+    }
+
+    private static Func<IQueryable<TEntity>, IQueryable<TEntity>>? CreateAsSplitQuery() =>
+        Type.GetType(
+                "Microsoft.EntityFrameworkCore.RelationalQueryableExtensions, Microsoft.EntityFrameworkCore.Relational"
+            )
+            ?.GetMethod("AsSplitQuery", BindingFlags.Public | BindingFlags.Static)
+            ?.MakeGenericMethod(typeof(TEntity))
+            .CreateDelegate<Func<IQueryable<TEntity>, IQueryable<TEntity>>>();
+
+    private static Func<DatabaseFacade, bool>? CreateIsRelational() =>
+        Type.GetType(
+                "Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions, Microsoft.EntityFrameworkCore.Relational"
+            )
+            ?.GetMethod("IsRelational", BindingFlags.Public | BindingFlags.Static)
+            ?.CreateDelegate<Func<DatabaseFacade, bool>>();
 
     private JsonObject SerializeRecord(TEntity entity, IReadOnlyList<EfCoreMcpResolvedField> fields)
     {
@@ -2241,14 +2590,8 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
         return GetRelatedKey(entity);
     }
 
-    private string? GetRelatedKey(object entity)
-    {
-        var entityType = Db.Model.FindEntityType(entity.GetType());
-        var pkProperty = entityType?.FindPrimaryKey()?.Properties.FirstOrDefault()?.PropertyInfo;
-        var value = pkProperty?.GetValue(entity);
-
-        return value is null ? null : Convert.ToString(value, CultureInfo.InvariantCulture);
-    }
+    private string? GetRelatedKey(object entity) =>
+        EfCoreMcpKeyAccessor.GetKeyString(Db.Model, entity);
 
     private string? FormatTitle(TEntity entity) => metadata.FormatTitle(entity);
 

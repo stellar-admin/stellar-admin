@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using StellarAdmin;
 using StellarAdmin.EntityFrameworkCore;
@@ -383,14 +385,135 @@ public class McpWriteTier1Tests : IAsyncDisposable
             .IsEqualTo("operation_not_allowed");
     }
 
+    [Test]
+    public async Task UpdateRecord_CollectionReference_BatchesRelatedKeyLookupAndReportsMissingKeys()
+    {
+        // Arrange
+        await using var conn = new SqliteConnection("DataSource=:memory:");
+        await conn.OpenAsync();
+        var sqlCapture = new SqlCaptureInterceptor();
+        var (app, client) = CreateHost(conn, readOnly: false, sqlCapture);
+
+        try
+        {
+            sqlCapture.Commands.Clear();
+
+            // Act 1: assign multiple tags in one update
+            var updated = await CallToolJsonAsync(
+                client,
+                "update_record",
+                new
+                {
+                    resource = "write-products",
+                    key = "1",
+                    values = new { tags = new[] { "2", "1" } },
+                }
+            );
+
+            // Assert 1: single batched tag lookup query (no per-key N+1)
+            var tagSelects = sqlCapture
+                .Commands.Where(sql =>
+                    sql.Contains("FROM \"Tags\"", StringComparison.Ordinal)
+                    && !sql.Contains("JOIN", StringComparison.Ordinal)
+                )
+                .ToArray();
+            await Assert.That(tagSelects.Length).IsEqualTo(1);
+            await Assert.That(updated.RootElement.GetProperty("record").GetProperty("tags").GetArrayLength()).IsEqualTo(2);
+
+            // Act 2: mix of valid, missing, and malformed keys
+            var missing = await CallToolErrorAsync(
+                client,
+                "update_record",
+                new
+                {
+                    resource = "write-products",
+                    key = "1",
+                    values = new { tags = new[] { "1", "999", "not-an-int" } },
+                }
+            );
+
+            // Assert 2: both missing and malformed keys reported
+            await Assert
+                .That(missing.RootElement.GetProperty("error").GetString())
+                .IsEqualTo("invalid_reference");
+            var message = missing.RootElement.GetProperty("message").GetString()!;
+            await Assert.That(message).Contains("999");
+            await Assert.That(message).Contains("not-an-int");
+        }
+        finally
+        {
+            client.Dispose();
+            await app.DisposeAsync();
+        }
+    }
+
+    [Test]
+    public async Task ListRecords_InvalidSortSkipsCountQuery_AndOutOfRangePageSkipsDataQuery()
+    {
+        // Arrange
+        await using var conn = new SqliteConnection("DataSource=:memory:");
+        await conn.OpenAsync();
+        var sqlCapture = new SqlCaptureInterceptor();
+        var (app, client) = CreateHost(conn, readOnly: false, sqlCapture);
+
+        try
+        {
+            sqlCapture.Commands.Clear();
+
+            // Act 1: invalid sort field should fail before LongCountAsync
+            var invalidSort = await CallToolErrorAsync(
+                client,
+                "list_records",
+                new
+                {
+                    resource = "write-products",
+                    sort = new { field = "nonExistent", direction = "asc" },
+                }
+            );
+
+            // Assert 1: zero SQL commands executed
+            await Assert
+                .That(invalidSort.RootElement.GetProperty("error").GetString())
+                .IsEqualTo("invalid_sort_field");
+            await Assert.That(sqlCapture.Commands.Count).IsEqualTo(0);
+
+            // Act 2: out-of-range page should execute count only and skip data query
+            var outOfRange = await CallToolJsonAsync(
+                client,
+                "list_records",
+                new { resource = "write-products", page = 99 }
+            );
+
+            // Assert 2: only the COUNT(*) query ran
+            await Assert.That(sqlCapture.Commands.Count).IsEqualTo(1);
+            await Assert.That(sqlCapture.Commands[0]).Contains("COUNT(*)");
+            await Assert.That(outOfRange.RootElement.GetProperty("totalCount").GetInt64()).IsEqualTo(1);
+            await Assert.That(outOfRange.RootElement.GetProperty("records").GetArrayLength()).IsEqualTo(0);
+            await Assert.That(outOfRange.RootElement.GetProperty("hasMore").GetBoolean()).IsFalse();
+        }
+        finally
+        {
+            client.Dispose();
+            await app.DisposeAsync();
+        }
+    }
+
     private static (WebApplication App, HttpClient Client) CreateHost(
         SqliteConnection connection,
-        bool readOnly
+        bool readOnly,
+        SqlCaptureInterceptor? sqlCapture = null
     )
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
-        builder.Services.AddDbContext<WriteTestDbContext>(options => options.UseSqlite(connection));
+        builder.Services.AddDbContext<WriteTestDbContext>(options =>
+        {
+            options.UseSqlite(connection);
+            if (sqlCapture is not null)
+            {
+                options.AddInterceptors(sqlCapture);
+            }
+        });
         builder
             .Services.AddAuthorizationBuilder()
             .AddPolicy("AdminOnly", p => p.RequireRole("Admin"));
@@ -727,5 +850,32 @@ public class McpWriteTier1Tests : IAsyncDisposable
     {
         public int Id { get; set; }
         public string Label { get; set; } = string.Empty;
+    }
+
+    private sealed class SqlCaptureInterceptor : DbCommandInterceptor
+    {
+        public List<string> Commands { get; } = [];
+
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command,
+            CommandEventData eventData,
+            InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default
+        )
+        {
+            Commands.Add(command.CommandText);
+            return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
+        }
+
+        public override ValueTask<InterceptionResult<object>> ScalarExecutingAsync(
+            DbCommand command,
+            CommandEventData eventData,
+            InterceptionResult<object> result,
+            CancellationToken cancellationToken = default
+        )
+        {
+            Commands.Add(command.CommandText);
+            return base.ScalarExecutingAsync(command, eventData, result, cancellationToken);
+        }
     }
 }

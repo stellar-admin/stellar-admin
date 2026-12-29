@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Collections.Concurrent;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +17,16 @@ internal static class EfCoreMcpWriteBinder
         nameof(LoadRelatedEntitiesAsync),
         BindingFlags.NonPublic | BindingFlags.Static
     )!;
+
+    private static readonly ConcurrentDictionary<
+        Type,
+        Func<
+            DbContext,
+            IReadOnlyList<string>,
+            CancellationToken,
+            Task<(List<object> Entities, List<string> MissingKeys)>
+        >
+    > RelatedEntityLoaders = new();
 
     internal static async Task<McpError?> ApplyValuesAsync<TEntity>(
         DbContext db,
@@ -261,12 +273,8 @@ internal static class EfCoreMcpWriteBinder
         }
 
         var targetClrType = field.TargetEntityType!.ClrType;
-        var task =
-            (Task<(List<object> Entities, List<string> MissingKeys)>)
-                LoadRelatedMethod
-                    .MakeGenericMethod(targetClrType)
-                    .Invoke(null, [db, keys, cancellationToken])!;
-        var (relatedEntities, missingKeys) = await task;
+        var loader = RelatedEntityLoaders.GetOrAdd(targetClrType, CreateRelatedEntityLoader);
+        var (relatedEntities, missingKeys) = await loader(db, keys, cancellationToken);
 
         if (missingKeys.Count > 0)
         {
@@ -318,6 +326,23 @@ internal static class EfCoreMcpWriteBinder
         return null;
     }
 
+    private static Func<
+        DbContext,
+        IReadOnlyList<string>,
+        CancellationToken,
+        Task<(List<object> Entities, List<string> MissingKeys)>
+    > CreateRelatedEntityLoader(Type targetClrType) =>
+        LoadRelatedMethod
+            .MakeGenericMethod(targetClrType)
+            .CreateDelegate<
+                Func<
+                    DbContext,
+                    IReadOnlyList<string>,
+                    CancellationToken,
+                    Task<(List<object> Entities, List<string> MissingKeys)>
+                >
+            >();
+
     private static async Task<(
         List<object> Entities,
         List<string> MissingKeys
@@ -328,29 +353,96 @@ internal static class EfCoreMcpWriteBinder
     )
         where TTarget : class
     {
-        var found = new List<object>();
-        var missing = new List<string>();
-
-        foreach (var key in keys)
+        if (keys.Count == 0)
         {
-            if (!EfCoreResourceKey.TryCreatePredicate<TTarget>(db, key, out var predicate))
-            {
-                missing.Add(key);
-                continue;
-            }
+            return ([], []);
+        }
 
-            var entity = await db.Set<TTarget>().FirstOrDefaultAsync(predicate, cancellationToken);
-            if (entity is null)
+        var keyAccessor = EfCoreMcpKeyAccessor.Get(db.Model, typeof(TTarget));
+        var parsedKeys = new object?[keys.Count];
+        var validRawKeys = new List<string>(keys.Count);
+
+        for (var i = 0; i < keys.Count; i++)
+        {
+            if (TryParsePrimaryKey(keys[i], keyAccessor.ClrType, out var parsed))
             {
-                missing.Add(key);
+                parsedKeys[i] = parsed;
+                validRawKeys.Add(keys[i]);
+            }
+        }
+
+        if (validRawKeys.Count == 0)
+        {
+            return ([], [.. keys]);
+        }
+
+        var predicate = EfCoreResourceKey.CreatePredicate<TTarget>(db, validRawKeys);
+        var loaded = await db.Set<TTarget>().Where(predicate).ToListAsync(cancellationToken);
+
+        var comparer =
+            keyAccessor.ClrType == typeof(string)
+                ? (IEqualityComparer<object>)StringComparer.OrdinalIgnoreCase
+                : EqualityComparer<object>.Default;
+        var byKey = new Dictionary<object, object>(loaded.Count, comparer);
+        foreach (var entity in loaded)
+        {
+            if (keyAccessor.GetRaw(entity) is { } keyValue)
+            {
+                byKey.TryAdd(keyValue, entity);
+            }
+        }
+
+        var found = new List<object>(loaded.Count);
+        var missing = new List<string>();
+        for (var i = 0; i < keys.Count; i++)
+        {
+            if (parsedKeys[i] is { } parsed && byKey.TryGetValue(parsed, out var entity))
+            {
+                found.Add(entity);
             }
             else
             {
-                found.Add(entity);
+                missing.Add(keys[i]);
             }
         }
 
         return (found, missing);
+    }
+
+    private static bool TryParsePrimaryKey(string key, Type? clrType, out object? parsed)
+    {
+        if (clrType == typeof(int))
+        {
+            if (int.TryParse(key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i))
+            {
+                parsed = i;
+                return true;
+            }
+        }
+        else if (clrType == typeof(long))
+        {
+            if (long.TryParse(key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var l))
+            {
+                parsed = l;
+                return true;
+            }
+        }
+        else if (clrType == typeof(Guid))
+        {
+            if (Guid.TryParse(key, out var g))
+            {
+                parsed = g;
+                return true;
+            }
+        }
+        else if (clrType == typeof(string))
+        {
+            parsed = key;
+            return true;
+        }
+
+        parsed = null;
+        return false;
     }
 
     private static void ValidateObjectRecursive(

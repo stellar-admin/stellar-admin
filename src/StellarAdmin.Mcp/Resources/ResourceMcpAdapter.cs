@@ -278,7 +278,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
 
         if (createOptions.RequireApproval || createOptions.ApprovalPredicate is not null)
         {
-            var staged = await TryStageCreateAsync(
+            return await TryStageOrCreateAsync(
                 createOptions,
                 values,
                 reason,
@@ -287,10 +287,6 @@ internal sealed class ResourceMcpAdapter<TResource>(
                 reviewBaseUrl,
                 cancellationToken
             );
-            if (staged is not null)
-            {
-                return staged;
-            }
         }
 
         return await ExecuteCreateDirectAsync(createOptions, values, cancellationToken);
@@ -777,7 +773,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
 
         if (editOptions.RequireApproval || editOptions.ApprovalPredicate is not null)
         {
-            var staged = await TryStageUpdateAsync(
+            return await TryStageOrUpdateAsync(
                 editOptions,
                 key,
                 values,
@@ -787,10 +783,6 @@ internal sealed class ResourceMcpAdapter<TResource>(
                 reviewBaseUrl,
                 cancellationToken
             );
-            if (staged is not null)
-            {
-                return staged;
-            }
         }
 
         return await ExecuteUpdateDirectAsync(editOptions, key, values, cancellationToken);
@@ -945,6 +937,35 @@ internal sealed class ResourceMcpAdapter<TResource>(
             return new(null, validationError);
         }
 
+        return await CommitCreateAsync(handler, record, cancellationToken);
+    }
+
+    private Task<McpToolOutcome<McpMutationResult>> CommitCreateAsync(
+        ResourceMcpCreateOptions<TResource> createOptions,
+        TResource record,
+        CancellationToken cancellationToken
+    )
+    {
+        var handler = ResolveCreateHandler(createOptions);
+        if (handler is null)
+        {
+            return Task.FromResult(
+                McpToolOutcome<McpMutationResult>.Fail(
+                    "handler_not_configured",
+                    $"No create handler is configured for '{Slug}'. Implement IResourceCreateHandler<{typeof(TResource).Name}> on the data source or pass a handler type to AllowCreate<THandler>()."
+                )
+            );
+        }
+
+        return CommitCreateAsync(handler, record, cancellationToken);
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>> CommitCreateAsync(
+        IResourceCreateHandler<TResource> handler,
+        TResource record,
+        CancellationToken cancellationToken
+    )
+    {
         var operationResult = await handler.CreateAsync(record, cancellationToken);
         if (!operationResult.IsSuccess)
         {
@@ -1060,6 +1081,16 @@ internal sealed class ResourceMcpAdapter<TResource>(
             return new(null, validationError);
         }
 
+        return await CommitUpdateAsync(handler, key, record, cancellationToken);
+    }
+
+    private async Task<McpToolOutcome<McpMutationResult>> CommitUpdateAsync(
+        IResourceEditHandler<TResource> handler,
+        string key,
+        TResource record,
+        CancellationToken cancellationToken
+    )
+    {
         var operationResult = await handler.UpdateAsync(key, record, cancellationToken);
         if (operationResult.IsNotFound)
         {
@@ -1409,7 +1440,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
         return McpToolOutcome<ResourceFilter>.Ok(new(field.PropertyPath, parsedOp, scalarValue));
     }
 
-    private async Task<McpToolOutcome<McpMutationResult>?> TryStageCreateAsync(
+    private async Task<McpToolOutcome<McpMutationResult>> TryStageOrCreateAsync(
         ResourceMcpCreateOptions<TResource> createOptions,
         JsonElement values,
         string? reason,
@@ -1463,7 +1494,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
 
         if (!requiresApproval)
         {
-            return null;
+            return await CommitCreateAsync(createOptions, record, cancellationToken);
         }
 
         var diffs = appliedFields
@@ -1576,7 +1607,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
         return BuildPendingOutcome(changeRequest, reviewBaseUrl);
     }
 
-    private async Task<McpToolOutcome<McpMutationResult>?> TryStageUpdateAsync(
+    private async Task<McpToolOutcome<McpMutationResult>> TryStageOrUpdateAsync(
         ResourceMcpEditOptions<TResource> editOptions,
         string key,
         JsonElement values,
@@ -1683,7 +1714,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
 
         if (!requiresApproval)
         {
-            return null;
+            return await CommitUpdateAsync(handler, key, record, cancellationToken);
         }
 
         var distinctFields = appliedFields
