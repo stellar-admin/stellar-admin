@@ -632,12 +632,11 @@ internal sealed partial class ResourceController<TResource>
         {
             if (field.HandlerType is { } handlerType)
             {
-                var handler = (IFieldDisplayHandler)
-                    ActivatorUtilities.CreateInstance(
-                        HttpContext.RequestServices,
-                        handlerType,
-                        field.Display!
-                    );
+                var handler = FieldHandlerActivator.Create<IFieldDisplayHandler>(
+                    HttpContext.RequestServices,
+                    handlerType,
+                    field.Display!
+                );
                 var context = new FieldDisplayContext(field.Key, model, field.GetValue(model));
                 data[field] = await handler.PrepareAsync(context, cancellationToken);
             }
@@ -677,12 +676,11 @@ internal sealed partial class ResourceController<TResource>
                     is null
             )
             {
-                var handler = (IFieldEditorHandler)
-                    ActivatorUtilities.CreateInstance(
-                        HttpContext.RequestServices,
-                        handlerType,
-                        field.Editor!
-                    );
+                var handler = FieldHandlerActivator.Create<IFieldEditorHandler>(
+                    HttpContext.RequestServices,
+                    handlerType,
+                    field.Editor!
+                );
                 var context = new FieldEditorContext(
                     field.FieldName,
                     model,

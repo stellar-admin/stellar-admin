@@ -40,8 +40,11 @@ internal static class GridEditorRenderer
         object? editorData = null;
         if (field.HandlerType is { } handlerType && waitingText is null)
         {
-            var handler = (IFieldEditorHandler)
-                ActivatorUtilities.CreateInstance(services, handlerType, field.Editor);
+            var handler = FieldHandlerActivator.Create<IFieldEditorHandler>(
+                services,
+                handlerType,
+                field.Editor!
+            );
             var context = new FieldEditorContext(field.FieldName, model, explorer.Model);
             editorData = await handler.PrepareAsync(
                 context,
@@ -68,25 +71,17 @@ internal static class GridEditorRenderer
             field.FieldName
         );
         viewData.TemplateInfo.FormattedModelValue = explorer.Model;
-        viewData[ViewDataKeys.FormFieldProperties] = new FormFieldProperties
-        {
-            Description = field.Description,
-            EditorData = editorData,
-            Editor = field.Editor,
-            FieldName = field.FieldName,
-            IsBound = field.Binder is { RequiresSetter: false },
-            IsDisabled = field.IsDisabled,
-            IsReadOnly = field.IsReadOnly(model),
-            Title = FieldLabels.Get(field, services, html.MetadataProvider),
-            WaitingText = waitingText,
-        };
+        viewData[ViewDataKeys.FormFieldProperties] = FieldEditorRenderer.CreateFieldProperties(
+            field,
+            model,
+            editorData,
+            waitingText,
+            services,
+            html.MetadataProvider
+        );
 
         var content = new HtmlContentBuilder();
-        await using (var writer = new StringWriter())
-        {
-            await view.RenderAsync(new ViewContext(viewContext, view, viewData, writer));
-            content.AppendHtml(writer.ToString());
-        }
+        content.AppendHtml(await TemplateFinder.RenderViewAsync(viewContext, view, viewData));
 
         AppendError(content, viewData);
         if (html.ViewData[ViewDataKeys.GridCellErrors] is not HashSet<string> shown)

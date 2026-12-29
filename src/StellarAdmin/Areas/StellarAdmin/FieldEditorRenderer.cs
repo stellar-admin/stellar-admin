@@ -59,29 +59,23 @@ internal static class FieldEditorRenderer
         var templateName = (
             viewData[ViewDataKeys.EditorTemplates] as IReadOnlyDictionary<string, string>
         )?.GetValueOrDefault(field.FieldName);
+        var services = html.ViewContext.HttpContext.RequestServices;
+        var waitingText = FieldDependencies.GetWaitingText(
+            field,
+            model,
+            services,
+            html.MetadataProvider
+        );
         var fieldViewData = new Dictionary<string, object>
         {
-            [ViewDataKeys.FormFieldProperties] = new FormFieldProperties
-            {
-                Description = field.Description,
-                EditorData = editorData,
-                Editor = field.Editor,
-                FieldName = field.FieldName,
-                IsBound = field.Binder is { RequiresSetter: false },
-                IsDisabled = field.IsDisabled,
-                IsReadOnly = field.IsReadOnly(model),
-                Title = FieldLabels.Get(
-                    field,
-                    html.ViewContext.HttpContext.RequestServices,
-                    html.MetadataProvider
-                ),
-                WaitingText = FieldDependencies.GetWaitingText(
-                    field,
-                    model,
-                    html.ViewContext.HttpContext.RequestServices,
-                    html.MetadataProvider
-                ),
-            },
+            [ViewDataKeys.FormFieldProperties] = CreateFieldProperties(
+                field,
+                model,
+                editorData,
+                waitingText,
+                services,
+                html.MetadataProvider
+            ),
         };
 
         // A field with a binder edits the binder's value in place of its property's. A field whose configuration only
@@ -179,6 +173,27 @@ internal static class FieldEditorRenderer
             return HtmlString.Empty;
         }
     }
+
+    public static FormFieldProperties CreateFieldProperties(
+        FormFieldOptions field,
+        object model,
+        object? editorData,
+        string? waitingText,
+        IServiceProvider services,
+        IModelMetadataProvider metadataProvider
+    ) =>
+        new()
+        {
+            Description = field.Description,
+            EditorData = editorData,
+            Editor = field.Editor,
+            FieldName = field.FieldName,
+            IsBound = field.Binder is { RequiresSetter: false },
+            IsDisabled = field.IsDisabled,
+            IsReadOnly = field.IsReadOnly(model),
+            Title = FieldLabels.Get(field, services, metadataProvider),
+            WaitingText = waitingText,
+        };
 
     // The template of a field without an editor, or null to leave a complex type to MVC
     private static string? FindDefaultTemplate(IHtmlHelper html, ModelMetadata metadata) =>

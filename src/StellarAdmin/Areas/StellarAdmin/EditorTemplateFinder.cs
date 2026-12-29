@@ -79,11 +79,8 @@ internal static class EditorTemplateFinder
         return null;
     }
 
-    public static IView? FindView(ViewContext viewContext, string folder, string templateName)
-    {
-        var result = TemplateFinder.Find(viewContext, $"{folder}/{templateName}");
-        return result.Success ? result.View : null;
-    }
+    public static IView? FindView(ViewContext viewContext, string folder, string templateName) =>
+        TemplateFinder.TryFind(viewContext, $"{folder}/{templateName}");
 
     // The names MVC tries for an editor template without a template name, most specific first
     public static IEnumerable<string> GetTemplateNames(ModelMetadata metadata)

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewEngines;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace StellarAdmin.Areas.StellarAdmin;
@@ -27,5 +28,32 @@ internal static class TemplateFinder
                 viewName,
                 getViewResult.SearchedLocations.Concat(findViewResult.SearchedLocations).Distinct()
             );
+    }
+
+    // Finds a template's view without assembling searched locations on a miss
+    public static IView? TryFind(ViewContext viewContext, string viewName)
+    {
+        var viewEngine =
+            viewContext.HttpContext.RequestServices.GetRequiredService<ICompositeViewEngine>();
+        var getViewResult = viewEngine.GetView(viewContext.ExecutingFilePath, viewName, false);
+        if (getViewResult.Success)
+        {
+            return getViewResult.View;
+        }
+
+        var findViewResult = viewEngine.FindView(viewContext, viewName, false);
+        return findViewResult.Success ? findViewResult.View : null;
+    }
+
+    public static async Task<string> RenderViewAsync(
+        ViewContext viewContext,
+        IView view,
+        ViewDataDictionary viewData
+    )
+    {
+        await using var writer = new StringWriter();
+        await view.RenderAsync(new ViewContext(viewContext, view, viewData, writer));
+
+        return writer.ToString();
     }
 }
