@@ -250,6 +250,34 @@ public sealed class ResourceMcpReadTests
         await Assert.That(payload.GetProperty("title").GetString()).IsEqualTo("Sprocket");
     }
 
+    [Test]
+    public async Task ListRecords_UnknownFieldAndDisabledSearch_UseCanonicalErrorCodes()
+    {
+        // Arrange
+        await using var host = await CreateHostAsync();
+        using var client = host.GetTestClient();
+
+        // Act
+        var unknownFieldPayload = await CallToolAsync(
+            client,
+            "list_records",
+            new { resource = "catalog", fields = new[] { "doesNotExist" } }
+        );
+        var disabledSearchPayload = await CallToolAsync(
+            client,
+            "list_records",
+            new { resource = "catalog", search = "bolt" }
+        );
+
+        // Assert
+        await Assert
+            .That(unknownFieldPayload.GetProperty("error").GetString())
+            .IsEqualTo("invalid_fields");
+        await Assert
+            .That(disabledSearchPayload.GetProperty("error").GetString())
+            .IsEqualTo("search_not_enabled");
+    }
+
     private static async Task<WebApplication> CreateHostAsync(bool useExplicitViewHandler = false)
     {
         var builder = WebApplication.CreateBuilder();

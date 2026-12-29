@@ -471,6 +471,216 @@ public class McpReadOnlyTier1Tests : IAsyncDisposable
         }
     }
 
+    [Test]
+    public async Task ListRecords_FiltersShortAndByteFields_AndHonorsConfiguredAllowedOperators()
+    {
+        // Arrange
+        await using var connection = new SqliteConnection("DataSource=:memory:");
+        await connection.OpenAsync();
+
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Services.AddDbContext<SmallIntMcpDbContext>(options =>
+            options.UseSqlite(connection)
+        );
+        builder.Services.AddControllersWithViews();
+
+        builder.Services.AddStellarAdmin(admin =>
+        {
+            admin.AddMcp();
+            admin.AddEfCoreResource<SmallIntMetric>(
+                "metrics",
+                resource =>
+                {
+                    resource.EnableMcp(mcp =>
+                    {
+                        mcp.DefaultSortBy(m => m.Id);
+                        mcp.Fields(fields =>
+                        {
+                            fields.AddAll();
+                            fields.Configure(
+                                m => m.Code,
+                                f =>
+                                {
+                                    f.AllowedOperators =
+                                    [
+                                        ResourceFilterOperator.Eq,
+                                        ResourceFilterOperator.In,
+                                    ];
+                                }
+                            );
+                        });
+                    });
+                }
+            );
+        });
+
+        await using var app = builder.Build();
+        app.UseRouting();
+        app.MapStellarAdmin("/admin");
+        app.MapStellarAdminMcp("/admin/mcp");
+
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<SmallIntMcpDbContext>();
+            db.Database.EnsureCreated();
+            db.Metrics.AddRange(
+                new SmallIntMetric
+                {
+                    Id = 1,
+                    Code = "ALPHA",
+                    Priority = 10,
+                    Level = 2,
+                },
+                new SmallIntMetric
+                {
+                    Id = 2,
+                    Code = "BETA",
+                    Priority = 25,
+                    Level = 5,
+                }
+            );
+            db.SaveChanges();
+        }
+
+        await app.StartAsync();
+        using var client = app.GetTestClient();
+
+        // Act
+        var (describeError, describePayload) = await CallToolOnClientAsync(
+            client,
+            "describe_resource",
+            new { resource = "metrics" }
+        );
+        var (numericError, numericPayload) = await CallToolOnClientAsync(
+            client,
+            "list_records",
+            new
+            {
+                resource = "metrics",
+                filters = new object[]
+                {
+                    new
+                    {
+                        field = "priority",
+                        op = "gte",
+                        value = 20,
+                    },
+                    new
+                    {
+                        field = "level",
+                        op = "eq",
+                        value = 5,
+                    },
+                },
+            }
+        );
+        var (disallowedOpError, disallowedOpPayload) = await CallToolOnClientAsync(
+            client,
+            "list_records",
+            new
+            {
+                resource = "metrics",
+                filters = new object[]
+                {
+                    new
+                    {
+                        field = "code",
+                        op = "contains",
+                        value = "ALP",
+                    },
+                },
+            }
+        );
+
+        // Assert
+        using (describePayload)
+        using (numericPayload)
+        using (disallowedOpPayload)
+        {
+            await Assert.That(describeError).IsFalse();
+            var codeField = describePayload
+                .RootElement.GetProperty("fields")
+                .EnumerateArray()
+                .Single(f => f.GetProperty("name").GetString() == "code");
+            var codeOps = codeField
+                .GetProperty("filterOperators")
+                .EnumerateArray()
+                .Select(e => e.GetString()!)
+                .ToArray();
+            await Assert.That(codeOps).IsEquivalentTo(["eq", "in"]);
+
+            await Assert.That(numericError).IsFalse();
+            var records = numericPayload.RootElement.GetProperty("records").EnumerateArray().ToArray();
+            await Assert.That(records.Length).IsEqualTo(1);
+            await Assert.That(records[0].GetProperty("code").GetString()).IsEqualTo("BETA");
+
+            await Assert.That(disallowedOpError).IsTrue();
+            await Assert
+                .That(disallowedOpPayload.RootElement.GetProperty("error").GetString())
+                .IsEqualTo("invalid_filter_operator");
+        }
+    }
+
+    private static async Task<(bool IsError, JsonDocument Payload)> CallToolOnClientAsync(
+        HttpClient client,
+        string name,
+        object arguments
+    )
+    {
+        var rpcBody = JsonSerializer.Serialize(
+            new
+            {
+                jsonrpc = "2.0",
+                id = 1,
+                method = "tools/call",
+                @params = new { name, arguments },
+            }
+        );
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/admin/mcp")
+        {
+            Content = new StringContent(rpcBody, Encoding.UTF8, "application/json"),
+        };
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+
+        using var response = await client.SendAsync(request);
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+
+        var body = await response.Content.ReadAsStringAsync();
+        var mediaType = response.Content.Headers.ContentType?.MediaType;
+        var json = string.Equals(mediaType, "text/event-stream", StringComparison.OrdinalIgnoreCase)
+            ? body.Split('\n')
+                .Select(l => l.Trim())
+                .First(l => l.StartsWith("data:", StringComparison.Ordinal))["data:".Length..]
+                .Trim()
+            : body;
+
+        using var envelope = JsonDocument.Parse(json);
+        var result = envelope.RootElement.GetProperty("result");
+        var isError =
+            result.TryGetProperty("isError", out var errProp)
+            && errProp.ValueKind == JsonValueKind.True;
+        var text = result.GetProperty("content")[0].GetProperty("text").GetString()!;
+
+        return (isError, JsonDocument.Parse(text));
+    }
+
+    private sealed class SmallIntMcpDbContext(DbContextOptions<SmallIntMcpDbContext> options)
+        : DbContext(options)
+    {
+        public DbSet<SmallIntMetric> Metrics => Set<SmallIntMetric>();
+    }
+
+    private sealed class SmallIntMetric
+    {
+        public int Id { get; set; }
+        public string Code { get; set; } = "";
+        public short Priority { get; set; }
+        public byte Level { get; set; }
+    }
+
     private async Task<(bool IsError, JsonDocument Payload)> CallToolAsync(
         string name,
         object arguments

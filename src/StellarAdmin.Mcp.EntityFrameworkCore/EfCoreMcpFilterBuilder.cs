@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json;
+using StellarAdmin.Resources;
 
 namespace StellarAdmin.Mcp.EntityFrameworkCore;
 
@@ -62,16 +63,45 @@ internal static class EfCoreMcpFilterBuilder
         return ops;
     }
 
+    internal static IReadOnlyList<string> ResolveAllowedOperators(
+        Type clrType,
+        bool isNullable,
+        IReadOnlyList<ResourceFilterOperator>? configured
+    )
+    {
+        var supported = GetAllowedOperators(clrType, isNullable);
+        if (configured is not { Count: > 0 })
+        {
+            return supported;
+        }
+
+        var supportedSet = new HashSet<string>(supported, StringComparer.Ordinal);
+        var resolved = new List<string>(configured.Count);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var op in configured)
+        {
+            var name = ResourceMcpValueConverter.ToOperatorString(op);
+            if (supportedSet.Contains(name) && seen.Add(name))
+            {
+                resolved.Add(name);
+            }
+        }
+
+        return resolved;
+    }
+
     internal static McpToolOutcome<Expression<Func<TEntity, bool>>> BuildPredicate<TEntity>(
         IReadOnlyList<PropertyInfo> propertyPath,
         string fieldName,
         string op,
         JsonElement? value,
-        bool isNullable
+        bool isNullable,
+        IReadOnlyList<string>? allowedOperators = null
     )
     {
         var propertyType = propertyPath[^1].PropertyType;
-        var allowedOps = GetAllowedOperators(propertyType, isNullable);
+        var allowedOps = allowedOperators ?? GetAllowedOperators(propertyType, isNullable);
         var normalizedOp = op.Trim();
 
         if (!allowedOps.Contains(normalizedOp, StringComparer.Ordinal))
@@ -302,6 +332,58 @@ internal static class EfCoreMcpFilterBuilder
                 }
 
                 error = "Expected a 64-bit integer.";
+                return false;
+            }
+
+            if (targetType == typeof(short))
+            {
+                if (element.ValueKind == JsonValueKind.Number && element.TryGetInt16(out var v))
+                {
+                    result = v;
+                    return true;
+                }
+
+                if (
+                    element.ValueKind == JsonValueKind.String
+                    && short.TryParse(
+                        element.GetString(),
+                        NumberStyles.Integer,
+                        CultureInfo.InvariantCulture,
+                        out v
+                    )
+                )
+                {
+                    result = v;
+                    return true;
+                }
+
+                error = "Expected a 16-bit integer.";
+                return false;
+            }
+
+            if (targetType == typeof(byte))
+            {
+                if (element.ValueKind == JsonValueKind.Number && element.TryGetByte(out var v))
+                {
+                    result = v;
+                    return true;
+                }
+
+                if (
+                    element.ValueKind == JsonValueKind.String
+                    && byte.TryParse(
+                        element.GetString(),
+                        NumberStyles.Integer,
+                        CultureInfo.InvariantCulture,
+                        out v
+                    )
+                )
+                {
+                    result = v;
+                    return true;
+                }
+
+                error = "Expected an unsigned 8-bit integer (0-255).";
                 return false;
             }
 

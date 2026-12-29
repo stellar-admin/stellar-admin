@@ -604,6 +604,62 @@ public partial class McpStagedApprovalsTests : IAsyncDisposable
         return (app, client);
     }
 
+    [Test]
+    public async Task ApplyApprovedAsync_ReturnsOperationNotAllowed_WhenMcpIsReadOnly()
+    {
+        // Arrange
+        await using var connection = new SqliteConnection("DataSource=:memory:");
+        await connection.OpenAsync();
+
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Services.AddDbContext<ApprovalsTestDbContext>(options =>
+            options.UseSqlite(connection)
+        );
+        builder.Services.AddControllersWithViews();
+
+        builder.Services.AddStellarAdmin(admin =>
+        {
+            admin.AddMcp(mcp => mcp.ReadOnly = true);
+            admin.AddEfCoreResource<ApprovalProduct>(
+                "approval-products",
+                resource =>
+                {
+                    resource.EnableMcp(mcp =>
+                    {
+                        mcp.Fields(f => f.AddAll());
+                        mcp.AllowCreate(c => c.Fields(f => f.AddAll()));
+                    });
+                }
+            );
+        });
+
+        await using var app = builder.Build();
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApprovalsTestDbContext>();
+        db.Database.EnsureCreated();
+
+        var adapter = scope
+            .ServiceProvider.GetServices<IMcpResourceAdapter>()
+            .Single(a => a.Slug == "approval-products");
+        var staged = new McpChangeRequest
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Resource = "approval-products",
+            ResourceSingularLabel = "Approval Product",
+            Operation = McpMutationOperation.Create,
+            Summary = "Create Blocked",
+            PayloadJson = """{"name":"Blocked","price":12.50}""",
+        };
+
+        // Act
+        var outcome = await adapter.ApplyApprovedAsync(staged, CancellationToken.None);
+
+        // Assert
+        await Assert.That(outcome.IsSuccess).IsFalse();
+        await Assert.That(outcome.Error!.Error).IsEqualTo("operation_not_allowed");
+    }
+
     private static async Task<JsonDocument> CallToolAsync(
         HttpClient client,
         string name,

@@ -555,7 +555,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
             if (unknown.Count > 0)
             {
                 return McpToolOutcome<McpListResult>.Fail(
-                    "invalid_field",
+                    "invalid_fields",
                     $"Unknown field(s) on '{Slug}': {string.Join(", ", unknown)}.",
                     $"Available fields: {string.Join(", ", fields.Select(f => f.JsonName))}."
                 );
@@ -603,7 +603,7 @@ internal sealed class ResourceMcpAdapter<TResource>(
             if (GetEffectiveSearch() is null)
             {
                 return McpToolOutcome<McpListResult>.Fail(
-                    "search_not_supported",
+                    "search_not_enabled",
                     $"Resource '{Slug}' does not support text search."
                 );
             }

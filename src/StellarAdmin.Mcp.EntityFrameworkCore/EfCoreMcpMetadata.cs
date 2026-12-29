@@ -121,6 +121,16 @@ internal sealed class EfCoreMcpMetadata<TEntity>
                     Filterable =
                         existing.Kind == EfCoreMcpFieldKind.Scalar
                         && (opts.Filterable ?? existing.Filterable),
+                    AllowedOperators =
+                        existing.Kind == EfCoreMcpFieldKind.Scalar
+                            ? opts.AllowedOperators is { Count: > 0 }
+                                ? EfCoreMcpFilterBuilder.ResolveAllowedOperators(
+                                    existing.ClrType,
+                                    existing.IsNullable,
+                                    opts.AllowedOperators
+                                )
+                                : existing.AllowedOperators
+                            : [],
                     Sortable =
                         existing.Kind == EfCoreMcpFieldKind.Scalar
                         && (opts.Sortable ?? existing.Sortable),
@@ -294,6 +304,7 @@ internal sealed class EfCoreMcpMetadata<TEntity>
             EnumValues: null,
             ReferenceResourceSlug: targetSlug,
             Filterable: false,
+            AllowedOperators: [],
             Sortable: false,
             Getter: ResourcePropertyPath.CompileGetter(typeof(TEntity), properties)
         );
@@ -329,6 +340,11 @@ internal sealed class EfCoreMcpMetadata<TEntity>
             EnumValues: enumValues,
             ReferenceResourceSlug: null,
             Filterable: opts.Filterable ?? true,
+            AllowedOperators: EfCoreMcpFilterBuilder.ResolveAllowedOperators(
+                clrType,
+                isNullable,
+                opts.AllowedOperators
+            ),
             Sortable: opts.Sortable ?? true,
             Getter: ResourcePropertyPath.CompileGetter(typeof(TEntity), properties)
         );
@@ -692,6 +708,7 @@ internal sealed record EfCoreMcpResolvedField(
     IReadOnlyList<string>? EnumValues,
     string? ReferenceResourceSlug,
     bool Filterable,
+    IReadOnlyList<string> AllowedOperators,
     bool Sortable,
     Func<object, object?> Getter
 )

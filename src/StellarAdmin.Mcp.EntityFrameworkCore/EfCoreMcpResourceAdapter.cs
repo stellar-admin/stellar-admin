@@ -184,9 +184,7 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                 f.EnumValues,
                 f.ReferenceResourceSlug,
                 f.Filterable,
-                f.Filterable
-                    ? EfCoreMcpFilterBuilder.GetAllowedOperators(f.ClrType, f.IsNullable)
-                    : [],
+                f.Filterable ? f.AllowedOperators : [],
                 f.Sortable
             ))
             .ToArray();
@@ -400,7 +398,8 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
                     field.JsonName,
                     filter.Op,
                     filter.Value,
-                    field.IsNullable
+                    field.IsNullable,
+                    field.AllowedOperators
                 );
                 if (!predicateOutcome.IsSuccess)
                 {
@@ -1855,6 +1854,14 @@ internal sealed class EfCoreMcpResourceAdapter<TEntity>(
     )
     {
         ArgumentNullException.ThrowIfNull(request);
+
+        if (_mcpGlobalOptions.ReadOnly)
+        {
+            return McpToolOutcome<McpMutationResult>.Fail(
+                "operation_not_allowed",
+                "The MCP server is in read-only mode."
+            );
+        }
 
         switch (request.Operation)
         {
