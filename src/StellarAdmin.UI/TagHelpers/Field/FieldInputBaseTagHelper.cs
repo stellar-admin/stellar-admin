@@ -220,7 +220,7 @@ public abstract class FieldInputBaseTagHelper : StellarAdminTagHelperBase, IGrid
 
         if (ShouldRenderFieldWrapper())
         {
-            await RenderFieldWrapper(context, output, fieldLayout);
+            RenderFieldWrapper(output, fieldLayout);
         }
 
         // Directly in a grid, the field (or the bare input) sits in a grid item that carries its
@@ -312,60 +312,40 @@ public abstract class FieldInputBaseTagHelper : StellarAdminTagHelperBase, IGrid
         return await RenderInput(context, output, htmlAttributes);
     }
 
-    private async Task RenderDescriptionControl(
-        TagHelperContext context,
-        TagHelperContent targetContent
-    )
+    private void RenderDescriptionControl(TagHelperContent targetContent)
     {
         if (For != null || Description != null)
         {
-            var descriptionTagHelperOutput = new TagHelperOutput(
-                string.Empty,
-                _descriptionId == null
-                    ? [new TagHelperAttribute("class", FieldClasses?.Description ?? string.Empty)]
-                    :
-                    [
-                        new TagHelperAttribute("id", _descriptionId),
-                        new TagHelperAttribute("class", FieldClasses?.Description ?? string.Empty),
-                    ],
-                (_, _) =>
-                    Description == null
-                        ? Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
-                        : Task.FromResult(new DefaultTagHelperContent().Append(Description))
+            var tagBuilder = FieldPartRenderer.CreateDescription(
+                For,
+                Description,
+                _descriptionId,
+                FieldClasses?.Description
             );
-            var fieldDescriptionTagHelper = new FieldDescriptionTagHelper()
+            if (tagBuilder is not null)
             {
-                For = For,
-                ViewContext = ViewContext,
-            };
-            await fieldDescriptionTagHelper.ProcessAsync(context, descriptionTagHelperOutput);
-
-            targetContent.AppendHtml(descriptionTagHelperOutput);
+                targetContent.AppendHtml(tagBuilder);
+            }
         }
     }
 
-    private async Task RenderFieldPart(
-        TagHelperContext context,
-        TagHelperContent targetContent,
-        FieldPart part
-    )
+    private void RenderFieldPart(TagHelperContent targetContent, FieldPart part)
     {
         switch (part)
         {
             case FieldPart.Label:
-                await RenderLabelControl(context, targetContent);
+                RenderLabelControl(targetContent);
                 break;
             case FieldPart.Description:
-                await RenderDescriptionControl(context, targetContent);
+                RenderDescriptionControl(targetContent);
                 break;
             case FieldPart.Error:
-                await RenderErrorControl(context, targetContent);
+                RenderErrorControl(targetContent);
                 break;
         }
     }
 
-    private async Task RenderFieldParts(
-        TagHelperContext context,
+    private void RenderFieldParts(
         TagHelperContent targetContent,
         IReadOnlyList<FieldPart> parts,
         FieldOrientation orientation
@@ -380,119 +360,66 @@ public abstract class FieldInputBaseTagHelper : StellarAdminTagHelperBase, IGrid
         {
             foreach (var part in parts)
             {
-                await RenderFieldPart(context, targetContent, part);
+                RenderFieldPart(targetContent, part);
             }
 
             return;
         }
 
         // Beside the control, the parts are kept stacked together in a field content container
-        var fieldContentOutput = new TagHelperOutput(
-            string.Empty,
-            [new TagHelperAttribute("class", FieldClasses?.Content ?? string.Empty)],
-            (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
-        );
-        var fieldContentTagHelper = new FieldContentTagHelper();
-        await fieldContentTagHelper.ProcessAsync(context, fieldContentOutput);
+        var contentTagBuilder = FieldPartRenderer.CreateContentTagBuilder(FieldClasses?.Content);
 
+        targetContent.AppendHtml(contentTagBuilder.RenderStartTag());
         foreach (var part in parts)
         {
-            await RenderFieldPart(context, fieldContentOutput.Content, part);
+            RenderFieldPart(targetContent, part);
         }
 
-        targetContent.AppendHtml(fieldContentOutput);
+        targetContent.AppendHtml(contentTagBuilder.RenderEndTag());
     }
 
-    private async Task RenderFieldWrapper(
-        TagHelperContext context,
-        TagHelperOutput output,
-        FieldLayout fieldLayout
-    )
+    private void RenderFieldWrapper(TagHelperOutput output, FieldLayout fieldLayout)
     {
         var fieldTagBuilder = new FieldTagBuilder(fieldLayout.Orientation, FieldClasses?.Root);
 
         output.PreElement.AppendHtml(fieldTagBuilder.RenderStartTag());
-        await RenderFieldParts(
-            context,
-            output.PreElement,
-            fieldLayout.BeforeControl,
-            fieldLayout.Orientation
-        );
-        await RenderFieldParts(
-            context,
-            output.PostElement,
-            fieldLayout.AfterControl,
-            fieldLayout.Orientation
-        );
+        RenderFieldParts(output.PreElement, fieldLayout.BeforeControl, fieldLayout.Orientation);
+        RenderFieldParts(output.PostElement, fieldLayout.AfterControl, fieldLayout.Orientation);
         output.PostElement.AppendHtml(fieldTagBuilder.RenderEndTag());
     }
 
-    private async Task RenderErrorControl(TagHelperContext context, TagHelperContent targetContent)
+    private void RenderErrorControl(TagHelperContent targetContent)
     {
         if (For != null || Error != null)
         {
-            var errorTagHelperOutput = new TagHelperOutput(
-                string.Empty,
-                _errorId == null
-                    ? [new TagHelperAttribute("class", FieldClasses?.Error ?? string.Empty)]
-                    :
-                    [
-                        new TagHelperAttribute("id", _errorId),
-                        new TagHelperAttribute("class", FieldClasses?.Error ?? string.Empty),
-                    ],
-                (_, _) =>
-                    Error == null
-                        ? Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
-                        : Task.FromResult(new DefaultTagHelperContent().Append(Error))
+            targetContent.AppendHtml(
+                FieldPartRenderer.CreateError(
+                    _htmlGenerator,
+                    ViewContext,
+                    For,
+                    Error,
+                    _errorId,
+                    FieldClasses?.Error
+                )
             );
-            var fieldErrorTagHelper = new FieldErrorTagHelper(_htmlGenerator)
-            {
-                For = For,
-                ViewContext = ViewContext,
-            };
-            await fieldErrorTagHelper.ProcessAsync(context, errorTagHelperOutput);
-
-            targetContent.AppendHtml(errorTagHelperOutput);
         }
     }
 
-    private async Task RenderLabelControl(TagHelperContext context, TagHelperContent targetContent)
+    private void RenderLabelControl(TagHelperContent targetContent)
     {
         if (For != null || Label != null)
         {
-            var labelTagHelperOutput = new TagHelperOutput(
-                string.Empty,
-                LabelId != null
-                        ?
-                        [
-                            new TagHelperAttribute("id", LabelId),
-                            new TagHelperAttribute("class", FieldClasses?.Label ?? string.Empty),
-                        ]
-                    : LabelForId == null
-                        ? [new TagHelperAttribute("class", FieldClasses?.Label ?? string.Empty)]
-                    :
-                    [
-                        new TagHelperAttribute("for", LabelForId),
-                        new TagHelperAttribute("class", FieldClasses?.Label ?? string.Empty),
-                    ],
-                (_, _) =>
-                    Label == null
-                        ? Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
-                        : Task.FromResult(new DefaultTagHelperContent().Append(Label))
+            targetContent.AppendHtml(
+                FieldPartRenderer.CreateLabel(
+                    _htmlGenerator,
+                    ViewContext,
+                    For,
+                    Label,
+                    LabelId,
+                    LabelForId,
+                    FieldClasses?.Label
+                )
             );
-            var fieldLabelTagHelper = new FieldLabelTagHelper(_htmlGenerator)
-            {
-                For = For,
-                ViewContext = ViewContext,
-            };
-            await fieldLabelTagHelper.ProcessAsync(context, labelTagHelperOutput);
-            if (LabelId != null)
-            {
-                // The framework label adds a for attribute from asp-for
-                labelTagHelperOutput.Attributes.RemoveAll("for");
-            }
-
-            targetContent.AppendHtml(labelTagHelperOutput);
         }
     }
 

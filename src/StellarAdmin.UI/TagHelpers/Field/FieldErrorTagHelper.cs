@@ -51,7 +51,7 @@ public sealed class FieldErrorTagHelper : StellarAdminTagHelperBase
 
         var tagBuilder =
             For == null
-                ? GenerateValidationMessageTagBuilder()
+                ? FieldPartRenderer.CreateValidationMessageTagBuilder()
                 : _htmlGenerator.GenerateValidationMessage(
                     ViewContext,
                     For.ModelExplorer,
@@ -92,20 +92,5 @@ public sealed class FieldErrorTagHelper : StellarAdminTagHelperBase
         {
             output.Content.SetHtmlContent(childContent);
         }
-    }
-
-    private TagBuilder GenerateValidationMessageTagBuilder(
-        IDictionary<string, object?>? htmlAttributes = null
-    )
-    {
-        var tagBuilder = new TagBuilder("div");
-        tagBuilder.AddCssClass(HtmlHelper.ValidationMessageCssClassName);
-
-        if (htmlAttributes != null)
-        {
-            tagBuilder.MergeAttributes(htmlAttributes);
-        }
-
-        return tagBuilder;
     }
 }
