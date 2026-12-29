@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Encodings.Web;
@@ -240,6 +238,69 @@ public sealed class DataGridColumnTagHelper : StellarAdminTagHelperBase
             return;
         }
 
+        // Row pass: reuse the column definition collected on the first pass instead of
+        // re-walking FieldFor expressions or re-running empty child content.
+        if (gridContext.CurrentRow is { } currentRow)
+        {
+            var column = gridContext.Columns[currentRow.Cells.Count];
+            var editing = currentRow.Editing && column.HasEditTemplate;
+
+            string cellHtml;
+            if (!editing && currentRow.IsNew)
+            {
+                // The new item need not be the grid's item type, so it has nothing to display.
+                cellHtml = "";
+            }
+            else if (!editing && column.CanSkipChildContentOnNonEditingRow)
+            {
+                cellHtml = await RenderFieldValue(column, currentRow.Item);
+            }
+            else
+            {
+                var rowColumnContext = new DataGridColumnContext
+                {
+                    CurrentRow = currentRow,
+                    Editing = editing,
+                };
+                SetContext(context, rowColumnContext);
+
+                var rowChildContent = await output.GetChildContentAsync(useCachedResult: false);
+
+                if (editing)
+                {
+                    cellHtml = rowColumnContext.EditContent ?? "";
+                }
+                else if (rowColumnContext.ItemContent is not null)
+                {
+                    cellHtml = rowColumnContext.ItemContent;
+                }
+                else if (!rowChildContent.IsEmptyOrWhiteSpace)
+                {
+                    cellHtml = rowChildContent.GetContent();
+                }
+                else if (column.HasFieldSource)
+                {
+                    cellHtml = await RenderFieldValue(column, currentRow.Item);
+                }
+                else
+                {
+                    cellHtml = "";
+                }
+            }
+
+            currentRow.Cells.Add(
+                new DataGridCell(
+                    output.GetUserSuppliedClass() is { Length: > 0 } cellCssClass
+                        ? cellCssClass
+                        : null,
+                    cellHtml,
+                    Align ?? DataGridColumnAlign.Start
+                )
+            );
+            output.SuppressOutput();
+            return;
+        }
+
         if (Field is not null && FieldFor is not null)
         {
             throw new InvalidOperationException(
@@ -265,162 +326,111 @@ public sealed class DataGridColumnTagHelper : StellarAdminTagHelperBase
                     : null
             );
 
-        // In a row pass, the column's definition is the one registered at the position of the
-        // cell it is about to add.
-        var editing =
-            gridContext.CurrentRow is { Editing: true } row
-            && gridContext.Columns.ElementAtOrDefault(row.Cells.Count) is { HasEditTemplate: true };
         var columnContext = new DataGridColumnContext
         {
-            CurrentRow = gridContext.CurrentRow,
-            Editing = editing,
+            CurrentRow = null,
+            Editing = false,
         };
         SetContext(context, columnContext);
 
         var childContent = await output.GetChildContentAsync(useCachedResult: false);
 
-        // Initial column processing
-        if (gridContext.CurrentRow is not { } currentRow)
+        var effectiveSortable = Sortable ?? false;
+        var sortField = SortField ?? fieldName;
+        if (effectiveSortable && sortField is null)
         {
-            var effectiveSortable = Sortable ?? false;
-            var sortField = SortField ?? fieldName;
-            if (effectiveSortable && sortField is null)
-            {
-                throw new InvalidOperationException(
-                    "A sortable <sa-data-grid-column> requires a field, field-for, or "
-                        + "sort-field attribute."
-                );
-            }
-
-            if (Template is not null && fieldName is null && !computed)
-            {
-                throw new InvalidOperationException(
-                    "An <sa-data-grid-column> with a template attribute requires a field or "
-                        + "field-for attribute naming the property that provides the "
-                        + "template's model."
-                );
-            }
-
-            if (
-                Freeze is { } freeze
-                && freeze != DataGridColumnFreeze.None
-                && gridContext.CurrentGroup is not null
-            )
-            {
-                throw new InvalidOperationException(
-                    "An <sa-data-grid-column> inside an <sa-data-grid-column-group> cannot set "
-                        + "freeze; set freeze on the top-level <sa-data-grid-column-group> instead."
-                );
-            }
-
-            // Resolve field metadata and the display template now, while collecting, so
-            // their lookup cost is paid once per column rather than once per row.
-            var fieldMetadata = computed
-                ? _metadataProvider.GetMetadataForType(FieldFor!.ReturnType)
-                : GetFieldMetadata(gridContext, fieldName);
-            if ((Template ?? fieldMetadata?.TemplateHint) is { } templateName)
-            {
-                ResolveDisplayTemplate(gridContext, templateName);
-            }
-
-            gridContext.Columns.Add(
-                new DataGridColumn
-                {
-                    // A dotted path defaults its header from the leaf property name.
-                    Title =
-                        Title
-                        ?? fieldMetadata?.DisplayName
-                        ?? (
-                            fieldName is { } name
-                                ? DisplayNames.FromPropertyName(name[(name.LastIndexOf('.') + 1)..])
-                                : null
-                        ),
-                    HeaderHtml = columnContext.HeaderContent,
-                    Align = Align ?? DataGridColumnAlign.Start,
-                    Freeze =
-                        gridContext.CurrentGroup?.Freeze ?? Freeze ?? DataGridColumnFreeze.None,
-                    Group = gridContext.CurrentGroup,
-                    CssClass = output.GetUserSuppliedClass() is { Length: > 0 } cssClass
-                        ? cssClass
-                        : null,
-                    Sortable = effectiveSortable,
-                    SortField = sortField,
-                    HasEditTemplate = columnContext.HasEditTemplate,
-                    ComputedValue = computed ? ComputedValue.Compile(FieldFor!) : null,
-                    ComputedMetadata = computed ? fieldMetadata : null,
-                }
+            throw new InvalidOperationException(
+                "A sortable <sa-data-grid-column> requires a field, field-for, or "
+                    + "sort-field attribute."
             );
-
-            output.SuppressOutput();
-            return;
         }
 
-        string cellHtml;
-        if (editing)
+        if (Template is not null && fieldName is null && !computed)
         {
-            cellHtml = columnContext.EditContent ?? "";
+            throw new InvalidOperationException(
+                "An <sa-data-grid-column> with a template attribute requires a field or "
+                    + "field-for attribute naming the property that provides the "
+                    + "template's model."
+            );
         }
-        else if (currentRow.IsNew)
-        {
-            // The new item need not be the grid's item type, so it has nothing to display.
-            cellHtml = "";
-        }
-        else if (columnContext.ItemContent is not null)
-        {
-            cellHtml = columnContext.ItemContent;
-        }
-        else if (!childContent.IsEmptyOrWhiteSpace)
-        {
-            cellHtml = childContent.GetContent();
-        }
-        else if (fieldName is not null || computed)
-        {
-            // A computed column was compiled when it was collected, at the cell's position
-            var column = computed ? gridContext.Columns[currentRow.Cells.Count] : null;
-            var value =
-                currentRow.Item is not { } item ? null
-                : column is not null ? column.ComputedValue!(item)
-                : GetFieldValue(item, fieldName!, fieldPropertyChain);
 
-            var fieldMetadata = column is not null
-                ? column.ComputedMetadata
-                : GetFieldMetadata(gridContext, fieldName);
-            var templateName = Template ?? fieldMetadata?.TemplateHint;
-            if (IsEmpty(value) && !((TemplateRendersEmpty ?? false) && templateName is not null))
+        if (
+            Freeze is { } freeze
+            && freeze != DataGridColumnFreeze.None
+            && gridContext.CurrentGroup is not null
+        )
+        {
+            throw new InvalidOperationException(
+                "An <sa-data-grid-column> inside an <sa-data-grid-column-group> cannot set "
+                    + "freeze; set freeze on the top-level <sa-data-grid-column-group> instead."
+            );
+        }
+
+        // Resolve field metadata and the display template now, while collecting, so
+        // their lookup cost is paid once per column rather than once per row.
+        var fieldMetadata = computed
+            ? _metadataProvider.GetMetadataForType(FieldFor!.ReturnType)
+            : GetFieldMetadata(gridContext, fieldName);
+        var displayTemplate =
+            (Template ?? fieldMetadata?.TemplateHint) is { } templateName
+                ? ResolveDisplayTemplate(gridContext, templateName)
+                : null;
+
+        gridContext.Columns.Add(
+            new DataGridColumn
             {
-                cellHtml = HtmlEncoder.Default.Encode(
-                    EmptyText ?? fieldMetadata?.NullDisplayText ?? ""
-                );
+                // A dotted path defaults its header from the leaf property name.
+                Title =
+                    Title
+                    ?? fieldMetadata?.DisplayName
+                    ?? (
+                        fieldName is { } name
+                            ? DisplayNames.FromPropertyName(name[(name.LastIndexOf('.') + 1)..])
+                            : null
+                    ),
+                HeaderHtml = columnContext.HeaderContent,
+                Align = Align ?? DataGridColumnAlign.Start,
+                Freeze = gridContext.CurrentGroup?.Freeze ?? Freeze ?? DataGridColumnFreeze.None,
+                Group = gridContext.CurrentGroup,
+                CssClass = output.GetUserSuppliedClass() is { Length: > 0 } cssClass
+                    ? cssClass
+                    : null,
+                Sortable = effectiveSortable,
+                SortField = sortField,
+                HasEditTemplate = columnContext.HasEditTemplate,
+                HasItemTemplate = columnContext.HasItemTemplate,
+                HasChildContent = !childContent.IsEmptyOrWhiteSpace,
+                FieldName = fieldName,
+                FieldForParameterType = FieldFor?.Parameters[0].Type,
+                FieldPropertyChain = fieldPropertyChain,
+                ComputedValue = computed ? ComputedValue.Compile(FieldFor!) : null,
+                FieldMetadata = fieldMetadata,
+                DisplayTemplate = displayTemplate,
+                TemplateRendersEmpty = TemplateRendersEmpty ?? false,
+                EmptyText = EmptyText,
+                Format = Format,
             }
-            else if (templateName is not null)
-            {
-                cellHtml = await RenderTemplate(
-                    ResolveDisplayTemplate(gridContext, templateName),
-                    value,
-                    fieldMetadata
-                );
-            }
-            else
-            {
-                var format = Format ?? fieldMetadata?.DisplayFormatString;
-                cellHtml = HtmlEncoder.Default.Encode(
-                    format is not null ? string.Format(format, value) : value?.ToString() ?? ""
-                );
-            }
-        }
-        else
-        {
-            cellHtml = "";
-        }
-
-        currentRow.Cells.Add(
-            new DataGridCell(
-                output.GetUserSuppliedClass() is { Length: > 0 } cellCssClass ? cellCssClass : null,
-                cellHtml,
-                Align ?? DataGridColumnAlign.Start
-            )
         );
+
         output.SuppressOutput();
+    }
+
+    private async Task<string> RenderFieldValue(DataGridColumn column, object? item)
+    {
+        var value = column.GetValue(item);
+        if (column.DisplayTemplate is { } displayTemplate)
+        {
+            if (DataGridColumn.IsEmpty(value) && !column.TemplateRendersEmpty)
+            {
+                return HtmlEncoder.Default.Encode(
+                    column.EmptyText ?? column.FieldMetadata?.NullDisplayText ?? ""
+                );
+            }
+
+            return await RenderTemplate(displayTemplate, value, column.FieldMetadata);
+        }
+
+        return column.FormatPlainValue(value);
     }
 
     /// <summary>
@@ -460,17 +470,6 @@ public sealed class DataGridColumnTagHelper : StellarAdminTagHelperBase
         return chain.ToArray();
     }
 
-    private static bool IsEmpty([NotNullWhen(false)] object? value)
-    {
-        return value switch
-        {
-            null => true,
-            string text => string.IsNullOrWhiteSpace(text),
-            IEnumerable items => !items.Cast<object?>().Any(),
-            _ => false,
-        };
-    }
-
     /// <summary>
     ///     Returns the field's display metadata (the source of <c>[UIHint]</c> template hints,
     ///     <c>[DisplayFormat]</c> format strings, and <c>[Display]</c> names), resolved
@@ -508,30 +507,6 @@ public sealed class DataGridColumnTagHelper : StellarAdminTagHelperBase
         }
 
         return fieldMetadata;
-    }
-
-    /// <summary>
-    ///     Reads the column's field value off a row item through the shared getter cache in
-    ///     <see cref="DataGridFieldGetters" />. String fields resolve against the item's
-    ///     runtime type, so each concrete type in a polymorphic list gets its own getter;
-    ///     expression fields resolve against the lambda's declared parameter type, so the
-    ///     getter matches the C# semantics of the expression (explicit interface
-    ///     implementations, shadowed properties).
-    /// </summary>
-    private object? GetFieldValue(
-        object item,
-        string fieldName,
-        IReadOnlyList<PropertyInfo>? fieldPropertyChain
-    )
-    {
-        return FieldFor is null
-            ? DataGridFieldGetters.GetValue(item, fieldName)
-            : DataGridFieldGetters.GetValue(
-                item,
-                FieldFor.Parameters[0].Type,
-                fieldName,
-                fieldPropertyChain!
-            );
     }
 
     private async Task<string> RenderTemplate(

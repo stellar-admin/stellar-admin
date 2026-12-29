@@ -10,6 +10,8 @@ internal sealed class DataGridColumnContext
 
     public bool HasEditTemplate { get; set; }
 
+    public bool HasItemTemplate { get; set; }
+
     public string? EditContent { get; set; }
 
     public string? HeaderContent { get; set; }

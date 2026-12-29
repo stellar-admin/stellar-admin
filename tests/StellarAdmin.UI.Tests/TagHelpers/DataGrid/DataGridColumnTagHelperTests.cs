@@ -171,6 +171,118 @@ public class DataGridColumnTagHelperTests
         await Assert.That(cells[0]).IsEqualTo("::TENT");
     }
 
+    [Test]
+    public async Task ProcessAsync_WithPlainFieldColumns_SkipsPerRowChildContentReexecution()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var viewEngine = new TemplateViewEngine();
+        var nameColumn = CreateColumn(context, viewEngine);
+        nameColumn.Field = nameof(GridProduct.Name);
+        var notesColumn = CreateColumn(context, viewEngine);
+        notesColumn.FieldFor = (Expression<Func<GridProduct, string?>>)(product => product.Notes);
+
+        var grid = new DataGridTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            Items = new[]
+            {
+                new GridProduct { Name = "Tent", Notes = "Fragile" },
+                new GridProduct { Name = "Map" },
+                new GridProduct { Name = "Rope", Notes = "Heavy" },
+            },
+        };
+        var gridChildPasses = 0;
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(
+            grid,
+            async gridContext =>
+            {
+                gridChildPasses++;
+                return await TagHelperRenderer.RenderChildAsync(nameColumn, gridContext)
+                    + await TagHelperRenderer.RenderChildAsync(notesColumn, gridContext);
+            }
+        );
+
+        // Assert
+        var cells = html.QuerySelectorAll("tbody td").Select(cell => cell.InnerHtml).ToArray();
+        await Assert.That(gridChildPasses).IsEqualTo(1);
+        await Assert
+            .That(cells)
+            .IsEquivalentTo(
+                ["Tent", "Fragile", "Map", "No notes", "Rope", "Heavy"],
+                CollectionOrdering.Matching
+            );
+    }
+
+    [Test]
+    public async Task ProcessAsync_WithItemTemplateAndPlainColumn_SkipsPlainColumnChildContentOnRowPasses()
+    {
+        // Arrange
+        using var context = new RenderingContext();
+        var viewEngine = new TemplateViewEngine();
+        var nameColumn = CreateColumn(context, viewEngine);
+        nameColumn.Field = nameof(GridProduct.Name);
+        var customColumn = CreateColumn(context, viewEngine);
+        customColumn.Title = "Custom";
+        var itemTemplate = new DataGridItemTemplateTagHelper();
+
+        var grid = new DataGridTagHelper(context.Generator, context.Icons)
+        {
+            ViewContext = context.ViewContext,
+            Items = new[]
+            {
+                new GridProduct { Name = "Tent" },
+                new GridProduct { Name = "Map" },
+            },
+        };
+        var plainColumnChildPasses = 0;
+
+        // Act
+        using var html = await TagHelperRenderer.RenderAsync(
+            grid,
+            async gridContext =>
+            {
+                var plain = await TagHelperRenderer.RenderChildAsync(
+                    nameColumn,
+                    gridContext,
+                    _ =>
+                    {
+                        plainColumnChildPasses++;
+                        return Task.FromResult("");
+                    }
+                );
+                var custom = await TagHelperRenderer.RenderChildAsync(
+                    customColumn,
+                    gridContext,
+                    columnContext =>
+                        TagHelperRenderer.RenderChildAsync(
+                            itemTemplate,
+                            columnContext,
+                            _ =>
+                            {
+                                var item = (GridProduct)
+                                    context.ViewContext.ViewData[DataGridConsts.ItemKey]!;
+                                return Task.FromResult($"<strong>{item.Name}</strong>");
+                            }
+                        )
+                );
+                return plain + custom;
+            }
+        );
+
+        // Assert
+        var cells = html.QuerySelectorAll("tbody td").Select(cell => cell.InnerHtml).ToArray();
+        await Assert.That(plainColumnChildPasses).IsEqualTo(1);
+        await Assert
+            .That(cells)
+            .IsEquivalentTo(
+                ["Tent", "<strong>Tent</strong>", "Map", "<strong>Map</strong>"],
+                CollectionOrdering.Matching
+            );
+    }
+
     private static DataGridColumnTagHelper CreateColumn(
         RenderingContext context,
         ICompositeViewEngine viewEngine

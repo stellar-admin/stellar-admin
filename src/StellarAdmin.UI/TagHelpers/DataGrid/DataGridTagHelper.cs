@@ -27,7 +27,6 @@ namespace StellarAdmin.UI;
 [HtmlTargetElement("sa-data-grid")]
 public sealed class DataGridTagHelper : StellarAdminTagHelperBase
 {
-    private readonly IHtmlGenerator _htmlGenerator;
     private readonly IconOptions _iconOptions;
     private readonly StellarAdminDataGridOptions _dataGridOptions;
 
@@ -47,8 +46,8 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         IOptions<StellarAdminDataGridOptions>? dataGridOptions = null
     )
     {
+        ArgumentNullException.ThrowIfNull(htmlGenerator);
         ArgumentNullException.ThrowIfNull(iconOptions);
-        _htmlGenerator = htmlGenerator ?? throw new ArgumentNullException(nameof(htmlGenerator));
         _iconOptions = iconOptions.Value;
         _dataGridOptions = dataGridOptions?.Value ?? new StellarAdminDataGridOptions();
     }
@@ -297,12 +296,11 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
                 selectAllHeadBuilder.Attributes.Add("data-header-bottom", "");
             }
             selectAllHeadBuilder.InnerHtml.AppendHtml(
-                await RenderCheckbox(
-                    context,
-                    [
-                        new TagHelperAttribute("type", "checkbox"),
-                        new TagHelperAttribute("aria-label", "Select all rows"),
-                    ]
+                RenderCheckbox(
+                    ariaLabel: "Select all rows",
+                    rowSelect: false,
+                    value: null,
+                    name: null
                 )
             );
             SetHeadSpan(selectAllHeadBuilder, rowCount, index, index, lastIndex);
@@ -312,8 +310,7 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
 
         if (gridContext.RowDetail is { Toggle: DataGridRowDetailToggle.Start })
         {
-            var toggleHeadBuilder = await RenderToggleCell(
-                context,
+            var toggleHeadBuilder = RenderToggleCell(
                 "th",
                 "table-head",
                 "sa-table-head",
@@ -462,8 +459,7 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
 
         if (gridContext.RowDetail is { Toggle: DataGridRowDetailToggle.End })
         {
-            var toggleHeadBuilder = await RenderToggleCell(
-                context,
+            var toggleHeadBuilder = RenderToggleCell(
                 "th",
                 "table-head",
                 "sa-table-head",
@@ -643,6 +639,11 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         }
 
         var rowsBuilder = new HtmlContentBuilder();
+        var canSkipRowPass =
+            gridContext.RowDetail is null
+            && NewItem is null
+            && editingKeys.Count == 0
+            && gridContext.Columns.All(column => column.CanRenderWithoutRowPass);
 
         // Preserve any outer value so nested grids restore correctly.
         var priorItem = ViewContext.ViewData[DataGridConsts.ItemKey];
@@ -653,26 +654,30 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
             for (var i = 0; i < rows.Count; i++)
             {
                 var (item, rowKey, editing) = rows[i];
-                var currentRow = new DataGridRowContext
+                DataGridRowContext? currentRow = null;
+                if (!canSkipRowPass)
                 {
-                    Item = item,
-                    RowIndex = i,
-                    Editing = editing,
-                    IsNew = NewItem is not null && i == 0,
-                };
-                gridContext.CurrentRow = currentRow;
-                ViewContext.ViewData[DataGridConsts.ItemKey] = item;
-                idDiscriminator.Value = rowKey is null ? $"r{i}" : ToIdPart(rowKey);
+                    currentRow = new DataGridRowContext
+                    {
+                        Item = item,
+                        RowIndex = i,
+                        Editing = editing,
+                        IsNew = NewItem is not null && i == 0,
+                    };
+                    gridContext.CurrentRow = currentRow;
+                    ViewContext.ViewData[DataGridConsts.ItemKey] = item;
+                    idDiscriminator.Value = rowKey is null ? $"r{i}" : ToIdPart(rowKey);
 
-                // An editing row's fields are named rows[key].Field, so several editing rows
-                // post apart.
-                templateInfo.HtmlFieldPrefix = editing
-                    ? templateInfo.GetFullHtmlFieldName($"rows[{rowKey}]")
-                    : priorPrefix;
+                    // An editing row's fields are named rows[key].Field, so several editing rows
+                    // post apart.
+                    templateInfo.HtmlFieldPrefix = editing
+                        ? templateInfo.GetFullHtmlFieldName($"rows[{rowKey}]")
+                        : priorPrefix;
 
-                // Row pass: re-execute the grid's child content; columns deposit their cells.
-                await output.GetChildContentAsync(useCachedResult: false);
-                templateInfo.HtmlFieldPrefix = priorPrefix;
+                    // Row pass: re-execute the grid's child content; columns deposit their cells.
+                    await output.GetChildContentAsync(useCachedResult: false);
+                    templateInfo.HtmlFieldPrefix = priorPrefix;
+                }
 
                 var rowBuilder = new TagBuilder("tr");
                 rowBuilder.Attributes.Add("data-slot", "table-row");
@@ -700,25 +705,18 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
                 {
                     var key = rowKey ?? "";
 
-                    var checkboxAttributes = new List<TagHelperAttribute>
-                    {
-                        new TagHelperAttribute("type", "checkbox"),
-                        new TagHelperAttribute("data-row-select"),
-                        new TagHelperAttribute("value", key),
-                        new TagHelperAttribute("aria-label", $"Select row {key}"),
-                    };
-                    if (selection.Name is not null)
-                    {
-                        checkboxAttributes.Add(new TagHelperAttribute("name", selection.Name));
-                    }
-
                     var selectCellBuilder = BuildCell();
                     if (renderPlan.HasStartFrozen)
                     {
                         selectCellBuilder.Attributes.Add("data-freeze", "start");
                     }
                     selectCellBuilder.InnerHtml.AppendHtml(
-                        await RenderCheckbox(context, checkboxAttributes)
+                        RenderCheckbox(
+                            ariaLabel: $"Select row {key}",
+                            rowSelect: true,
+                            value: key,
+                            name: selection.Name
+                        )
                     );
                     rowBuilder.InnerHtml.AppendHtml(selectCellBuilder);
                 }
@@ -729,8 +727,7 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
                 var detailRowId = rowKey is null ? null : $"{gridId}-detail-{ToIdPart(rowKey)}";
                 if (rowDetail is { Toggle: DataGridRowDetailToggle.Start })
                 {
-                    var toggleCell = await RenderToggleCell(
-                        context,
+                    var toggleCell = RenderToggleCell(
                         "td",
                         "table-cell",
                         "sa-table-cell",
@@ -750,21 +747,36 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
                 {
                     var declaredIndex = renderPlan.ColumnOrder[renderIndex];
                     var column = gridContext.Columns[declaredIndex];
-                    var cell = currentRow.Cells[declaredIndex];
-                    var cellBuilder = BuildCell(cell.CssClass);
-                    if (cell.Align != DataGridColumnAlign.Start)
+                    string? cellCssClass;
+                    DataGridColumnAlign cellAlign;
+                    string cellHtml;
+                    if (canSkipRowPass)
                     {
-                        cellBuilder.Attributes.Add("data-align", cell.Align.GetDataAttributeText());
+                        cellCssClass = column.CssClass;
+                        cellAlign = column.Align;
+                        cellHtml = column.FormatPlainValue(column.GetValue(item));
+                    }
+                    else
+                    {
+                        var cell = currentRow!.Cells[declaredIndex];
+                        cellCssClass = cell.CssClass;
+                        cellAlign = cell.Align;
+                        cellHtml = cell.Html;
+                    }
+
+                    var cellBuilder = BuildCell(cellCssClass);
+                    if (cellAlign != DataGridColumnAlign.Start)
+                    {
+                        cellBuilder.Attributes.Add("data-align", cellAlign.GetDataAttributeText());
                     }
                     ApplyFreezeAttributes(cellBuilder, column.Freeze, renderIndex, renderPlan);
-                    cellBuilder.InnerHtml.AppendHtml(cell.Html);
+                    cellBuilder.InnerHtml.AppendHtml(cellHtml);
                     rowBuilder.InnerHtml.AppendHtml(cellBuilder);
                 }
 
                 if (rowDetail is { Toggle: DataGridRowDetailToggle.End })
                 {
-                    var toggleCell = await RenderToggleCell(
-                        context,
+                    var toggleCell = RenderToggleCell(
                         "td",
                         "table-cell",
                         "sa-table-cell",
@@ -799,7 +811,7 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
                     }
                     detailRowBuilder.InnerHtml.AppendHtml(
                         TableRowDetailRendering.BuildCell(
-                            new HtmlString(currentRow.DetailHtml ?? ""),
+                            new HtmlString(currentRow!.DetailHtml ?? ""),
                             GetColumnCount(gridContext)
                         )
                     );
@@ -809,18 +821,21 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         }
         finally
         {
-            if (priorItem is null)
+            if (!canSkipRowPass)
             {
-                ViewContext.ViewData.Remove(DataGridConsts.ItemKey);
-            }
-            else
-            {
-                ViewContext.ViewData[DataGridConsts.ItemKey] = priorItem;
-            }
+                if (priorItem is null)
+                {
+                    ViewContext.ViewData.Remove(DataGridConsts.ItemKey);
+                }
+                else
+                {
+                    ViewContext.ViewData[DataGridConsts.ItemKey] = priorItem;
+                }
 
-            templateInfo.HtmlFieldPrefix = priorPrefix;
-            gridContext.CurrentRow = null;
-            idDiscriminator.Value = null;
+                templateInfo.HtmlFieldPrefix = priorPrefix;
+                gridContext.CurrentRow = null;
+                idDiscriminator.Value = null;
+            }
         }
 
         return rowsBuilder;
@@ -923,8 +938,7 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
     private static string ToIdPart(string key) =>
         string.Concat(key.Select(c => char.IsWhiteSpace(c) ? '_' : c));
 
-    private async Task<TagBuilder> RenderToggleCell(
-        TagHelperContext context,
+    private TagBuilder RenderToggleCell(
         string tagName,
         string slot,
         string cssClass,
@@ -934,52 +948,86 @@ public sealed class DataGridTagHelper : StellarAdminTagHelperBase
         bool hidden = false
     )
     {
-        var toggleOutput = new TagHelperOutput(
-            "sa-table-row-detail-toggle",
-            [],
-            (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
+        var toggleBuilder = new TagBuilder("button");
+        toggleBuilder.Attributes.Add("type", "button");
+        toggleBuilder.Attributes.Add(
+            "aria-label",
+            all ? "Toggle all row details" : "Toggle row details"
         );
-        await new TableRowDetailToggleTagHelper(Options.Create(_iconOptions))
+        toggleBuilder.Attributes.Add("aria-expanded", expanded ? "true" : "false");
+        toggleBuilder.Attributes.Add("data-slot", "table-row-detail-toggle");
+        if (all)
         {
-            All = all,
-        }.ProcessAsync(context, toggleOutput);
-        toggleOutput.Attributes.SetAttribute("aria-expanded", expanded ? "true" : "false");
+            toggleBuilder.Attributes.Add("data-all", "true");
+        }
+        toggleBuilder.Attributes.Add(
+            "class",
+            JoinCssClasses(
+                ButtonRenderingHelper.GetCssClasses(ButtonVariant.Ghost, ButtonSize.IconSmall),
+                "sa-table-row-detail-toggle"
+            )
+        );
         if (controls is not null)
         {
-            toggleOutput.Attributes.SetAttribute("aria-controls", controls);
+            toggleBuilder.Attributes.Add("aria-controls", controls);
         }
 
         // An editing row keeps its toggle, hidden: the details indent is measured from the
         // toggle's column.
         if (hidden)
         {
-            toggleOutput.Attributes.SetAttribute("hidden", "hidden");
+            toggleBuilder.Attributes.Add("hidden", "hidden");
         }
+        toggleBuilder.InnerHtml.AppendHtml(
+            _iconOptions.RenderIcon(SemanticIconRole.RowDetailIndicator)
+        );
 
         var cellBuilder = new TagBuilder(tagName);
         cellBuilder.Attributes.Add("data-slot", slot);
         cellBuilder.Attributes.Add("class", cssClass);
         cellBuilder.Attributes.Add("style", "width: 1px");
-        cellBuilder.InnerHtml.AppendHtml(toggleOutput);
+        cellBuilder.InnerHtml.AppendHtml(toggleBuilder);
         return cellBuilder;
     }
 
-    private async Task<IHtmlContent> RenderCheckbox(
-        TagHelperContext context,
-        List<TagHelperAttribute> attributes
+    private TagBuilder RenderCheckbox(
+        string ariaLabel,
+        bool rowSelect,
+        string? value,
+        string? name
     )
     {
-        var checkboxOutput = new TagHelperOutput(
-            "sa-input",
-            new TagHelperAttributeList(attributes),
-            (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
-        );
-        var inputTagHelper = new InputTagHelper(_htmlGenerator, _iconOptions)
+        var inputBuilder = new TagBuilder("input") { TagRenderMode = TagRenderMode.StartTag };
+        inputBuilder.Attributes.Add("type", "checkbox");
+        if (rowSelect)
         {
-            ViewContext = ViewContext,
-        };
-        await inputTagHelper.ProcessAsync(context, checkboxOutput);
+            inputBuilder.Attributes.Add("data-row-select", "");
+        }
+        if (value is not null)
+        {
+            inputBuilder.Attributes.Add("value", value);
+        }
+        inputBuilder.Attributes.Add("aria-label", ariaLabel);
+        if (name is not null)
+        {
+            inputBuilder.Attributes.Add("name", name);
+        }
+        inputBuilder.Attributes.Add("data-slot", "input");
+        inputBuilder.Attributes.Add("class", "sa-checkbox");
 
-        return checkboxOutput;
+        var indicatorBuilder = new TagBuilder("span");
+        indicatorBuilder.Attributes.Add("class", "sa-checkbox-indicator");
+        indicatorBuilder.InnerHtml.AppendHtml(
+            _iconOptions.RenderIcon(
+                SemanticIconRole.CheckboxSelected,
+                ("class", "sa-checkbox-indicator-icon")
+            )
+        );
+
+        var wrapperBuilder = new TagBuilder("span");
+        wrapperBuilder.Attributes.Add("class", "sa-input-control-wrapper");
+        wrapperBuilder.InnerHtml.AppendHtml(inputBuilder);
+        wrapperBuilder.InnerHtml.AppendHtml(indicatorBuilder);
+        return wrapperBuilder;
     }
 }
