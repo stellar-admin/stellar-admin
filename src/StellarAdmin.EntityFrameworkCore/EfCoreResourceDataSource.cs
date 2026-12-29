@@ -1,14 +1,10 @@
-using System.Collections.Concurrent;
 using System.Linq.Expressions;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using StellarAdmin.Resources;
-using StellarAdmin.Resources.Editors;
 using StellarAdmin.Resources.Options;
 
 namespace StellarAdmin.EntityFrameworkCore;
@@ -25,9 +21,8 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     where TEntity : class
 {
     private static readonly EfCoreFormEntity SelfForm = EfCoreFormEntity.Self(typeof(TEntity));
-    private static readonly MethodInfo CreateParentMethod = typeof(EfCoreResourceDataSource<TEntity>)
-        .GetMethod(nameof(CreateParent), BindingFlags.NonPublic | BindingFlags.Static)!;
-    private static readonly ConditionalWeakTable<IEntityType, EntityTypeCache> EntityCaches = [];
+    private static readonly ConditionalWeakTable<IEntityType, LambdaExpression> KeySortExpressions =
+        [];
 
     private readonly ResourceOptions<TEntity> _resourceOptions = options.Value;
     private DbContext? _db;
@@ -396,7 +391,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         var resourceEvents = efCoreOptions.Value.Events.GetEvents(services);
         var submitted = (TEntity)form.GetEntity(model!);
         var entityType = Db.Model.FindEntityType(typeof(TEntity))!;
-        var copyPlan = GetCopyPlan(entityType, edit, form);
+        var copyPlan = EfCoreEntityFieldCopier<TEntity>.GetCopyPlan(entityType, edit, form);
         EfCoreSaveContext<TEntity, TModel>? context = null;
         ResourceOperationResult? failed;
         try
@@ -414,7 +409,13 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
                         return null;
                     }
 
-                    await CopyFieldsAsync(copyPlan, entity, submitted, ct);
+                    await EfCoreEntityFieldCopier<TEntity>.CopyFieldsAsync(
+                        Db,
+                        copyPlan,
+                        entity,
+                        submitted,
+                        ct
+                    );
                     form.SetEntity(model!, entity);
 
                     return new EfCoreSaveContext<TEntity, TModel>(Db, entity, model, services);
@@ -479,10 +480,16 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
     private IQueryable<TEntity> Arrange(IQueryable<TEntity> query, ResourceListRequest request)
     {
         var entityType = Db.Model.FindEntityType(typeof(TEntity))!;
-        var cache = GetEntityTypeCache(entityType);
-        query = ApplyDisplayIncludes(query, entityType, cache, request.Fields);
+        query = EfCoreIncludePlanner<TEntity>.ApplyDisplayIncludes(
+            query,
+            Db.Database,
+            entityType,
+            titles,
+            request.Fields,
+            CheckParameter
+        );
 
-        var key = cache.KeySortExpression;
+        var key = GetKeySortExpression(entityType);
 
         if (request.Sort is { } sort)
         {
@@ -542,24 +549,6 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
 
     private static TModel CreateModel<TModel>() => Activator.CreateInstance<TModel>();
 
-    private async Task CopyFieldsAsync(
-        CopyPlan plan,
-        TEntity target,
-        TEntity source,
-        CancellationToken cancellationToken
-    )
-    {
-        foreach (var copy in plan.ScalarCopiers)
-        {
-            copy(target, source);
-        }
-
-        foreach (var binder in plan.ManyToManyBinders)
-        {
-            await binder.CopyAsync(Db, target, source, cancellationToken);
-        }
-    }
-
     private async Task<bool> ExistsByKeyAsync(string id, CancellationToken cancellationToken)
     {
         if (!EfCoreResourceKey.TryCreatePredicate<TEntity>(Db, id, out var predicate))
@@ -595,7 +584,7 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         CancellationToken cancellationToken,
         bool noTracking = false,
         FindIncludeScope includeScope = FindIncludeScope.None,
-        IncludePlan? includePlan = null
+        EfCoreIncludePlan? includePlan = null
     )
     {
         if (!EfCoreResourceKey.TryCreatePredicate<TEntity>(Db, id, out var predicate))
@@ -627,14 +616,38 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
             includePlan
             ?? includeScope switch
             {
-                FindIncludeScope.Combined => GetFindIncludePlans(entityType).Combined,
-                FindIncludeScope.View => GetFindIncludePlans(entityType).View,
-                FindIncludeScope.Edit => GetFindIncludePlans(entityType).Edit,
+                FindIncludeScope.Combined => EfCoreIncludePlanner<TEntity>
+                    .GetFindIncludePlans(
+                        entityType,
+                        _resourceOptions,
+                        efCoreOptions.Value,
+                        references,
+                        titles
+                    )
+                    .Combined,
+                FindIncludeScope.View => EfCoreIncludePlanner<TEntity>
+                    .GetFindIncludePlans(
+                        entityType,
+                        _resourceOptions,
+                        efCoreOptions.Value,
+                        references,
+                        titles
+                    )
+                    .View,
+                FindIncludeScope.Edit => EfCoreIncludePlanner<TEntity>
+                    .GetFindIncludePlans(
+                        entityType,
+                        _resourceOptions,
+                        efCoreOptions.Value,
+                        references,
+                        titles
+                    )
+                    .Edit,
                 _ => null,
             };
         if (plan is { Paths.Length: > 0 })
         {
-            query = ApplyIncludePlan(query, plan);
+            query = EfCoreIncludePlanner<TEntity>.ApplyIncludePlan(query, Db.Database, plan);
         }
 
         return await query.SingleOrDefaultAsync(predicate, cancellationToken);
@@ -840,385 +853,16 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         return context.Model;
     }
 
-    private static EntityTypeCache GetEntityTypeCache(IEntityType entityType) =>
-        EntityCaches.GetValue(entityType, CreateEntityTypeCache);
+    private static LambdaExpression GetKeySortExpression(IEntityType entityType) =>
+        KeySortExpressions.GetValue(entityType, CreateKeySortExpression);
 
-    private static EntityTypeCache CreateEntityTypeCache(IEntityType entityType)
+    private static LambdaExpression CreateKeySortExpression(IEntityType entityType)
     {
         var parameter = Expression.Parameter(typeof(TEntity), "entity");
         var keyProperty = entityType.FindPrimaryKey()!.Properties.Single();
-        var keySort = Expression.Lambda(Expression.Property(parameter, keyProperty.Name), parameter);
 
-        return new(keySort);
+        return Expression.Lambda(Expression.Property(parameter, keyProperty.Name), parameter);
     }
-
-    private IQueryable<TEntity> ApplyDisplayIncludes(
-        IQueryable<TEntity> query,
-        IEntityType entityType,
-        EntityTypeCache cache,
-        IReadOnlyList<LambdaExpression> fields
-    )
-    {
-        if (fields.Count == 0)
-        {
-            return query;
-        }
-
-        var titleIncludes = cache.DisplayIncludesByTitles.GetValue(
-            titles,
-            static _ => new ConditionalWeakTable<LambdaExpression, IncludePathEntry[]>()
-        );
-
-        HashSet<string>? seen = null;
-        string? firstPath = null;
-        var collectionIncludes = 0;
-
-        foreach (var field in fields)
-        {
-            var checkedField = CheckParameter(field, nameof(ResourceListRequest.Fields));
-            if (!titleIncludes.TryGetValue(checkedField, out var entries))
-            {
-                entries = ComputeDisplayIncludeEntries(entityType, checkedField);
-                titleIncludes.AddOrUpdate(checkedField, entries);
-            }
-
-            foreach (var entry in entries)
-            {
-                if (firstPath is null)
-                {
-                    firstPath = entry.Path;
-                }
-                else if (seen is null)
-                {
-                    if (string.Equals(firstPath, entry.Path, StringComparison.Ordinal))
-                    {
-                        continue;
-                    }
-
-                    seen = new HashSet<string>(StringComparer.Ordinal) { firstPath, entry.Path };
-                }
-                else if (!seen.Add(entry.Path))
-                {
-                    continue;
-                }
-
-                query = query.Include(entry.Path);
-                if (entry.IsCollection)
-                {
-                    collectionIncludes++;
-                }
-            }
-        }
-
-        if (collectionIncludes > 1)
-        {
-            query = EfCorePersistenceHelpers.ApplySplitQueryIfRelational(query, Db.Database);
-        }
-
-        return query;
-    }
-
-    private IncludePathEntry[] ComputeDisplayIncludeEntries(
-        IEntityType entityType,
-        LambdaExpression expression
-    ) =>
-        FindDisplayIncludePaths(entityType, expression)
-            .Distinct(StringComparer.Ordinal)
-            .Select(path => new IncludePathEntry(
-                path,
-                EfCorePersistenceHelpers.ContainsCollectionNavigation(entityType, path)
-            ))
-            .ToArray();
-
-    private FindIncludePlans GetFindIncludePlans(IEntityType entityType)
-    {
-        var cache = GetEntityTypeCache(entityType);
-        if (cache.FindIncludePlans.TryGetValue(_resourceOptions, out var plans))
-        {
-            return plans;
-        }
-
-        plans = BuildFindIncludePlans(entityType);
-        cache.FindIncludePlans.AddOrUpdate(_resourceOptions, plans);
-
-        return plans;
-    }
-
-    private FindIncludePlans BuildFindIncludePlans(IEntityType entityType)
-    {
-        // A model that wraps the entity names its fields and reads its display fields through the entity's property
-        var edit = _resourceOptions.Edit;
-        var view = _resourceOptions.View;
-        var editEntity = EfCoreResourceOptions<TEntity>.Find(edit, efCoreOptions.Value.EditEntity);
-        var editFields = editEntity is null ? [] : edit!.Fields;
-        var lookupIncludes = editFields.SelectMany(field =>
-            (
-                field.Editor is LookupSelectEditor lookupSelect
-                    ? lookupSelect.Items
-                        ?? (
-                            lookupSelect.Resource is { } resource
-                                ? references.GetItems(resource)
-                                : null
-                        )
-                    : null
-            )
-                is IEfCoreLookupReference reference
-            && editEntity!.FindEntityFieldName(field) is { } fieldName
-                ? reference.FindIncludePaths(entityType, fieldName)
-                : []
-        );
-        var editDisplayExpressions = (
-            editEntity is null ? [] : edit!.DisplayFields.Concat(edit.Summary?.Fields ?? [])
-        )
-            .Select(field => editEntity!.FindEntityExpression(field.FieldExpression))
-            .OfType<LambdaExpression>();
-        var collections = editFields.Select(field =>
-            (field.Binder as IManyToManyFieldBinder)?.NavigationName
-        );
-        var viewDisplayExpressions = (
-            view?.ModelType == typeof(TEntity)
-                ? view.Fields.Concat(view.Summary?.Fields ?? [])
-                : []
-        )
-            .Select(field => field.FieldExpression)
-            .OfType<LambdaExpression>();
-
-        var viewPlan = CreateIncludePlan(
-            entityType,
-            viewDisplayExpressions.SelectMany(expression =>
-                FindDisplayIncludePaths(entityType, expression)
-            )
-        );
-        var editPlan = CreateIncludePlan(
-            entityType,
-            lookupIncludes
-                .Concat(collections)
-                .Concat(
-                    editDisplayExpressions.SelectMany(expression =>
-                        FindDisplayIncludePaths(entityType, expression)
-                    )
-                )
-        );
-        var combinedPlan =
-            viewPlan.Paths.Length == 0 ? editPlan
-            : editPlan.Paths.Length == 0 ? viewPlan
-            : CreateIncludePlan(entityType, viewPlan.Paths.Concat(editPlan.Paths));
-
-        return new(combinedPlan, viewPlan, editPlan);
-    }
-
-    private static IncludePlan CreateIncludePlan(
-        IEntityType entityType,
-        IEnumerable<string?> rawPaths
-    )
-    {
-        var paths = rawPaths.OfType<string>().Distinct(StringComparer.Ordinal).ToArray();
-        var collectionIncludes = 0;
-        foreach (var path in paths)
-        {
-            if (EfCorePersistenceHelpers.ContainsCollectionNavigation(entityType, path))
-            {
-                collectionIncludes++;
-            }
-        }
-
-        return new(paths, collectionIncludes > 1);
-    }
-
-    private IQueryable<TEntity> ApplyIncludePlan(IQueryable<TEntity> query, IncludePlan plan)
-    {
-        foreach (var path in plan.Paths)
-        {
-            query = query.Include(path);
-        }
-
-        if (plan.HasMultipleCollections)
-        {
-            query = EfCorePersistenceHelpers.ApplySplitQueryIfRelational(query, Db.Database);
-        }
-
-        return query;
-    }
-
-    private static CopyPlan GetCopyPlan(
-        IEntityType entityType,
-        ResourceEditOptions edit,
-        EfCoreFormEntity form
-    )
-    {
-        var cache = GetEntityTypeCache(entityType);
-        var byFormProperty = cache.CopyPlans.GetValue(
-            edit,
-            static _ => new ConcurrentDictionary<string, CopyPlan>(StringComparer.Ordinal)
-        );
-        var formKey = form.Property?.Name ?? string.Empty;
-
-        return byFormProperty.GetOrAdd(
-            formKey,
-            static (_, state) => BuildCopyPlan(state.entityType, state.edit, state.form),
-            (entityType, edit, form)
-        );
-    }
-
-    private static CopyPlan BuildCopyPlan(
-        IEntityType entityType,
-        ResourceEditOptions edit,
-        EfCoreFormEntity form
-    )
-    {
-        var scalarCopiers = new List<Action<TEntity, TEntity>>();
-        var manyToManyBinders = new List<IManyToManyFieldBinder>();
-
-        foreach (var field in edit.Fields)
-        {
-            if (form.FindEntityPath(field) is not { } properties)
-            {
-                continue;
-            }
-
-            if (field.Binder is IManyToManyFieldBinder binder)
-            {
-                manyToManyBinders.Add(binder);
-                continue;
-            }
-
-            var path =
-                properties.Count == 1
-                    ? properties[0].Name
-                    : string.Join('.', properties.Select(segment => segment.Name));
-            var leafProperty = EfCoreFormFieldMetadata.FindProperty(entityType, path)!.PropertyInfo!;
-            scalarCopiers.Add(CompileFieldCopier(properties, leafProperty, field.FieldName));
-        }
-
-        var manyToManyPaths = manyToManyBinders
-            .Select(binder => binder.NavigationName)
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
-
-        return new(
-            [.. scalarCopiers],
-            [.. manyToManyBinders],
-            manyToManyPaths.Length > 0 ? new(manyToManyPaths, manyToManyPaths.Length > 1) : null
-        );
-    }
-
-    private static Action<TEntity, TEntity> CompileFieldCopier(
-        IReadOnlyList<PropertyInfo> properties,
-        PropertyInfo leafProperty,
-        string fieldName
-    )
-    {
-        var targetParam = Expression.Parameter(typeof(TEntity), "target");
-        var sourceParam = Expression.Parameter(typeof(TEntity), "source");
-
-        if (properties.Count == 1)
-        {
-            var assign = Expression.Assign(
-                Expression.Property(targetParam, leafProperty),
-                Expression.Property(sourceParam, leafProperty)
-            );
-            return Expression.Lambda<Action<TEntity, TEntity>>(assign, targetParam, sourceParam)
-                .Compile();
-        }
-
-        var variables = new List<ParameterExpression>();
-        var statements = new List<Expression>();
-        var exitLabel = Expression.Label();
-
-        Expression currentTarget = targetParam;
-        Expression currentSource = sourceParam;
-
-        for (var i = 0; i < properties.Count - 1; i++)
-        {
-            var segment = properties[i];
-            var nextSource = Expression.Variable(segment.PropertyType, $"s{i}");
-            var nextTarget = Expression.Variable(segment.PropertyType, $"t{i}");
-            variables.Add(nextSource);
-            variables.Add(nextTarget);
-
-            statements.Add(
-                Expression.Assign(nextSource, Expression.Property(currentSource, segment))
-            );
-
-            if (!segment.PropertyType.IsValueType)
-            {
-                statements.Add(
-                    Expression.IfThen(
-                        Expression.Equal(nextSource, Expression.Constant(null, segment.PropertyType)),
-                        Expression.Return(exitLabel)
-                    )
-                );
-            }
-
-            statements.Add(
-                Expression.Assign(nextTarget, Expression.Property(currentTarget, segment))
-            );
-
-            if (!segment.PropertyType.IsValueType)
-            {
-                var ctor = segment.PropertyType.GetConstructor(Type.EmptyTypes);
-                Expression createParent =
-                    ctor is not null
-                        ? Expression.New(ctor)
-                        : Expression.Convert(
-                            Expression.Call(
-                                CreateParentMethod,
-                                Expression.Constant(segment.PropertyType),
-                                Expression.Constant(fieldName)
-                            ),
-                            segment.PropertyType
-                        );
-
-                statements.Add(
-                    Expression.IfThen(
-                        Expression.Equal(nextTarget, Expression.Constant(null, segment.PropertyType)),
-                        Expression.Block(
-                            Expression.Assign(nextTarget, createParent),
-                            Expression.Assign(
-                                Expression.Property(currentTarget, segment),
-                                nextTarget
-                            )
-                        )
-                    )
-                );
-            }
-
-            currentTarget = nextTarget;
-            currentSource = nextSource;
-        }
-
-        statements.Add(
-            Expression.Assign(
-                Expression.Property(currentTarget, leafProperty),
-                Expression.Property(currentSource, leafProperty)
-            )
-        );
-        statements.Add(Expression.Label(exitLabel));
-
-        var block = Expression.Block(variables, statements);
-        return Expression.Lambda<Action<TEntity, TEntity>>(block, targetParam, sourceParam)
-            .Compile();
-    }
-
-    private static object CreateParent(Type type, string fieldName) =>
-        Activator.CreateInstance(type)
-        ?? throw new InvalidOperationException(
-            $"{fieldName} has a null parent value on the stored entity and `{type.Name}` couldn't be created."
-        );
-
-    private IEnumerable<string> FindDisplayIncludePaths(
-        IEntityType entityType,
-        LambdaExpression expression
-    ) =>
-        EfCorePropertyPaths
-            .FindDisplayIncludePaths(entityType, expression)
-            .Concat(
-                EfCorePropertyPaths.FindTitleIncludePaths(
-                    entityType,
-                    expression,
-                    titles.FindIncludePaths
-                )
-            );
 
     private Task<(
         TState? State,
@@ -1240,41 +884,5 @@ internal sealed class EfCoreResourceDataSource<TEntity>(
         Combined,
         View,
         Edit,
-    }
-
-    private readonly record struct IncludePathEntry(string Path, bool IsCollection);
-
-    private sealed record IncludePlan(string[] Paths, bool HasMultipleCollections);
-
-    private sealed record FindIncludePlans(
-        IncludePlan Combined,
-        IncludePlan View,
-        IncludePlan Edit
-    );
-
-    private sealed record CopyPlan(
-        Action<TEntity, TEntity>[] ScalarCopiers,
-        IManyToManyFieldBinder[] ManyToManyBinders,
-        IncludePlan? ManyToManyIncludePlan
-    );
-
-    private sealed class EntityTypeCache(LambdaExpression keySortExpression)
-    {
-        public LambdaExpression KeySortExpression { get; } = keySortExpression;
-
-        public ConditionalWeakTable<
-            EfCoreResourceTitles,
-            ConditionalWeakTable<LambdaExpression, IncludePathEntry[]>
-        > DisplayIncludesByTitles { get; } = [];
-
-        public ConditionalWeakTable<
-            ResourceOptions<TEntity>,
-            FindIncludePlans
-        > FindIncludePlans { get; } = [];
-
-        public ConditionalWeakTable<
-            ResourceEditOptions,
-            ConcurrentDictionary<string, CopyPlan>
-        > CopyPlans { get; } = [];
     }
 }

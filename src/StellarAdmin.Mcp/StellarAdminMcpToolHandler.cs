@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -18,105 +17,6 @@ internal static class StellarAdminMcpToolHandler
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         WriteIndented = false,
-    };
-
-    private static readonly ToolAnnotations ReadOnlyAnnotations = new()
-    {
-        ReadOnlyHint = true,
-        DestructiveHint = false,
-        IdempotentHint = true,
-        OpenWorldHint = false,
-    };
-
-    private static readonly ToolAnnotations WriteAnnotations = new()
-    {
-        ReadOnlyHint = false,
-        DestructiveHint = false,
-        IdempotentHint = false,
-        OpenWorldHint = false,
-    };
-
-    private static readonly ToolAnnotations CancelAnnotations = new()
-    {
-        ReadOnlyHint = false,
-        DestructiveHint = false,
-        IdempotentHint = true,
-        OpenWorldHint = false,
-    };
-
-    private static readonly ToolAnnotations DestructiveAnnotations = new()
-    {
-        ReadOnlyHint = false,
-        DestructiveHint = true,
-        IdempotentHint = false,
-        OpenWorldHint = false,
-    };
-
-    private static readonly Tool ListResourcesTool = new()
-    {
-        Name = "list_resources",
-        Title = "List admin resources",
-        Description =
-            "Lists all StellarAdmin resources available to the current user, with their slugs, labels, descriptions, and capabilities. Call this first to discover which resources exist.",
-        Annotations = ReadOnlyAnnotations,
-        InputSchema = ToJsonElement(
-            new JsonObject
-            {
-                ["type"] = "object",
-                ["properties"] = new JsonObject(),
-                ["additionalProperties"] = false,
-            }
-        ),
-    };
-
-    private static readonly Tool GetChangeRequestTool = new()
-    {
-        Name = "get_change_request",
-        Title = "Get a staged change request",
-        Description =
-            "Checks the current status and review outcome of a staged change request returned by create_record, update_record, or delete_record. Change requests can only be approved or declined by a human reviewer in the admin panel.",
-        Annotations = ReadOnlyAnnotations,
-        InputSchema = ToJsonElement(
-            new JsonObject
-            {
-                ["type"] = "object",
-                ["properties"] = new JsonObject
-                {
-                    ["id"] = new JsonObject
-                    {
-                        ["type"] = "string",
-                        ["description"] = "The changeRequestId returned when the mutation was staged.",
-                    },
-                },
-                ["required"] = new JsonArray("id"),
-                ["additionalProperties"] = false,
-            }
-        ),
-    };
-
-    private static readonly Tool CancelChangeRequestTool = new()
-    {
-        Name = "cancel_change_request",
-        Title = "Cancel a pending change request",
-        Description =
-            "Cancels a pending staged change request before a human reviewer acts on it.",
-        Annotations = CancelAnnotations,
-        InputSchema = ToJsonElement(
-            new JsonObject
-            {
-                ["type"] = "object",
-                ["properties"] = new JsonObject
-                {
-                    ["id"] = new JsonObject
-                    {
-                        ["type"] = "string",
-                        ["description"] = "The changeRequestId of the pending change request to cancel.",
-                    },
-                },
-                ["required"] = new JsonArray("id"),
-                ["additionalProperties"] = false,
-            }
-        ),
     };
 
     internal static async ValueTask<ListToolsResult> ListToolsAsync(
@@ -146,158 +46,16 @@ internal static class StellarAdminMcpToolHandler
             .OrderBy(s => s, StringComparer.Ordinal)
             .ToArray();
 
-        var tools = new List<Tool>
+        return new ListToolsResult
         {
-            ListResourcesTool,
-            new()
-            {
-                Name = "describe_resource",
-                Title = "Describe an admin resource",
-                Description =
-                    "Returns the schema and capabilities for a single resource: fields (types, nullability, enum values, reference targets, filterable operators, sortable flags), named scopes, search support, paging limits, and writable create/update field schemas when enabled. Call this before filtering, sorting, or mutating a resource.",
-                Annotations = ReadOnlyAnnotations,
-                InputSchema = BuildResourceSchema(
-                    resourceSlugs,
-                    new JsonObject(),
-                    required: ["resource"]
-                ),
-            },
-            new()
-            {
-                Name = "list_records",
-                Title = "List and filter records",
-                Description =
-                    "Queries records for a resource with optional named scope, free-text search, flat AND-ed field filters, sorting, field projection, and pagination. Call describe_resource first to inspect valid scopes, filterable fields, operators, and sortable fields.",
-                Annotations = ReadOnlyAnnotations,
-                InputSchema = BuildListRecordsSchema(resourceSlugs),
-            },
-            new()
-            {
-                Name = "get_record",
-                Title = "Get a single record",
-                Description =
-                    "Fetches a single record by its resource slug and key, returning all configured MCP fields along with its record title and shallow { key, title } references.",
-                Annotations = ReadOnlyAnnotations,
-                InputSchema = BuildResourceSchema(
-                    resourceSlugs,
-                    new JsonObject
-                    {
-                        ["key"] = new JsonObject
-                        {
-                            ["type"] = "string",
-                            ["description"] = "The record's primary key as a string.",
-                        },
-                    },
-                    required: ["resource", "key"]
-                ),
-            },
+            Tools = McpToolSchemas.BuildTools(
+                resourceSlugs,
+                createSlugs,
+                updateSlugs,
+                deleteSlugs,
+                authorized.Any(a => a.Adapter.HasApprovals)
+            ),
         };
-
-        if (createSlugs.Length > 0)
-        {
-            tools.Add(
-                new()
-                {
-                    Name = "create_record",
-                    Title = "Create a record",
-                    Description =
-                        "Creates a new record on a resource that allows MCP creation. Call describe_resource first to inspect the allowed create fields, types, required properties, and whether approval or a reason is required. Operations requiring approval return status 'pending_approval' with a changeRequestId and reviewUrl.",
-                    Annotations = WriteAnnotations,
-                    InputSchema = BuildResourceSchema(
-                        createSlugs,
-                        new JsonObject
-                        {
-                            ["values"] = new JsonObject
-                            {
-                                ["type"] = "object",
-                                ["description"] = "Field name/value pairs to set on the new record (camelCase field names from describe_resource.create.fields).",
-                            },
-                            ["reason"] = new JsonObject
-                            {
-                                ["type"] = "string",
-                                ["description"] = "Optional explanation of why this record is being created. Required when describe_resource.create.requireReason is true.",
-                            },
-                        },
-                        required: ["resource", "values"]
-                    ),
-                }
-            );
-        }
-
-        if (updateSlugs.Length > 0)
-        {
-            tools.Add(
-                new()
-                {
-                    Name = "update_record",
-                    Title = "Update a record",
-                    Description =
-                        "Updates an existing record using patch semantics (only supplied allowlisted fields are modified). Call describe_resource first to inspect allowed update fields and whether approval or a reason is required. Operations requiring approval return status 'pending_approval' with a changeRequestId and reviewUrl.",
-                    Annotations = WriteAnnotations,
-                    InputSchema = BuildResourceSchema(
-                        updateSlugs,
-                        new JsonObject
-                        {
-                            ["key"] = new JsonObject
-                            {
-                                ["type"] = "string",
-                                ["description"] = "The record's primary key as a string.",
-                            },
-                            ["values"] = new JsonObject
-                            {
-                                ["type"] = "object",
-                                ["description"] = "Field name/value pairs to patch on the record (camelCase field names from describe_resource.update.fields).",
-                            },
-                            ["reason"] = new JsonObject
-                            {
-                                ["type"] = "string",
-                                ["description"] = "Optional explanation of why this update is being proposed. Required when describe_resource.update.requireReason is true.",
-                            },
-                        },
-                        required: ["resource", "key", "values"]
-                    ),
-                }
-            );
-        }
-
-        if (deleteSlugs.Length > 0)
-        {
-            tools.Add(
-                new()
-                {
-                    Name = "delete_record",
-                    Title = "Delete a record",
-                    Description =
-                        "Deletes a single record by its resource slug and key on a resource that explicitly allows MCP deletion. Operations requiring approval return status 'pending_approval' with a changeRequestId and reviewUrl.",
-                    Annotations = DestructiveAnnotations,
-                    InputSchema = BuildResourceSchema(
-                        deleteSlugs,
-                        new JsonObject
-                        {
-                            ["key"] = new JsonObject
-                            {
-                                ["type"] = "string",
-                                ["description"] = "The record's primary key as a string.",
-                            },
-                            ["reason"] = new JsonObject
-                            {
-                                ["type"] = "string",
-                                ["description"] = "Optional explanation of why this record is being deleted. Required when describe_resource.delete.requireReason is true.",
-                            },
-                        },
-                        required: ["resource", "key"]
-                    ),
-                }
-            );
-        }
-
-        if (authorized.Any(a => a.Adapter.HasApprovals))
-        {
-            tools.Add(GetChangeRequestTool);
-            tools.Add(CancelChangeRequestTool);
-        }
-
-        return new ListToolsResult { Tools = tools };
     }
 
     internal static async ValueTask<CallToolResult> CallToolAsync(
@@ -455,14 +213,14 @@ internal static class StellarAdminMcpToolHandler
             return ErrorResult(adapterOutcome.Error!);
         }
 
-        var scope = GetString(arguments, "scope");
-        var search = GetString(arguments, "search");
-        var page = GetInt(arguments, "page");
-        var pageSize = GetInt(arguments, "pageSize");
-        var fields = GetStringArray(arguments, "fields");
-        var sort = ParseSort(arguments);
+        var scope = McpToolArgumentParser.GetString(arguments, "scope");
+        var search = McpToolArgumentParser.GetString(arguments, "search");
+        var page = McpToolArgumentParser.GetInt(arguments, "page");
+        var pageSize = McpToolArgumentParser.GetInt(arguments, "pageSize");
+        var fields = McpToolArgumentParser.GetStringArray(arguments, "fields");
+        var sort = McpToolArgumentParser.ParseSort(arguments);
 
-        var filtersOutcome = ParseFilters(arguments);
+        var filtersOutcome = McpToolArgumentParser.ParseFilters(arguments);
         if (!filtersOutcome.IsSuccess)
         {
             return ErrorResult(filtersOutcome.Error!);
@@ -498,7 +256,7 @@ internal static class StellarAdminMcpToolHandler
             return ErrorResult(adapterOutcome.Error!);
         }
 
-        var key = GetString(arguments, "key");
+        var key = McpToolArgumentParser.GetString(arguments, "key");
         if (string.IsNullOrWhiteSpace(key))
         {
             return ErrorResult(
@@ -566,7 +324,7 @@ internal static class StellarAdminMcpToolHandler
             );
         }
 
-        var reason = GetString(arguments, "reason");
+        var reason = McpToolArgumentParser.GetString(arguments, "reason");
         var user = GetCurrentUser(services);
         var reviewBaseUrl = ResolveReviewBaseUrl(services);
 
@@ -625,7 +383,7 @@ internal static class StellarAdminMcpToolHandler
             );
         }
 
-        var key = GetString(arguments, "key");
+        var key = McpToolArgumentParser.GetString(arguments, "key");
         if (string.IsNullOrWhiteSpace(key))
         {
             return ErrorResult(
@@ -644,7 +402,7 @@ internal static class StellarAdminMcpToolHandler
             );
         }
 
-        var reason = GetString(arguments, "reason");
+        var reason = McpToolArgumentParser.GetString(arguments, "reason");
         var user = GetCurrentUser(services);
         var reviewBaseUrl = ResolveReviewBaseUrl(services);
 
@@ -704,7 +462,7 @@ internal static class StellarAdminMcpToolHandler
             );
         }
 
-        var key = GetString(arguments, "key");
+        var key = McpToolArgumentParser.GetString(arguments, "key");
         if (string.IsNullOrWhiteSpace(key))
         {
             return ErrorResult(
@@ -714,7 +472,7 @@ internal static class StellarAdminMcpToolHandler
             );
         }
 
-        var reason = GetString(arguments, "reason");
+        var reason = McpToolArgumentParser.GetString(arguments, "reason");
         var user = GetCurrentUser(services);
         var reviewBaseUrl = ResolveReviewBaseUrl(services);
 
@@ -735,7 +493,7 @@ internal static class StellarAdminMcpToolHandler
         CancellationToken cancellationToken
     )
     {
-        var id = GetString(arguments, "id");
+        var id = McpToolArgumentParser.GetString(arguments, "id");
         if (string.IsNullOrWhiteSpace(id))
         {
             return ErrorResult(
@@ -774,7 +532,7 @@ internal static class StellarAdminMcpToolHandler
         CancellationToken cancellationToken
     )
     {
-        var id = GetString(arguments, "id");
+        var id = McpToolArgumentParser.GetString(arguments, "id");
         if (string.IsNullOrWhiteSpace(id))
         {
             return ErrorResult(
@@ -989,7 +747,7 @@ internal static class StellarAdminMcpToolHandler
         CancellationToken cancellationToken
     )
     {
-        var resource = GetString(arguments, "resource");
+        var resource = McpToolArgumentParser.GetString(arguments, "resource");
         if (string.IsNullOrWhiteSpace(resource))
         {
             var authorized = await GetAuthorizedAdaptersAsync(services, cancellationToken);
@@ -1089,308 +847,6 @@ internal static class StellarAdminMcpToolHandler
         McpCapabilities Capabilities
     );
 
-    private static JsonElement BuildResourceSchema(
-        string[] resourceSlugs,
-        JsonObject extraProperties,
-        string[] required
-    )
-    {
-        var properties = new JsonObject { ["resource"] = BuildResourceProperty(resourceSlugs) };
-        foreach (var (key, value) in extraProperties)
-        {
-            properties[key] = value?.DeepClone();
-        }
-
-        var reqArray = new JsonArray();
-        foreach (var r in required)
-        {
-            reqArray.Add(r);
-        }
-
-        return ToJsonElement(
-            new JsonObject
-            {
-                ["type"] = "object",
-                ["properties"] = properties,
-                ["required"] = reqArray,
-                ["additionalProperties"] = false,
-            }
-        );
-    }
-
-    private static JsonElement BuildListRecordsSchema(string[] resourceSlugs)
-    {
-        var properties = new JsonObject
-        {
-            ["resource"] = BuildResourceProperty(resourceSlugs),
-            ["scope"] = new JsonObject
-            {
-                ["type"] = "string",
-                ["description"] = "Optional named scope key from describe_resource.",
-            },
-            ["search"] = new JsonObject
-            {
-                ["type"] = "string",
-                ["description"] = "Optional free-text search term (when search is enabled on the resource).",
-            },
-            ["filters"] = new JsonObject
-            {
-                ["type"] = "array",
-                ["description"] = "Optional list of field filters combined with logical AND.",
-                ["items"] = new JsonObject
-                {
-                    ["type"] = "object",
-                    ["properties"] = new JsonObject
-                    {
-                        ["field"] = new JsonObject
-                        {
-                            ["type"] = "string",
-                            ["description"] = "Filterable field name from describe_resource.",
-                        },
-                        ["op"] = new JsonObject
-                        {
-                            ["type"] = "string",
-                            ["enum"] = new JsonArray(
-                                "eq",
-                                "neq",
-                                "gt",
-                                "gte",
-                                "lt",
-                                "lte",
-                                "contains",
-                                "startsWith",
-                                "endsWith",
-                                "in",
-                                "isNull"
-                            ),
-                            ["description"] = "Comparison operator supported by the field.",
-                        },
-                        ["value"] = new JsonObject
-                        {
-                            ["description"] = "Value to compare against (or array of values for 'in', boolean for 'isNull').",
-                        },
-                    },
-                    ["required"] = new JsonArray("field", "op"),
-                    ["additionalProperties"] = false,
-                },
-            },
-            ["sort"] = new JsonObject
-            {
-                ["type"] = "object",
-                ["description"] = "Optional sort specification.",
-                ["properties"] = new JsonObject
-                {
-                    ["field"] = new JsonObject
-                    {
-                        ["type"] = "string",
-                        ["description"] = "Sortable field name from describe_resource.",
-                    },
-                    ["direction"] = new JsonObject
-                    {
-                        ["type"] = "string",
-                        ["enum"] = new JsonArray("asc", "desc"),
-                        ["description"] = "Sort direction (default 'asc').",
-                    },
-                },
-                ["required"] = new JsonArray("field"),
-                ["additionalProperties"] = false,
-            },
-            ["fields"] = new JsonObject
-            {
-                ["type"] = "array",
-                ["items"] = new JsonObject { ["type"] = "string" },
-                ["description"] = "Optional list of field names to include in each returned record.",
-            },
-            ["page"] = new JsonObject
-            {
-                ["type"] = "integer",
-                ["minimum"] = 1,
-                ["description"] = "1-based page number (default 1).",
-            },
-            ["pageSize"] = new JsonObject
-            {
-                ["type"] = "integer",
-                ["minimum"] = 1,
-                ["description"] = "Number of records per page (capped at the resource's maxPageSize).",
-            },
-        };
-
-        return ToJsonElement(
-            new JsonObject
-            {
-                ["type"] = "object",
-                ["properties"] = properties,
-                ["required"] = new JsonArray("resource"),
-                ["additionalProperties"] = false,
-            }
-        );
-    }
-
-    private static JsonObject BuildResourceProperty(string[] resourceSlugs)
-    {
-        var prop = new JsonObject
-        {
-            ["type"] = "string",
-            ["description"] = "The resource slug (from list_resources).",
-        };
-
-        if (resourceSlugs.Length > 0)
-        {
-            var enumArray = new JsonArray();
-            foreach (var slug in resourceSlugs)
-            {
-                enumArray.Add(slug);
-            }
-
-            prop["enum"] = enumArray;
-        }
-
-        return prop;
-    }
-
-    private static string? GetString(
-        IDictionary<string, JsonElement>? arguments,
-        string name
-    )
-    {
-        if (arguments is null || !arguments.TryGetValue(name, out var element))
-        {
-            return null;
-        }
-
-        return element.ValueKind switch
-        {
-            JsonValueKind.String => element.GetString(),
-            JsonValueKind.Number => element.GetRawText(),
-            _ => null,
-        };
-    }
-
-    private static int? GetInt(IDictionary<string, JsonElement>? arguments, string name)
-    {
-        if (arguments is null || !arguments.TryGetValue(name, out var element))
-        {
-            return null;
-        }
-
-        if (element.ValueKind == JsonValueKind.Number && element.TryGetInt32(out var value))
-        {
-            return value;
-        }
-
-        return null;
-    }
-
-    private static IReadOnlyList<string>? GetStringArray(
-        IDictionary<string, JsonElement>? arguments,
-        string name
-    )
-    {
-        if (
-            arguments is null
-            || !arguments.TryGetValue(name, out var element)
-            || element.ValueKind != JsonValueKind.Array
-        )
-        {
-            return null;
-        }
-
-        var list = new List<string>();
-        foreach (var item in element.EnumerateArray())
-        {
-            if (item.ValueKind == JsonValueKind.String && item.GetString() is { } s)
-            {
-                list.Add(s);
-            }
-        }
-
-        return list;
-    }
-
-    private static McpSortRequest? ParseSort(IDictionary<string, JsonElement>? arguments)
-    {
-        if (
-            arguments is null
-            || !arguments.TryGetValue("sort", out var element)
-            || element.ValueKind != JsonValueKind.Object
-        )
-        {
-            return null;
-        }
-
-        var field =
-            element.TryGetProperty("field", out var f) && f.ValueKind == JsonValueKind.String
-                ? f.GetString()
-                : null;
-        if (string.IsNullOrWhiteSpace(field))
-        {
-            return null;
-        }
-
-        var direction =
-            element.TryGetProperty("direction", out var d) && d.ValueKind == JsonValueKind.String
-                ? d.GetString()
-                : null;
-
-        return new(field, direction);
-    }
-
-    private static McpToolOutcome<IReadOnlyList<McpFilterCriterion>?> ParseFilters(
-        IDictionary<string, JsonElement>? arguments
-    )
-    {
-        if (
-            arguments is null
-            || !arguments.TryGetValue("filters", out var element)
-            || element.ValueKind == JsonValueKind.Null
-        )
-        {
-            return McpToolOutcome<IReadOnlyList<McpFilterCriterion>?>.Ok(null);
-        }
-
-        if (element.ValueKind != JsonValueKind.Array)
-        {
-            return McpToolOutcome<IReadOnlyList<McpFilterCriterion>?>.Fail(
-                "invalid_filters",
-                "The 'filters' argument must be an array of { field, op, value } objects."
-            );
-        }
-
-        var list = new List<McpFilterCriterion>();
-        foreach (var item in element.EnumerateArray())
-        {
-            if (item.ValueKind != JsonValueKind.Object)
-            {
-                return McpToolOutcome<IReadOnlyList<McpFilterCriterion>?>.Fail(
-                    "invalid_filters",
-                    "Each entry in 'filters' must be an object with 'field' and 'op'."
-                );
-            }
-
-            var field =
-                item.TryGetProperty("field", out var f) && f.ValueKind == JsonValueKind.String
-                    ? f.GetString()
-                    : null;
-            var op =
-                item.TryGetProperty("op", out var o) && o.ValueKind == JsonValueKind.String
-                    ? o.GetString()
-                    : null;
-
-            if (string.IsNullOrWhiteSpace(field) || string.IsNullOrWhiteSpace(op))
-            {
-                return McpToolOutcome<IReadOnlyList<McpFilterCriterion>?>.Fail(
-                    "invalid_filters",
-                    "Each entry in 'filters' requires non-empty string properties 'field' and 'op'."
-                );
-            }
-
-            JsonElement? value = item.TryGetProperty("value", out var v) ? v.Clone() : null;
-            list.Add(new(field, op, value));
-        }
-
-        return McpToolOutcome<IReadOnlyList<McpFilterCriterion>?>.Ok(list);
-    }
-
     private static CallToolResult SuccessResult(object payload) =>
         new()
         {
@@ -1413,7 +869,4 @@ internal static class StellarAdminMcpToolHandler
 
     private static CallToolResult ErrorResult(string code, string message, string? hint = null) =>
         ErrorResult(new McpError(code, message, hint));
-
-    private static JsonElement ToJsonElement(JsonNode node) =>
-        JsonSerializer.SerializeToElement(node);
 }
