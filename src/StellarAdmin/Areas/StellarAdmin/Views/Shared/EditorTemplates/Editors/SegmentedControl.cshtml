@@ -3,7 +3,7 @@
 @* While a field its choices depend on has no value, the group shows why in place of its choices *@
 @if (WaitingText is { } waitingText)
 {
-    <partial name="_WaitingChoiceGroup" model="new WaitingChoiceGroupViewModel(Html.IdForModel(), Html.NameForModel(), Title ?? ViewData.ModelMetadata.GetDisplayName(), Description ?? ViewData.ModelMetadata.Description, waitingText, ViewData.ModelMetadata.ElementMetadata is not null)" />
+    <partial name="_WaitingChoiceGroup" model="new WaitingChoiceGroupViewModel(Html.IdForModel(), Html.NameForModel(), Title ?? ViewData.ModelMetadata.GetDisplayName(), Description ?? ViewData.ModelMetadata.Description, waitingText, ViewData.ModelMetadata.ElementMetadata is not null, IsLabelHidden)" />
     return;
 }
 
@@ -12,7 +12,7 @@
     var emptySelected = ChoiceSelection.SelectsEmptyChoice(Model, ViewData.ModelState[Html.NameForModel()]);
 }
 
-<sa-segmented-control class-names="@EditorClassNamesMapper.ForSegmentedControl(Editor)" asp-for="@Model"
+<sa-segmented-control class-names="@EditorClassNamesMapper.ForSegmentedControl(Editor, IsLabelHidden)" asp-for="@Model"
                       label="@Title" description="@Description" readonly="@IsReadOnly" disabled="@IsDisabled">
     @foreach (var choice in choices)
     {

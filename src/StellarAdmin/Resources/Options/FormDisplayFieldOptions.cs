@@ -44,6 +44,15 @@ public sealed class FormDisplayFieldOptions : FormItemOptions
     public string? FieldName { get; }
 
     /// <summary>
+    ///     Gets a value that indicates whether the field's label is visually hidden.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if the label is visually hidden while remaining available to
+    ///     screen readers; otherwise, <see langword="false" />.
+    /// </value>
+    public bool IsLabelHidden { get; internal set; }
+
+    /// <summary>
     ///     Gets whether the label appears above or beside the value.
     /// </summary>
     /// <value>

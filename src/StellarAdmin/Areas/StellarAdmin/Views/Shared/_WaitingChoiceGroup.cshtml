@@ -1,7 +1,7 @@
 @model WaitingChoiceGroupViewModel
 
 <sa-field>
-    <sa-field-label id="@($"{Model.Id}-label")">@Model.Label</sa-field-label>
+    <sa-field-label class="@(Model.IsLabelHidden ? "sr-only" : null)" id="@($"{Model.Id}-label")">@Model.Label</sa-field-label>
     @if (Model.Multiple)
     {
         <input type="hidden" name="@($"__sa_collection.{Model.Name}")" value="true" />

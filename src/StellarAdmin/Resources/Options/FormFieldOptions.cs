@@ -52,6 +52,15 @@ public sealed class FormFieldOptions : FormItemOptions
     public bool IsDisabled { get; internal set; }
 
     /// <summary>
+    ///     Gets a value that indicates whether the field's label is visually hidden.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if the label is visually hidden while remaining available to
+    ///     screen readers and validation messages; otherwise, <see langword="false" />.
+    /// </value>
+    public bool IsLabelHidden { get; internal set; }
+
+    /// <summary>
     ///     Gets the properties that <see cref="FieldExpression" /> selects, in order.
     /// </summary>
     public IReadOnlyList<PropertyInfo> PropertyPath { get; }

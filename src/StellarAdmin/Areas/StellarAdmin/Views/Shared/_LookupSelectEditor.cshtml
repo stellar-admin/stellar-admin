@@ -6,7 +6,7 @@
 @{
     var compact = ViewData["__sa_lookup_compact"] is true;
     var multiple = ViewData.ModelMetadata.ElementMetadata is not null;
-    var classes = compact ? null : EditorClassNamesMapper.ForLookupSelect(Editor);
+    var classes = compact ? null : EditorClassNamesMapper.ForLookupSelect(Editor, IsLabelHidden);
     var label = Title ?? ViewData.ModelMetadata.GetDisplayName();
     var labels = LabelOptions.Value;
     var labelContext = new LookupLabelContext(label, Editor.MinimumSearchLength, null);

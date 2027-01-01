@@ -11,5 +11,5 @@
 {
     <input type="hidden" name="@Html.NameForModel()" value="" />
 }
-<sa-native-select class-names="@EditorClassNamesMapper.ForNativeSelect(Editor)" asp-for="@Model" asp-items="@items"
+<sa-native-select class-names="@EditorClassNamesMapper.ForNativeSelect(Editor, IsLabelHidden)" asp-for="@Model" asp-items="@items"
                   label="@Title" description="@Description" readonly="@IsReadOnly" disabled="@(IsDisabled || waiting)" />

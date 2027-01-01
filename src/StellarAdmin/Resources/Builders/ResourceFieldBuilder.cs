@@ -246,6 +246,22 @@ public sealed class ResourceFieldBuilder<TResource, TValue>
     }
 
     /// <summary>
+    ///     Hides the field's label visually.
+    /// </summary>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <remarks>
+    ///     The label remains available to screen readers and validation messages. Checkbox and
+    ///     toggle editors ignore this setting and report a configuration problem because their
+    ///     label captions the control.
+    /// </remarks>
+    public ResourceFieldBuilder<TResource, TValue> HideLabel()
+    {
+        _configuration.Add(options => options.IsLabelHidden = true);
+
+        return this;
+    }
+
+    /// <summary>
     ///     Makes the field read-only.
     /// </summary>
     /// <returns>The builder, so that calls can be chained.</returns>

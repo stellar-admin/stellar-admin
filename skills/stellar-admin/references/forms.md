@@ -31,6 +31,7 @@ resource.AllowCreate(create => create.Fields(fields =>
 - A field selects a settable property of the model (or of a wrapped entity or EF Core owned/complex type). An EF Core many-to-many navigation is the exception: it needs no setter ([relationships](relationships.md#many-to-many-with-lookupselecteditor)). Paths through reference navigations to other entities (`b => b.Customer.Name`) are only for display fields.
 - The editor comes from the property's type and data annotations unless an editor method such as `UseTextareaEditor()` chooses one ([editors](editors.md)).
 - Label: `field.Title`, else `[Display(Name)]`, else the property name split into words (`DepartureDate` reads "Departure Date"), as index headers show it.
+- Call `HideLabel()` to hide the label visually while keeping it for screen readers and validation messages (useful inside a titled section). Checkbox and toggle editors (including default non-nullable `bool` fields) ignore `HideLabel()` and log a configuration problem.
 - Validation and binding messages name a field by its label, `Title` included ("The Departure Date field is required.").
 - Help text: `field.Description`, else `[Display(Description)]`.
 - `fields.Add(selector)` returns the field builder, and `fields.Add(selector, field => ...)` returns the fields builder. `fields.Clear()` removes earlier fields.

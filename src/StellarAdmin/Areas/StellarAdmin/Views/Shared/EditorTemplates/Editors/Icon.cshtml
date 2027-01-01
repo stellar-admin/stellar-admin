@@ -8,7 +8,7 @@
     var iconsUrl = icons is null ? Url.Action("Icons", "Home", new { id = (string?)null, v = Catalog.Version }) : null;
 }
 
-<sa-icon-picker class-names="@EditorClassNamesMapper.ForIconPicker(Editor)" asp-for="@Model" layout="Editor.ResolveLayout()" icons-url="@iconsUrl"
+<sa-icon-picker class-names="@EditorClassNamesMapper.ForIconPicker(Editor, hideLabel: IsLabelHidden)" asp-for="@Model" layout="Editor.ResolveLayout()" icons-url="@iconsUrl"
                 readonly="@IsReadOnly" disabled="@IsDisabled" label="@Title" description="@Description">
     @foreach (var icon in icons ?? [])
     {

@@ -13,7 +13,8 @@ public abstract class FieldEditorView<TEditor> : RazorPage<object?>
 {
     private static readonly Lazy<TEditor> DefaultEditor = new(
         // The built-in editors that take items have no public constructor
-        static () => (TEditor)Activator.CreateInstance(typeof(TEditor), nonPublic: true)!
+        static () =>
+            (TEditor)Activator.CreateInstance(typeof(TEditor), nonPublic: true)!
     );
 
     /// <summary>
@@ -65,6 +66,15 @@ public abstract class FieldEditorView<TEditor> : RazorPage<object?>
     ///     Render a disabled field's editor with <c>disabled</c>, so it doesn't post.
     /// </remarks>
     public bool IsDisabled => Field?.IsDisabled == true;
+
+    /// <summary>
+    ///     Gets a value that indicates whether the field's label is visually hidden.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if the label is visually hidden; otherwise,
+    ///     <see langword="false" />.
+    /// </value>
+    public bool IsLabelHidden => Field?.IsLabelHidden == true;
 
     /// <summary>
     ///     Gets a value that indicates whether the field is read-only.

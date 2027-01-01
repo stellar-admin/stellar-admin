@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using StellarAdmin.Diagnostics;
 using StellarAdmin.Resources.Editors;
 
@@ -26,32 +27,42 @@ internal static class EditorCheck
                 RepairRadioClassNames(options, form, field, radio);
             }
 
-            if (FindProblem(field) is not var (reason, fix))
+            if (FindProblem(field) is var (reason, fix))
             {
-                continue;
-            }
+                if (field.Binder is { ValueType: null })
+                {
+                    FormItems.Remove(formOptions!, field);
+                    options.Report(
+                        ConfigurationProblemKind.UnsuitableEditor,
+                        $"The `{field.FieldName}` field isn't on the {form} form because {reason}.",
+                        fix,
+                        field.Source
+                    );
+                    continue;
+                }
 
-            if (field.Binder is { ValueType: null })
-            {
-                FormItems.Remove(formOptions!, field);
+                var editor = field.Editor!.TypeName;
+                field.Editor = null;
+                field.HandlerType = null;
                 options.Report(
                     ConfigurationProblemKind.UnsuitableEditor,
-                    $"The `{field.FieldName}` field isn't on the {form} form because {reason}.",
+                    $"The `{field.FieldName}` field on the {form} form uses its property's default editor instead of `{editor}` because {reason}.",
                     fix,
                     field.Source
                 );
-                continue;
             }
 
-            var editor = field.Editor!.TypeName;
-            field.Editor = null;
-            field.HandlerType = null;
-            options.Report(
-                ConfigurationProblemKind.UnsuitableEditor,
-                $"The `{field.FieldName}` field on the {form} form uses its property's default editor instead of `{editor}` because {reason}.",
-                fix,
-                field.Source
-            );
+            if (field.IsLabelHidden && IsInlineLabelEditor(field))
+            {
+                var editorName = field.Editor?.TypeName ?? nameof(CheckboxEditor);
+                field.IsLabelHidden = false;
+                options.Report(
+                    ConfigurationProblemKind.LabelCannotBeHidden,
+                    $"The `{field.FieldName}` field on the {form} form keeps its label because `{editorName}` uses it as its inline caption.",
+                    "Remove `HideLabel()` from the field, or use a different editor.",
+                    field.Source
+                );
+            }
         }
     }
 
@@ -225,6 +236,26 @@ internal static class EditorCheck
 
         return valueType == typeof(bool)
             || valueType.IsEnum && !valueType.IsDefined(typeof(FlagsAttribute), inherit: false);
+    }
+
+    // A checkbox or toggle's label captions the control beside it, so hiding it leaves an unlabelled control
+    private static bool IsInlineLabelEditor(FormFieldOptions field)
+    {
+        if (field.Editor is CheckboxEditor or ToggleEditor)
+        {
+            return true;
+        }
+
+        if (field.Editor is not null)
+        {
+            return false;
+        }
+
+        var property = field.PropertyPath[^1];
+        var propertyType = field.Binder?.ValueType ?? property.PropertyType;
+
+        return propertyType == typeof(bool)
+            && !property.IsDefined(typeof(UIHintAttribute), inherit: true);
     }
 
     // A radio group has no outer content element and no error element per option

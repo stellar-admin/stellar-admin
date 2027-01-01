@@ -12,6 +12,7 @@ StellarAdmin.Areas.StellarAdmin.FieldEditorView<TEditor>.EditorData.get -> objec
 StellarAdmin.Areas.StellarAdmin.FieldEditorView<TEditor>.Field.get -> StellarAdmin.Areas.StellarAdmin.FormFieldProperties?
 StellarAdmin.Areas.StellarAdmin.FieldEditorView<TEditor>.FieldEditorView() -> void
 StellarAdmin.Areas.StellarAdmin.FieldEditorView<TEditor>.IsDisabled.get -> bool
+StellarAdmin.Areas.StellarAdmin.FieldEditorView<TEditor>.IsLabelHidden.get -> bool
 StellarAdmin.Areas.StellarAdmin.FieldEditorView<TEditor>.IsReadOnly.get -> bool
 StellarAdmin.Areas.StellarAdmin.FieldEditorView<TEditor>.Title.get -> string?
 StellarAdmin.Areas.StellarAdmin.FormFieldProperties
@@ -28,6 +29,8 @@ StellarAdmin.Areas.StellarAdmin.FormFieldProperties.FieldName.init -> void
 StellarAdmin.Areas.StellarAdmin.FormFieldProperties.FormFieldProperties() -> void
 StellarAdmin.Areas.StellarAdmin.FormFieldProperties.IsDisabled.get -> bool
 StellarAdmin.Areas.StellarAdmin.FormFieldProperties.IsDisabled.init -> void
+StellarAdmin.Areas.StellarAdmin.FormFieldProperties.IsLabelHidden.get -> bool
+StellarAdmin.Areas.StellarAdmin.FormFieldProperties.IsLabelHidden.init -> void
 StellarAdmin.Areas.StellarAdmin.FormFieldProperties.IsReadOnly.get -> bool
 StellarAdmin.Areas.StellarAdmin.FormFieldProperties.IsReadOnly.init -> void
 StellarAdmin.Areas.StellarAdmin.FormFieldProperties.Title.get -> string!
@@ -511,6 +514,7 @@ StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder.ColumnSpanFull() -> 
 StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder.ColumnStart(System.Action<StellarAdmin.Resources.Builders.ColumnStartBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder!
 StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder.ColumnStart(int start) -> StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder!
 StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder.EmptyText.set -> void
+StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder.HideLabel() -> StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder!
 StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder.Orientation.set -> void
 StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder.Title.set -> void
 StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder.UseBuiltInRendering() -> StellarAdmin.Resources.Builders.ResourceDisplayFieldBuilder!
@@ -541,6 +545,7 @@ StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.DependsO
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.Description.set -> void
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.Disabled() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.HasConversion<TConverted>(System.Func<TValue, TConverted>! convert, System.Func<TConverted, TValue>! convertBack) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
+StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.HideLabel() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.ReadOnly() -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.ReadOnly(System.Func<TResource, bool>! predicate) -> StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>!
 StellarAdmin.Resources.Builders.ResourceFieldBuilder<TResource, TValue>.Title.set -> void
@@ -1567,6 +1572,7 @@ StellarAdmin.Resources.Options.FormDisplayFieldOptions.Display.get -> StellarAdm
 StellarAdmin.Resources.Options.FormDisplayFieldOptions.EmptyText.get -> string?
 StellarAdmin.Resources.Options.FormDisplayFieldOptions.FieldExpression.get -> System.Linq.Expressions.LambdaExpression!
 StellarAdmin.Resources.Options.FormDisplayFieldOptions.FieldName.get -> string?
+StellarAdmin.Resources.Options.FormDisplayFieldOptions.IsLabelHidden.get -> bool
 StellarAdmin.Resources.Options.FormDisplayFieldOptions.Orientation.get -> StellarAdmin.UI.DisplayFieldOrientation?
 StellarAdmin.Resources.Options.FormDisplayFieldOptions.PropertyPath.get -> System.Collections.Generic.IReadOnlyList<System.Reflection.PropertyInfo!>!
 StellarAdmin.Resources.Options.FormDisplayFieldOptions.Title.get -> string?
@@ -1576,6 +1582,7 @@ StellarAdmin.Resources.Options.FormFieldOptions.Editor.get -> StellarAdmin.Resou
 StellarAdmin.Resources.Options.FormFieldOptions.FieldExpression.get -> System.Linq.Expressions.LambdaExpression!
 StellarAdmin.Resources.Options.FormFieldOptions.FieldName.get -> string!
 StellarAdmin.Resources.Options.FormFieldOptions.IsDisabled.get -> bool
+StellarAdmin.Resources.Options.FormFieldOptions.IsLabelHidden.get -> bool
 StellarAdmin.Resources.Options.FormFieldOptions.IsReadOnly(object! model) -> bool
 StellarAdmin.Resources.Options.FormFieldOptions.PropertyPath.get -> System.Collections.Generic.IReadOnlyList<System.Reflection.PropertyInfo!>!
 StellarAdmin.Resources.Options.FormFieldOptions.Title.get -> string?

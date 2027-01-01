@@ -65,6 +65,7 @@ internal enum ConfigurationProblemKind
     ReferenceFilterIgnored = 1065,
     InferredEditorUnavailable = 1066,
     RowLinkUnavailable = 1067,
+    LabelCannotBeHidden = 1068,
 
     WordmarkWithSubtitle = 1070,
     InvalidLink = 1071,

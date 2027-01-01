@@ -39,6 +39,15 @@ public sealed record FormFieldProperties
     public bool IsDisabled { get; init; }
 
     /// <summary>
+    ///     Gets a value that indicates whether the field's label is visually hidden.
+    /// </summary>
+    /// <value>
+    ///     <see langword="true" /> if the label is visually hidden; otherwise,
+    ///     <see langword="false" />.
+    /// </value>
+    public bool IsLabelHidden { get; init; }
+
+    /// <summary>
     ///     Gets a value that indicates whether the field is configured as read-only for the record.
     /// </summary>
     /// <value>

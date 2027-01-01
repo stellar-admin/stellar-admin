@@ -7,6 +7,6 @@
     var uploadUrl = canUpload ? Url.Action("UploadImage", new { id = (string?)null, form, field = Field!.FieldName }) : null;
 }
 
-<sa-rich-text-editor class-names="@EditorClassNamesMapper.ForRichTextEditor(Editor)" asp-for="@Model" rows="@Editor.Rows"
+<sa-rich-text-editor class-names="@EditorClassNamesMapper.ForRichTextEditor(Editor, IsLabelHidden)" asp-for="@Model" rows="@Editor.Rows"
                      placeholder="@Editor.Placeholder" upload-url="@uploadUrl" accept="@string.Join(',', Editor.AcceptedTypes)"
                      max-file-size="Editor.MaxFileSize" readonly="IsReadOnly" disabled="IsDisabled" label="@Title" description="@Description" />

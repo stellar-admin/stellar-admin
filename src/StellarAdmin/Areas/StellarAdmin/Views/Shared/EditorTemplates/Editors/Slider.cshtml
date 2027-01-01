@@ -3,6 +3,7 @@
 @{
     var attributes = Editor.ResolveAttributes(ViewData.ModelMetadata);
     var classes = Editor.ClassNames;
+    var labelClass = EditorClassNamesMapper.LabelClass(classes.Label, IsLabelHidden);
 
     // The value sits beside the label inside the slider, so the field parts are composed here
     var id = Html.IdForModel();
@@ -15,17 +16,17 @@
 <sa-field class="@classes.Root">
     @if (!Editor.ShowValue)
     {
-        <sa-field-label class="@classes.Label" id="@labelId" asp-for="@Model">@Title</sa-field-label>
+        <sa-field-label class="@labelClass" id="@labelId" asp-for="@Model">@Title</sa-field-label>
     }
 
-    <sa-slider class-names="@EditorClassNamesMapper.ForSlider(Editor)" asp-for="@Model" min="@attributes.Min" max="@attributes.Max" step="@attributes.Step"
+    <sa-slider class-names="@EditorClassNamesMapper.ForSlider(Editor, IsLabelHidden)" asp-for="@Model" min="@attributes.Min" max="@attributes.Max" step="@attributes.Step"
                readonly="@IsReadOnly" disabled="@IsDisabled" aria-labelledby="@labelId"
                aria-describedby="@(descriptionId is null ? errorId : $"{descriptionId} {errorId}")">
         @* The value is part of the slider, so the label beside it is too *@
         @if (Editor.ShowValue)
         {
             <div class="sa-slider-header">
-                <sa-field-label class="@classes.Label" id="@labelId" asp-for="@Model">@Title</sa-field-label>
+                <sa-field-label class="@labelClass" id="@labelId" asp-for="@Model">@Title</sa-field-label>
                 <sa-slider-value class="@classes.Value" />
             </div>
         }

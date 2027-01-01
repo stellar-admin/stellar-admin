@@ -8,5 +8,6 @@ internal sealed record WaitingChoiceGroupViewModel(
     string Label,
     string? Description,
     string Text,
-    bool Multiple
+    bool Multiple,
+    bool IsLabelHidden = false
 );

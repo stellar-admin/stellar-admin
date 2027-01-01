@@ -190,6 +190,7 @@ internal static class FieldEditorRenderer
             FieldName = field.FieldName,
             IsBound = field.Binder is { RequiresSetter: false },
             IsDisabled = field.IsDisabled,
+            IsLabelHidden = field.IsLabelHidden,
             IsReadOnly = field.IsReadOnly(model),
             Title = FieldLabels.Get(field, services, metadataProvider),
             WaitingText = waitingText,

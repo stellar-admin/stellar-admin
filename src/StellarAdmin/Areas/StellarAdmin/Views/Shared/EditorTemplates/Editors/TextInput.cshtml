@@ -2,7 +2,7 @@
 
 @{
     var attributes = Editor.ResolveAttributes(ViewData.ModelMetadata);
-    var classes = EditorClassNamesMapper.ForInput(Editor);
+    var classes = EditorClassNamesMapper.ForInput(Editor, IsLabelHidden);
 }
 
 @if (Editor.Prefix is null && Editor.Suffix is null)

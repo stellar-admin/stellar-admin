@@ -436,6 +436,79 @@ public class EditorCheckTests
         await Assert.That(problem.Message).Contains("its key items' values are `Int32`");
     }
 
+    [Test]
+    public async Task Run_WithHideLabelOnCheckboxEditor_ClearsHideLabelAndReportsProblem()
+    {
+        // Arrange
+        using var provider = CreateProvider(fields =>
+            fields.Add(tour => tour.Featured).UseCheckboxEditor().HideLabel()
+        );
+
+        // Act
+        var options = GetOptions(provider);
+
+        // Assert
+        var problem = options.Problems.Single();
+        await Assert.That(options.Create!.Fields.Single().IsLabelHidden).IsFalse();
+        await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.LabelCannotBeHidden);
+        await Assert.That(problem.Message).Contains("`CheckboxEditor`");
+    }
+
+    [Test]
+    public async Task Run_WithHideLabelOnToggleEditor_ClearsHideLabelAndReportsProblem()
+    {
+        // Arrange
+        using var provider = CreateProvider(fields =>
+            fields.Add(tour => tour.Featured).UseToggleEditor().HideLabel()
+        );
+
+        // Act
+        var options = GetOptions(provider);
+
+        // Assert
+        var problem = options.Problems.Single();
+        await Assert.That(options.Create!.Fields.Single().IsLabelHidden).IsFalse();
+        await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.LabelCannotBeHidden);
+        await Assert.That(problem.Message).Contains("`ToggleEditor`");
+    }
+
+    [Test]
+    public async Task Run_WithHideLabelOnDefaultBooleanField_ClearsHideLabelAndReportsProblem()
+    {
+        // Arrange
+        using var provider = CreateProvider(fields =>
+            fields.Add(tour => tour.Featured).HideLabel()
+        );
+
+        // Act
+        var options = GetOptions(provider);
+
+        // Assert
+        var problem = options.Problems.Single();
+        await Assert.That(options.Create!.Fields.Single().IsLabelHidden).IsFalse();
+        await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.LabelCannotBeHidden);
+        await Assert.That(problem.Message).Contains("`CheckboxEditor`");
+    }
+
+    [Test]
+    public async Task Run_WithHideLabelOnOtherEditors_KeepsHideLabelAndReportsNothing()
+    {
+        // Arrange
+        using var provider = CreateProvider(fields =>
+        {
+            fields.Add(tour => tour.Airport).HideLabel();
+            fields.Add(tour => tour.Guided).HideLabel();
+            fields.Add(tour => tour.Featured).UseSelectEditor().HideLabel();
+        });
+
+        // Act
+        var options = GetOptions(provider);
+
+        // Assert
+        await Assert.That(options.Problems).IsEmpty();
+        await Assert.That(options.Create!.Fields.All(field => field.IsLabelHidden)).IsTrue();
+    }
+
     private static ServiceProvider CreateProvider(Action<ResourceFieldsBuilder<Tour>> fields)
     {
         var services = new ServiceCollection();

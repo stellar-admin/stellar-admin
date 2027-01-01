@@ -28,7 +28,8 @@
             {
                 using (var scope = BeginField(displayField))
                 {
-                    <sa-display-field asp-for="@Model" label="@scope.Label" empty-text="@displayField.EmptyText" template="@scope.TemplateName" template-renders-empty="@scope.TemplateRendersEmpty"
+                    <sa-display-field class="@(displayField.IsLabelHidden ? "sa-display-field-label-hidden" : null)"
+                                      asp-for="@Model" label="@scope.Label" empty-text="@displayField.EmptyText" template="@scope.TemplateName" template-renders-empty="@scope.TemplateRendersEmpty"
                                       orientation="@(displayField.Orientation ?? displayOrientation)" />
                 }
             }

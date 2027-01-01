@@ -2,7 +2,7 @@
 
 @{
     var multiple = ViewData.ModelMetadata.ElementMetadata is not null;
-    var classes = EditorClassNamesMapper.ForSelect(Editor);
+    var classes = EditorClassNamesMapper.ForSelect(Editor, IsLabelHidden);
 }
 
 @* While a field its choices depend on has no value, the select is disabled and shows why. A disabled

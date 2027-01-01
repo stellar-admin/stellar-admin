@@ -149,6 +149,21 @@ public sealed class ResourceDisplayFieldBuilder
     }
 
     /// <summary>
+    ///     Hides the field's label visually.
+    /// </summary>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <remarks>
+    ///     The label remains available to screen readers, and a computed field still uses its
+    ///     <see cref="Title" /> to identify the field.
+    /// </remarks>
+    public ResourceDisplayFieldBuilder HideLabel()
+    {
+        _configuration.Add(options => options.IsLabelHidden = true);
+
+        return this;
+    }
+
+    /// <summary>
     ///     Renders the field with a display and configures it.
     /// </summary>
     /// <typeparam name="TDisplay">The type of the display.</typeparam>

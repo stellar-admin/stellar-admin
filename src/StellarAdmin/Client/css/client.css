@@ -474,6 +474,26 @@
     }
   }
 
+  /* A display field with a hidden label keeps its dt/label element for valid dl markup and screen
+     readers, and collapses horizontal fields to a single full-width value column. */
+  .sa-field.sa-display-field.sa-display-field-label-hidden {
+    & > .sa-display-field-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
+
+    &[data-orientation="horizontal"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   /* Toggle group editors wrap their separate toggles, and chips take the theme's chip radius, with a check that
        shows while on. Their avatars, images and codes follow the chip's shape, inset by the toggle's padding. */
   .sa-toggle-group.sa-toggle-group-wrap {

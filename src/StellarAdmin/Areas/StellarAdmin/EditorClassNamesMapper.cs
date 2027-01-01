@@ -6,7 +6,10 @@ namespace StellarAdmin.Areas.StellarAdmin;
 
 internal static class EditorClassNamesMapper
 {
-    public static ChoiceGroupClassNames ForCheckboxGroup(FieldEditor? editor)
+    public static ChoiceGroupClassNames ForCheckboxGroup(
+        FieldEditor? editor,
+        bool hideLabel = false
+    )
     {
         if (editor is not null && editor is not CheckboxGroupEditor)
         {
@@ -25,12 +28,15 @@ internal static class EditorClassNamesMapper
             Control = classes?.Control,
             Description = classes?.Description,
             Error = classes?.Error,
-            Label = classes?.Label,
+            Label = LabelClass(classes?.Label, hideLabel),
             Root = classes?.Root,
         };
     }
 
-    public static DictionaryEditorClassNames ForDictionaryEditor(DictionaryEditor editor)
+    public static DictionaryEditorClassNames ForDictionaryEditor(
+        DictionaryEditor editor,
+        bool hideLabel = false
+    )
     {
         var classes = editor.ClassNames;
 
@@ -40,12 +46,16 @@ internal static class EditorClassNamesMapper
             Control = classes.Control,
             Description = classes.Description,
             Error = classes.Error,
-            Label = classes.Label,
+            Label = LabelClass(classes.Label, hideLabel),
             Root = classes.Root,
         };
     }
 
-    public static IconPickerClassNames ForIconPicker(IconEditor editor, string? trigger = null)
+    public static IconPickerClassNames ForIconPicker(
+        IconEditor editor,
+        string? trigger = null,
+        bool hideLabel = false
+    )
     {
         var classes = editor.ClassNames;
 
@@ -55,13 +65,13 @@ internal static class EditorClassNamesMapper
             Control = classes.Control,
             Description = classes.Description,
             Error = classes.Error,
-            Label = classes.Label,
+            Label = LabelClass(classes.Label, hideLabel),
             Root = classes.Root,
             Trigger = trigger,
         };
     }
 
-    public static ImageUploadClassNames ForImageUpload(ImageEditor editor)
+    public static ImageUploadClassNames ForImageUpload(ImageEditor editor, bool hideLabel = false)
     {
         var classes = editor.ClassNames;
 
@@ -72,13 +82,13 @@ internal static class EditorClassNamesMapper
             Description = classes.Description,
             Error = classes.Error,
             Image = classes.Image,
-            Label = classes.Label,
+            Label = LabelClass(classes.Label, hideLabel),
             Note = classes.Note,
             Root = classes.Root,
         };
     }
 
-    public static InputClassNames ForInput(FieldEditor? editor)
+    public static InputClassNames ForInput(FieldEditor? editor, bool hideLabel = false)
     {
         var classes = editor?.ClassNames;
 
@@ -88,12 +98,12 @@ internal static class EditorClassNamesMapper
             Control = classes?.Control,
             Description = classes?.Description,
             Error = classes?.Error,
-            Label = classes?.Label,
+            Label = LabelClass(classes?.Label, hideLabel),
             Root = classes?.Root,
         };
     }
 
-    public static ListEditorClassNames ForListEditor(ListEditor editor)
+    public static ListEditorClassNames ForListEditor(ListEditor editor, bool hideLabel = false)
     {
         var classes = editor.ClassNames;
 
@@ -103,12 +113,15 @@ internal static class EditorClassNamesMapper
             Control = classes.Control,
             Description = classes.Description,
             Error = classes.Error,
-            Label = classes.Label,
+            Label = LabelClass(classes.Label, hideLabel),
             Root = classes.Root,
         };
     }
 
-    public static InputOtpClassNames ForOneTimeCode(OneTimeCodeEditor editor)
+    public static InputOtpClassNames ForOneTimeCode(
+        OneTimeCodeEditor editor,
+        bool hideLabel = false
+    )
     {
         var classes = editor.ClassNames;
 
@@ -118,7 +131,7 @@ internal static class EditorClassNamesMapper
             Control = classes.Control,
             Description = classes.Description,
             Error = classes.Error,
-            Label = classes.Label,
+            Label = LabelClass(classes.Label, hideLabel),
             Root = classes.Root,
         };
     }
@@ -154,7 +167,10 @@ internal static class EditorClassNamesMapper
         return classes;
     }
 
-    public static RichTextEditorClassNames ForRichTextEditor(RichTextEditor editor)
+    public static RichTextEditorClassNames ForRichTextEditor(
+        RichTextEditor editor,
+        bool hideLabel = false
+    )
     {
         var classes = editor.ClassNames;
 
@@ -164,12 +180,15 @@ internal static class EditorClassNamesMapper
             Control = classes.Control,
             Description = classes.Description,
             Error = classes.Error,
-            Label = classes.Label,
+            Label = LabelClass(classes.Label, hideLabel),
             Root = classes.Root,
         };
     }
 
-    public static NativeSelectClassNames ForNativeSelect(FieldEditor? editor)
+    public static NativeSelectClassNames ForNativeSelect(
+        FieldEditor? editor,
+        bool hideLabel = false
+    )
     {
         var classes = editor?.ClassNames;
 
@@ -179,12 +198,12 @@ internal static class EditorClassNamesMapper
             Control = classes?.Control,
             Description = classes?.Description,
             Error = classes?.Error,
-            Label = classes?.Label,
+            Label = LabelClass(classes?.Label, hideLabel),
             Root = classes?.Root,
         };
     }
 
-    public static SliderClassNames ForSlider(SliderEditor editor)
+    public static SliderClassNames ForSlider(SliderEditor editor, bool hideLabel = false)
     {
         var classes = editor.ClassNames;
 
@@ -194,7 +213,7 @@ internal static class EditorClassNamesMapper
             Control = classes.Control,
             Description = classes.Description,
             Error = classes.Error,
-            Label = classes.Label,
+            Label = LabelClass(classes.Label, hideLabel),
             Mark = classes.Mark,
             MarkLabel = classes.MarkLabel,
             Marks = classes.Marks,
@@ -217,7 +236,7 @@ internal static class EditorClassNamesMapper
         };
     }
 
-    public static TextareaClassNames ForTextarea(FieldEditor? editor)
+    public static TextareaClassNames ForTextarea(FieldEditor? editor, bool hideLabel = false)
     {
         var classes = editor?.ClassNames;
 
@@ -227,12 +246,15 @@ internal static class EditorClassNamesMapper
             Control = classes?.Control,
             Description = classes?.Description,
             Error = classes?.Error,
-            Label = classes?.Label,
+            Label = LabelClass(classes?.Label, hideLabel),
             Root = classes?.Root,
         };
     }
 
-    public static SegmentedControlClassNames ForSegmentedControl(SegmentedControlEditor editor)
+    public static SegmentedControlClassNames ForSegmentedControl(
+        SegmentedControlEditor editor,
+        bool hideLabel = false
+    )
     {
         var classes = editor.ClassNames;
 
@@ -242,12 +264,15 @@ internal static class EditorClassNamesMapper
             Control = classes.Control,
             Description = classes.Description,
             Error = classes.Error,
-            Label = classes.Label,
+            Label = LabelClass(classes.Label, hideLabel),
             Root = classes.Root,
         };
     }
 
-    public static SelectClassNames ForLookupSelect(LookupSelectEditor editor)
+    public static SelectClassNames ForLookupSelect(
+        LookupSelectEditor editor,
+        bool hideLabel = false
+    )
     {
         var classes = editor.ClassNames;
 
@@ -258,14 +283,14 @@ internal static class EditorClassNamesMapper
             Description = classes.Description,
             Error = classes.Error,
             Item = classes.Item,
-            Label = classes.Label,
+            Label = LabelClass(classes.Label, hideLabel),
             Popover = classes.Popover,
             Root = classes.Root,
             Trigger = classes.Trigger,
         };
     }
 
-    public static SelectClassNames ForSelect(SelectEditor editor)
+    public static SelectClassNames ForSelect(SelectEditor editor, bool hideLabel = false)
     {
         var classes = editor.ClassNames;
 
@@ -276,14 +301,17 @@ internal static class EditorClassNamesMapper
             Description = classes.Description,
             Error = classes.Error,
             Item = classes.Item,
-            Label = classes.Label,
+            Label = LabelClass(classes.Label, hideLabel),
             Popover = classes.Popover,
             Root = classes.Root,
             Trigger = classes.Trigger,
         };
     }
 
-    public static ToggleGroupClassNames ForToggleGroup(ToggleGroupEditor editor)
+    public static ToggleGroupClassNames ForToggleGroup(
+        ToggleGroupEditor editor,
+        bool hideLabel = false
+    )
     {
         var classes = editor.ClassNames;
 
@@ -293,8 +321,13 @@ internal static class EditorClassNamesMapper
             Control = classes.Control,
             Description = classes.Description,
             Error = classes.Error,
-            Label = classes.Label,
+            Label = LabelClass(classes.Label, hideLabel),
             Root = classes.Root,
         };
     }
+
+    public static string? LabelClass(string? label, bool hideLabel) =>
+        !hideLabel ? label
+        : string.IsNullOrWhiteSpace(label) ? "sr-only"
+        : $"{label} sr-only";
 }

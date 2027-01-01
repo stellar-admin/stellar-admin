@@ -33,7 +33,7 @@ resource.AllowEdit(edit => edit.Fields(fields =>
 ```
 
 - `AddDisplayField` works wherever `Add` does: the form, a section or a group, and it takes the same `ColumnSpan`, `ColumnSpanFull` and `ColumnStart`.
-- Display field builder: `Title`, `EmptyText`, `Orientation` (`DisplayFieldOrientation.Vertical` or `Horizontal`), `UseDisplay<TDisplay>(...)`, `UseBuiltInRendering()`.
+- Display field builder: `Title`, `HideLabel()`, `EmptyText`, `Orientation` (`DisplayFieldOrientation.Vertical` or `Horizontal`), `UseDisplay<TDisplay>(...)`, `UseBuiltInRendering()`. `HideLabel()` hides the label visually while keeping it for screen readers; computed fields still require `Title`.
 - Display fields can read through references (`booking => booking.Customer!.Email`). A related record of a registered resource (`booking => booking.Customer`) shows its title. EF Core resources load them with the record, whereas custom data sources and models must load them.
 - The property needs only a getter. A posted value is ignored.
 - On create, values come from the new model (the factory's values), so unset values show the empty text.
