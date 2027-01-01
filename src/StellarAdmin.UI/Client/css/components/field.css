@@ -70,7 +70,7 @@
       & > [data-slot="field-label"] {
         flex: auto;
       }
-      &:has(> [data-slot="field-content"]) {
+      &:has(> [data-slot="field-content"] > :is([data-slot="field-description"], .field-validation-error)) {
         align-items: flex-start;
       }
     }

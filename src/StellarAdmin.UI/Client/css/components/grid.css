@@ -28,8 +28,12 @@
     }
   }
   .sa-grid-content {
+    --_grid-cols: var(--sa-cols);
     align-items: start;
     gap: calc(5 * var(--sa-unit)) calc(4 * var(--sa-unit));
+    & > .sa-grid-item {
+      --_grid-span: var(--sa-span);
+    }
   }
   .sa-field-group[data-columns="multiple"][data-flow="down"] {
     grid-auto-flow: column;
@@ -40,6 +44,12 @@
       grid-template-columns: repeat(var(--sa-cols-sm), minmax(0, 1fr));
       & > * {
         grid-column: var(--sa-start-sm) / span var(--sa-span-sm);
+      }
+    }
+    .sa-grid-content {
+      --_grid-cols: var(--sa-cols-sm);
+      & > .sa-grid-item {
+        --_grid-span: var(--sa-span-sm);
       }
     }
     .sa-field-group[data-columns="multiple"][data-flow="down"] {
@@ -53,6 +63,12 @@
         grid-column: var(--sa-start-md) / span var(--sa-span-md);
       }
     }
+    .sa-grid-content {
+      --_grid-cols: var(--sa-cols-md);
+      & > .sa-grid-item {
+        --_grid-span: var(--sa-span-md);
+      }
+    }
     .sa-field-group[data-columns="multiple"][data-flow="down"] {
       grid-template-rows: repeat(var(--sa-rows-md), auto);
     }
@@ -62,6 +78,12 @@
       grid-template-columns: repeat(var(--sa-cols-lg), minmax(0, 1fr));
       & > * {
         grid-column: var(--sa-start-lg) / span var(--sa-span-lg);
+      }
+    }
+    .sa-grid-content {
+      --_grid-cols: var(--sa-cols-lg);
+      & > .sa-grid-item {
+        --_grid-span: var(--sa-span-lg);
       }
     }
     .sa-field-group[data-columns="multiple"][data-flow="down"] {
@@ -75,5 +97,22 @@
     margin-top: 0;
     border-top-width: 0;
     padding-top: 0;
+  }
+
+  /* Horizontal fields (switches, checkboxes) in a mixed multi-column grid: offset down by one
+     stacked label + field gap so they align with neighboring controls instead of sibling labels.
+     --_offset resolves to 0 whenever the grid has 1 column at the current width or the item
+     spans every column. */
+  .sa-grid-content[data-columns="multiple"]:has(> .sa-grid-item > .sa-field[data-orientation="horizontal"]):has(
+    > .sa-grid-item > :not(.sa-field[data-orientation="horizontal"])
+  ) > .sa-grid-item > .sa-field[data-orientation="horizontal"] {
+    --_offset: clamp(0, calc(var(--_grid-cols) - var(--_grid-span)), 1);
+    padding-top: calc(var(--_offset) * (var(--sa-text-sm) * 1.375 + 2 * var(--sa-unit)));
+    &:not(:has([data-slot="field-description"], .field-validation-error)) {
+      min-height: calc(var(--_offset) * (var(--sa-text-sm) * 1.375 + 2 * var(--sa-unit) + var(--sa-control-h)));
+    }
+    &:has([data-slot="field-description"], .field-validation-error) {
+      padding-top: calc(var(--_offset) * (var(--sa-text-sm) * 1.375 + 2.5 * var(--sa-unit)));
+    }
   }
 }

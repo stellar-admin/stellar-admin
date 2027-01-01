@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toggle &amp; checkbox alignment in form grids</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Figtree:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../src/StellarAdmin.UI/wwwroot/stellar-admin.css">
+<link rel="stylesheet" id="theme">
+<style>
+  /* Candidate rules written as the library writes them (plain CSS in @layer sa.components,
+     reading only StellarAdmin tokens). Scoped here by .opt-1 / .opt-2a / .opt-2b for comparison. */
+  @layer sa.components {
+    /* -------------------------------------------------------------------------------------------
+       Option 1: Automatic control-row offset for horizontal fields (switches & checkboxes)
+       sitting inside a multi-column grid alongside stacked fields.
+       ------------------------------------------------------------------------------------------- */
+    /* Fix vertical centering of single-line horizontal fields (no description): only use
+       flex-start when field-content actually holds a description. */
+    .opt-1 .sa-field[data-orientation="horizontal"]:has(> [data-slot="field-content"]):not(:has([data-slot="field-description"])) {
+      align-items: center;
+    }
+
+    /* When the grid has multiple columns at the active container width, offset non-full-span
+       horizontal fields down by one stacked label + field gap so they align with sibling
+       controls instead of sibling labels. */
+    @container grid (min-width: 30rem) {
+      .opt-1 .sa-grid-content[data-columns="multiple"]:has(> .sa-grid-item > .sa-field[data-orientation="vertical"])
+        > .sa-grid-item:not([data-full-span="true"])
+        > .sa-field[data-orientation="horizontal"] {
+        padding-top: calc(var(--sa-text-sm) * 1.375 + 2 * var(--sa-unit));
+      }
+
+      /* Single-line horizontal field (no description): match control height so the switch or
+         checkbox centers vertically against adjacent inputs/selects. */
+      .opt-1 .sa-grid-content[data-columns="multiple"]:has(> .sa-grid-item > .sa-field[data-orientation="vertical"])
+        > .sa-grid-item:not([data-full-span="true"])
+        > .sa-field[data-orientation="horizontal"]:not(:has([data-slot="field-description"])) {
+        min-height: calc(var(--sa-text-sm) * 1.375 + 2 * var(--sa-unit) + var(--sa-control-h));
+      }
+
+      /* Multi-line horizontal field (with description): align the first line optically with
+         the control's text baseline rather than flush with its top border. */
+      .opt-1 .sa-grid-content[data-columns="multiple"]:has(> .sa-grid-item > .sa-field[data-orientation="vertical"])
+        > .sa-grid-item:not([data-full-span="true"])
+        > .sa-field[data-orientation="horizontal"]:has([data-slot="field-description"]) {
+        padding-top: calc(var(--sa-text-sm) * 1.375 + 2 * var(--sa-unit) + 0.5 * var(--sa-unit));
+      }
+    }
+
+    /* -------------------------------------------------------------------------------------------
+       Option 1B: CSS Subgrid (2 row tracks per grid item: track 1 = label, track 2 = control).
+       Horizontal fields sit in track 2 only; when a row has no vertical fields (all-toggle row,
+       full-span toggle, or 1-column mobile), track 1 collapses to 0px automatically.
+       ------------------------------------------------------------------------------------------- */
+    .opt-1b .sa-grid-content {
+      align-items: stretch;
+      row-gap: 0;
+      margin-bottom: calc(-5 * var(--sa-unit));
+    }
+
+    .opt-1b .sa-grid-content > .sa-grid-item {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 2;
+      align-items: start;
+      margin-bottom: calc(5 * var(--sa-unit));
+    }
+
+    .opt-1b .sa-grid-item > .sa-field[data-orientation="vertical"] {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 2;
+      align-items: start;
+      gap: 0;
+    }
+
+    .opt-1b .sa-grid-item > .sa-field[data-orientation="vertical"] > [data-slot="field-label"] {
+      grid-row: 1;
+      margin-bottom: calc(2 * var(--sa-unit));
+    }
+
+    .opt-1b .sa-grid-item > .sa-field[data-orientation="vertical"] > [data-slot="field-body"] {
+      grid-row: 2;
+      display: flex;
+      flex-direction: column;
+      gap: calc(2 * var(--sa-unit));
+      min-width: 0;
+    }
+
+    .opt-1b .sa-grid-item > .sa-field[data-orientation="vertical"] > [data-slot="field-body"] > :not(.sr-only) {
+      width: 100%;
+    }
+
+    .opt-1b .sa-grid-item > .sa-field[data-orientation="horizontal"] {
+      grid-row: 2;
+    }
+
+    .opt-1b .sa-field[data-orientation="horizontal"]:has(> [data-slot="field-content"]):not(:has([data-slot="field-description"])) {
+      align-items: center;
+      min-height: var(--sa-control-h);
+    }
+
+    .opt-1b .sa-field[data-orientation="horizontal"]:has([data-slot="field-description"]) {
+      padding-top: calc(0.5 * var(--sa-unit));
+    }
+
+    /* -------------------------------------------------------------------------------------------
+       Option 2: Stacked (top-label) switch layout.
+       The label renders in the normal top slot; the switch sits inside a control-height row.
+       ------------------------------------------------------------------------------------------- */
+    .opt-2a .sa-switch-control-row,
+    .opt-2b .sa-switch-control-row {
+      display: flex;
+      align-items: center;
+      gap: calc(2.5 * var(--sa-unit));
+      min-height: var(--sa-control-h);
+    }
+
+    .opt-2b .sa-switch-control-row {
+      align-items: flex-start;
+      padding-top: calc((var(--sa-control-h) - var(--sa-control-h) * 0.575) / 2);
+    }
+
+    .opt-2b .sa-switch-control-row:not(:has(.sa-field-description)) {
+      align-items: center;
+      padding-top: 0;
+    }
+
+    .opt-2b .sa-switch-control-row .sa-field-description {
+      margin-top: 0;
+      line-height: 1.4;
+    }
+
+    .opt-2a .sa-switch-inline-state {
+      color: var(--sa-color-ink-muted);
+      font-size: var(--sa-text-sm);
+    }
+  }
+
+  /* Prototype page chrome (not extracted) */
+  body {
+    margin: 0;
+    background: var(--sa-color-canvas);
+    color: var(--sa-color-ink);
+    font-family: var(--sa-font-sans);
+    padding-bottom: 96px;
+  }
+  .page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 24px 48px;
+  }
+  .page-header {
+    margin-bottom: 28px;
+  }
+  .page-header h1 {
+    margin: 0 0 6px;
+    font-family: var(--sa-font-heading);
+    font-size: 1.25rem;
+    font-weight: var(--sa-weight-heading);
+  }
+  .page-header p {
+    margin: 0;
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-sm);
+    line-height: 1.5;
+    max-width: 78ch;
+  }
+  .strip {
+    margin-top: 28px;
+  }
+  .strip-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+  .strip-head h2 {
+    margin: 0;
+    font-family: var(--sa-font-heading);
+    font-size: 0.9375rem;
+    font-weight: var(--sa-weight-heading);
+  }
+  .strip-tag {
+    font-size: 0.75rem;
+    color: var(--sa-color-ink-muted);
+  }
+  .strip-note {
+    margin: 0 0 12px;
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-sm);
+    line-height: 1.45;
+    max-width: 85ch;
+  }
+  .frame {
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-container);
+    background: var(--sa-color-canvas);
+    padding: 28px;
+    transition: max-width 180ms ease;
+  }
+  .frame.mobile-preview {
+    max-width: 375px;
+  }
+  .select-chevron {
+    position: absolute;
+    inset-inline-end: calc(2.5 * var(--sa-unit));
+    top: 50%;
+    translate: 0 -50%;
+    pointer-events: none;
+    color: var(--sa-color-ink-muted);
+    width: 16px;
+    height: 16px;
+  }
+  .edge-case-label {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--sa-color-line);
+    color: var(--sa-color-ink-muted);
+    font-size: 0.75rem;
+    margin-bottom: 12px;
+  }
+
+  /* Fixed control bar */
+  .control-bar {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-container);
+    background: var(--sa-color-surface-raised);
+    box-shadow: var(--sa-shadow-container);
+    font-size: 0.8125rem;
+  }
+  .control-bar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--sa-color-ink-muted);
+  }
+  .control-bar select,
+  .control-bar button {
+    font: inherit;
+    font-size: 0.8125rem;
+    padding: 4px 8px;
+    border-radius: var(--sa-radius-control-sm);
+    border: var(--sa-border-width) solid var(--sa-color-line-control);
+    background: var(--sa-color-field);
+    color: var(--sa-color-ink);
+    cursor: pointer;
+  }
+  .control-bar button[aria-pressed="true"] {
+    background: var(--sa-color-accent-fill);
+    border-color: var(--sa-color-accent-fill);
+    color: var(--sa-color-on-accent);
+  }
+</style>
+</head>
+<body>
+<main class="page" id="main">
+  <header class="page-header">
+    <h1>Toggle alignment in multi-column resource forms</h1>
+    <p>Comparing the current alignment against Option 1 (automatic control-row offset for horizontal fields in multi-column grids) and Option 2 (stacked top-label layout for switches). Use the bottom-right bar to switch themes, dark mode, density, or mobile width.</p>
+  </header>
+
+  <!-- ========================================================================================= -->
+  <!-- BASELINE                                                                                  -->
+  <!-- ========================================================================================= -->
+  <section class="strip">
+    <div class="strip-head">
+      <h2>Current (baseline)</h2>
+      <span class="strip-tag">ControlFirst + grid align-items: start</span>
+    </div>
+    <p class="strip-note">What ships today: <code>Featured</code> and <code>Requires airport</code> start at the top of the grid cell, aligned with the neighboring field's label rather than its control.</p>
+    <div class="frame" data-frame>
+      <section class="sa-form-section" data-slot="form-section" data-layout="split">
+        <div class="sa-form-section-inner">
+          <div class="sa-form-section-header" data-slot="form-section-header">
+            <h2 class="sa-form-section-title" data-slot="form-section-title">Overview</h2>
+            <p class="sa-form-section-description" data-slot="form-section-description">Core identity, climate, and visibility.</p>
+          </div>
+          <div class="sa-form-section-content" data-slot="form-section-content">
+            <div class="sa-grid" data-slot="grid">
+              <div class="sa-grid-content" data-slot="grid-content" data-columns="multiple" style="--sa-cols-sm:2;--sa-cols-md:2;--sa-cols-lg:2">
+                <div class="sa-grid-item" data-full-span="true" style="--sa-span-sm:2;--sa-span-md:2;--sa-span-lg:2">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="b-name">Name</label>
+                    <input class="sa-input" id="b-name" type="text" value="Amalfi Coast">
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="b-climate">Climate</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="b-climate">
+                        <option selected>Mediterranean</option>
+                        <option>Alpine</option>
+                        <option>Tropical</option>
+                      </select>
+                      <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="horizontal">
+                    <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                      <input class="sa-switch" id="b-featured" type="checkbox" role="switch" checked>
+                      <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                    </span>
+                    <div class="sa-field-content" data-slot="field-content">
+                      <label class="sa-field-label sa-label" data-slot="field-label" for="b-featured">Featured</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sa-form-section" data-slot="form-section" data-layout="split">
+        <div class="sa-form-section-inner">
+          <div class="sa-form-section-header" data-slot="form-section-header">
+            <h2 class="sa-form-section-title" data-slot="form-section-title">Location</h2>
+            <p class="sa-form-section-description" data-slot="form-section-description">Country, city, and optional destination hierarchy.</p>
+          </div>
+          <div class="sa-form-section-content" data-slot="form-section-content">
+            <div class="sa-grid" data-slot="grid">
+              <div class="sa-grid-content" data-slot="grid-content" data-columns="multiple" style="--sa-cols-sm:2;--sa-cols-md:2;--sa-cols-lg:2">
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="b-country">Country</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="b-country">
+                        <option selected>Italy</option>
+                        <option>Greece</option>
+                        <option>Spain</option>
+                      </select>
+                      <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="horizontal">
+                    <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                      <input class="sa-switch" id="b-airport" type="checkbox" role="switch">
+                      <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                    </span>
+                    <div class="sa-field-content" data-slot="field-content">
+                      <label class="sa-field-label sa-label" data-slot="field-label" for="b-airport">Requires airport</label>
+                      <p class="sa-field-description" data-slot="field-description">Limit city selection to cities with an airport.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="b-city">City</label>
+                    <input class="sa-input" id="b-city" type="text" value="Amalfi">
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="b-parent">Parent destination</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="b-parent">
+                        <option selected>None (top-level destination)</option>
+                      </select>
+                      <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ========================================================================================= -->
+  <!-- OPTION 1                                                                                  -->
+  <!-- ========================================================================================= -->
+  <section class="strip opt-1">
+    <div class="strip-head">
+      <h2>Option 1 — Automatic control-row offset</h2>
+      <span class="strip-tag">Zero config · CSS in grid.css / field.css</span>
+    </div>
+    <p class="strip-note">Keeps <code>[switch] Label</code> side-by-side. In multi-column grids containing vertical fields, non-full-span horizontal fields offset down by a label + gap. Single-line switches center vertically in <code>--sa-control-h</code>; switches with descriptions align to the top of the control. Collapses back to zero offset on mobile.</p>
+    <div class="frame" data-frame>
+      <section class="sa-form-section" data-slot="form-section" data-layout="split">
+        <div class="sa-form-section-inner">
+          <div class="sa-form-section-header" data-slot="form-section-header">
+            <h2 class="sa-form-section-title" data-slot="form-section-title">Overview</h2>
+            <p class="sa-form-section-description" data-slot="form-section-description">Core identity, climate, and visibility.</p>
+          </div>
+          <div class="sa-form-section-content" data-slot="form-section-content">
+            <div class="sa-grid" data-slot="grid">
+              <div class="sa-grid-content" data-slot="grid-content" data-columns="multiple" style="--sa-cols-sm:2;--sa-cols-md:2;--sa-cols-lg:2">
+                <div class="sa-grid-item" data-full-span="true" style="--sa-span-sm:2;--sa-span-md:2;--sa-span-lg:2">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1-name">Name</label>
+                    <input class="sa-input" id="o1-name" type="text" value="Amalfi Coast">
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1-climate">Climate</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="o1-climate">
+                        <option selected>Mediterranean</option>
+                        <option>Alpine</option>
+                        <option>Tropical</option>
+                      </select>
+                      <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="horizontal">
+                    <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                      <input class="sa-switch" id="o1-featured" type="checkbox" role="switch" checked>
+                      <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                    </span>
+                    <div class="sa-field-content" data-slot="field-content">
+                      <label class="sa-field-label sa-label" data-slot="field-label" for="o1-featured">Featured</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sa-form-section" data-slot="form-section" data-layout="split">
+        <div class="sa-form-section-inner">
+          <div class="sa-form-section-header" data-slot="form-section-header">
+            <h2 class="sa-form-section-title" data-slot="form-section-title">Location</h2>
+            <p class="sa-form-section-description" data-slot="form-section-description">Country, city, and optional destination hierarchy.</p>
+          </div>
+          <div class="sa-form-section-content" data-slot="form-section-content">
+            <div class="sa-grid" data-slot="grid">
+              <div class="sa-grid-content" data-slot="grid-content" data-columns="multiple" style="--sa-cols-sm:2;--sa-cols-md:2;--sa-cols-lg:2">
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1-country">Country</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="o1-country">
+                        <option selected>Italy</option>
+                        <option>Greece</option>
+                        <option>Spain</option>
+                      </select>
+                      <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="horizontal">
+                    <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                      <input class="sa-switch" id="o1-airport" type="checkbox" role="switch">
+                      <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                    </span>
+                    <div class="sa-field-content" data-slot="field-content">
+                      <label class="sa-field-label sa-label" data-slot="field-label" for="o1-airport">Requires airport</label>
+                      <p class="sa-field-description" data-slot="field-description">Limit city selection to cities with an airport.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1-city">City</label>
+                    <input class="sa-input" id="o1-city" type="text" value="Amalfi">
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1-parent">Parent destination</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="o1-parent">
+                        <option selected>None (top-level destination)</option>
+                      </select>
+                      <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="edge-case-label">Edge case in Option 1: a row of two toggles inside the same mixed grid (gets the top offset too)</div>
+            <div class="sa-grid" data-slot="grid">
+              <div class="sa-grid-content" data-slot="grid-content" data-columns="multiple" style="--sa-cols-sm:2;--sa-cols-md:2;--sa-cols-lg:2">
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1-slug">URL slug</label>
+                    <input class="sa-input" id="o1-slug" type="text" value="amalfi-coast">
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1-region">Region</label>
+                    <input class="sa-input" id="o1-region" type="text" value="Campania">
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="horizontal">
+                    <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                      <input class="sa-switch" id="o1-pub" type="checkbox" role="switch" checked>
+                      <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                    </span>
+                    <div class="sa-field-content" data-slot="field-content">
+                      <label class="sa-field-label sa-label" data-slot="field-label" for="o1-pub">Published</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="horizontal">
+                    <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                      <input class="sa-switch" id="o1-season" type="checkbox" role="switch">
+                      <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                    </span>
+                    <div class="sa-field-content" data-slot="field-content">
+                      <label class="sa-field-label sa-label" data-slot="field-label" for="o1-season">Seasonal only</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ========================================================================================= -->
+  <!-- OPTION 1B (SUBGRID)                                                                       -->
+  <!-- ========================================================================================= -->
+  <section class="strip opt-1b">
+    <div class="strip-head">
+      <h2>Option 1B — Subgrid (2 tracks: label + control)</h2>
+      <span class="strip-tag">grid-template-rows: subgrid · requires field-body wrapper</span>
+    </div>
+    <p class="strip-note">Each grid item spans 2 subgrid tracks (track 1 = label, track 2 = control). Horizontal fields sit in track 2 only. Mixed rows align to the control; all-toggle rows, full-span toggles, and mobile 1-column rows collapse track 1 to <code>0px</code> automatically; tall neighbors (like a textarea) keep the toggle pinned to the top of the control.</p>
+    <div class="frame" data-frame>
+      <section class="sa-form-section" data-slot="form-section" data-layout="split">
+        <div class="sa-form-section-inner">
+          <div class="sa-form-section-header" data-slot="form-section-header">
+            <h2 class="sa-form-section-title" data-slot="form-section-title">Overview</h2>
+            <p class="sa-form-section-description" data-slot="form-section-description">Core identity, climate, and visibility.</p>
+          </div>
+          <div class="sa-form-section-content" data-slot="form-section-content">
+            <div class="sa-grid" data-slot="grid">
+              <div class="sa-grid-content" data-slot="grid-content" data-columns="multiple" style="--sa-cols-sm:2;--sa-cols-md:2;--sa-cols-lg:2">
+                <div class="sa-grid-item" data-full-span="true" style="--sa-span-sm:2;--sa-span-md:2;--sa-span-lg:2">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-name">Name</label>
+                    <div data-slot="field-body">
+                      <input class="sa-input" id="o1b-name" type="text" value="Amalfi Coast">
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-climate">Climate</label>
+                    <div data-slot="field-body">
+                      <div class="sa-native-select-wrapper">
+                        <select class="sa-native-select" id="o1b-climate">
+                          <option selected>Mediterranean</option>
+                          <option>Alpine</option>
+                          <option>Tropical</option>
+                        </select>
+                        <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="horizontal">
+                    <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                      <input class="sa-switch" id="o1b-featured" type="checkbox" role="switch" checked>
+                      <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                    </span>
+                    <div class="sa-field-content" data-slot="field-content">
+                      <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-featured">Featured</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sa-form-section" data-slot="form-section" data-layout="split">
+        <div class="sa-form-section-inner">
+          <div class="sa-form-section-header" data-slot="form-section-header">
+            <h2 class="sa-form-section-title" data-slot="form-section-title">Location</h2>
+            <p class="sa-form-section-description" data-slot="form-section-description">Country, city, and optional destination hierarchy.</p>
+          </div>
+          <div class="sa-form-section-content" data-slot="form-section-content">
+            <div class="sa-grid" data-slot="grid">
+              <div class="sa-grid-content" data-slot="grid-content" data-columns="multiple" style="--sa-cols-sm:2;--sa-cols-md:2;--sa-cols-lg:2">
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-country">Country</label>
+                    <div data-slot="field-body">
+                      <div class="sa-native-select-wrapper">
+                        <select class="sa-native-select" id="o1b-country">
+                          <option selected>Italy</option>
+                          <option>Greece</option>
+                          <option>Spain</option>
+                        </select>
+                        <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="horizontal">
+                    <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                      <input class="sa-switch" id="o1b-airport" type="checkbox" role="switch">
+                      <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                    </span>
+                    <div class="sa-field-content" data-slot="field-content">
+                      <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-airport">Requires airport</label>
+                      <p class="sa-field-description" data-slot="field-description">Limit city selection to cities with an airport.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-city">City</label>
+                    <div data-slot="field-body">
+                      <input class="sa-input" id="o1b-city" type="text" value="Amalfi">
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-parent">Parent destination</label>
+                    <div data-slot="field-body">
+                      <div class="sa-native-select-wrapper">
+                        <select class="sa-native-select" id="o1b-parent">
+                          <option selected>None (top-level destination)</option>
+                        </select>
+                        <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="edge-case-label">Edge cases in Option 1B: two toggles on the same row (track 1 collapses to 0px) + a tall textarea next to a toggle (stays aligned to top of control)</div>
+            <div class="sa-grid" data-slot="grid">
+              <div class="sa-grid-content" data-slot="grid-content" data-columns="multiple" style="--sa-cols-sm:2;--sa-cols-md:2;--sa-cols-lg:2">
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-slug">URL slug</label>
+                    <div data-slot="field-body">
+                      <input class="sa-input" id="o1b-slug" type="text" value="amalfi-coast">
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-region">Region</label>
+                    <div data-slot="field-body">
+                      <input class="sa-input" id="o1b-region" type="text" value="Campania">
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="horizontal">
+                    <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                      <input class="sa-switch" id="o1b-pub" type="checkbox" role="switch" checked>
+                      <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                    </span>
+                    <div class="sa-field-content" data-slot="field-content">
+                      <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-pub">Published</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="horizontal">
+                    <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                      <input class="sa-switch" id="o1b-season" type="checkbox" role="switch">
+                      <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                    </span>
+                    <div class="sa-field-content" data-slot="field-content">
+                      <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-season">Seasonal only</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-summary">Editorial summary</label>
+                    <div data-slot="field-body">
+                      <textarea class="sa-textarea" id="o1b-summary" rows="3">Dramatic cliffs, terraced lemon groves, and pastel fishing villages along the Sorrentine Peninsula.</textarea>
+                      <p class="sa-field-description" data-slot="field-description">Shown on destination cards and search results.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="horizontal">
+                    <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                      <input class="sa-switch" id="o1b-search" type="checkbox" role="switch" checked>
+                      <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                    </span>
+                    <div class="sa-field-content" data-slot="field-content">
+                      <label class="sa-field-label sa-label" data-slot="field-label" for="o1b-search">Index in search</label>
+                      <p class="sa-field-description" data-slot="field-description">Include this destination in public search suggestions.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ========================================================================================= -->
+  <!-- OPTION 2A                                                                                 -->
+  <!-- ========================================================================================= -->
+  <section class="strip opt-2a">
+    <div class="strip-head">
+      <h2>Option 2A — Stacked (top label, switch in control slot)</h2>
+      <span class="strip-tag">FieldLayout.Stacked · description below control</span>
+    </div>
+    <p class="strip-note">Every label sits on the same baseline (<code>Climate</code> / <code>Featured</code>, <code>Country</code> / <code>Requires airport</code>), and the switch centers inside a <code>--sa-control-h</code> row. Works identically in every grid and breakpoint, including all-toggle rows.</p>
+    <div class="frame" data-frame>
+      <section class="sa-form-section" data-slot="form-section" data-layout="split">
+        <div class="sa-form-section-inner">
+          <div class="sa-form-section-header" data-slot="form-section-header">
+            <h2 class="sa-form-section-title" data-slot="form-section-title">Overview</h2>
+            <p class="sa-form-section-description" data-slot="form-section-description">Core identity, climate, and visibility.</p>
+          </div>
+          <div class="sa-form-section-content" data-slot="form-section-content">
+            <div class="sa-grid" data-slot="grid">
+              <div class="sa-grid-content" data-slot="grid-content" data-columns="multiple" style="--sa-cols-sm:2;--sa-cols-md:2;--sa-cols-lg:2">
+                <div class="sa-grid-item" data-full-span="true" style="--sa-span-sm:2;--sa-span-md:2;--sa-span-lg:2">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o2a-name">Name</label>
+                    <input class="sa-input" id="o2a-name" type="text" value="Amalfi Coast">
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o2a-climate">Climate</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="o2a-climate">
+                        <option selected>Mediterranean</option>
+                        <option>Alpine</option>
+                        <option>Tropical</option>
+                      </select>
+                      <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o2a-featured">Featured</label>
+                    <div class="sa-switch-control-row">
+                      <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                        <input class="sa-switch" id="o2a-featured" type="checkbox" role="switch" checked>
+                        <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sa-form-section" data-slot="form-section" data-layout="split">
+        <div class="sa-form-section-inner">
+          <div class="sa-form-section-header" data-slot="form-section-header">
+            <h2 class="sa-form-section-title" data-slot="form-section-title">Location</h2>
+            <p class="sa-form-section-description" data-slot="form-section-description">Country, city, and optional destination hierarchy.</p>
+          </div>
+          <div class="sa-form-section-content" data-slot="form-section-content">
+            <div class="sa-grid" data-slot="grid">
+              <div class="sa-grid-content" data-slot="grid-content" data-columns="multiple" style="--sa-cols-sm:2;--sa-cols-md:2;--sa-cols-lg:2">
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o2a-country">Country</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="o2a-country">
+                        <option selected>Italy</option>
+                        <option>Greece</option>
+                        <option>Spain</option>
+                      </select>
+                      <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o2a-airport">Requires airport</label>
+                    <div class="sa-switch-control-row">
+                      <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                        <input class="sa-switch" id="o2a-airport" type="checkbox" role="switch">
+                        <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                      </span>
+                    </div>
+                    <p class="sa-field-description" data-slot="field-description">Limit city selection to cities with an airport.</p>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o2a-city">City</label>
+                    <input class="sa-input" id="o2a-city" type="text" value="Amalfi">
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o2a-parent">Parent destination</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="o2a-parent">
+                        <option selected>None (top-level destination)</option>
+                      </select>
+                      <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ========================================================================================= -->
+  <!-- OPTION 2B                                                                                 -->
+  <!-- ========================================================================================= -->
+  <section class="strip opt-2b">
+    <div class="strip-head">
+      <h2>Option 2B — Stacked (top label, description beside switch)</h2>
+      <span class="strip-tag">Top label + inline description in control row</span>
+    </div>
+    <p class="strip-note">Same top-label alignment as 2A, but when a description is present it sits beside the switch in the control row instead of pushing the row taller.</p>
+    <div class="frame" data-frame>
+      <section class="sa-form-section" data-slot="form-section" data-layout="split">
+        <div class="sa-form-section-inner">
+          <div class="sa-form-section-header" data-slot="form-section-header">
+            <h2 class="sa-form-section-title" data-slot="form-section-title">Location</h2>
+            <p class="sa-form-section-description" data-slot="form-section-description">Country, city, and optional destination hierarchy.</p>
+          </div>
+          <div class="sa-form-section-content" data-slot="form-section-content">
+            <div class="sa-grid" data-slot="grid">
+              <div class="sa-grid-content" data-slot="grid-content" data-columns="multiple" style="--sa-cols-sm:2;--sa-cols-md:2;--sa-cols-lg:2">
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o2b-country">Country</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="o2b-country">
+                        <option selected>Italy</option>
+                        <option>Greece</option>
+                        <option>Spain</option>
+                      </select>
+                      <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o2b-airport">Requires airport</label>
+                    <div class="sa-switch-control-row">
+                      <span class="sa-switch-wrapper" data-slot="switch" data-size="default">
+                        <input class="sa-switch" id="o2b-airport" type="checkbox" role="switch">
+                        <span class="sa-switch-thumb" data-slot="switch-thumb"></span>
+                      </span>
+                      <p class="sa-field-description" data-slot="field-description">Limit city selection to cities with an airport.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o2b-city">City</label>
+                    <input class="sa-input" id="o2b-city" type="text" value="Amalfi">
+                  </div>
+                </div>
+                <div class="sa-grid-item">
+                  <div class="sa-field" data-slot="field" data-orientation="vertical">
+                    <label class="sa-field-label sa-label" data-slot="field-label" for="o2b-parent">Parent destination</label>
+                    <div class="sa-native-select-wrapper">
+                      <select class="sa-native-select" id="o2b-parent">
+                        <option selected>None (top-level destination)</option>
+                      </select>
+                      <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<div class="control-bar" role="toolbar" aria-label="Prototype controls">
+  <label>
+    Theme
+    <select id="theme-select">
+      <option value="">Default</option>
+      <option value="../../util/theme-check/presets/ops.css">Ops</option>
+      <option value="../../util/theme-check/presets/soft.css">Soft</option>
+      <option value="../../util/theme-check/presets/ledger.css">Ledger</option>
+    </select>
+  </label>
+  <label>
+    Density
+    <select id="density-select">
+      <option value="">Default</option>
+      <option value="compact">Compact</option>
+      <option value="comfortable">Comfortable</option>
+    </select>
+  </label>
+  <button type="button" id="dark-toggle" aria-pressed="false">Dark</button>
+  <button type="button" id="width-toggle" aria-pressed="false">Mobile 375px</button>
+</div>
+
+<script>
+  const html = document.documentElement;
+  const main = document.getElementById('main');
+  const themeLink = document.getElementById('theme');
+  const themeSelect = document.getElementById('theme-select');
+  const densitySelect = document.getElementById('density-select');
+  const darkToggle = document.getElementById('dark-toggle');
+  const widthToggle = document.getElementById('width-toggle');
+  const frames = document.querySelectorAll('[data-frame]');
+
+  const params = new URLSearchParams(location.search);
+  if (params.get('mode') === 'dark') {
+    html.classList.add('dark');
+    darkToggle.setAttribute('aria-pressed', 'true');
+  }
+
+  themeSelect.addEventListener('change', () => {
+    themeLink.href = themeSelect.value;
+  });
+
+  densitySelect.addEventListener('change', () => {
+    if (densitySelect.value) {
+      main.setAttribute('data-sa-density', densitySelect.value);
+    } else {
+      main.removeAttribute('data-sa-density');
+    }
+  });
+
+  darkToggle.addEventListener('click', () => {
+    const isDark = html.classList.toggle('dark');
+    darkToggle.setAttribute('aria-pressed', String(isDark));
+  });
+
+  widthToggle.addEventListener('click', () => {
+    const isMobile = widthToggle.getAttribute('aria-pressed') !== 'true';
+    widthToggle.setAttribute('aria-pressed', String(isMobile));
+    frames.forEach((f) => f.classList.toggle('mobile-preview', isMobile));
+  });
+</script>
+</body>
+</html>
