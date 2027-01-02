@@ -106,37 +106,7 @@ else
         </sa-empty-header>
     </sa-empty>
 }
-@* A simple pager for now: the previous and next pages, keeping the page's query *@
-@if (Model.Paging is { TotalPages: > 1 } paging)
-{
-    <sa-pagination class="sa-resource-cards-pager">
-        <sa-pagination-content>
-            @if (paging.Page > 1)
-            {
-                <sa-pagination-item>
-                    <sa-pagination-previous asp-action="Index" asp-route-id="@((string?)null)"
-                                            asp-route-layout="@query.Layout" asp-route-page="@(paging.Page - 1)"
-                                            asp-route-search="@query.Search"
-                                            asp-route-scope="@query.Scope" asp-route-sortBy="@query.SortBy"
-                                            asp-route-sortDirection="@query.SortDirection" />
-                </sa-pagination-item>
-            }
-            <sa-pagination-item>
-                <span class="sa-resource-cards-pager-status">Page @paging.Page of @paging.TotalPages</span>
-            </sa-pagination-item>
-            @if (paging.Page < paging.TotalPages)
-            {
-                <sa-pagination-item>
-                    <sa-pagination-next asp-action="Index" asp-route-id="@((string?)null)"
-                                        asp-route-layout="@query.Layout" asp-route-page="@(paging.Page + 1)"
-                                        asp-route-search="@query.Search"
-                                        asp-route-scope="@query.Scope" asp-route-sortBy="@query.SortBy"
-                                        asp-route-sortDirection="@query.SortDirection" />
-                </sa-pagination-item>
-            }
-        </sa-pagination-content>
-    </sa-pagination>
-}
+<partial name="_IndexCardsPager" />
 
 @{
     // The header, the stats, the fields and the footer. The header is on the image instead when the title is over it
@@ -286,6 +256,7 @@ else
                     }
                     <form method="post" asp-action="Delete" asp-route-id="@key" asp-route-layout="@query.Layout"
                           asp-route-page="@(query.Page is null ? null : Model.Paging?.Page)"
+                          asp-route-pageSize="@query.PageSize"
                           asp-route-search="@query.Search" asp-route-scope="@query.Scope"
                           asp-route-sortBy="@query.SortBy" asp-route-sortDirection="@query.SortDirection"
                           data-resource-delete hx-confirm="@Model.Delete!.Message" hx-push-url="false">

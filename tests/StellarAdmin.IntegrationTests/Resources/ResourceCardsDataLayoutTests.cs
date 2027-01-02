@@ -206,7 +206,7 @@ public class ResourceCardsDataLayoutTests
     }
 
     [Test]
-    public async Task Cards_SortByTheirDefaultSortAndPageByTheirPageSizeNotTheQuerys()
+    public async Task Cards_SortByTheirDefaultSortAndFallBackFromUnknownQueryPageSize()
     {
         // Arrange
         var state = CreateState();
@@ -228,14 +228,125 @@ public class ResourceCardsDataLayoutTests
             .IsEqualTo(new ResourceSort(nameof(Product.Price), ResourceSortDirection.Descending));
         await Assert.That(request.Sort!.Selector?.ToString()).IsEqualTo("product => product.Price");
         await Assert.That(request.Paging).IsEqualTo(new ResourcePaging(2, 2));
-        var pager = document.RequiredElement(".sa-resource-cards-pager");
+
+        var footer = document.RequiredElement(".sa-card-footer.sa-resource-cards-footer");
         await Assert
-            .That(pager.RequiredElement(".sa-resource-cards-pager-status").TextContent.Trim())
-            .IsEqualTo("Page 2 of 2");
+            .That(footer.RequiredElement(".sa-resource-cards-page-size-label").TextContent.Trim())
+            .IsEqualTo("Cards per page");
+        var pageSizeLinks = footer
+            .QuerySelectorAll(".sa-resource-cards-page-size a[data-slot='tab-nav-link']")
+            .ToArray();
+        await Assert
+            .That(pageSizeLinks.Select(link => link.TextContent.Trim()))
+            .IsEquivalentTo(["2", "4", "6"], CollectionOrdering.Matching);
+        await Assert.That(pageSizeLinks[0].GetAttribute("aria-current")).IsEqualTo("page");
+        await Assert
+            .That(pageSizeLinks[1].GetAttribute("href"))
+            .IsEqualTo("/stellaradmin/products?page=1&pageSize=4");
+        await Assert
+            .That(footer.RequiredElement(".sa-resource-cards-range").TextContent.Trim())
+            .IsEqualTo("3–3 of 3");
+
+        var pager = footer.RequiredElement(".sa-resource-cards-pager");
         await Assert
             .That(pager.RequiredElement("a.sa-pagination-previous").GetAttribute("href"))
-            .IsEqualTo("/stellaradmin/products?page=1");
-        await Assert.That(pager.QuerySelector(".sa-pagination-next")).IsNull();
+            .IsEqualTo("/stellaradmin/products?page=1&pageSize=2");
+        var next = pager.RequiredElement("a.sa-pagination-next");
+        await Assert.That(next.GetAttribute("aria-disabled")).IsEqualTo("true");
+        await Assert.That(next.GetAttribute("href")).IsNull();
+    }
+
+    [Test]
+    public async Task Cards_PagingFooter_HonorsPageSizeShowsEllipsesAndPreservesPageSizeOnDelete()
+    {
+        // Arrange
+        var products = Enumerable
+            .Range(1, 12)
+            .Select(index => new Product(index, $"Product {index}", index * 10))
+            .ToArray();
+        var state = new ProductState(products);
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            state,
+            resource =>
+            {
+                ConfigureRecordPages(resource);
+                resource.Index(index =>
+                    index.AddCards(
+                        "cards",
+                        cards =>
+                            cards.EnablePaging(paging =>
+                            {
+                                paging.PageSize = 2;
+                                paging.PageSizes = [2, 4, 12];
+                            })
+                    )
+                );
+            },
+            defaultTable: false
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        var middlePage = await client.GetDocumentAsync("/stellaradmin/products?page=3&pageSize=2");
+        var resized = await client.GetDocumentAsync("/stellaradmin/products?pageSize=4");
+        var singlePage = await client.GetDocumentAsync("/stellaradmin/products?pageSize=12");
+
+        // Assert
+        var middleFooter = middlePage.RequiredElement(".sa-card-footer.sa-resource-cards-footer");
+        await Assert
+            .That(middleFooter.RequiredElement(".sa-resource-cards-range").TextContent.Trim())
+            .IsEqualTo("5–6 of 12");
+        var middlePager = middleFooter.RequiredElement(".sa-resource-cards-pager");
+        var pageLinks = middlePager
+            .QuerySelectorAll(
+                "a.sa-pagination-link:not(.sa-pagination-previous):not(.sa-pagination-next)"
+            )
+            .ToArray();
+        await Assert
+            .That(pageLinks.Select(link => link.TextContent.Trim()))
+            .IsEquivalentTo(["1", "2", "3", "4", "6"], CollectionOrdering.Matching);
+        await Assert.That(pageLinks[2].GetAttribute("aria-current")).IsEqualTo("page");
+        await Assert
+            .That(middlePager.QuerySelectorAll("[data-slot='pagination-ellipsis']").Length)
+            .IsEqualTo(1);
+        await Assert
+            .That(middlePager.RequiredElement("a.sa-pagination-previous").GetAttribute("href"))
+            .IsEqualTo("/stellaradmin/products?page=2&pageSize=2");
+        await Assert
+            .That(middlePager.RequiredElement("a.sa-pagination-next").GetAttribute("href"))
+            .IsEqualTo("/stellaradmin/products?page=4&pageSize=2");
+        await Assert
+            .That(
+                middlePage
+                    .RequiredElement(".sa-resource-card form[data-resource-delete]")
+                    .GetAttribute("action")
+            )
+            .Contains("pageSize=2");
+
+        await Assert.That(state.ListRequests[1].Paging).IsEqualTo(new ResourcePaging(1, 4));
+        var resizedFooter = resized.RequiredElement(".sa-card-footer.sa-resource-cards-footer");
+        await Assert
+            .That(resizedFooter.RequiredElement(".sa-resource-cards-range").TextContent.Trim())
+            .IsEqualTo("1–4 of 12");
+        await Assert
+            .That(
+                resizedFooter
+                    .RequiredElement(".sa-resource-cards-page-size a[aria-current='page']")
+                    .TextContent.Trim()
+            )
+            .IsEqualTo("4");
+        var resizedPrev = resizedFooter.RequiredElement("a.sa-pagination-previous");
+        await Assert.That(resizedPrev.GetAttribute("aria-disabled")).IsEqualTo("true");
+        await Assert.That(resizedPrev.GetAttribute("href")).IsNull();
+        await Assert
+            .That(resizedFooter.RequiredElement("a.sa-pagination-next").GetAttribute("href"))
+            .IsEqualTo("/stellaradmin/products?page=2&pageSize=4");
+
+        var singleFooter = singlePage.RequiredElement(".sa-card-footer.sa-resource-cards-footer");
+        await Assert
+            .That(singleFooter.RequiredElement(".sa-resource-cards-range").TextContent.Trim())
+            .IsEqualTo("12 records");
+        await Assert.That(singleFooter.QuerySelector(".sa-resource-cards-pager")).IsNull();
     }
 
     [Test]
@@ -465,8 +576,8 @@ public class ResourceCardsDataLayoutTests
             .That(document.QuerySelector(".sa-resource-card a, .sa-resource-card form"))
             .IsNull();
         await Assert
-            .That(document.RequiredElement(".sa-resource-cards-pager-status").TextContent.Trim())
-            .IsEqualTo("Page 2 of 2");
+            .That(document.RequiredElement(".sa-resource-cards-range").TextContent.Trim())
+            .IsEqualTo("3–4 of 4");
     }
 
     [Test]
@@ -612,7 +723,11 @@ public class ResourceCardsDataLayoutTests
                 cards =>
                 {
                     cards.DefaultSortByDescending(product => product.Price);
-                    cards.EnablePaging(paging => paging.PageSize = 2);
+                    cards.EnablePaging(paging =>
+                    {
+                        paging.PageSize = 2;
+                        paging.PageSizes = [2, 4, 6];
+                    });
                 }
             )
         );

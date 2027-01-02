@@ -459,6 +459,7 @@ StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>.Enable
 StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>.RowActions(System.Action<StellarAdmin.Resources.Builders.ResourceRowActionsBuilder!>! configure) -> StellarAdmin.Resources.Builders.ResourceCardsDataLayoutBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder
 StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder.PageSize.set -> void
+StellarAdmin.Resources.Builders.ResourceCardsPagingBuilder.PageSizes.set -> void
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.EnableAddAnother() -> StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>!
 StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>.EnableAddAnother(System.Action<StellarAdmin.Resources.Builders.ResourceAddAnotherBuilder<TModel>!>! configure) -> StellarAdmin.Resources.Builders.ResourceCreateBuilder<TModel>!

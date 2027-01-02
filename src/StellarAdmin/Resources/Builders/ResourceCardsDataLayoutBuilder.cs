@@ -70,7 +70,7 @@ public sealed class ResourceCardsDataLayoutBuilder<TResource>
     public ResourceCardsPagingBuilder EnablePaging()
     {
         Services.Configure<ResourceOptions<TResource>>(options =>
-            options.Index.GetCards(LayoutKey).Paging = new()
+            options.Index.GetCards(LayoutKey).Paging = ResourcePagingOptions.CreateCardsDefaults()
         );
 
         return new(action =>

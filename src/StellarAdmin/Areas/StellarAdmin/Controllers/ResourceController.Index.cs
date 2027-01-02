@@ -892,9 +892,8 @@ internal sealed partial class ResourceController<TResource>
 
         var page = query.Page ?? 1;
 
-        // Cards have no page-size picker, so they ignore the query's page size
         var pageSize =
-            table is not null && query.PageSize is { } size && options.PageSizes.Contains(size)
+            query.PageSize is { } size && options.PageSizes.Contains(size)
                 ? size
                 : options.PageSize;
         if ((long)(page - 1) * pageSize > int.MaxValue)

@@ -1,0 +1,117 @@
+@using System.Globalization
+@model IResourceIndexPageViewModel
+@if (Model.Paging is not { } paging)
+{
+    return;
+}
+@{
+    var query = Model.Query;
+    var selectedPageSize = query.PageSize is null ? (int?)null : paging.PageSize;
+    var pages = new SortedSet<long> { 1, paging.TotalPages };
+    for (var pageNumber = paging.Page - 1; pageNumber <= paging.Page + 1; pageNumber++)
+    {
+        if (pageNumber >= 1 && pageNumber <= paging.TotalPages)
+        {
+            pages.Add(pageNumber);
+        }
+    }
+}
+
+<sa-card-footer class="sa-resource-cards-footer">
+    @if (paging.PageSizes.Count > 0)
+    {
+        <div class="sa-resource-cards-page-size">
+            <span id="index-cards-page-size-label" class="sa-resource-cards-page-size-label">Cards per page</span>
+            <sa-tab-nav aria-labelledby="index-cards-page-size-label">
+                @foreach (var size in paging.PageSizes)
+                {
+                    <sa-tab-nav-link asp-action="Index" asp-route-id="@((string?)null)"
+                                     asp-route-layout="@query.Layout" asp-route-page="1"
+                                     asp-route-pageSize="@size"
+                                     asp-route-search="@query.Search" asp-route-scope="@query.Scope"
+                                     asp-route-sortBy="@query.SortBy" asp-route-sortDirection="@query.SortDirection"
+                                     active="size == paging.PageSize">@size.ToString(CultureInfo.InvariantCulture)</sa-tab-nav-link>
+                }
+            </sa-tab-nav>
+        </div>
+    }
+    <span class="sa-resource-cards-range">
+        @if (paging.TotalPages > 1)
+        {
+            var first = (long)(paging.Page - 1) * paging.PageSize + 1;
+            var last = Math.Min((long)paging.Page * paging.PageSize, paging.TotalCount);
+            <span class="sa-resource-cards-range-value">@first.ToString(CultureInfo.InvariantCulture)–@last.ToString(CultureInfo.InvariantCulture)</span>@($" of {paging.TotalCount.ToString(CultureInfo.InvariantCulture)}")
+        }
+        else
+        {
+            <span class="sa-resource-cards-range-value">@paging.TotalCount.ToString(CultureInfo.InvariantCulture)</span>@(paging.TotalCount == 1 ? " record" : " records")
+        }
+    </span>
+    @if (paging.TotalPages > 1)
+    {
+        <sa-pagination class="sa-resource-cards-pager">
+            <sa-pagination-content>
+                <sa-pagination-item>
+                    @if (paging.Page > 1)
+                    {
+                        <sa-pagination-previous asp-action="Index" asp-route-id="@((string?)null)"
+                                                asp-route-layout="@query.Layout" asp-route-page="@(paging.Page - 1)"
+                                                asp-route-pageSize="@selectedPageSize"
+                                                asp-route-search="@query.Search" asp-route-scope="@query.Scope"
+                                                asp-route-sortBy="@query.SortBy" asp-route-sortDirection="@query.SortDirection"
+                                                size="ButtonSize.IconSmall" aria-label="Go to previous page">
+                            <sa-icon name="chevron-left" />
+                        </sa-pagination-previous>
+                    }
+                    else
+                    {
+                        <sa-pagination-previous size="ButtonSize.IconSmall" aria-disabled="true" aria-label="Go to previous page">
+                            <sa-icon name="chevron-left" />
+                        </sa-pagination-previous>
+                    }
+                </sa-pagination-item>
+                @{
+                    long previousPage = 0;
+                }
+                @foreach (var pageNumber in pages)
+                {
+                    if (pageNumber - previousPage > 1)
+                    {
+                        <sa-pagination-item>
+                            <sa-pagination-ellipsis />
+                        </sa-pagination-item>
+                    }
+                    <sa-pagination-item>
+                        <sa-pagination-link asp-action="Index" asp-route-id="@((string?)null)"
+                                            asp-route-layout="@query.Layout" asp-route-page="@pageNumber"
+                                            asp-route-pageSize="@selectedPageSize"
+                                            asp-route-search="@query.Search" asp-route-scope="@query.Scope"
+                                            asp-route-sortBy="@query.SortBy" asp-route-sortDirection="@query.SortDirection"
+                                            size="ButtonSize.IconSmall"
+                                            active="pageNumber == paging.Page">@pageNumber.ToString(CultureInfo.InvariantCulture)</sa-pagination-link>
+                    </sa-pagination-item>
+                    previousPage = pageNumber;
+                }
+                <sa-pagination-item>
+                    @if (paging.Page < paging.TotalPages)
+                    {
+                        <sa-pagination-next asp-action="Index" asp-route-id="@((string?)null)"
+                                            asp-route-layout="@query.Layout" asp-route-page="@(paging.Page + 1)"
+                                            asp-route-pageSize="@selectedPageSize"
+                                            asp-route-search="@query.Search" asp-route-scope="@query.Scope"
+                                            asp-route-sortBy="@query.SortBy" asp-route-sortDirection="@query.SortDirection"
+                                            size="ButtonSize.IconSmall" aria-label="Go to next page">
+                            <sa-icon name="chevron-right" />
+                        </sa-pagination-next>
+                    }
+                    else
+                    {
+                        <sa-pagination-next size="ButtonSize.IconSmall" aria-disabled="true" aria-label="Go to next page">
+                            <sa-icon name="chevron-right" />
+                        </sa-pagination-next>
+                    }
+                </sa-pagination-item>
+            </sa-pagination-content>
+        </sa-pagination>
+    }
+</sa-card-footer>

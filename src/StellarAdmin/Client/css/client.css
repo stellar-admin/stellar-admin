@@ -116,14 +116,41 @@
     padding: var(--_card-p);
   }
 
-  .sa-resource-cards-pager {
-    padding: 0 var(--_card-p) var(--_card-p);
+  .sa-card-footer.sa-resource-cards-footer {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: calc(4 * var(--sa-unit));
+    padding-block: calc(2 * var(--sa-unit));
+    border-top: var(--sa-border-width) solid var(--sa-color-line);
+
+    & > .sa-resource-cards-pager {
+      width: auto;
+      margin: 0;
+    }
   }
 
-  .sa-resource-cards-pager-status {
-    padding-inline: calc(2 * var(--sa-unit));
+  .sa-resource-cards-page-size {
+    display: flex;
+    align-items: center;
+    gap: calc(2.5 * var(--sa-unit));
+    margin-inline-end: auto;
+  }
+
+  .sa-resource-cards-page-size-label,
+  .sa-resource-cards-range {
     color: var(--sa-color-ink-muted);
     font-size: var(--sa-text-sm);
+    line-height: var(--sa-leading-ui);
+  }
+
+  .sa-resource-cards-range {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .sa-resource-cards-range-value {
+    color: var(--sa-color-ink);
+    font-weight: var(--sa-weight-control);
   }
 
   /* One card. The title's link covers the card and opens the view page; the menus and buttons sit above it.

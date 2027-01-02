@@ -91,7 +91,7 @@ public sealed class ResourceHandlerCardsDataLayoutBuilder<TResource, TItem>
     /// </remarks>
     public ResourceCardsPagingBuilder EnablePaging()
     {
-        ConfigureCards(cards => cards.Paging = new());
+        ConfigureCards(cards => cards.Paging = ResourcePagingOptions.CreateCardsDefaults());
 
         return new(action => ConfigureCards(cards => action(cards.Paging!)));
     }

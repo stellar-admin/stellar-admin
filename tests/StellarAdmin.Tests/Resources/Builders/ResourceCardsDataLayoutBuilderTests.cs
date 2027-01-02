@@ -216,18 +216,35 @@ public class ResourceCardsDataLayoutBuilderTests
     }
 
     [Test]
-    [Arguments(12, 12, false)]
-    [Arguments(0, 25, true)]
-    public async Task EnablePaging_WithPageSize_OffersOnlyThatPageSize(
-        int pageSize,
-        int expectedPageSize,
-        bool isReported
-    )
+    public async Task EnablePaging_WithoutConfiguration_UsesCardDefaults()
     {
         // Arrange
-        ConfigurationProblemKind[] expectedProblems = isReported
-            ? [ConfigurationProblemKind.InvalidDefaultPageSize]
-            : [];
+        var services = new ServiceCollection();
+        services
+            .AddStellarAdmin()
+            .AddResource<Product>()
+            .Index(index => index.AddCards("cards", cards => cards.EnablePaging()));
+        using var provider = services.BuildServiceProvider();
+
+        // Act
+        var options = provider.GetRequiredService<IOptions<ResourceOptions<Product>>>().Value;
+
+        // Assert
+        var paging = options.Index.Cards.Single().Paging!;
+        await Assert.That(paging.PageSize).IsEqualTo(12);
+        await Assert
+            .That(paging.PageSizes)
+            .IsEquivalentTo(
+                [12, 24, 48, 96],
+                TUnit.Assertions.Enums.CollectionOrdering.Matching
+            );
+        await Assert.That(options.Problems).IsEmpty();
+    }
+
+    [Test]
+    public async Task EnablePaging_WithPageSizes_ConfiguresTheSizes()
+    {
+        // Arrange
         var services = new ServiceCollection();
         services
             .AddStellarAdmin()
@@ -235,7 +252,12 @@ public class ResourceCardsDataLayoutBuilderTests
             .Index(index =>
                 index.AddCards(
                     "cards",
-                    cards => cards.EnablePaging(paging => paging.PageSize = pageSize)
+                    cards =>
+                        cards.EnablePaging(paging =>
+                        {
+                            paging.PageSize = 6;
+                            paging.PageSizes = [6, 12, 24];
+                        })
                 )
             );
         using var provider = services.BuildServiceProvider();
@@ -245,11 +267,132 @@ public class ResourceCardsDataLayoutBuilderTests
 
         // Assert
         var paging = options.Index.Cards.Single().Paging!;
-        await Assert.That(paging.PageSize).IsEqualTo(expectedPageSize);
-        await Assert.That(paging.PageSizes).IsEquivalentTo([expectedPageSize]);
+        await Assert.That(paging.PageSize).IsEqualTo(6);
         await Assert
-            .That(options.Problems.Select(problem => problem.Kind))
-            .IsEquivalentTo(expectedProblems);
+            .That(paging.PageSizes)
+            .IsEquivalentTo([6, 12, 24], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+        await Assert.That(options.Problems).IsEmpty();
+    }
+
+    [Test]
+    public async Task EnablePaging_WithPageSizeNotInPageSizes_AddsItAndReportsInfo()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services
+            .AddStellarAdmin()
+            .AddResource<Product>()
+            .Index(index =>
+                index.AddCards(
+                    "cards",
+                    cards => cards.EnablePaging(paging => paging.PageSize = 8)
+                )
+            );
+        using var provider = services.BuildServiceProvider();
+
+        // Act
+        var options = provider.GetRequiredService<IOptions<ResourceOptions<Product>>>().Value;
+
+        // Assert
+        var paging = options.Index.Cards.Single().Paging!;
+        await Assert.That(paging.PageSize).IsEqualTo(8);
+        await Assert
+            .That(paging.PageSizes)
+            .IsEquivalentTo(
+                [8, 12, 24, 48, 96],
+                TUnit.Assertions.Enums.CollectionOrdering.Matching
+            );
+        var problem = options.Problems.Single();
+        await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.InvalidDefaultPageSize);
+        await Assert.That(problem.Level).IsEqualTo(ConfigurationProblemLevel.Info);
+    }
+
+    [Test]
+    public async Task EnablePaging_WithInvalidPageSize_FallsBackToFirstPageSizeAndReportsWarning()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services
+            .AddStellarAdmin()
+            .AddResource<Product>()
+            .Index(index =>
+                index.AddCards(
+                    "cards",
+                    cards => cards.EnablePaging(paging => paging.PageSize = 0)
+                )
+            );
+        using var provider = services.BuildServiceProvider();
+
+        // Act
+        var options = provider.GetRequiredService<IOptions<ResourceOptions<Product>>>().Value;
+
+        // Assert
+        var paging = options.Index.Cards.Single().Paging!;
+        await Assert.That(paging.PageSize).IsEqualTo(12);
+        await Assert
+            .That(paging.PageSizes)
+            .IsEquivalentTo(
+                [12, 24, 48, 96],
+                TUnit.Assertions.Enums.CollectionOrdering.Matching
+            );
+        var problem = options.Problems.Single();
+        await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.InvalidDefaultPageSize);
+        await Assert.That(problem.Level).IsEqualTo(ConfigurationProblemLevel.Warning);
+    }
+
+    [Test]
+    public async Task EnablePaging_WithEmptyPageSizes_FallsBackToCardDefaultsAndReportsWarning()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services
+            .AddStellarAdmin()
+            .AddResource<Product>()
+            .Index(index =>
+                index.AddCards(
+                    "cards",
+                    cards => cards.EnablePaging(paging => paging.PageSizes = [])
+                )
+            );
+        using var provider = services.BuildServiceProvider();
+
+        // Act
+        var options = provider.GetRequiredService<IOptions<ResourceOptions<Product>>>().Value;
+
+        // Assert
+        var paging = options.Index.Cards.Single().Paging!;
+        await Assert.That(paging.PageSize).IsEqualTo(12);
+        await Assert
+            .That(paging.PageSizes)
+            .IsEquivalentTo(
+                [12, 24, 48, 96],
+                TUnit.Assertions.Enums.CollectionOrdering.Matching
+            );
+        var problem = options.Problems.Single();
+        await Assert.That(problem.Kind).IsEqualTo(ConfigurationProblemKind.InvalidPageSizes);
+        await Assert.That(problem.Level).IsEqualTo(ConfigurationProblemLevel.Warning);
+    }
+
+    [Test]
+    public async Task EnablePaging_WithNullPageSizes_ThrowsArgumentNullException()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act & Assert
+        await Assert
+            .That(() =>
+                services
+                    .AddStellarAdmin()
+                    .AddResource<Product>()
+                    .Index(index =>
+                        index.AddCards(
+                            "cards",
+                            cards => cards.EnablePaging(paging => paging.PageSizes = null!)
+                        )
+                    )
+            )
+            .Throws<ArgumentNullException>();
     }
 
     private static void ConfigureCards(
