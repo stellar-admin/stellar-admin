@@ -40,6 +40,21 @@ public sealed class ResourceCardEntryBuilder
     internal ResourceCardEntryBuilder(ResourceDisplayFieldBuilder field) => _field = field;
 
     /// <summary>
+    ///     Hides the entry's label visually.
+    /// </summary>
+    /// <returns>The builder, so that calls can be chained.</returns>
+    /// <remarks>
+    ///     The label remains available to screen readers, and a computed entry still uses its
+    ///     <see cref="Title" /> to identify it.
+    /// </remarks>
+    public ResourceCardEntryBuilder HideLabel()
+    {
+        _field.HideLabel();
+
+        return this;
+    }
+
+    /// <summary>
     ///     Renders the value with a display, and configures it.
     /// </summary>
     /// <typeparam name="TDisplay">The type of the display.</typeparam>

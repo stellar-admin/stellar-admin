@@ -437,6 +437,7 @@ StellarAdmin.Resources.Builders.ResourceCardBuilder<TResource>.Stats(System.Acti
 StellarAdmin.Resources.Builders.ResourceCardBuilder<TResource>.Title(System.Linq.Expressions.Expression<System.Func<TResource, string?>!>! title) -> StellarAdmin.Resources.Builders.ResourceCardBuilder<TResource>!
 StellarAdmin.Resources.Builders.ResourceCardEntryBuilder
 StellarAdmin.Resources.Builders.ResourceCardEntryBuilder.EmptyText.set -> void
+StellarAdmin.Resources.Builders.ResourceCardEntryBuilder.HideLabel() -> StellarAdmin.Resources.Builders.ResourceCardEntryBuilder!
 StellarAdmin.Resources.Builders.ResourceCardEntryBuilder.Title.set -> void
 StellarAdmin.Resources.Builders.ResourceCardEntryBuilder.UseDisplay<TDisplay>() -> StellarAdmin.Resources.Builders.ResourceCardEntryBuilder!
 StellarAdmin.Resources.Builders.ResourceCardEntryBuilder.UseDisplay<TDisplay>(System.Action<TDisplay!>! configure) -> StellarAdmin.Resources.Builders.ResourceCardEntryBuilder!

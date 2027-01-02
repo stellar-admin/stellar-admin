@@ -72,6 +72,7 @@ resource.Index(index =>
 | Member | Default |
 | --- | --- |
 | `Title` | `[Display(Name)]`, else the property name split into words |
+| `HideLabel()` | Label shown. Hides the label visually while keeping it for screen readers |
 | `EmptyText` | `[DisplayFormat(NullDisplayText)]`, else a dash |
 | `UseDisplay<TDisplay>()`, `UseDisplay<TDisplay>(configure)` | The display a table column would use for the property ([columns](columns.md)). Displays with a handler (`IFieldDisplay<THandler>`) aren't supported on card entries or badges: configuring one reports a configuration problem and keeps the default display. `ResourceCardEntryBuilder` has no `UseBuiltInRendering()` |
 

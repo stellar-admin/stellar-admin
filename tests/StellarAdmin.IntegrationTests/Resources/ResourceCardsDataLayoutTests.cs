@@ -153,6 +153,59 @@ public class ResourceCardsDataLayoutTests
     }
 
     [Test]
+    public async Task HideLabel_MarksStatsAndFieldsWhileKeepingTheirLabelsForScreenReaders()
+    {
+        // Arrange
+        await using var sut = await StellarAdminTestHost.CreateAsync(
+            CreateState(),
+            resource =>
+                resource.Index(index =>
+                    index.AddCards(
+                        "cards",
+                        cards =>
+                            cards.Card(card =>
+                            {
+                                card.Stats(stats =>
+                                {
+                                    stats.Add(product => product.Price).HideLabel();
+                                    stats.Add(product => product.Id, stat => stat.Title = "Code");
+                                });
+                                card.Fields(fields =>
+                                {
+                                    fields.Add(
+                                        product => product.Name,
+                                        field => field.HideLabel()
+                                    );
+                                    fields.Add(product => product.Price);
+                                });
+                            })
+                    )
+                ),
+            defaultTable: false
+        );
+        using var client = sut.CreateClient();
+
+        // Act
+        var document = await client.GetDocumentAsync("/stellaradmin/products");
+
+        // Assert
+        var card = document.RequiredElement(".sa-resource-card");
+        var stats = card.QuerySelectorAll(".sa-resource-card-stats > div");
+        await Assert.That(stats.Length).IsEqualTo(2);
+        await Assert.That(stats[0].ClassList.Contains("sa-resource-card-label-hidden")).IsTrue();
+        await Assert.That(stats[0].RequiredElement("dt").TextContent.Trim()).IsEqualTo("Price");
+        await Assert.That(stats[1].ClassList.Contains("sa-resource-card-label-hidden")).IsFalse();
+
+        var fields = card.QuerySelectorAll(".sa-resource-card-fields > div");
+        await Assert.That(fields.Length).IsEqualTo(2);
+        await Assert.That(fields[0].ClassList.Contains("sa-resource-card-label-hidden")).IsTrue();
+        await Assert
+            .That(fields[0].RequiredElement("dt").TextContent.Trim())
+            .IsEqualTo("Product name");
+        await Assert.That(fields[1].ClassList.Contains("sa-resource-card-label-hidden")).IsFalse();
+    }
+
+    [Test]
     public async Task Cards_SortByTheirDefaultSortAndPageByTheirPageSizeNotTheQuerys()
     {
         // Arrange

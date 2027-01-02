@@ -156,7 +156,7 @@ else
                     {
                         var value = await ResourceCardRenderer.RenderAsync(ViewContext, stat, item);
                         var label = Label(stat);
-                        <div>
+                        <div class="@(stat.IsLabelHidden ? "sa-resource-card-label-hidden" : null)">
                             <dt title="@label">@label</dt>
                             <dd title="@value.Text" data-empty="@(value.IsEmpty ? "true" : null)">@value.Html</dd>
                         </div>
@@ -174,7 +174,7 @@ else
                     {
                         var value = await ResourceCardRenderer.RenderAsync(ViewContext, field, item);
                         var label = Label(field);
-                        <div>
+                        <div class="@(field.IsLabelHidden ? "sa-resource-card-label-hidden" : null)">
                             <dt title="@label">@label</dt>
                             <dd title="@value.Text" data-empty="@(value.IsEmpty ? "true" : null)">@value.Html</dd>
                         </div>
