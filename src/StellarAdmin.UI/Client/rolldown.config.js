@@ -130,7 +130,7 @@ export default defineConfig({
         },
         {
           name: "ui-sdk-popups",
-          test: /@ui-sdk\/(core\/dist\/foundation\/(popups\/(?!layers|sheet|theme-color)|shortcuts\/|platform\/(sides|anchoring|moves|position)|text\/accessible-name)|web\/dist\/popup)/,
+          test: /@ui-sdk\/(core\/dist\/foundation\/(popups\/(?!layers|modal|sheet|theme-color)|shortcuts\/|platform\/(sides|anchoring|moves|position)|text\/accessible-name)|web\/dist\/popup)/,
           minShareCount: 2,
           priority: 40,
         },
