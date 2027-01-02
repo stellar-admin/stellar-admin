@@ -95,10 +95,11 @@ public partial class InputOtpTagHelperTests
         using var html = await TagHelperRenderer.RenderAsync(sut);
 
         // Assert
-        var slots = html.QuerySelectorAll("ui-otp-input-slot")
-            .Select(slot => slot.TextContent)
-            .ToList();
-        await Assert.That(slots).IsEquivalentTo(new[] { "1", "2", "", "" });
+        var slots = html.QuerySelectorAll("ui-otp-input-slot");
+        await Assert
+            .That(slots.Select(slot => slot.TextContent).ToList())
+            .IsEquivalentTo(new[] { "1", "2", "", "" });
+        await Assert.That(slots.All(slot => slot.HasAttribute("data-text"))).IsTrue();
     }
 
     [Test]
@@ -175,5 +176,6 @@ public partial class InputOtpTagHelperTests
         var slot = html.QuerySelector("ui-otp-input-slot");
         await Assert.That(slot?.GetAttribute("index")).IsEqualTo("2");
         await Assert.That(slot?.TextContent).IsEqualTo("3");
+        await Assert.That(slot?.HasAttribute("data-text")).IsTrue();
     }
 }

@@ -42,6 +42,9 @@ public sealed class InputOtpSlotTagHelper : StellarAdminTagHelperBase
         output.TagMode = TagMode.StartTagAndEndTag;
 
         output.Attributes.SetAttribute("data-slot", "otp-input-slot");
+        // data-text marks the server-rendered character as auto-generated so ui-sdk keeps
+        // updating the slot when the code changes client-side.
+        output.Attributes.SetAttribute("data-text", "");
         if (Index.HasValue)
         {
             output.Attributes.SetAttribute(

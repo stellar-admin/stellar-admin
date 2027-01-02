@@ -37,6 +37,9 @@ internal static class InputOtpRenderer
     {
         var slot = new TagBuilder("ui-otp-input-slot");
         slot.Attributes.Add("data-slot", "otp-input-slot");
+        // data-text marks the server-rendered character as auto-generated so ui-sdk keeps
+        // updating the slot when the code changes client-side.
+        slot.Attributes.Add("data-text", "");
         slot.Attributes.Add("class", SlotClass(className));
         if (!string.IsNullOrEmpty(character))
         {
